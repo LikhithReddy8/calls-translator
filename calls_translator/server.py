@@ -13,6 +13,7 @@ from .memory import MemoryService, MemoryStore
 from .pipeline import JudgeLimiter
 from .room import RoomManager
 from .sarvam_client import StreamingLLMTranslator, TranslateClient
+from .twilio_bridge import TwilioMediaBridge, build_twiml_response, twilio_configured
 from .usage import summarize_usage
 
 WEB_DIR = Path(__file__).resolve().parent.parent / "web"
@@ -77,12 +78,36 @@ def create_app(settings: Settings | None = None) -> web.Application:
     async def api_languages(_request: web.Request) -> web.Response:
         return web.json_response({"languages": public_language_list()})
 
+    async def api_twilio_twiml(request: web.Request) -> web.Response:
+        room_id = request.query.get("room", "default")
+        host = request.headers.get("Host", f"127.0.0.1:{cfg.port}")
+        scheme = "wss" if request.headers.get("X-Forwarded-Proto") == "https" else "ws"
+        xml = build_twiml_response(f"{scheme}://{host}/twilio/ws/{room_id}")
+        return web.Response(text=xml, content_type="application/xml")
+
+    async def ws_twilio(request: web.Request) -> web.WebSocketResponse:
+        room_id = request.match_info["room"]
+        ws = web.WebSocketResponse(max_msg_size=1024 * 1024)
+        await ws.prepare(request)
+        room = manager.get(room_id)
+        if room is None:
+            room = manager.create_room("en-IN", "kn-IN")
+
+        async def _on_pcm(_pcm16k: bytes) -> None:
+            # Ready to route straight into CallRoom callee STT when Twilio creds are enabled.
+            pass
+
+        bridge = TwilioMediaBridge(ws, on_audio_pcm16k=_on_pcm)
+        await bridge.run()
+        return ws
+
     async def api_status(_request: web.Request) -> web.Response:
         usage = summarize_usage(cfg.usage_path, starting_credits=cfg.starting_credits)
         return web.json_response(
             {
                 "app": "Calls Translator",
                 "limits": limiter.status(),
+                "twilio_configured": twilio_configured(),
                 "targets_ms": {
                     "direct": cfg.target_direct_ms,
                     "translate": cfg.target_translate_ms,
@@ -306,6 +331,9 @@ def create_app(settings: Settings | None = None) -> web.Application:
     app.router.add_post("/api/reminders/{reminder_id}/toggle", api_reminder_toggle)
     app.router.add_get("/api/demo/script", api_demo_script)
     app.router.add_post("/api/demo/run", api_demo_run)
+    app.router.add_post("/twilio/twiml", api_twilio_twiml)
+    app.router.add_get("/twilio/twiml", api_twilio_twiml)
+    app.router.add_get("/twilio/ws/{room}", ws_twilio)
     app.router.add_get("/ws/call/{room}/{role}", ws_call)
     return app
 

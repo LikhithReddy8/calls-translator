@@ -12,6 +12,7 @@ from typing import Dict, List, Optional
 from aiohttp import web
 
 from .config import Settings
+from .glossary import fix_stt_direct_kinship
 from .languages import normalize_lang, uses_direct_stt_translate
 from .pipeline import (
     AdaptivePauseModel,
@@ -344,14 +345,16 @@ class CallRoom:
         async def handle_merged_final(text: str, eos_ref: float, *, direct_src_text: str = "") -> None:
             decision = spec_tracker.on_final(text)
             if direct_mode:
+                fixed_text, kin_notes = fix_stt_direct_kinship(direct_src_text, text, src_lang)
                 stt_ms = (time.perf_counter() - eos_ref) * 1000.0
                 await speak_stream_to_peer(
                     direct_src_text,
-                    text_for_caption=text,
-                    prebuilt_text=text,
+                    text_for_caption=fixed_text,
+                    prebuilt_text=fixed_text,
                     stt_ms=stt_ms,
                     direction="direct",
                     eos_ref=eos_ref,
+                    glossary_notes=kin_notes,
                 )
                 return
 

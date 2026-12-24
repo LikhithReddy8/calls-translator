@@ -26,6 +26,29 @@
   let reconnectAttempts = 0;
   let reconnectTimer = null;
   let targets = { direct: 500, translate: 800, tts_ttfa: 120 };
+  let ui = (window.CT_I18N && window.CT_I18N['en-IN']) || {};
+
+  function applyLocale(langCode) {
+    const dict = (window.CT_I18N && window.CT_I18N[langCode]) || (window.CT_I18N && window.CT_I18N['en-IN']);
+    if (!dict) return;
+    ui = dict;
+    const homeLink = document.querySelector('.call-header a.chip-link');
+    if (homeLink) homeLink.textContent = ui.home;
+    const joinBtn = $('joinBtn');
+    if (joinBtn) joinBtn.textContent = ui.start;
+    const muteLbl = $('muteLabel');
+    if (muteLbl) muteLbl.textContent = muted ? ui.unmute : ui.mute;
+    const endLbl = document.querySelector('#hangupBtn + span');
+    if (endLbl) endLbl.textContent = ui.end;
+    const mb = $('memoryBtn');
+    if (mb) mb.textContent = ui.saveMemory;
+    const hint = document.querySelector('.empty-hint');
+    if (hint) hint.textContent = ui.hint;
+  }
+
+  if (role === 'callee') {
+    document.body.classList.add('callee-a11y');
+  }
 
   $('peerName').textContent = peerDisplayName;
   $('avatarRing').textContent = peerDisplayName[0].toUpperCase();
@@ -197,11 +220,12 @@
       if (msg.type === 'ready') {
         reconnectAttempts = 0;
         targets = msg.targets_ms || targets;
+        if (role === 'callee') applyLocale(msg.src_lang);
         $('peerLang').textContent = msg.tgt_label || msg.tgt_lang;
         $('gateToggle').checked = msg.gate_mode === 'aec+gate';
         $('joinBtn').classList.add('hidden');
         $('activeControls').classList.remove('hidden');
-        setStatus('Listening', 'live');
+        setStatus(ui.listening || 'Listening', 'live');
         if (!timerId) startTimer();
       } else if (msg.type === 'hearing') {
         const bar = $('hearingBar');
@@ -227,11 +251,11 @@
       } else if (msg.type === 'latency') {
         updateHud(msg.hud);
       } else if (msg.type === 'state') {
-        if (muted) setStatus('Muted', 'muted');
-        else if (msg.status === 'reconnecting') setStatus('Reconnecting…', 'speaking');
-        else if (msg.status === 'playing') setStatus('Speaking…', 'speaking');
-        else if (msg.status === 'translating') setStatus('Translating…', 'speaking');
-        else setStatus('Listening', 'live');
+        if (muted) setStatus(ui.muted || 'Muted', 'muted');
+        else if (msg.status === 'reconnecting') setStatus(ui.reconnecting || 'Reconnecting…', 'speaking');
+        else if (msg.status === 'playing') setStatus(ui.speaking || 'Speaking…', 'speaking');
+        else if (msg.status === 'translating') setStatus(ui.translating || 'Translating…', 'speaking');
+        else setStatus(ui.listening || 'Listening', 'live');
       } else if (msg.type === 'gate') {
         $('gateMeta').textContent = `fwd ${msg.forwarded_frames} · drop ${msg.dropped_frames}`;
       } else if (msg.type === 'limit_reached') {
@@ -329,8 +353,8 @@
     muted = !muted;
     $('muteBtn').textContent = muted ? '🔇' : '🎙';
     $('muteBtn').classList.toggle('muted', muted);
-    $('muteLabel').textContent = muted ? 'Unmute' : 'Mute';
-    setStatus(muted ? 'Muted' : 'Listening', muted ? 'muted' : 'live');
+    $('muteLabel').textContent = muted ? (ui.unmute || 'Unmute') : (ui.mute || 'Mute');
+    setStatus(muted ? (ui.muted || 'Muted') : (ui.listening || 'Listening'), muted ? 'muted' : 'live');
     if (ws && ws.readyState === WebSocket.OPEN) {
       ws.send(JSON.stringify({ type: 'mute', value: muted }));
     }

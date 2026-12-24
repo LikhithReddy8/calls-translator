@@ -3,6 +3,21 @@
 Updated: **2026-12-25 00:15 IST**
 Repo: `https://github.com/LikhithReddy8/calls-translator` (`origin/main`)
 
+## Milestone 8 — Twilio Mock PSTN, Callee i18n/a11y, Extended Kinship, 3-Lang Matrix & Judge Limits (`COMPLETE — local commit`)
+- **M7 review fixes:** verified `README.md` uses repo-relative `docs/screens/...`; updated `docs/posts/day1.md` to say `"next: keypad-phone calls (PSTN adapter built & mock-tested)"` (no premature basic-phone claim).
+- **1. Twilio Media Streams PSTN adapter (`calls_translator/twilio_bridge.py`, `/twilio/twiml`, `/twilio/ws/{room}`):** stdlib `audioop` 8 kHz μ-law ↔ 16 kHz PCM16, full `connected`/`start`/`media`/`mark`/`stop` protocol + TwiML XML + `twilio_configured` status flag. Mock WS E2E (`tests/test_twilio_mock.py`) **PASS**.
+- **2. Localized callee UI + elderly a11y (`web/i18n.js`, `call.html`, `app.js`, `style.css`):** `kn/hi/te/ta/en` translations for Mute/Unmute/End/Listening/Speaking/Translating/Reconnecting/Save Memory + `body.callee-a11y` (larger `1.24rem` text, `76–82px` buttons, higher contrast).
+- **3. Extended kinship glossary (`calls_translator/glossary.py`):** added `nani`, `nana`, `paati`, `dadi`, `dada`, `amma`, `appa`, `nanna`, `thatha`, plus `fix_stt_direct_kinship()` repairing Telugu `నాన్న` (`"Brother"` → **`"Dear"`**) without touching unrelated `"Brother"`.
+- **4. Live 3-language matrix (`tests/test_lang_matrix_live.py`, serial):** **6/6 PASS — EVERY direction <700 ms!**
+  - `hi-IN→en`: **`403 ms`** `'Yes son, I have eaten food.'` | `en→hi-IN`: **`687 ms`** `'क्या तुमने लंच के बाद अपनी Dolo 650 ली?'`
+  - `te-IN→en`: **`442 ms`** **`'Dear, I just ate.'`** *(fixed `'Brother'` live!)* | `en→te-IN`: **`686 ms`** `'లంచ్ తర్వాత Dolo 650 వేసుకున్నారా?'`
+  - `ta-IN→en`: **`375 ms`** `'Yes Kanna, I just ate.'` | `en→ta-IN`: **`698 ms`** `'லஞ்ச் முடிச்சதுக்கு அப்புறம் Dolo 650 எடுத்தீங்களா?'`
+- **5. Judge-protection tests (`tests/test_judge_limits.py`):** **PASS** (20/day global cap → 429, 10/IP cap → 429, `DEMO_DISABLED=1` kill switch on HTTP + WS, `max_call_seconds` → `limit_reached`).
+- **Tests:** **38/38** unit/mock/limit tests PASS (483 ms, 0 credits).
+- **Credit meter (`python3 -m app.usage`):** `today=6.9260/120 (189 calls) | total=6.9260 | remaining=1093.0740/1100`.
+
+---
+
 ## Milestone 7 — Symmetrical Bilingual Bubbles, Reconnect/Mobile-Net, Auto-Detect Proof, README v1 & Day-1 Post (`COMPLETE — local commit`)
 - **1. Symmetrical callee bilingual bubble (`calls_translator/room.py`):** preserves latest source-script partial across `direct_mode` (`mode=translate`) turns so **both** sides display original + translation underneath:
   - Callee self bubble: `'ಹೌದು ಮಗು ಈಗ ತಿಂದೆ ಬಿ ಪಿ ಚೆನ್ನಾಗಿದೆ'` / `'Yes child, I ate now, BP is good.'`

@@ -57,8 +57,8 @@ DEFAULT_TERMS: Tuple[ProtectedTerm, ...] = (
         key="father_south",
         en_form="Appa",
         en_variants=("appa",),
-        native_forms={"kn-IN": "ಅಪ್ಪ", "ta-IN": "அப்பா"},
-        native_variants={"kn-IN": ("ಅಪ್ಪ", "ಅಪ್ಪನವರು"), "ta-IN": ("அப்பா",)},
+        native_forms={"kn-IN": "ಅಪ್ಪ", "ta-IN": "அப்பா", "te-IN": "అప్ప"},
+        native_variants={"kn-IN": ("ಅಪ್ಪ", "ಅಪ್ಪನವರು"), "ta-IN": ("அப்பா",), "te-IN": ("అప్ప",)},
         stiff_forms={"kn-IN": ("ಅಪ್ಪನವರು",)},
     ),
     ProtectedTerm(
@@ -74,6 +74,20 @@ DEFAULT_TERMS: Tuple[ProtectedTerm, ...] = (
         en_variants=("dada", "dadaji"),
         native_forms={"hi-IN": "दादा"},
         native_variants={"hi-IN": ("दादा", "दादाजी")},
+    ),
+    ProtectedTerm(
+        key="maternal_grandmother_hi",
+        en_form="Nani",
+        en_variants=("nani", "naani"),
+        native_forms={"hi-IN": "नानी"},
+        native_variants={"hi-IN": ("नानी", "नानीजी")},
+    ),
+    ProtectedTerm(
+        key="maternal_grandfather_hi",
+        en_form="Nana",
+        en_variants=("nana", "nanaji"),
+        native_forms={"hi-IN": "नाना"},
+        native_variants={"hi-IN": ("नाना", "नानाजी")},
     ),
     ProtectedTerm(
         key="grandmother_ta",
@@ -271,4 +285,19 @@ def finalize_translation(
         out = f"{prepared.vocative}{prepared.vocative_punct} {body}"
         notes.append(f"vocative:{prepared.vocative}")
 
+    return out, notes
+
+
+def fix_stt_direct_kinship(src_text: str, en_text: str, src_lang: str) -> Tuple[str, List[str]]:
+    """Repair known direct STT translate kinship mistranslations.
+
+    In Telugu, a parent affectionately calling a son/child "నాన్న" (nanna) is
+    sometimes translated by saaras:v4 as "Brother". When "నాన్న" appears in the
+    source utterance and "Brother" appears in the English output, map it to "Dear".
+    """
+    notes: List[str] = []
+    out = en_text
+    if src_lang == "te-IN" and "నాన్న" in src_text and re.search(r"\bBrother\b", out, re.IGNORECASE):
+        out = re.sub(r"\bBrother\b", "Dear", out, count=1, flags=re.IGNORECASE)
+        notes.append("te_nanna:Brother->Dear")
     return out, notes

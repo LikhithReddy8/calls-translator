@@ -107,6 +107,24 @@ class TestGlossary(unittest.TestCase):
         self.assertIn("ಅಮ್ಮ", prep.text)
         self.assertNotIn("tha tha", prep.text.lower())
 
+    def test_te_ta_hi_kinship_and_nanna_fix(self):
+        p_hi = glossary.prepare_for_translate("Nani and Dadi, call Amma.", "en-IN", "hi-IN")
+        self.assertIn("नानी", p_hi.text)
+        self.assertIn("दादी", p_hi.text)
+        p_ta = glossary.prepare_for_translate("Paati, Appa will call.", "en-IN", "ta-IN")
+        self.assertIn("பாட்டி", p_ta.text)
+        self.assertIn("அப்பா", p_ta.text)
+        p_te = glossary.prepare_for_translate("అవును నాన్న, ఇప్పుడే తిన్నాను.", "te-IN", "en-IN")
+        self.assertEqual(p_te.vocative, None)
+        self.assertIn("CT900", p_te.text)
+        fixed, notes = glossary.fix_stt_direct_kinship("అవును నాన్న ఇప్పుడే తిన్నాను", "Brother, I just ate.", "te-IN")
+        self.assertEqual(fixed, "Dear, I just ate.")
+        self.assertIn("te_nanna:Brother->Dear", notes)
+        # Does NOT alter unrelated "Brother" when source lacks నాన్న
+        untouched, notes2 = glossary.fix_stt_direct_kinship("అవును ఇప్పుడే తిన్నాను", "Brother, I just ate.", "te-IN")
+        self.assertEqual(untouched, "Brother, I just ate.")
+        self.assertEqual(notes2, [])
+
 
 class TestPipelinePrimitives(unittest.TestCase):
     def test_echo_gate_mute_and_hangover(self):

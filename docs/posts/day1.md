@@ -8,7 +8,7 @@
 
 Building **Calls Translator** for the Sarvam Year-End Hackathon (demo story: **Resolution 06 — Call Family More**).
 
-Fun gap we noticed: Samsung & Pixel call translation only covers Hindi (plus Gujarati on Samsung) on flagship phones. **No live Kannada/Telugu/Tamil call translation exists** — let alone for a grandparent on a basic phone.
+Fun gap we noticed: Samsung & Pixel call translation only covers Hindi (plus Gujarati on Samsung) on flagship phones. **No live Kannada/Telugu/Tamil call translation exists** — next: keypad-phone calls (PSTN adapter built & mock-tested).
 
 Day 1 milestone is live as a mobile-first PWA using **all 4 Sarvam APIs** (`saaras:v4` · `sarvam-105b` · `mayura:v1` · `bulbul:v4-flash`):
 - `kn→en` EOS → 1st audio: **502 ms p50** (`487 ms` best!) via direct `saaras:v4` `mode=translate`
@@ -20,7 +20,7 @@ Public repo: https://github.com/LikhithReddy8/calls-translator
 
 `@SarvamAI` `@SarvamForDevs`
 
-*(Attach `app/docs/screens/caller_mobile.png` + `app/docs/screens/callee_mobile.png` side-by-side!)*
+*(Attach `docs/screens/caller_mobile.png` + `docs/screens/callee_mobile.png` side-by-side!)*
 
 ---
 
