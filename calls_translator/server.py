@@ -3,9 +3,10 @@
 from __future__ import annotations
 
 from pathlib import Path
+import secrets
 from aiohttp import web
 
-from .autotalk import AutoTalkService, AutoTalkStore
+from .autotalk import AutoTalkService, AutoTalkStore, check_input_size
 from .config import Settings
 from .demo import clip_cache_status, run_scripted_demo
 from .languages import normalize_lang, public_language_list
@@ -31,6 +32,28 @@ def _client_ip(request: web.Request) -> str:
     return request.remote or "local"
 
 
+OWNER_COOKIE = "ct_owner"
+
+
+def _owner(request: web.Request) -> str:
+    return request.get("owner", "")
+
+
+@web.middleware
+async def owner_cookie_middleware(request: web.Request, handler):
+    """Give each device an opaque HttpOnly token so lists only show that device's data."""
+    token = request.cookies.get(OWNER_COOKIE, "")
+    fresh = not (8 <= len(token) <= 64 and token.replace("-", "").replace("_", "").isalnum())
+    if fresh:
+        token = secrets.token_urlsafe(16)
+    request["owner"] = token
+    resp = await handler(request)
+    if fresh and isinstance(resp, web.StreamResponse) and not resp.prepared:
+        secure = request.secure or request.headers.get("X-Forwarded-Proto", "") == "https"
+        resp.set_cookie(OWNER_COOKIE, token, max_age=365 * 86400, httponly=True, samesite="Lax", secure=secure, path="/")
+    return resp
+
+
 def create_app(settings: Settings | None = None) -> web.Application:
     cfg = settings or Settings.from_env()
     translator = TranslateClient(cfg)
@@ -46,8 +69,9 @@ def create_app(settings: Settings | None = None) -> web.Application:
     autotalk_svc = AutoTalkService(cfg, autotalk_store, llm_translator)
     memory_store = MemoryStore(cfg.cache_dir / "memories")
     memory_svc = MemoryService(cfg, memory_store)
+    saved_room_memories: dict[tuple[str, str], str] = {}
 
-    app = web.Application(client_max_size=8 * 1024 * 1024)
+    app = web.Application(client_max_size=4 * 1024 * 1024, middlewares=[owner_cookie_middleware])
     app[SETTINGS_KEY] = cfg
     app[MANAGER_KEY] = manager
     app[LIMITER_KEY] = limiter
@@ -176,17 +200,33 @@ def create_app(settings: Settings | None = None) -> web.Application:
     async def autotalk_page(_request: web.Request) -> web.FileResponse:
         return web.FileResponse(WEB_DIR / "autotalk.html")
 
-    async def api_autotalk_list(_request: web.Request) -> web.Response:
-        return web.json_response({"messages": [m.to_dict() for m in autotalk_store.list_all()]})
+    def _guard(request: web.Request) -> web.Response | None:
+        allowed, reason = limiter.check_and_allow(_client_ip(request))
+        if not allowed:
+            return web.json_response({"error": reason}, status=429)
+        return None
+
+    async def api_autotalk_list(request: web.Request) -> web.Response:
+        msgs = autotalk_store.list_all(owner=_owner(request))
+        return web.json_response({"messages": [m.to_dict() for m in msgs]})
 
     async def api_autotalk_create(request: web.Request) -> web.Response:
         try:
             body = await request.json()
+            check_input_size(str(body.get("text", "")), str(body.get("audio_b64", "")))
+        except ValueError as exc:
+            return web.json_response({"error": str(exc)}, status=400)
+        except Exception:
+            return web.json_response({"error": "Invalid JSON body."}, status=400)
+        if (blocked := _guard(request)) is not None:
+            return blocked
+        try:
             msg = await autotalk_svc.create_message(
                 lang_a=body.get("lang_a", "en-IN"),
                 lang_b=body.get("lang_b", "kn-IN"),
-                text=body.get("text", ""),
-                audio_b64=body.get("audio_b64", ""),
+                text=str(body.get("text", "")),
+                audio_b64=str(body.get("audio_b64", "")),
+                owner=_owner(request),
             )
             return web.json_response(msg.to_dict(), status=201)
         except ValueError as exc:
@@ -213,12 +253,16 @@ def create_app(settings: Settings | None = None) -> web.Application:
 
     async def api_autotalk_reply(request: web.Request) -> web.Response:
         msg_id = request.match_info["msg_id"]
+        if autotalk_store.get(msg_id) is None:
+            return web.json_response({"error": "Message not found."}, status=404)
+        if (blocked := _guard(request)) is not None:
+            return blocked
         try:
             body = await request.json()
             msg = await autotalk_svc.submit_reply(
                 msg_id,
-                text=body.get("text", ""),
-                audio_b64=body.get("audio_b64", ""),
+                text=str(body.get("text", "")),
+                audio_b64=str(body.get("audio_b64", "")),
             )
             return web.json_response(msg.to_dict())
         except KeyError:
@@ -231,28 +275,39 @@ def create_app(settings: Settings | None = None) -> web.Application:
     async def memories_page(_request: web.Request) -> web.FileResponse:
         return web.FileResponse(WEB_DIR / "memory.html")
 
-    async def api_memories_list(_request: web.Request) -> web.Response:
+    async def api_memories_list(request: web.Request) -> web.Response:
+        owner = _owner(request)
         return web.json_response(
             {
-                "memories": [m.to_dict() for m in memory_store.list_memories()],
-                "reminders": [r.to_dict() for r in memory_store.list_reminders()],
-                "streak": memory_store.streak(),
+                "memories": [m.to_dict() for m in memory_store.list_memories(owner=owner)],
+                "reminders": [r.to_dict() for r in memory_store.list_reminders(owner=owner)],
+                "streak": memory_store.streak(owner=owner),
             }
         )
 
     async def api_memories_create(request: web.Request) -> web.Response:
+        if (blocked := _guard(request)) is not None:
+            return blocked
         try:
             body = await request.json()
+            transcript = body.get("transcript") or []
+            if not isinstance(transcript, list):
+                raise ValueError("transcript must be a list")
             mem, rems = await memory_svc.create_memory(
-                room_id=body.get("room_id", "manual"),
+                owner=_owner(request),
+                room_id=str(body.get("room_id", "manual"))[:32],
                 lang_a=body.get("lang_a", "en-IN"),
                 lang_b=body.get("lang_b", "kn-IN"),
-                transcript=body.get("transcript") or [],
-                source=body.get("source", "call"),
+                transcript=transcript,
+                source=str(body.get("source", "call"))[:16],
                 synthesize_recap=bool(body.get("synthesize_recap", True)),
             )
             return web.json_response(
-                {"memory": mem.to_dict(), "reminders": [r.to_dict() for r in rems], "streak": memory_store.streak()},
+                {
+                    "memory": mem.to_dict(),
+                    "reminders": [r.to_dict() for r in rems],
+                    "streak": memory_store.streak(owner=_owner(request)),
+                },
                 status=201,
             )
         except ValueError as exc:
@@ -264,15 +319,24 @@ def create_app(settings: Settings | None = None) -> web.Application:
         room = manager.get(request.match_info["room"])
         if room is None:
             return web.json_response({"error": "Room not found."}, status=404)
+        owner = _owner(request)
+        key = (room.room_id, owner)
+        existing = memory_store.get_memory(saved_room_memories.get(key, ""))
+        if existing is not None:  # idempotent: one summary (one LLM + TTS spend) per device per call
+            return web.json_response(
+                {"memory": existing.to_dict(), "reminders": [], "streak": memory_store.streak(owner=owner)}
+            )
         mem, rems = await memory_svc.create_memory(
+            owner=owner,
             room_id=room.room_id,
             lang_a=room.lang_a,
             lang_b=room.lang_b,
             transcript=[e.to_dict() for e in room.transcript_log],
             source="call",
         )
+        saved_room_memories[key] = mem.memory_id
         return web.json_response(
-            {"memory": mem.to_dict(), "reminders": [r.to_dict() for r in rems], "streak": memory_store.streak()},
+            {"memory": mem.to_dict(), "reminders": [r.to_dict() for r in rems], "streak": memory_store.streak(owner=owner)},
             status=201,
         )
 
@@ -289,7 +353,7 @@ def create_app(settings: Settings | None = None) -> web.Application:
         return web.Response(body=wav, content_type="audio/wav", headers={"Cache-Control": "public, max-age=86400"})
 
     async def api_reminder_toggle(request: web.Request) -> web.Response:
-        rem = memory_store.toggle_reminder(request.match_info["reminder_id"])
+        rem = memory_store.toggle_reminder(request.match_info["reminder_id"], owner=_owner(request))
         if rem is None:
             return web.json_response({"error": "Reminder not found."}, status=404)
         return web.json_response(rem.to_dict())
@@ -297,11 +361,11 @@ def create_app(settings: Settings | None = None) -> web.Application:
     async def api_demo_script(_request: web.Request) -> web.Response:
         return web.json_response({"turns": clip_cache_status(cfg)})
 
-    async def api_demo_run(_request: web.Request) -> web.Response:
-        if limiter.disabled:
-            return web.json_response({"error": "Demo is temporarily paused."}, status=429)
+    async def api_demo_run(request: web.Request) -> web.Response:
+        if (blocked := _guard(request)) is not None:
+            return blocked
         try:
-            report = await run_scripted_demo(create_app(cfg), cfg, memory_svc)
+            report = await run_scripted_demo(create_app(cfg), cfg, memory_svc, owner=_owner(request))
             return web.json_response(report)
         except Exception as exc:
             return web.json_response({"error": str(exc)}, status=502)

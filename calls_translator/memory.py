@@ -33,6 +33,8 @@ from .sarvam_client import CHAT_URL, FAST_LLM_MODEL, PersistentTTSStream, Sarvam
 from .usage import record_usage
 
 IST = timezone(timedelta(hours=5, minutes=30))
+MAX_TRANSCRIPT_TURNS = 120
+MAX_TURN_CHARS = 600
 
 _HEALTH_RX = re.compile(
     r"\b(bp|blood\s*pressure|tablet|medicine|meds|dolo(?:\s*650)?|metformin|sugar|doctor|clinic|appointment|pain|fever|tired|checkup)\b",
@@ -52,9 +54,12 @@ class CareReminder:
     category: str  # "health" | "followup" | "general"
     done: bool = False
     created_at: float = field(default_factory=time.time)
+    owner: str = ""  # opaque per-device token; never returned to clients
 
     def to_dict(self) -> dict:
-        return asdict(self)
+        d = asdict(self)
+        d.pop("owner", None)
+        return d
 
 
 @dataclass
@@ -75,9 +80,11 @@ class CallMemory:
     recap_audio_ready: bool = False
     used_llm: bool = False
     fallback_reason: str = ""
+    owner: str = ""  # opaque per-device token; never returned to clients
 
     def to_dict(self) -> dict:
         d = asdict(self)
+        d.pop("owner", None)
         d["recap_audio_url"] = f"/api/memories/{self.memory_id}/recap" if self.recap_audio_ready else None
         return d
 
@@ -278,27 +285,30 @@ class MemoryStore:
     def get_memory(self, memory_id: str) -> Optional[CallMemory]:
         return self._memories.get(memory_id)
 
-    def list_memories(self, limit: int = 50) -> List[CallMemory]:
-        return sorted(self._memories.values(), key=lambda x: x.created_at, reverse=True)[:limit]
+    def list_memories(self, limit: int = 50, *, owner: Optional[str] = None) -> List[CallMemory]:
+        items = [m for m in self._memories.values() if owner is None or m.owner == owner]
+        return sorted(items, key=lambda x: x.created_at, reverse=True)[:limit]
 
     def add_reminder(self, rem: CareReminder) -> CareReminder:
         self._reminders[rem.reminder_id] = rem
         self._save_reminders()
         return rem
 
-    def toggle_reminder(self, reminder_id: str) -> Optional[CareReminder]:
+    def toggle_reminder(self, reminder_id: str, *, owner: Optional[str] = None) -> Optional[CareReminder]:
         rem = self._reminders.get(reminder_id)
-        if rem is None:
+        if rem is None or (owner is not None and rem.owner != owner):
             return None
         rem.done = not rem.done
         self._save_reminders()
         return rem
 
-    def list_reminders(self) -> List[CareReminder]:
-        return sorted(self._reminders.values(), key=lambda x: (x.done, -x.created_at))
+    def list_reminders(self, *, owner: Optional[str] = None) -> List[CareReminder]:
+        items = [r for r in self._reminders.values() if owner is None or r.owner == owner]
+        return sorted(items, key=lambda x: (x.done, -x.created_at))
 
-    def streak(self, *, today_ist: str | None = None) -> dict:
-        return compute_streak([m.date_ist for m in self._memories.values()], today_ist=today_ist)
+    def streak(self, *, today_ist: str | None = None, owner: Optional[str] = None) -> dict:
+        dates = [m.date_ist for m in self._memories.values() if owner is None or m.owner == owner]
+        return compute_streak(dates, today_ist=today_ist)
 
 
 class MemoryService:
@@ -402,7 +412,14 @@ class MemoryService:
         source: str = "call",
         synthesize_recap: bool = True,
         date_ist: str | None = None,
+        owner: str = "",
     ) -> Tuple[CallMemory, List[CareReminder]]:
+        # Credit guard: bound what goes to the LLM summariser from a public endpoint.
+        transcript = [
+            {k: (str(v)[:MAX_TURN_CHARS] if isinstance(v, str) else v) for k, v in dict(row).items()}
+            for row in list(transcript)[-MAX_TRANSCRIPT_TURNS:]
+            if isinstance(row, dict)
+        ]
         la = normalize_lang(lang_a, allow_auto=False)
         lb = normalize_lang(lang_b if lang_b != "unknown" else "en-IN", allow_auto=False)
         mem_id = secrets.token_urlsafe(5)
@@ -449,6 +466,7 @@ class MemoryService:
             recap_audio_ready=recap_ready,
             used_llm=used_llm,
             fallback_reason=fallback_reason,
+            owner=owner,
         )
         self.store.put_memory(mem)
 
@@ -464,6 +482,7 @@ class MemoryService:
                 memory_id=mem_id,
                 text=str(item)[:140],
                 category="health",
+                owner=owner,
             )
             created_reminders.append(self.store.add_reminder(rem))
         for item in promises:
@@ -476,6 +495,7 @@ class MemoryService:
                 memory_id=mem_id,
                 text=str(item)[:140],
                 category="followup",
+                owner=owner,
             )
             created_reminders.append(self.store.add_reminder(rem))
         return mem, created_reminders

@@ -168,6 +168,7 @@ async def run_scripted_demo(
     memory_svc: MemoryService,
     *,
     script: tuple[DemoTurn, ...] = DEFAULT_DEMO_SCRIPT,
+    owner: str = "",
 ) -> dict:
     """Replay the scripted 4-turn call through a real CallRoom and save a Call Memory."""
     clips = await ensure_demo_clips(settings, script)
@@ -226,6 +227,7 @@ async def run_scripted_demo(
         lang_b="kn-IN",
         transcript=transcript,
         source="demo",
+        owner=owner,
     )
     return {
         "room_id": rid,
@@ -233,7 +235,7 @@ async def run_scripted_demo(
         "turns": turns_out,
         "memory": mem.to_dict(),
         "reminders": [rm.to_dict() for rm in reminders],
-        "streak": memory_svc.store.streak(),
+        "streak": memory_svc.store.streak(owner=owner or None),
     }
 
 

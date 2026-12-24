@@ -152,7 +152,15 @@ class CallRoom:
             await ws.close(code=1008, message=b"role must be caller or callee")
             return
 
+        # Newest connection for a role wins (phone reconnects); close the stale one so
+        # two STT streams never run (and bill) for the same seat.
+        stale = self.sockets.get(role)
         self.sockets[role] = ws
+        if stale is not None and stale is not ws and not stale.closed:
+            try:
+                await stale.close(code=4000, message=b"replaced by a newer connection")
+            except Exception:
+                pass
         if self.started_at is None:
             self.started_at = time.monotonic()
 
@@ -615,7 +623,8 @@ class CallRoom:
                 except (asyncio.TimeoutError, asyncio.CancelledError):
                     stt_task.cancel()
             await stt.close(note=f"room:{self.room_id}:{role}")
-            self.sockets.pop(role, None)
+            if self.sockets.get(role) is ws:  # a reconnect may already own this seat
+                self.sockets.pop(role, None)
             await self.broadcast_json({"type": "participants", "roles": sorted(self.sockets.keys())})
             if not self.sockets:
                 await self.close()

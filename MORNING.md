@@ -1,5 +1,11 @@
 # Morning summary (Claude, overnight log; newest first)
 
+## 03:25 IST: M9.1 security + credit-safety pass (by Claude, zero new spend)
+- **Privacy fix:** anyone on the hosted demo could list *every* user's voice messages and call memories (family + health details). Lists are now private to each phone (an anonymous HttpOnly cookie, no login needed). Share links still work.
+- **Credit-drain fixes:** Auto-Talk took unlimited text/audio (one 1 MB request ≈ ₹2,000 of TTS). Now max 500 chars / 60 s. Auto-Talk, replies, manual memories and the demo button now count toward the 20/day and per-phone caps. Each phone saves one memory per call, and each message gets one reply.
+- **Reconnect bug:** when a phone reconnected, the old connection's cleanup kicked the new one out of the room. Fixed; the newest connection now wins and the stale one is closed.
+- 47/47 tests (4 new) + real browser e2e pass (⚡ 416 / 187 ms). Credits: 9.64 used today, 1,090.36 left.
+
 ## 01:20 IST: M9 done (by Claude; Antigravity hit its Google AI quota at 00:52, resets 09:47)
 - **Draft demo video:** `docs/video/demo_draft.mp4` (38 s). Two real Chrome "phones" have a 4-turn Kannada⇄English call with
   the real translated voices, bilingual captions and the callee UI in Kannada. Embedded at the top of the README. Re-record anytime: `python3 scripts/record_demo_video.py`.

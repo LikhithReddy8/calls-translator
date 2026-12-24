@@ -27,6 +27,17 @@ from .languages import normalize_lang, uses_direct_stt_translate
 from .sarvam_client import PersistentSTTStream, PersistentTTSStream, StreamingLLMTranslator
 
 SAMPLE_RATE = 16000
+# Credit guards for the public demo: TTS/translate bill per character, STT per minute.
+MAX_TEXT_CHARS = 500
+MAX_AUDIO_SECONDS = 60
+MAX_AUDIO_B64_CHARS = (SAMPLE_RATE * 2 * MAX_AUDIO_SECONDS * 4) // 3 + 4
+
+
+def check_input_size(text: str, audio_b64: str) -> None:
+    if len((text or "").strip()) > MAX_TEXT_CHARS:
+        raise ValueError(f"Message too long (max {MAX_TEXT_CHARS} characters).")
+    if len(audio_b64 or "") > MAX_AUDIO_B64_CHARS:
+        raise ValueError(f"Recording too long (max {MAX_AUDIO_SECONDS} seconds).")
 
 
 def wrap_pcm16_wav(pcm_bytes: bytes, sample_rate: int = SAMPLE_RATE) -> bytes:
@@ -57,9 +68,11 @@ class AutoTalkMessage:
     reply_audio_ready: bool = False
     reply_latency_ms: int = 0
     notes: List[str] = field(default_factory=list)
+    owner: str = ""  # opaque per-device token; never returned to clients
 
     def to_dict(self) -> dict:
         d = asdict(self)
+        d.pop("owner", None)
         d["share_url"] = f"/autotalk/{self.msg_id}"
         d["outgoing_audio_url"] = f"/api/autotalk/{self.msg_id}/audio/outgoing" if self.outgoing_audio_ready else None
         d["reply_audio_url"] = f"/api/autotalk/{self.msg_id}/audio/reply" if self.reply_audio_ready else None
@@ -119,8 +132,9 @@ class AutoTalkStore:
     def get(self, msg_id: str) -> Optional[AutoTalkMessage]:
         return self._items.get(msg_id)
 
-    def list_all(self, limit: int = 50) -> List[AutoTalkMessage]:
-        return sorted(self._items.values(), key=lambda x: x.created_at, reverse=True)[:limit]
+    def list_all(self, limit: int = 50, *, owner: Optional[str] = None) -> List[AutoTalkMessage]:
+        items = [m for m in self._items.values() if owner is None or m.owner == owner]
+        return sorted(items, key=lambda x: x.created_at, reverse=True)[:limit]
 
 
 class AutoTalkService:
@@ -191,7 +205,9 @@ class AutoTalkService:
         lang_b: str,
         text: str = "",
         audio_b64: str = "",
+        owner: str = "",
     ) -> AutoTalkMessage:
+        check_input_size(text, audio_b64)
         t0 = time.perf_counter()
         la = normalize_lang(lang_a, allow_auto=False)
         lb = normalize_lang(lang_b, allow_auto=False)
@@ -213,6 +229,7 @@ class AutoTalkService:
         elapsed_ms = round((time.perf_counter() - t0) * 1000)
         msg = AutoTalkMessage(
             msg_id=msg_id,
+            owner=owner,
             lang_a=la,
             lang_b=lb,
             status="pending_reply",
@@ -235,6 +252,9 @@ class AutoTalkService:
         msg = self.store.get(msg_id)
         if msg is None:
             raise KeyError(f"Auto-Talk message not found: {msg_id}")
+        if msg.status == "replied":
+            raise ValueError("This message already has a reply.")
+        check_input_size(text, audio_b64)
         t0 = time.perf_counter()
         direct = uses_direct_stt_translate(msg.lang_b, msg.lang_a)
 
