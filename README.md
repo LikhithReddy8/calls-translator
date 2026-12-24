@@ -10,6 +10,8 @@
   <img src="docs/screens/callee_mobile.png" width="230" alt="Callee screen (kn->en)">
 </p>
 
+**A live call, not voice notes.** Both people talk at the same time, like a normal phone call. The other person hears your words in their language **~0.2–0.7 s after you stop speaking** (p50: kn→en 502 ms, en→kn 730 ms; measured end-of-speech → first translated audio).
+
 Built fresh during the **Sarvam Year-End Hackathon (Dec 25–29, 2026)**. Demo story for **Resolution 06: "Call Family More"**.
 
 ---
