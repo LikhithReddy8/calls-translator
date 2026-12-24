@@ -1,5 +1,10 @@
 # Morning summary (Claude, overnight log; newest first)
 
+## 00:37 IST: M4.5 slow-speech + M5 Demo Mode pushed
+- Slow speakers with pauses ("Ajji… did you take… your BP tablet?") now become ONE clean translation; noisy rooms (fan/traffic) still transcribe correctly.
+- **Demo Mode:** a 4-turn scripted call runs end to end (517 / 726 / 683 / 539 ms per turn) → memory card + 7 reminders + streak. "Run Scripted Demo" button on the home page.
+- 28/28 tests pass. Credits used: ~5.1 of 1,100. Next: polish + a real browser test of the UI with screenshots.
+
 ## 00:32 IST: latency targets HIT + M4 Memory pushed
 - **kn→en p50 502 ms / p95 542 ms. en→kn p50 730 ms / p95 749 ms** (targets were ≤500 and ≤800). Faster end-of-speech detection (200 ms), a backup translator fired when the LLM is slow, warm voice socket.
 - **M4 Call Memory:** bilingual summary of the call, a voice recap (cached), care reminders auto-extracted (5 from the test call), and a call streak. 25/25 tests pass.
