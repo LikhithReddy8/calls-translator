@@ -12,7 +12,7 @@ from typing import Dict, List, Optional
 from aiohttp import web
 
 from .config import Settings
-from .glossary import fix_stt_direct_kinship
+from .glossary import fix_stt_direct_kinship, normalize_source_kinship
 from .languages import normalize_lang, uses_direct_stt_translate
 from .pipeline import (
     AdaptivePauseModel,
@@ -223,6 +223,8 @@ class CallRoom:
             glossary_notes: List[str] | None = None,
         ) -> None:
             nonlocal active_turn_audio_sent
+            src_text = normalize_source_kinship(src_text, src_lang)
+            text_for_caption = normalize_source_kinship(text_for_caption, src_lang)
             peer_gate = self.echo_gates[peer]
             first_audio_recorded = False
             first_ttfa_ms = 0.0

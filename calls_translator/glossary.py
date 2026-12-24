@@ -301,3 +301,22 @@ def fix_stt_direct_kinship(src_text: str, en_text: str, src_lang: str) -> Tuple[
         out = re.sub(r"\bBrother\b", "Dear", out, count=1, flags=re.IGNORECASE)
         notes.append("te_nanna:Brother->Dear")
     return out, notes
+
+
+def normalize_source_kinship(text: str, src_lang: str) -> str:
+    """Canonicalize romanized kinship words in an English-side transcript for display + translation.
+
+    STT often hears "Thatha" as "Tha tha" / "tata". Rewrites known en_variants to the term's en_form
+    (e.g. "Tha tha, Amma said..." -> "Thatha, Amma said...") so captions read naturally and the
+    translator sees one stable surface form. Only applies to English-script sources.
+    """
+    if not text or not src_lang.startswith("en"):
+        return text
+    ambiguous = {"tata"}  # real brand/name ("Tata Motors"); never rewrite for display
+    out = text
+    for term in DEFAULT_TERMS:
+        for variant in sorted(term.en_variants, key=len, reverse=True):
+            if variant.lower() == term.en_form.lower() or variant.lower() in ambiguous:
+                continue
+            out = _ascii_rx(variant).sub(term.en_form, out)
+    return out
