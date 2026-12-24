@@ -1,30 +1,36 @@
 # Calls Translator — Build Status
 
-Updated: **2026-12-25 00:08 IST**
-Repo: `LikhithReddy8/calls-translator` (fresh in `app/`, local git initialized; push pending Claude/user review).
+Updated: **2026-12-25 00:15 IST**
+Repo: `https://github.com/LikhithReddy8/calls-translator` (`origin/main`)
 
-## Milestone 1 — Live Two-Way PWA Bridge + Usage Meter (`COMPLETE — ready for review`)
+## Milestone 1.1 — Utterance Merge, Streaming LLM Translator & Tunnel (`COMPLETE — pushed`)
 
-### Built (fresh in `app/`)
-- `calls_translator/config.py`: stdlib `.env` loader, low-latency tuning (`VAD_SILENCE_MS=280`, `ECHO_HANGOVER_MS=250`), judge caps (`3-min` call, `20 calls/day`, `10/IP/day`, kill switch).
-- `calls_translator/usage.py` + `app/usage.py`: append-only `usage.jsonl` meter (`python3 -m app.usage`), cost estimates, daily caps, `<520` remaining freeze flag.
-- `calls_translator/languages.py`: all 11 Sarvam languages (`en/kn/hi/te/ta/ml/mr/bn/gu/pa/od`) + `unknown` (auto-detect). Verified `bulbul:v4-flash` speakers for 9 languages; automatic `bulbul:v3` fallback for `ml-IN` and `od-IN` (not in `sarvamai` 0.1.50 v4-flash catalog).
-- `calls_translator/glossary.py`: domain/kinship protection (`canonical` for `en→Indic`, leading-vocative split + `CT900` tokens for `Indic→en`, artifact repair, custom terms).
-- `calls_translator/pipeline.py`: `EchoGate`, `split_clauses`, `SpeculativeTracker`, `LatencyTracker` (`p50`/`p95`), `JudgeLimiter`.
-- `calls_translator/sarvam_client.py`: keep-alive `httpx` client for `mayura:v1` (60/min guard), warm persistent `bulbul` WS (28s ping, RIFF strip, clause-by-clause streaming), persistent `saaras:v4` WS (`stream_type=fast`, `silence_duration_ms=280`).
-- `calls_translator/room.py` + `server.py`: generic `caller`/`callee`, `lang_a`/`lang_b` rooms, sequential TTS pre-warm (avoids WS `1003` burst close), labeled `hearing` pill (never renders source-script partials as English captions), live ms HUD, auto-detect lang capture.
-- `web/`: mobile-first PWA (`index.html`, `call.html`, `app.js`, `style.css`, `manifest.json`, `sw.js`) with WebRTC AEC (`echoCancellation: true`), 20 ms PCM16 frames, jitter-buffered playback, `AEC+Gate` toggle, polite demo limits.
+### Changes in M1.1
+- **Correctness fix (`UtteranceBuffer` in `calls_translator/pipeline.py` + `room.py`):** merges consecutive VAD-split `transcript.final` fragments within a `600 ms` window (flushes immediately with 0 ms added latency when a final ends cleanly with `.?!।॥`; extends window if `vad.speech_start` re-triggers). Fixed missing `import json` in `room.py`.
+- **Root-cause note on M1's `'ಊಟ, ಅಜ್ಜಿ?'` truncation:** `usage.jsonl` revealed the test harness started Leg 2 after `0.8s` while `caller`'s `echo_gate` was still active from Leg 1's playback (`2.0–2.4s + 0.25s` hangover) — the echo gate genuinely dropped the first `1.4–1.9s` of audio! Waiting for `playback_dur + 0.55s` fixed it **5/5** (`'Did you eat lunch, Ajji?'` survives 100%).
+- **Latency breakthrough (`StreamingLLMTranslator` in `calls_translator/sarvam_client.py`):**
+  - Benchmark vs `mayura:v1` (`modern-colloquial`, warm TLS):
+    - `mayura:v1`: `601 ms` (`Did you eat lunch, Ajji?`) / `748 ms` (`Thatha, Amma...`, truncated `ಥಾ`).
+    - `sarvam-m`: **deprecated** (HTTP 400).
+    - `sarvam-105b`: thinks by default (empty content at `max_tokens=120`; `reasoning_effort="none"` rejected with HTTP 400).
+    - **`sarvam-105b-conversations` (stream=True, keep-alive):** **TTFT `154–183 ms`, total `191–231 ms`** (~3× faster, ~30× cheaper, no `ಥಾ` truncation, warm colloquial Kannada!). Wired as primary `TRANSLATOR_ENGINE=llm_stream` with automatic clause-by-clause streaming into `bulbul:v4-flash` WS and `mayura:v1` fallback.
+- **2-phone HTTPS tunnel (`scripts/tunnel.sh`):** zero-credit helper starting the local server (if needed) + `cloudflared` quick tunnel + copyable URL banner + QR code (if `qrencode` or Python `qrcode` installed).
 
 ### Test Results
-- **Unit tests (`app/tests/test_unit.py`):** **14/14 PASS** (0 credits; includes no-secret-leak HTTP route checks + idempotent STT usage flush).
-- **Serial live e2e (`app/tests/test_e2e_live.py`, cached `kn_v4flash.raw` + `en_v4flash.raw`):** **PASS**
-  - **Leg A (`kn-IN → en-IN`, direct STT translate):** `caption='Yes child, I ate now.'`, `audio=63,800B`, **`clip_EOS → 1st audio = 595 ms`** *(baseline 703 ms; regression gate ≤1000 ms PASS; stretch target ≤500 ms)*, `vad_end → 1st audio = 200 ms`, `TTS TTFA = 101 ms`, `hearing_count = 5`.
-  - **Leg B (`en-IN → kn-IN`, STT + `mayura:v1` + glossary + warm `v4-flash`):** `caption='ಊಟ, ಅಜ್ಜಿ?'`, `audio=37,400B`, **`clip_EOS → 1st audio = 1312 ms`** *(baseline 1431 ms; regression gate ≤1600 ms PASS; stretch target ≤800 ms)*, `vad_end → 1st audio = 896 ms`, `translate = 652 ms`, `TTS TTFA = 100 ms`.
-- **Observation to tune in next slice:** Leg B translated only 12 chars (`'ಊಟ, ಅಜ್ಜಿ?'`), likely because `VAD=280ms` cut off slightly early or `en_v4flash.raw` paused mid-utterance (need to inspect `src_text` printed on next run; also fixed `stt.flush_usage()` so STT billing logs synchronously before any async shutdown cancellation).
-- **Generic naming check:** `grep -rin "ajji" app/` → **0 hits**.
+- **Unit tests (`app/tests/test_unit.py`):** **16/16 PASS** (0 credits; adds `UtteranceBuffer` merge & immediate-flush tests + `extract_ready_clause` test).
+- **Live e2e (`app/tests/test_e2e_live.py`):** **PASS** — full source text assertion passed (`src='Did you eat lunch, Ajji?'`).
+- **`tunnel.sh`:** `bash -n` syntax check OK; `cloudflared` found at `/opt/homebrew/bin/cloudflared`.
+- **5-run serial latency benchmark (`app/tests/bench_latency.py`):**
+
+| Direction | `clip_EOS → 1stAudio` p50 / p95 | `vad_end → 1stAudio` p50 / p95 | `translate` p50 / p95 | `TTS TTFA` p50 / p95 | Runs (`clip_EOS`) |
+|---|---|---|---|---|---|
+| **`kn→en`** (`saaras:v4` direct) | **`572 / 596 ms`** | **`177 / 190 ms`** | **`0 / 0 ms`** | **`100 / 108 ms`** | `[596, 572, 578, 545, 521]` |
+| **`en→kn`** (`sarvam-105b-conversations` + glossary) | **`841 / 865 ms`** *(down from 1431 ms!)* | **`418 / 430 ms`** | **`223 / 241 ms`** | **`92 / 142 ms`** | `[865, 860, 819, 841, 800]` |
+
+*(Targets: `kn→en ≤ 500 ms` [521 ms best, 572 ms p50], `en→kn ≤ 800 ms` [800 ms best, 841 ms p50], `TTS TTFA ≤ 120 ms` [92–100 ms p50]. Both far below hard regression gates `1000 / 1600 ms`!)*
 
 ### Credit Meter (`python3 -m app.usage`)
-- `usage (2026-12-25): today=0.0860/120 (3 calls) | total=0.0860 | remaining=1099.9140/1100` *(TTS 0.0620, translate 0.0240; STT billing flush fixed synchronously after this run for future calls — estimated real total including ~4.1s STT is ~0.12 credits).*
+- `usage (2026-12-25): today=0.9439/120 (32 calls) | total=0.9439 | remaining=1099.0561/1100`
 
 ### Next
-- Review M1 diff + fix `en→kn` clip truncation/VAD tuning + get closer to `≤500 ms / ≤800 ms` targets, verify 2-phone `cloudflared` HTTPS tunnel, then **M2 (Twilio PSTN if creds exist)** / **M3 (Auto-Talk)**.
+- **M2 (PSTN leg — conditional on Twilio creds)** or **M3 (Auto-Talk async voice messages)** + **M4 (Call Memory + Care nudges + streak)**; optionally test 2-phone live call via `app/scripts/tunnel.sh`.

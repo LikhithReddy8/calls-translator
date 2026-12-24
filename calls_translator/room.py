@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 from dataclasses import dataclass, field
+import json
 import secrets
 import time
 from typing import Dict, List, Optional
@@ -12,8 +13,8 @@ from aiohttp import web
 
 from .config import Settings
 from .languages import normalize_lang, uses_direct_stt_translate
-from .pipeline import EchoGate, JudgeLimiter, LatencyTracker, SpeculativeTracker, TurnMetric
-from .sarvam_client import PersistentSTTStream, PersistentTTSStream, SarvamAPIError, TranslateClient
+from .pipeline import EchoGate, JudgeLimiter, LatencyTracker, SpeculativeTracker, TurnMetric, UtteranceBuffer
+from .sarvam_client import PersistentSTTStream, PersistentTTSStream, SarvamAPIError, StreamingLLMTranslator, TranslateClient
 
 
 @dataclass
@@ -49,6 +50,7 @@ class CallRoom:
         settings: Settings,
         translator: TranslateClient,
         *,
+        llm_translator: StreamingLLMTranslator | None = None,
         gate_mode: str = "aec+gate",
     ) -> None:
         self.room_id = room_id
@@ -56,6 +58,7 @@ class CallRoom:
         self.lang_b = normalize_lang(lang_b, allow_auto=True)
         self.settings = settings
         self.translator = translator
+        self.llm_translator = llm_translator
         self.gate_mode = gate_mode
         self.created_at = time.time()
         self.started_at: Optional[float] = None
@@ -175,50 +178,35 @@ class CallRoom:
 
         stt = PersistentSTTStream(self.settings, src_lang, mode=stt_mode)
         spec_tracker = SpeculativeTracker(min_stable=self.settings.speculative_min_stable)
+        utt_buf = UtteranceBuffer(window_ms=self.settings.utterance_merge_ms)
+        flush_task: Optional[asyncio.Task] = None
+        spec_cache: Dict[str, tuple[str, float, List[str]]] = {}
         speech_end_at: Optional[float] = None
         last_audio_at: Optional[float] = None
-        spec_in_flight: Optional[str] = None
+        pending_eos_ref: Optional[float] = None
 
-        async def speak_to_peer(
-            final_text: str,
-            *,
+        async def speak_stream_to_peer(
             src_text: str,
+            *,
+            text_for_caption: str,
             stt_ms: float,
-            tr_ms: float,
-            is_speculative: bool,
             direction: str,
             eos_ref: float,
+            speculative_hit: bool = False,
+            prebuilt_text: Optional[str] = None,
+            prebuilt_tr_ms: float = 0.0,
             glossary_notes: List[str] | None = None,
         ) -> None:
             peer_gate = self.echo_gates[peer]
             first_audio_recorded = False
             first_ttfa_ms = 0.0
+            first_tr_ms = prebuilt_tr_ms
             total_bytes = 0
 
             await self.broadcast_json({"type": "state", "speaker": role, "status": "playing"})
-            await self.send_json(
-                peer,
-                {
-                    "type": "caption",
-                    "role": role,
-                    "src_lang": src_lang,
-                    "tgt_lang": tgt_lang,
-                    "src_text": src_text,
-                    "tgt_text": final_text,
-                    "is_final": not is_speculative,
-                    "speculative": is_speculative,
-                    "glossary_notes": glossary_notes or [],
-                },
-            )
-            await self.send_json(
-                role,
-                {
-                    "type": "caption_echo",
-                    "src_text": src_text,
-                    "tgt_text": final_text,
-                    "is_final": not is_speculative,
-                },
-            )
+            tts = await self.ensure_tts(tgt_lang)
+            if self.gate_mode == "aec+gate":
+                peer_gate.trigger_playback(0.6)
 
             async def on_chunk(chunk: bytes, ttfa_ms: Optional[float]) -> None:
                 nonlocal first_audio_recorded, first_ttfa_ms, total_bytes
@@ -233,100 +221,186 @@ class CallRoom:
                         tgt_lang=tgt_lang,
                         eos_to_first_audio_ms=max(0.0, eos_to_audio),
                         stt_final_ms=stt_ms,
-                        translate_ms=tr_ms,
+                        translate_ms=first_tr_ms,
                         tts_ttfa_ms=first_ttfa_ms,
-                        speculative_hit=is_speculative,
+                        speculative_hit=speculative_hit,
                     )
                     self.latency.record(metric)
                     await self.broadcast_json({"type": "latency", "hud": self.latency.snapshot()})
                 await self.send_audio(peer, chunk)
 
-            tts = await self.ensure_tts(tgt_lang)
-            if self.gate_mode == "aec+gate":
-                # Pre-gate slightly while chunks start streaming so speakerphone bleed can't slip in.
-                peer_gate.trigger_playback(0.6)
-            total_bytes, _ = await tts.stream_text(
-                final_text,
-                on_chunk,
-                note=f"room:{self.room_id}:{role}",
-            )
+            final_text = prebuilt_text if prebuilt_text is not None else text_for_caption
+            final_notes = list(glossary_notes or [])
+
+            if prebuilt_text is not None:
+                seg_bytes, _ = await tts.stream_text(
+                    prebuilt_text,
+                    on_chunk,
+                    note=f"room:{self.room_id}:{role}",
+                )
+                total_bytes = max(total_bytes, seg_bytes)
+            elif self.llm_translator is not None and not direct_mode:
+                async def on_clause(clause: str, tr_clause_ms: float) -> None:
+                    nonlocal first_tr_ms
+                    if first_tr_ms == 0.0:
+                        first_tr_ms = tr_clause_ms
+                    await tts.stream_text(
+                        clause,
+                        on_chunk,
+                        clause_streaming=False,
+                        note=f"room:{self.room_id}:{role}:clause",
+                    )
+
+                final_text, first_tr_ms, _total_tr_ms, final_notes = await self.llm_translator.stream_clauses(
+                    src_text,
+                    src_lang,
+                    tgt_lang,
+                    on_clause=on_clause,
+                    note=f"room:{self.room_id}:{role}",
+                )
+            else:
+                translated, tr_ms, final_notes = await self.translator.translate(
+                    src_text, src_lang, tgt_lang, note=f"room:{self.room_id}:{role}"
+                )
+                first_tr_ms = tr_ms
+                final_text = translated
+                seg_bytes, _ = await tts.stream_text(
+                    final_text,
+                    on_chunk,
+                    note=f"room:{self.room_id}:{role}",
+                )
+                total_bytes = max(total_bytes, seg_bytes)
+
             if self.gate_mode == "aec+gate":
                 dur_s = total_bytes / float(self.settings.sample_rate * 2)
                 peer_gate.trigger_playback(dur_s)
                 await self.send_json(peer, {"type": "gate", **peer_gate.snapshot()})
 
-            if not is_speculative:
-                last_ms = (
-                    self.latency.last_turn.eos_to_first_audio_ms if self.latency.last_turn else 0.0
+            await self.send_json(
+                peer,
+                {
+                    "type": "caption",
+                    "role": role,
+                    "src_lang": src_lang,
+                    "tgt_lang": tgt_lang,
+                    "src_text": src_text,
+                    "tgt_text": final_text,
+                    "is_final": True,
+                    "speculative": speculative_hit,
+                    "glossary_notes": final_notes,
+                },
+            )
+            await self.send_json(
+                role,
+                {
+                    "type": "caption_echo",
+                    "src_text": src_text,
+                    "tgt_text": final_text,
+                    "is_final": True,
+                },
+            )
+            last_ms = (
+                self.latency.last_turn.eos_to_first_audio_ms if self.latency.last_turn else 0.0
+            )
+            self.transcript_log.append(
+                TranscriptEntry(
+                    ts=time.time(),
+                    role=role,
+                    src_lang=src_lang,
+                    tgt_lang=tgt_lang,
+                    src_text=src_text,
+                    tgt_text=final_text,
+                    latency_ms=round(last_ms),
                 )
-                self.transcript_log.append(
-                    TranscriptEntry(
-                        ts=time.time(),
-                        role=role,
-                        src_lang=src_lang,
-                        tgt_lang=tgt_lang,
-                        src_text=src_text,
-                        tgt_text=final_text,
-                        latency_ms=round(last_ms),
-                    )
-                )
+            )
             await self.broadcast_json({"type": "state", "speaker": role, "status": "listening"})
 
-        async def handle_final_text(text: str, eos_ref: float) -> None:
-            nonlocal spec_in_flight
+        async def handle_merged_final(text: str, eos_ref: float) -> None:
             decision = spec_tracker.on_final(text)
             if direct_mode:
                 stt_ms = (time.perf_counter() - eos_ref) * 1000.0
-                await speak_to_peer(
-                    text,
-                    src_text="",
+                await speak_stream_to_peer(
+                    "",
+                    text_for_caption=text,
+                    prebuilt_text=text,
                     stt_ms=stt_ms,
-                    tr_ms=0.0,
-                    is_speculative=False,
                     direction="direct",
                     eos_ref=eos_ref,
                 )
-                spec_in_flight = None
                 return
-
-            if decision.action == "commit_hit" and spec_in_flight is not None:
-                # Already translated & spoken speculatively!
-                spec_in_flight = None
-                return
-
-            if spec_in_flight is not None and decision.action == "commit_patch":
-                await self.send_json(peer, {"type": "cancel_audio"})
-                spec_in_flight = None
 
             stt_ms = (time.perf_counter() - eos_ref) * 1000.0
             await self.broadcast_json({"type": "state", "speaker": role, "status": "translating"})
-            translated, tr_ms, notes = await self.translator.translate(
-                text, src_lang, tgt_lang, note=f"room:{self.room_id}:{role}"
-            )
-            await speak_to_peer(
-                translated,
-                src_text=text,
+            norm_key = SpeculativeTracker._norm(text)
+            cached = spec_cache.pop(norm_key, None)
+            if cached is not None and decision.action == "commit_hit":
+                translated, tr_ms, notes = cached
+                await speak_stream_to_peer(
+                    text,
+                    text_for_caption=translated,
+                    prebuilt_text=translated,
+                    prebuilt_tr_ms=tr_ms,
+                    stt_ms=stt_ms,
+                    direction="translate",
+                    eos_ref=eos_ref,
+                    speculative_hit=True,
+                    glossary_notes=notes,
+                )
+                return
+
+            await speak_stream_to_peer(
+                text,
+                text_for_caption="",
+                prebuilt_text=None,
                 stt_ms=stt_ms,
-                tr_ms=tr_ms,
-                is_speculative=False,
                 direction="translate",
                 eos_ref=eos_ref,
-                glossary_notes=notes,
             )
 
+        async def delayed_flush() -> None:
+            try:
+                while utt_buf.has_pending():
+                    wait_s = utt_buf.remaining_s()
+                    if wait_s <= 0:
+                        break
+                    await asyncio.sleep(wait_s)
+                merged = utt_buf.flush()
+                if merged:
+                    await handle_merged_final(merged, pending_eos_ref or time.perf_counter())
+            except asyncio.CancelledError:
+                pass
+
+        async def prefetch_speculative(partial_text: str) -> None:
+            """Overlap translation HTTP with the tail of speech so final hits 0 ms translate."""
+            try:
+                norm_key = SpeculativeTracker._norm(partial_text)
+                if norm_key in spec_cache:
+                    return
+                if self.llm_translator is not None:
+                    tr, ms, notes = await self.llm_translator.translate(
+                        partial_text, src_lang, tgt_lang, note=f"room:{self.room_id}:{role}:spec"
+                    )
+                else:
+                    tr, ms, notes = await self.translator.translate(
+                        partial_text, src_lang, tgt_lang, note=f"room:{self.room_id}:{role}:spec"
+                    )
+                spec_cache[norm_key] = (tr, ms, notes)
+            except Exception:
+                pass
+
         async def pump_stt() -> None:
-            nonlocal speech_end_at, spec_in_flight
+            nonlocal speech_end_at, flush_task, pending_eos_ref
             try:
                 async for msg in stt.events():
                     ev = msg.get("event")
                     now = time.perf_counter()
                     if ev == "vad.speech_start":
                         speech_end_at = None
+                        utt_buf.extend_on_speech(now=now)
                         await self.broadcast_json({"type": "state", "speaker": role, "status": "listening"})
                     elif ev == "vad.speech_end":
                         speech_end_at = now
                     elif ev in ("transcript.partial", "transcript.final"):
-                        # If caller chose auto-detect ("unknown"), remember detected language once surfaced.
                         det = msg.get("language_code")
                         if det and det != "unknown" and role == "callee" and self.lang_b == "unknown":
                             try:
@@ -338,44 +412,32 @@ class CallRoom:
                             ptxt = msg.get("text", "").strip()
                             if not ptxt:
                                 continue
-                            if direct_mode:
-                                # saaras:v4 mode=translate emits partials in source script (NOT English).
-                                # Emit as labeled `hearing` event so UI never shows it as an English caption.
-                                await self.broadcast_json(
-                                    {"type": "hearing", "role": role, "lang": src_lang, "text": ptxt}
-                                )
-                            else:
-                                await self.broadcast_json(
-                                    {"type": "hearing", "role": role, "lang": src_lang, "text": ptxt}
-                                )
-                                if self.settings.enable_speculative:
-                                    dec = spec_tracker.on_partial(ptxt)
-                                    if dec.action == "speculate":
-                                        spec_in_flight = dec.text
-                                        eos_ref = last_audio_at or now
-                                        translated, tr_ms, notes = await self.translator.translate(
-                                            dec.text,
-                                            src_lang,
-                                            tgt_lang,
-                                            note=f"room:{self.room_id}:{role}:spec",
-                                        )
-                                        await speak_to_peer(
-                                            translated,
-                                            src_text=dec.text,
-                                            stt_ms=0.0,
-                                            tr_ms=tr_ms,
-                                            is_speculative=True,
-                                            direction="translate",
-                                            eos_ref=eos_ref,
-                                            glossary_notes=notes,
-                                        )
+                            await self.broadcast_json(
+                                {"type": "hearing", "role": role, "lang": src_lang, "text": ptxt}
+                            )
+                            if (not direct_mode) and self.settings.enable_speculative:
+                                dec = spec_tracker.on_partial(ptxt)
+                                if dec.action == "speculate":
+                                    asyncio.create_task(prefetch_speculative(dec.text))
                         else:
                             ftxt = msg.get("text", "").strip()
                             if ftxt:
-                                eos_ref = speech_end_at or last_audio_at or now
-                                await handle_final_text(ftxt, eos_ref)
-                                speech_end_at = None
+                                pending_eos_ref = speech_end_at or last_audio_at or now
+                                merged = utt_buf.push_final(ftxt, now=now)
+                                if merged is not None:
+                                    if flush_task and not flush_task.done():
+                                        flush_task.cancel()
+                                    await handle_merged_final(merged, pending_eos_ref)
+                                    speech_end_at = None
+                                else:
+                                    if flush_task is None or flush_task.done():
+                                        flush_task = asyncio.create_task(delayed_flush())
                     elif ev == "session.end":
+                        if flush_task and not flush_task.done():
+                            flush_task.cancel()
+                        leftover = utt_buf.flush()
+                        if leftover:
+                            await handle_merged_final(leftover, pending_eos_ref or last_audio_at or now)
                         break
                     elif ev == "error":
                         await self.send_json(role, {"type": "error", "message": str(msg)})
@@ -442,15 +504,31 @@ class CallRoom:
 
 
 class RoomManager:
-    def __init__(self, settings: Settings, translator: TranslateClient, limiter: JudgeLimiter) -> None:
+    def __init__(
+        self,
+        settings: Settings,
+        translator: TranslateClient,
+        limiter: JudgeLimiter,
+        *,
+        llm_translator: StreamingLLMTranslator | None = None,
+    ) -> None:
         self.settings = settings
         self.translator = translator
+        self.llm_translator = llm_translator
         self.limiter = limiter
         self.rooms: Dict[str, CallRoom] = {}
 
     def create_room(self, lang_a: str, lang_b: str, *, gate_mode: str = "aec+gate") -> CallRoom:
         room_id = secrets.token_urlsafe(6)
-        room = CallRoom(room_id, lang_a, lang_b, self.settings, self.translator, gate_mode=gate_mode)
+        room = CallRoom(
+            room_id,
+            lang_a,
+            lang_b,
+            self.settings,
+            self.translator,
+            llm_translator=self.llm_translator,
+            gate_mode=gate_mode,
+        )
         self.rooms[room_id] = room
         return room
 

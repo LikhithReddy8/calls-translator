@@ -122,6 +122,30 @@ class TestPipelinePrimitives(unittest.TestCase):
         self.assertEqual(tr.on_partial("take your meds").action, "speculate")
         self.assertEqual(tr.on_final("take your BP tablet").action, "commit_patch")
 
+    def test_utterance_buffer_merges_vad_split_finals(self):
+        buf = pipeline.UtteranceBuffer(window_ms=600)
+        # First fragment has no terminal punctuation -> held in window
+        self.assertIsNone(buf.push_final("Did you eat", now=10.0))
+        self.assertTrue(buf.has_pending())
+        # VAD speech restarts within 600ms
+        buf.extend_on_speech(now=10.2)
+        self.assertGreater(buf.remaining_s(now=10.2), 0.5)
+        # Second fragment completes the sentence -> flushes merged utterance immediately!
+        merged = buf.push_final("lunch, Ajji?", now=10.45)
+        self.assertEqual(merged, "Did you eat lunch, Ajji?")
+        self.assertFalse(buf.has_pending())
+        # Single complete sentence flushes immediately (0 ms wait)
+        self.assertEqual(buf.push_final("Yes child, I ate now.", now=12.0), "Yes child, I ate now.")
+
+    def test_streaming_clause_extractor(self):
+        from calls_translator.sarvam_client import extract_ready_clause
+        c, rest = extract_ready_clause("ಅಜ್ಜಿ, ಮಧ್ಯಾಹ್ನ ಊಟ ಮಾಡಿದ್ರಾ? ಇವತ್ತು")
+        self.assertEqual(c, "ಅಜ್ಜಿ, ಮಧ್ಯಾಹ್ನ ಊಟ ಮಾಡಿದ್ರಾ?")
+        self.assertEqual(rest, "ಇವತ್ತು")
+        c2, rest2 = extract_ready_clause("ಅಜ್ಜಿ,")
+        self.assertIsNone(c2)
+        self.assertEqual(rest2, "ಅಜ್ಜಿ,")
+
     def test_latency_tracker_percentiles(self):
         lat = pipeline.LatencyTracker()
         for ms in (400, 450, 500, 550, 900):
@@ -183,6 +207,8 @@ class TestUsageAndConfig(unittest.TestCase):
                 speculative_min_stable=2,
                 enable_speculative=True,
                 enable_clause_tts=True,
+                translator_engine="llm_stream",
+                utterance_merge_ms=600,
                 max_call_seconds=180,
                 max_daily_calls=5,
                 max_calls_per_ip_day=5,
@@ -214,6 +240,8 @@ class TestServerRoutes(unittest.TestCase):
                     speculative_min_stable=2,
                     enable_speculative=True,
                     enable_clause_tts=True,
+                    translator_engine="llm_stream",
+                    utterance_merge_ms=600,
                     max_call_seconds=180,
                     max_daily_calls=5,
                     max_calls_per_ip_day=5,

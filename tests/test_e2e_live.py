@@ -151,7 +151,9 @@ async def main() -> int:
               f"vad_end->1stAudio={kn_last['eos_to_first_audio_ms']}ms ttfa={kn_last['tts_ttfa_ms']}ms "
               f"spec={kn_last['speculative_hit']} hearing_count={len(res_kn['hearing'])}")
 
-        await asyncio.sleep(0.8)
+        # Wait for caller's playback + 250ms echo gate to clear before starting Leg 2
+        leg1_dur_s = res_kn["audio_bytes"] / float(cfg.sample_rate * 2)
+        await asyncio.sleep(leg1_dur_s + 0.55)
         await drain(ws_caller)
         await drain(ws_callee)
 
@@ -171,9 +173,11 @@ async def main() -> int:
         await ws_caller.close()
         await ws_callee.close()
 
-    # Assertions (honest end-to-end clip_EOS -> 1st audio!)
+    # Assertions (honest end-to-end clip_EOS -> 1st audio + full source survival!)
     assert kn_cap and res_kn["audio_bytes"] > 0
     assert en_cap and res_en["audio_bytes"] > 0
+    en_src_low = en_src.lower()
+    assert "eat" in en_src_low and "lunch" in en_src_low, f"Source utterance truncated: {en_src!r}"
     kn_ms = res_kn["clip_eos_to_first_audio_ms"]
     en_ms = res_en["clip_eos_to_first_audio_ms"]
     assert kn_ms <= 1000, f"kn->en regression: {kn_ms}ms > 1000ms"

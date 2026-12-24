@@ -134,6 +134,59 @@ class SpeculativeTracker:
         return SpeculativeDecision("commit_patch", cleaned, "no_speculation")
 
 
+_TERMINAL_PUNCT_RE = re.compile(r"[.?!।॥]\s*$")
+
+
+class UtteranceBuffer:
+    """Merges consecutive STT finals split by aggressive VAD (e.g. 280ms).
+
+    If a final ends cleanly with terminal punctuation (., ?, !, ।, ॥), emit it
+    immediately (0 ms added latency). Otherwise hold briefly up to `window_ms`
+    so a continuation final like "lunch, Ajji?" merges with "Did you eat".
+    """
+
+    def __init__(self, window_ms: int = 600) -> None:
+        self.window_s = max(0, window_ms) / 1000.0
+        self._parts: List[str] = []
+        self._deadline: float = 0.0
+
+    def has_pending(self) -> bool:
+        return bool(self._parts)
+
+    def push_final(self, text: str, *, now: float | None = None) -> Optional[str]:
+        """Add a final chunk; return merged utterance immediately if complete."""
+        cleaned = " ".join(text.strip().split())
+        if not cleaned:
+            return None
+        ts = time.monotonic() if now is None else now
+        self._parts.append(cleaned)
+        if _TERMINAL_PUNCT_RE.search(cleaned):
+            return self.flush()
+        self._deadline = ts + self.window_s
+        return None
+
+    def extend_on_speech(self, *, now: float | None = None) -> None:
+        """If VAD detects speech restarting within the merge window, hold a bit longer."""
+        if not self._parts:
+            return
+        ts = time.monotonic() if now is None else now
+        self._deadline = max(self._deadline, ts + self.window_s)
+
+    def remaining_s(self, *, now: float | None = None) -> float:
+        if not self._parts:
+            return 0.0
+        ts = time.monotonic() if now is None else now
+        return max(0.0, self._deadline - ts)
+
+    def flush(self) -> Optional[str]:
+        if not self._parts:
+            return None
+        merged = " ".join(self._parts)
+        self._parts.clear()
+        self._deadline = 0.0
+        return merged
+
+
 @dataclass
 class TurnMetric:
     direction: str          # "direct" (X->en) or "translate" (lang_a->lang_b)

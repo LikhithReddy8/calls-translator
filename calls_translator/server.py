@@ -9,7 +9,7 @@ from .config import Settings
 from .languages import normalize_lang, public_language_list
 from .pipeline import JudgeLimiter
 from .room import RoomManager
-from .sarvam_client import TranslateClient
+from .sarvam_client import StreamingLLMTranslator, TranslateClient
 from .usage import summarize_usage
 
 WEB_DIR = Path(__file__).resolve().parent.parent / "web"
@@ -28,13 +28,14 @@ def _client_ip(request: web.Request) -> str:
 def create_app(settings: Settings | None = None) -> web.Application:
     cfg = settings or Settings.from_env()
     translator = TranslateClient(cfg)
+    llm_translator = StreamingLLMTranslator(cfg, translator)
     limiter = JudgeLimiter(
         max_daily_calls=cfg.max_daily_calls,
         max_calls_per_ip_day=cfg.max_calls_per_ip_day,
         max_call_seconds=cfg.max_call_seconds,
         disabled=cfg.demo_disabled,
     )
-    manager = RoomManager(cfg, translator, limiter)
+    manager = RoomManager(cfg, translator, limiter, llm_translator=llm_translator)
 
     app = web.Application()
     app[SETTINGS_KEY] = cfg
@@ -44,6 +45,7 @@ def create_app(settings: Settings | None = None) -> web.Application:
     async def on_cleanup(_app: web.Application) -> None:
         for room in list(manager.rooms.values()):
             await room.close()
+        await llm_translator.close()
         await translator.close()
 
     app.on_cleanup.append(on_cleanup)

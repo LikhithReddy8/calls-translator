@@ -49,6 +49,8 @@ class Settings:
     speculative_min_stable: int
     enable_speculative: bool
     enable_clause_tts: bool
+    translator_engine: str
+    utterance_merge_ms: int
     max_call_seconds: int
     max_daily_calls: int
     max_calls_per_ip_day: int
@@ -82,6 +84,8 @@ class Settings:
             speculative_min_stable=_env_int("SPECULATIVE_MIN_STABLE", 2),
             enable_speculative=_env_bool("ENABLE_SPECULATIVE", True),
             enable_clause_tts=_env_bool("ENABLE_CLAUSE_TTS", True),
+            translator_engine=os.environ.get("TRANSLATOR_ENGINE", "llm_stream").strip().lower() or "llm_stream",
+            utterance_merge_ms=_env_int("UTTERANCE_MERGE_MS", 600),
             max_call_seconds=_env_int("MAX_CALL_SECONDS", 180),
             max_daily_calls=_env_int("MAX_DAILY_CALLS", 20),
             max_calls_per_ip_day=_env_int("MAX_CALLS_PER_IP_DAY", 10),
