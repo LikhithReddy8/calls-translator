@@ -1,5 +1,12 @@
 # Morning summary (Claude, overnight log; newest first)
 
+## 00:55 IST: M8 pushed (keypad-phone adapter ready, 6 languages under 700 ms)
+- **Language matrix, all live and all under 700 ms:** ta→en 375 · hi→en 403 · te→en 442 · en→hi 687 · en→te 686 · en→ta 698 ms.
+- **Keypad-phone (Twilio) adapter is built and tested against a mock**: once you add the Twilio creds it's a config change, not new code.
+- Callee screen in their own language (kn/hi/te/ta) with big fonts and high contrast for elderly users. Telugu "నాన్న" now → "Dear" (was "Brother").
+- Judge-protection limits tested (3-min cap, 20/day, per-IP, kill switch). 38/38 tests pass. Credits used: ~6.9 of 1,100.
+- Next (M9): deploy-ready Docker + DEPLOY.md, an automated demo-video draft, the product-feedback write-up.
+
 ## 00:50 IST: M7 pushed (reconnect, auto-detect, README v1, Day-1 post draft)
 - Language **auto-detect works** (bug fixed): Hindi and Telugu speakers are detected and translated to English.
 - Auto-reconnect on weak mobile networks (tested at 150 ms RTT / 1.5 Mbps: still ⚡ 173–396 ms).
