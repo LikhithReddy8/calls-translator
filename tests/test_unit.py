@@ -158,6 +158,19 @@ class TestPipelinePrimitives(unittest.TestCase):
         self.assertIsNotNone(check_translation_sanity("hello world test", "plain english output", "kn-IN"))
         self.assertIsNone(check_translation_sanity("Did you eat lunch?", "ಮಧ್ಯಾಹ್ನ ಊಟ ಮಾಡಿದ್ರಾ?", "kn-IN"))
 
+    def test_adaptive_pause_and_incomplete_fragment_detection(self):
+        self.assertTrue(pipeline.is_likely_incomplete("Grandma."))
+        self.assertTrue(pipeline.is_likely_incomplete("Did you take?"))
+        self.assertFalse(pipeline.is_likely_incomplete("Your BP tablet?"))
+        self.assertFalse(pipeline.is_likely_incomplete("Did you eat lunch, Ajji?"))
+        self.assertFalse(pipeline.is_likely_incomplete("Yes."))
+        j = pipeline.join_fragments("Grandma.", "Did you take?")
+        j2 = pipeline.join_fragments(j, "Your BP tablet?")
+        self.assertEqual(j2, "Grandma, did you take your BP tablet?")
+        pm = pipeline.AdaptivePauseModel(base_window_ms=900, max_window_ms=1300)
+        self.assertGreaterEqual(pm.observe_gap(850), 1100)
+        self.assertLessEqual(pm.observe_gap(2000), 1300)
+
     def test_llm_hedge_fires_mayura_when_slow(self):
         async def run():
             from calls_translator.sarvam_client import StreamingLLMTranslator

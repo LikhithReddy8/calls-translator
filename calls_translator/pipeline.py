@@ -187,6 +187,94 @@ class UtteranceBuffer:
         return merged
 
 
+_DANGLING_WORDS = frozenset(
+    {
+        # Determiners / possessives / conjunctions / prepositions
+        "a", "an", "the", "my", "your", "his", "her", "our", "their", "this", "that",
+        "these", "those", "and", "or", "but", "because", "if", "when", "while", "since",
+        "to", "for", "of", "with", "from", "into", "after", "before", "about", "in", "on", "at",
+        # Auxiliary / common transitive verbs frequently paused after mid-sentence
+        "do", "did", "does", "have", "has", "had", "will", "would", "can", "could", "should",
+        "is", "are", "was", "were", "want", "need", "take", "eat", "drink", "bring", "give",
+        "get", "send", "make", "tell", "ask", "call", "buy", "take",
+    }
+)
+_STANDALONE_OK = frozenset({"yes", "no", "ok", "okay", "sure", "bye", "thanks", "hello", "hi", "done", "good", "fine"})
+_VOCATIVE_WORDS = frozenset({"grandma", "grandpa", "thatha", "amma", "appa", "dadi", "dada", "paati", "nanna", "mom", "dad", "listen", "wait", "excuse"})
+
+
+def is_likely_incomplete(text: str) -> bool:
+    """True if a STT final looks like a mid-sentence fragment even with fake VAD punctuation."""
+    stripped = re.sub(r"[.?!,;:।॥]+$", "", text.strip())
+    words = [w.lower() for w in re.findall(r"[A-Za-z']+", stripped)]
+    if not words:
+        return False
+    if len(words) == 1:
+        w = words[0]
+        if w in _STANDALONE_OK:
+            return False
+        if w in _VOCATIVE_WORDS or w in _DANGLING_WORDS:
+            return True
+        return False
+    return words[-1] in _DANGLING_WORDS
+
+
+def join_fragments(first: str, second: str) -> str:
+    """Join two STT fragments cleanly, turning fake mid-sentence '.'/'?' into a comma/space."""
+    a = first.strip()
+    b = second.strip()
+    if not a:
+        return b
+    if not b:
+        return a
+    a_clean = re.sub(r"[.?!]+$", "", a).strip()
+    first_words = re.findall(r"[A-Za-z']+", a_clean)
+    if len(first_words) == 1 and first_words[0].lower() in _VOCATIVE_WORDS:
+        a_out = f"{a_clean},"
+    else:
+        a_out = a_clean
+    b_first = re.match(r"^([A-Za-z']+)", b)
+    if b_first:
+        fw = b_first.group(1)
+        if len(fw) > 1 and fw[0].isupper() and fw[1:].islower() and fw.lower() not in _VOCATIVE_WORDS and fw.lower() != "i":
+            b = b[0].lower() + b[1:]
+    return f"{a_out} {b}"
+
+
+class AdaptivePauseModel:
+    """Learns a speaker's mid-sentence pause length to avoid chopping slow speech.
+
+    Fast speakers keep snappy behavior (0 ms wait on complete sentences); when a
+    speaker pauses 400-900ms between incomplete fragments, the hold window expands
+    smoothly up to `max_window_ms` so future utterances merge into one coherent turn.
+    """
+
+    def __init__(self, base_window_ms: int = 900, max_window_ms: int = 1250) -> None:
+        self.base_window_ms = max(200, base_window_ms)
+        self.max_window_ms = max(self.base_window_ms, max_window_ms)
+        self._window_ms = float(self.base_window_ms)
+        self._samples = 0
+
+    def window_s(self) -> float:
+        return self._window_ms / 1000.0
+
+    def window_ms(self) -> int:
+        return round(self._window_ms)
+
+    def observe_gap(self, gap_ms: float) -> int:
+        """Record an observed inter-fragment pause and return the updated window (ms)."""
+        clamped = min(float(self.max_window_ms), max(150.0, gap_ms))
+        needed = min(float(self.max_window_ms), clamped * 1.25 + 180.0)
+        if self._samples == 0:
+            self._window_ms = max(self._window_ms, needed)
+        else:
+            # Expand quickly for slow speakers, shrink slowly to avoid re-chopping.
+            alpha = 0.55 if needed > self._window_ms else 0.15
+            self._window_ms = min(float(self.max_window_ms), max(float(self.base_window_ms), (1 - alpha) * self._window_ms + alpha * needed))
+        self._samples += 1
+        return round(self._window_ms)
+
+
 @dataclass
 class TurnMetric:
     direction: str          # "direct" (X->en) or "translate" (lang_a->lang_b)

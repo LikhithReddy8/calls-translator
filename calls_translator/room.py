@@ -13,7 +13,17 @@ from aiohttp import web
 
 from .config import Settings
 from .languages import normalize_lang, uses_direct_stt_translate
-from .pipeline import EchoGate, JudgeLimiter, LatencyTracker, SpeculativeTracker, TurnMetric, UtteranceBuffer
+from .pipeline import (
+    AdaptivePauseModel,
+    EchoGate,
+    JudgeLimiter,
+    LatencyTracker,
+    SpeculativeTracker,
+    TurnMetric,
+    UtteranceBuffer,
+    is_likely_incomplete,
+    join_fragments,
+)
 from .sarvam_client import PersistentSTTStream, PersistentTTSStream, SarvamAPIError, StreamingLLMTranslator, TranslateClient
 
 
@@ -179,11 +189,15 @@ class CallRoom:
         stt = PersistentSTTStream(self.settings, src_lang, mode=stt_mode)
         spec_tracker = SpeculativeTracker(min_stable=self.settings.speculative_min_stable)
         utt_buf = UtteranceBuffer(window_ms=self.settings.utterance_merge_ms)
+        pause_model = AdaptivePauseModel(base_window_ms=max(900, self.settings.utterance_merge_ms), max_window_ms=1300)
         spec_cache: Dict[str, tuple[str, float, List[str]]] = {}
         active_turn_task: Optional[asyncio.Task] = None
         active_turn_audio_sent = False
         active_turn_text = ""
         active_turn_deadline = 0.0
+        pending_parts: List[str] = []
+        pending_flush_task: Optional[asyncio.Task] = None
+        last_fragment_at: Optional[float] = None
         speech_end_at: Optional[float] = None
         last_audio_at: Optional[float] = None
         last_partial_text = ""
@@ -362,9 +376,51 @@ class CallRoom:
                 eos_ref=eos_ref,
             )
 
+        async def flush_pending_incomplete(eos_ref: float) -> None:
+            nonlocal pending_parts, last_fragment_at
+            try:
+                await asyncio.sleep(pause_model.window_s())
+                if not pending_parts:
+                    return
+                merged = pending_parts[0]
+                for frag in pending_parts[1:]:
+                    merged = join_fragments(merged, frag)
+                pending_parts = []
+                last_fragment_at = None
+                await dispatch_speculative_final(merged, eos_ref, time.perf_counter())
+            except asyncio.CancelledError:
+                pass
+
         async def dispatch_speculative_final(ftxt: str, eos_ref: float, now: float) -> None:
-            """Start translate+TTS IMMEDIATELY on first final; cancel/re-issue on continuation."""
+            """Start translate+TTS IMMEDIATELY on complete finals; hold incomplete fragments adaptively."""
             nonlocal active_turn_task, active_turn_audio_sent, active_turn_text, active_turn_deadline
+            nonlocal pending_parts, pending_flush_task, last_fragment_at
+
+            if pending_parts and last_fragment_at is not None:
+                gap_ms = (now - last_fragment_at) * 1000.0
+                pause_model.observe_gap(gap_ms)
+                merged = pending_parts[0]
+                for frag in pending_parts[1:]:
+                    merged = join_fragments(merged, frag)
+                merged = join_fragments(merged, ftxt)
+                if pending_flush_task and not pending_flush_task.done():
+                    pending_flush_task.cancel()
+                if is_likely_incomplete(ftxt):
+                    pending_parts = [merged]
+                    last_fragment_at = now
+                    pending_flush_task = asyncio.create_task(flush_pending_incomplete(eos_ref))
+                    return
+                pending_parts = []
+                last_fragment_at = None
+                ftxt = merged
+            elif is_likely_incomplete(ftxt) and (not direct_mode):
+                pending_parts = [ftxt]
+                last_fragment_at = now
+                if pending_flush_task and not pending_flush_task.done():
+                    pending_flush_task.cancel()
+                pending_flush_task = asyncio.create_task(flush_pending_incomplete(eos_ref))
+                return
+
             within_merge = active_turn_text and (now <= active_turn_deadline)
             if within_merge and active_turn_task is not None and not active_turn_task.done() and not active_turn_audio_sent:
                 # Continuation arrived BEFORE any audio hit the listener -> cancel & merge!
@@ -373,22 +429,22 @@ class CallRoom:
                     await active_turn_task
                 except (asyncio.CancelledError, Exception):
                     pass
-                merged = f"{active_turn_text} {ftxt}".strip()
+                merged = join_fragments(active_turn_text, ftxt)
                 active_turn_text = merged
-                active_turn_deadline = now + utt_buf.window_s
+                active_turn_deadline = now + pause_model.window_s()
                 active_turn_audio_sent = False
                 active_turn_task = asyncio.create_task(handle_merged_final(merged, eos_ref))
                 return
 
             if within_merge and active_turn_audio_sent:
                 # Audio already streamed to peer -> simply append the continuation seamlessly.
-                active_turn_text = f"{active_turn_text} {ftxt}".strip()
-                active_turn_deadline = now + utt_buf.window_s
+                active_turn_text = join_fragments(active_turn_text, ftxt)
+                active_turn_deadline = now + pause_model.window_s()
                 active_turn_audio_sent = False
                 active_turn_task = asyncio.create_task(handle_merged_final(ftxt, eos_ref))
                 return
 
-            # Fresh utterance: start immediately with ZERO merge wait!
+            # Complete utterance: start immediately with ZERO merge wait!
             active_turn_text = ftxt
             active_turn_deadline = now + utt_buf.window_s
             active_turn_audio_sent = False
@@ -413,15 +469,21 @@ class CallRoom:
                 pass
 
         async def pump_stt() -> None:
-            nonlocal speech_end_at, last_partial_text, active_turn_deadline
+            nonlocal speech_end_at, last_partial_text, active_turn_deadline, pending_flush_task
             try:
                 async for msg in stt.events():
                     ev = msg.get("event")
                     now = time.perf_counter()
                     if ev == "vad.speech_start":
                         speech_end_at = None
+                        if pending_parts and pending_flush_task and not pending_flush_task.done():
+                            # Speaker resumed talking mid-sentence -> reset adaptive hold timer!
+                            pending_flush_task.cancel()
+                            pending_flush_task = asyncio.create_task(
+                                flush_pending_incomplete(speech_end_at or last_audio_at or now)
+                            )
                         if active_turn_text and now <= active_turn_deadline:
-                            active_turn_deadline = max(active_turn_deadline, now + utt_buf.window_s)
+                            active_turn_deadline = max(active_turn_deadline, now + pause_model.window_s())
                         await self.broadcast_json({"type": "state", "speaker": role, "status": "listening"})
                     elif ev == "vad.speech_end":
                         speech_end_at = now
