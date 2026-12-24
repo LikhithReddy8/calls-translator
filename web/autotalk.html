@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#0f4c5c">
+  <link rel="manifest" href="/manifest.json">
+  <link rel="stylesheet" href="/static/style.css">
+  <title>Auto-Talk · Calls Translator</title>
+</head>
+<body>
+  <main class="shell">
+    <header class="brand">
+      <a href="/" class="pill" style="text-decoration:none">← Back to Live Calls</a>
+      <h1>Auto-Talk</h1>
+      <p class="subtitle">Record or type a voice message in <code>lang_a</code>. Your callee hears it in <code>lang_b</code>, taps to talk back, and you get the reply in voice + text.</p>
+    </header>
+
+    <section id="composerCard" class="card">
+      <h2>Send an async translated message</h2>
+      <div class="stack">
+        <div class="control-row">
+          <label><span>From (<code>lang_a</code>)</span><select id="langA"></select></label>
+          <label><span>To (<code>lang_b</code>)</span><select id="langB"></select></label>
+        </div>
+        <label>
+          <span>Message text (or record voice below)</span>
+          <input id="msgText" type="text" placeholder="Did you take your BP tablet after lunch?" style="padding:.75rem;border-radius:10px;border:1px solid var(--border);font-size:1rem">
+        </label>
+        <div class="control-row">
+          <button id="recOutBtn" class="btn secondary big" type="button">Record Voice</button>
+          <button id="sendOutBtn" class="btn primary big" type="button">Send Auto-Talk</button>
+        </div>
+        <div id="composerStatus" class="tiny"></div>
+      </div>
+    </section>
+
+    <section id="detailCard" class="card hidden">
+      <div class="call-top">
+        <h2 id="detailTitle" style="margin:0">Message</h2>
+        <span id="detailBadge" class="state">pending</span>
+      </div>
+      <div class="stack" style="margin-top:.85rem">
+        <div class="bubble self">
+          <p id="callerText"></p>
+          <div class="bubble-meta" id="callerMeta"></div>
+        </div>
+        <div class="bubble peer">
+          <p id="outText"></p>
+          <div class="bubble-meta" id="outMeta"></div>
+          <audio id="outAudio" controls style="width:100%;margin-top:.45rem"></audio>
+        </div>
+        <div class="link-group">
+          <button id="copyShare" class="btn ghost" type="button">Copy Callee Link</button>
+        </div>
+        <hr style="border:none;border-top:1px solid var(--border);width:100%">
+        <h3 style="margin:0;font-size:1rem">Talk back (Callee reply)</h3>
+        <input id="replyText" type="text" placeholder="Type reply in callee language (or record below)" style="padding:.75rem;border-radius:10px;border:1px solid var(--border);font-size:1rem">
+        <div class="control-row">
+          <button id="recReplyBtn" class="btn secondary big" type="button">Record Reply</button>
+          <button id="sendReplyBtn" class="btn primary big" type="button">Send Reply</button>
+        </div>
+        <div id="replyResult" class="bubble peer hidden">
+          <p id="replyOutText"></p>
+          <div class="bubble-meta" id="replyMeta"></div>
+          <audio id="replyAudio" controls style="width:100%;margin-top:.45rem"></audio>
+        </div>
+      </div>
+    </section>
+
+    <section id="inboxCard" class="card">
+      <h2>Recent Auto-Talk messages</h2>
+      <div id="inboxList" class="stack"><p class="muted">No messages yet.</p></div>
+    </section>
+
+    <div id="errBox" class="alert hidden"></div>
+  </main>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const parts = location.pathname.split('/').filter(Boolean);
+const activeMsgId = parts.length >= 2 ? parts[1] : null;
+let outAudioB64 = '';
+let replyAudioB64 = '';
+
+function showErr(m) { $('errBox').textContent = m; $('errBox').classList.remove('hidden'); }
+
+function int16ToB64(chunks) {
+  let len = 0;
+  for (const c of chunks) len += c.length;
+  const merged = new Int16Array(len);
+  let off = 0;
+  for (const c of chunks) { merged.set(c, off); off += c.length; }
+  const bytes = new Uint8Array(merged.buffer);
+  let bin = '';
+  for (let i = 0; i < bytes.length; i += 0x8000) {
+    bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  }
+  return btoa(bin);
+}
+
+async function recordSnippet(btn, onDone) {
+  btn.disabled = true;
+  btn.textContent = 'Recording (3s)…';
+  const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
+  const ctx = new AudioContext();
+  const src = ctx.createMediaStreamSource(stream);
+  const proc = ctx.createScriptProcessor(4096, 1, 1);
+  const chunks = [];
+  const ratio = ctx.sampleRate / 16000;
+  proc.onaudioprocess = (e) => {
+    const f = e.inputBuffer.getChannelData(0);
+    const n = Math.round(f.length / ratio);
+    const pcm = new Int16Array(n);
+    for (let i = 0; i < n; i++) {
+      const s = Math.max(-1, Math.min(1, f[Math.min(f.length - 1, Math.round(i * ratio))] || 0));
+      pcm[i] = s < 0 ? s * 0x8000 : s * 0x7fff;
+    }
+    chunks.push(pcm);
+  };
+  src.connect(proc); proc.connect(ctx.destination);
+  await new Promise((r) => setTimeout(r, 3000));
+  proc.disconnect(); src.disconnect(); ctx.close(); stream.getTracks().forEach((t) => t.stop());
+  btn.disabled = false;
+  btn.textContent = 'Voice ready ✓';
+  onDone(int16ToB64(chunks));
+}
+
+function renderDetail(m) {
+  $('detailCard').classList.remove('hidden');
+  $('detailTitle').textContent = `${m.lang_a} ⇄ ${m.lang_b}`;
+  $('detailBadge').textContent = m.status === 'replied' ? 'Replied' : 'Waiting for reply';
+  $('detailBadge').className = `state ${m.status === 'replied' ? 'live' : 'playing'}`;
+  $('callerText').textContent = m.caller_text;
+  $('callerMeta').textContent = `caller · ${m.lang_a}`;
+  $('outText').textContent = m.outgoing_text;
+  $('outMeta').textContent = `translated · ${m.lang_b} · ${m.outgoing_latency_ms} ms`;
+  if (m.outgoing_audio_url) $('outAudio').src = m.outgoing_audio_url;
+  $('copyShare').onclick = async () => {
+    await navigator.clipboard.writeText(`${location.origin}${m.share_url}`);
+    $('copyShare').textContent = 'Copied!';
+    setTimeout(() => ($('copyShare').textContent = 'Copy Callee Link'), 1400);
+  };
+  if (m.status === 'replied') {
+    $('replyResult').classList.remove('hidden');
+    $('replyOutText').textContent = m.reply_text;
+    $('replyMeta').textContent = `reply · ${m.lang_a} · ${m.reply_latency_ms} ms`;
+    if (m.reply_audio_url) $('replyAudio').src = m.reply_audio_url;
+  }
+}
+
+async function loadInbox() {
+  const data = await fetch('/api/autotalk').then((r) => r.json());
+  const box = $('inboxList');
+  if (!data.messages.length) {
+    box.innerHTML = '<p class="muted">No messages yet.</p>';
+    return;
+  }
+  box.innerHTML = '';
+  for (const m of data.messages) {
+    const a = document.createElement('a');
+    a.href = m.share_url;
+    a.className = 'btn ghost';
+    a.style.justifyContent = 'space-between';
+    a.textContent = `${m.lang_a}→${m.lang_b}: ${m.outgoing_text.slice(0, 40)} (${m.status})`;
+    box.appendChild(a);
+  }
+}
+
+async function init() {
+  const langRes = await fetch('/api/languages').then((r) => r.json());
+  for (const l of langRes.languages) {
+    if (l.auto) continue;
+    $('langA').add(new Option(`${l.name} (${l.native_name})`, l.code, l.code === 'en-IN', l.code === 'en-IN'));
+    $('langB').add(new Option(`${l.name} (${l.native_name})`, l.code, l.code === 'kn-IN', l.code === 'kn-IN'));
+  }
+  await loadInbox();
+  if (activeMsgId) {
+    const res = await fetch(`/api/autotalk/${encodeURIComponent(activeMsgId)}`);
+    if (res.ok) renderDetail(await res.json());
+    else showErr('Auto-Talk message not found.');
+  }
+}
+
+$('recOutBtn').onclick = () => recordSnippet($('recOutBtn'), (b64) => { outAudioB64 = b64; });
+$('sendOutBtn').onclick = async () => {
+  $('errBox').classList.add('hidden');
+  $('composerStatus').textContent = 'Translating & synthesizing voice…';
+  const res = await fetch('/api/autotalk', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ lang_a: $('langA').value, lang_b: $('langB').value, text: $('msgText').value, audio_b64: outAudioB64 }),
+  });
+  const data = await res.json();
+  if (!res.ok) { showErr(data.error || 'Failed to send.'); $('composerStatus').textContent = ''; return; }
+  location.href = data.share_url;
+};
+
+$('recReplyBtn').onclick = () => recordSnippet($('recReplyBtn'), (b64) => { replyAudioB64 = b64; });
+$('sendReplyBtn').onclick = async () => {
+  if (!activeMsgId) return;
+  $('errBox').classList.add('hidden');
+  const res = await fetch(`/api/autotalk/${encodeURIComponent(activeMsgId)}/reply`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ text: $('replyText').value, audio_b64: replyAudioB64 }),
+  });
+  const data = await res.json();
+  if (!res.ok) { showErr(data.error || 'Reply failed.'); return; }
+  renderDetail(data);
+  loadInbox();
+};
+
+init();
+</script>
+</body>
+</html>

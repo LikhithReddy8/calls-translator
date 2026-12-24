@@ -3,6 +3,20 @@
 Updated: **2026-12-25 00:15 IST**
 Repo: `https://github.com/LikhithReddy8/calls-translator` (`origin/main`)
 
+## Milestone 2 — PSTN Leg (Twilio) (`SKIPPED — no TWILIO_* creds in .env yet`)
+- Checked `app/.env` and `spikes/.env` (names only): no Twilio creds present; web PWA remains default.
+
+## Milestone 3 — Auto-Talk Async Voice Messages (`COMPLETE — local commit`)
+- **Built:** `calls_translator/autotalk.py` (`AutoTalkStore` JSON + cached WAV disk store, `AutoTalkService` STT → `sarvam-105b-conversations` → cached `bulbul` WAV), `web/autotalk.html` (mobile-first composer, callee ring/play/talk-back page, shareable link, recent inbox), routes `/autotalk`, `/autotalk/{id}`, `/api/autotalk*`, and home-page link.
+- **Unit tests (`app/tests/test_autotalk.py`):** **20/20 total PASS** (0 credits; valid WAV header, persistence/cache, mocked HTTP round-trip, 404, no secret leak).
+- **Live round-trip e2e (`app/tests/test_autotalk_live.py`):** **PASS** (~₹0.13) —
+  - `[OUTGOING] (2674ms) 'Did you eat lunch, Ajji?' -> 'ಊಟ ಮಾಡಿದ್ರಾ ಅಜ್ಜಿ?'` (cached WAV byte-identical on reload, 0 re-billing)
+  - `[REPLY]    (2262ms) status=replied -> 'Yes child, I ate now.'`
+- **Credit meter (`python3 -m app.usage`):** `today=2.3389/120 (70 calls) | total=2.3389 | remaining=1097.6611/1100`.
+- **Next:** **M4 (Call Memory + Sarvam LLM bilingual summary + cached voice recap + care nudges + call streak)**, then **M5 (Demo Mode)**.
+
+---
+
 ## Milestone 1.2 — Speculative Dispatch, Prompt-Injection Hardening & Quality A/B (`COMPLETE — local commit`)
 
 ### Changes in M1.2

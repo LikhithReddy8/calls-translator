@@ -5,6 +5,7 @@ from __future__ import annotations
 from pathlib import Path
 from aiohttp import web
 
+from .autotalk import AutoTalkService, AutoTalkStore
 from .config import Settings
 from .languages import normalize_lang, public_language_list
 from .pipeline import JudgeLimiter
@@ -16,6 +17,7 @@ WEB_DIR = Path(__file__).resolve().parent.parent / "web"
 SETTINGS_KEY = web.AppKey("settings", Settings)
 MANAGER_KEY = web.AppKey("manager", RoomManager)
 LIMITER_KEY = web.AppKey("limiter", JudgeLimiter)
+AUTOTALK_KEY = web.AppKey("autotalk", AutoTalkService)
 
 
 def _client_ip(request: web.Request) -> str:
@@ -36,11 +38,14 @@ def create_app(settings: Settings | None = None) -> web.Application:
         disabled=cfg.demo_disabled,
     )
     manager = RoomManager(cfg, translator, limiter, llm_translator=llm_translator)
+    autotalk_store = AutoTalkStore(cfg.cache_dir / "autotalk")
+    autotalk_svc = AutoTalkService(cfg, autotalk_store, llm_translator)
 
-    app = web.Application()
+    app = web.Application(client_max_size=8 * 1024 * 1024)
     app[SETTINGS_KEY] = cfg
     app[MANAGER_KEY] = manager
     app[LIMITER_KEY] = limiter
+    app[AUTOTALK_KEY] = autotalk_svc
 
     async def on_cleanup(_app: web.Application) -> None:
         for room in list(manager.rooms.values()):
@@ -136,8 +141,65 @@ def create_app(settings: Settings | None = None) -> web.Application:
         await room.handle_participant(role, ws)
         return ws
 
+    async def autotalk_page(_request: web.Request) -> web.FileResponse:
+        return web.FileResponse(WEB_DIR / "autotalk.html")
+
+    async def api_autotalk_list(_request: web.Request) -> web.Response:
+        return web.json_response({"messages": [m.to_dict() for m in autotalk_store.list_all()]})
+
+    async def api_autotalk_create(request: web.Request) -> web.Response:
+        try:
+            body = await request.json()
+            msg = await autotalk_svc.create_message(
+                lang_a=body.get("lang_a", "en-IN"),
+                lang_b=body.get("lang_b", "kn-IN"),
+                text=body.get("text", ""),
+                audio_b64=body.get("audio_b64", ""),
+            )
+            return web.json_response(msg.to_dict(), status=201)
+        except ValueError as exc:
+            return web.json_response({"error": str(exc)}, status=400)
+        except Exception as exc:
+            return web.json_response({"error": str(exc)}, status=502)
+
+    async def api_autotalk_get(request: web.Request) -> web.Response:
+        msg = autotalk_store.get(request.match_info["msg_id"])
+        if msg is None:
+            return web.json_response({"error": "Message not found."}, status=404)
+        return web.json_response(msg.to_dict())
+
+    async def api_autotalk_audio(request: web.Request) -> web.Response:
+        msg_id = request.match_info["msg_id"]
+        kind = request.match_info["kind"]
+        try:
+            wav = autotalk_store.read_audio(msg_id, kind)
+        except ValueError:
+            return web.json_response({"error": "Invalid audio kind."}, status=400)
+        if wav is None:
+            return web.json_response({"error": "Audio not found."}, status=404)
+        return web.Response(body=wav, content_type="audio/wav", headers={"Cache-Control": "public, max-age=86400"})
+
+    async def api_autotalk_reply(request: web.Request) -> web.Response:
+        msg_id = request.match_info["msg_id"]
+        try:
+            body = await request.json()
+            msg = await autotalk_svc.submit_reply(
+                msg_id,
+                text=body.get("text", ""),
+                audio_b64=body.get("audio_b64", ""),
+            )
+            return web.json_response(msg.to_dict())
+        except KeyError:
+            return web.json_response({"error": "Message not found."}, status=404)
+        except ValueError as exc:
+            return web.json_response({"error": str(exc)}, status=400)
+        except Exception as exc:
+            return web.json_response({"error": str(exc)}, status=502)
+
     app.router.add_get("/", index)
     app.router.add_get("/call/{room}", call_page)
+    app.router.add_get("/autotalk", autotalk_page)
+    app.router.add_get("/autotalk/{msg_id}", autotalk_page)
     app.router.add_get("/manifest.json", manifest)
     app.router.add_get("/sw.js", service_worker)
     app.router.add_static("/static", WEB_DIR)
@@ -145,6 +207,11 @@ def create_app(settings: Settings | None = None) -> web.Application:
     app.router.add_get("/api/status", api_status)
     app.router.add_post("/api/rooms", api_create_room)
     app.router.add_get("/api/rooms/{room}", api_get_room)
+    app.router.add_get("/api/autotalk", api_autotalk_list)
+    app.router.add_post("/api/autotalk", api_autotalk_create)
+    app.router.add_get("/api/autotalk/{msg_id}", api_autotalk_get)
+    app.router.add_get("/api/autotalk/{msg_id}/audio/{kind}", api_autotalk_audio)
+    app.router.add_post("/api/autotalk/{msg_id}/reply", api_autotalk_reply)
     app.router.add_get("/ws/call/{room}/{role}", ws_call)
     return app
 
