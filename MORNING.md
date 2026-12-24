@@ -1,0 +1,13 @@
+# Morning summary (Claude, overnight log; newest first)
+
+## 00:10 IST Dec 25: M1 done + repo public
+- Public repo: https://github.com/LikhithReddy8/calls-translator (M1 pushed). Secret scan clean, 14/14 unit tests pass (verified by Claude).
+- Live e2e latency, end-of-speech → first translated audio: **kn→en 595 ms** (was 703), **en→kn 1312 ms** (was 1431; target 800).
+- Credits used: ~0.09 of 1,100.
+- In progress (M1.1): fix en→kn losing the start of a sentence; get en→kn under 800 ms; 2-phone test link via cloudflared.
+
+## For you in the morning
+- [ ] Check the Indus balance and tell Claude (reconcile with the meter).
+- [ ] Open the phone test link (added here once ready) on two phones and try a call.
+- [ ] Post the Day-1 update: drafts will be here. Submit the site update form with your Luma email.
+- [ ] Twilio creds when ready (keypad-phone leg).
