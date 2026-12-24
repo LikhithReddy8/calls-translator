@@ -31,6 +31,37 @@ class TestMemoryAndCare(unittest.TestCase):
         health, promises = memory.extract_care_items(transcript)
         self.assertTrue(any("BP tablet" in h for h in health))
         self.assertTrue(any("Metformin" in p for p in promises))
+        # Deduplication when src_text and tgt_text are identical
+        self.assertEqual(len(promises), 1)
+
+    def test_reminder_dedup_across_health_and_promises(self):
+        async def run():
+            with tempfile.TemporaryDirectory() as td:
+                cfg = config.Settings(
+                    sarvam_api_key="", host="127.0.0.1", port=0,
+                    vad_silence_ms=200, echo_hangover_ms=250, speculative_min_stable=2,
+                    enable_speculative=True, enable_clause_tts=True,
+                    translator_engine="llm_stream", utterance_merge_ms=600,
+                    max_call_seconds=180, max_daily_calls=5, max_calls_per_ip_day=5,
+                    demo_disabled=False, usage_path=Path(td) / "u.jsonl", cache_dir=Path(td),
+                )
+                store = memory.MemoryStore(Path(td))
+                svc = memory.MemoryService(cfg, store)
+                try:
+                    mem, rems = await svc.create_memory(
+                        room_id="r1", lang_a="en-IN", lang_b="kn-IN",
+                        transcript=[
+                            {"role": "caller", "src_text": "Amma will bring Metformin tomorrow.", "tgt_text": "Amma will bring Metformin tomorrow."},
+                        ],
+                        synthesize_recap=False,
+                    )
+                    self.assertFalse(mem.used_llm)
+                    self.assertEqual(mem.fallback_reason, "missing_api_key")
+                    self.assertEqual(len(rems), 1)
+                finally:
+                    await svc.close()
+
+        asyncio.run(run())
 
     def test_streak_dedup_consecutive_and_reset(self):
         # Multiple calls same day count once; consecutive ending yesterday still active.

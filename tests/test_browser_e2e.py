@@ -1,0 +1,181 @@
+"""Real browser E2E test (Playwright + Google Chrome fake mic) for Calls Translator.
+
+Opens two real Chrome browser instances (caller + callee), creates a room via the
+actual home UI, joins the call on both sides, feeds real WAV speech via Chrome's
+--use-file-for-fake-audio-capture, asserts captions + incoming binary audio + HUD ms
+on BOTH pages, and saves screenshots into app/docs/screens/.
+
+Usage (from workspace root):
+    set -a && . spikes/.env && set +a && python3 app/tests/test_browser_e2e.py
+"""
+
+from __future__ import annotations
+
+import asyncio
+from pathlib import Path
+import sys
+import tempfile
+import threading
+import time
+import wave
+from aiohttp import web
+from playwright.async_api import async_playwright
+
+APP_DIR = Path(__file__).resolve().parent.parent
+if str(APP_DIR) not in sys.path:
+    sys.path.insert(0, str(APP_DIR))
+
+from calls_translator import config, server, usage  # noqa: E402
+
+DEMO_DIR = APP_DIR / "demo_assets"
+SCREENS_DIR = APP_DIR / "docs" / "screens"
+CHROME_PATH = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+RATE = 16000
+
+
+def _read_pcm(wav_path: Path) -> bytes:
+    with wave.open(str(wav_path), "rb") as wf:
+        return wf.readframes(wf.getnframes())
+
+
+def _write_wav(path: Path, pcm: bytes) -> None:
+    with wave.open(str(path), "wb") as wf:
+        wf.setnchannels(1)
+        wf.setsampwidth(2)
+        wf.setframerate(RATE)
+        wf.writeframes(pcm)
+
+
+async def wait_for_turn(page, stats: dict, label: str, timeout_s: float = 18.0) -> None:
+    deadline = time.monotonic() + timeout_s
+    while time.monotonic() < deadline:
+        cap_count = await page.locator("#captions .bubble.peer").count()
+        hud_last = (await page.locator("#hudLast").text_content() or "").strip()
+        if cap_count >= 1 and "ms" in hud_last and stats["binary_frames"] > 0:
+            text = (await page.locator("#captions .bubble.peer p").first.text_content() or "").strip()
+            print(f"[{label}] PASS caption={text!r} hud={hud_last!r} ws_audio_frames={stats['binary_frames']} bytes={stats['binary_bytes']}")
+            return
+        await asyncio.sleep(0.25)
+    cap_txt = await page.locator("#captions").text_content()
+    hud_txt = await page.locator("#hudLast").text_content()
+    raise AssertionError(
+        f"[{label}] timed out waiting for caption+audio+hud "
+        f"(hud={hud_txt!r}, audio_frames={stats['binary_frames']}, captions={cap_txt!r})"
+    )
+
+
+async def main() -> int:
+    SCREENS_DIR.mkdir(parents=True, exist_ok=True)
+    cfg = config.Settings.from_env()
+    assert cfg.sarvam_api_key, "SARVAM_API_KEY not set"
+
+    # Build staggered fake-mic WAVs so caller speaks first, then callee speaks after playback clears.
+    with tempfile.TemporaryDirectory() as td:
+        en_pcm = _read_pcm(DEMO_DIR / "demo_02_caller_en.wav")
+        kn_pcm = _read_pcm(DEMO_DIR / "demo_01_callee_kn.wav")
+        sil_1s = b"\x00" * (RATE * 2)
+        # Caller: 0.6s lead silence + EN utterance + 14s silence
+        caller_wav = Path(td) / "caller_mic.wav"
+        _write_wav(caller_wav, sil_1s[: int(RATE * 2 * 0.6)] + en_pcm + sil_1s * 14)
+        # Callee: 7.5s silence (wait for caller utterance + playback + gate) + KN utterance + 10s silence
+        callee_wav = Path(td) / "callee_mic.wav"
+        _write_wav(callee_wav, b"\x00" * int(RATE * 2 * 7.5) + kn_pcm + sil_1s * 10)
+
+        app = server.create_app(cfg)
+        runner = web.AppRunner(app)
+        await runner.setup()
+        site = web.TCPSite(runner, "127.0.0.1", 0)
+        await site.start()
+        port = site._server.sockets[0].getsockname()[1]
+        base_url = f"http://127.0.0.1:{port}"
+        print(f"Serving real UI on {base_url}")
+
+        caller_stats = {"binary_frames": 0, "binary_bytes": 0, "errors": []}
+        callee_stats = {"binary_frames": 0, "binary_bytes": 0, "errors": []}
+
+        def attach_monitors(page, stats):
+            page.on("pageerror", lambda e: stats["errors"].append(str(e)))
+
+            def on_ws(ws):
+                def on_frame(payload):
+                    if isinstance(payload, (bytes, bytearray)):
+                        stats["binary_frames"] += 1
+                        stats["binary_bytes"] += len(payload)
+
+                ws.on("framereceived", on_frame)
+
+            page.on("websocket", on_ws)
+
+        try:
+            async with async_playwright() as p:
+                launch_common = {
+                    "executable_path": CHROME_PATH if Path(CHROME_PATH).is_file() else None,
+                    "headless": True,
+                }
+                b_caller = await p.chromium.launch(
+                    **launch_common,
+                    args=[
+                        "--use-fake-ui-for-media-stream",
+                        "--use-fake-device-for-media-stream",
+                        f"--use-file-for-fake-audio-capture={caller_wav}",
+                        "--autoplay-policy=no-user-gesture-required",
+                        "--no-sandbox",
+                    ],
+                )
+                b_callee = await p.chromium.launch(
+                    **launch_common,
+                    args=[
+                        "--use-fake-ui-for-media-stream",
+                        "--use-fake-device-for-media-stream",
+                        f"--use-file-for-fake-audio-capture={callee_wav}",
+                        "--autoplay-policy=no-user-gesture-required",
+                        "--no-sandbox",
+                    ],
+                )
+                try:
+                    ctx_a = await b_caller.new_context(viewport={"width": 1280, "height": 800})
+                    ctx_b = await b_callee.new_context(viewport={"width": 1280, "height": 800})
+                    p_caller = await ctx_a.new_page()
+                    p_callee = await ctx_b.new_page()
+                    attach_monitors(p_caller, caller_stats)
+                    attach_monitors(p_callee, callee_stats)
+
+                    # 1. Create room through the actual home UI
+                    await p_caller.goto(base_url, wait_until="networkidle")
+                    await p_caller.screenshot(path=str(SCREENS_DIR / "home.png"))
+                    await p_caller.click("button[type='submit']")
+                    await p_caller.wait_for_selector("#linksCard:not(.hidden)", timeout=5000)
+                    caller_url = base_url + await p_caller.get_attribute("#callerLink", "href")
+                    callee_url = base_url + await p_caller.get_attribute("#calleeLink", "href")
+                    print(f"Room created via UI: caller={caller_url}")
+
+                    # 2. Join call on both pages
+                    await p_caller.goto(caller_url, wait_until="networkidle")
+                    await p_callee.goto(callee_url, wait_until="networkidle")
+                    await p_caller.click("#joinBtn")
+                    await asyncio.sleep(0.4)
+                    await p_callee.click("#joinBtn")
+
+                    # 3. Wait for BOTH sides to receive caption + audio + HUD ms
+                    await wait_for_turn(p_callee, callee_stats, "CALLEE_RECV_EN_TO_KN", timeout_s=18.0)
+                    await wait_for_turn(p_caller, caller_stats, "CALLER_RECV_KN_TO_EN", timeout_s=22.0)
+
+                    # 4. Save screenshots for README & review
+                    await p_caller.screenshot(path=str(SCREENS_DIR / "caller.png"))
+                    await p_callee.screenshot(path=str(SCREENS_DIR / "callee.png"))
+                    assert not caller_stats["errors"], f"Caller JS errors: {caller_stats['errors']}"
+                    assert not callee_stats["errors"], f"Callee JS errors: {callee_stats['errors']}"
+                finally:
+                    await b_caller.close()
+                    await b_callee.close()
+        finally:
+            await runner.cleanup()
+
+    print(f"Saved screenshots -> {SCREENS_DIR}")
+    print("[USAGE]", usage.summarize_usage(cfg.usage_path).format_line())
+    print("BROWSER_E2E PASS")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(asyncio.run(main()))

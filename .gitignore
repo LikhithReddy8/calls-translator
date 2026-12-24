@@ -13,6 +13,7 @@ data/
 usage.jsonl
 *.raw
 *.wav
+!demo_assets/*.wav
 *.mp3
 *.pcm
 .DS_Store

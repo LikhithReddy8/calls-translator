@@ -16,12 +16,15 @@ from __future__ import annotations
 from dataclasses import asdict, dataclass, field
 from datetime import date, datetime, timedelta, timezone
 import json
+import logging
 from pathlib import Path
 import re
 import secrets
 import time
 from typing import Dict, List, Optional, Set, Tuple
 import httpx
+
+logger = logging.getLogger(__name__)
 
 from .autotalk import wrap_pcm16_wav
 from .config import Settings
@@ -71,11 +74,16 @@ class CallMemory:
     transcript: List[dict] = field(default_factory=list)
     recap_audio_ready: bool = False
     used_llm: bool = False
+    fallback_reason: str = ""
 
     def to_dict(self) -> dict:
         d = asdict(self)
         d["recap_audio_url"] = f"/api/memories/{self.memory_id}/recap" if self.recap_audio_ready else None
         return d
+
+
+def _norm_item(text: str) -> str:
+    return re.sub(r"[\s.,;:!?।॥]+", " ", text.strip().lower()).strip()
 
 
 def extract_care_items(transcript: List[dict]) -> Tuple[List[str], List[str]]:
@@ -89,12 +97,12 @@ def extract_care_items(transcript: List[dict]) -> Tuple[List[str], List[str]]:
         for text in candidates:
             if not text:
                 continue
-            low = text.lower()
-            if _HEALTH_RX.search(text) and low not in seen_h:
-                seen_h.add(low)
+            key = _norm_item(text)
+            if _HEALTH_RX.search(text) and key not in seen_h:
+                seen_h.add(key)
                 health.append(text[:140])
-            if _PROMISE_RX.search(text) and low not in seen_p:
-                seen_p.add(low)
+            if _PROMISE_RX.search(text) and key not in seen_p:
+                seen_p.add(key)
                 promises.append(text[:140])
     return health[:5], promises[:5]
 
@@ -299,18 +307,23 @@ class MemoryService:
     def __init__(self, settings: Settings, store: MemoryStore) -> None:
         self.settings = settings
         self.store = store
-        self._http = httpx.AsyncClient(timeout=httpx.Timeout(15.0, connect=5.0))
+        self._http = httpx.AsyncClient(timeout=httpx.Timeout(20.0, connect=5.0))
+        self.last_fallback_reason = ""
 
     async def close(self) -> None:
         await self._http.aclose()
 
     async def _summarize_with_llm(self, lang_a: str, lang_b: str, transcript: List[dict], note: str) -> Optional[dict]:
         if not self.settings.sarvam_api_key:
+            self.last_fallback_reason = "missing_api_key"
+            logger.warning("Memory LLM fallback: %s", self.last_fallback_reason)
             return None
         name_a = get_language(lang_a).name
         name_b = get_language(lang_b).name
-        body_txt = format_transcript_for_prompt(transcript)
+        body_txt = format_transcript_for_prompt(transcript).replace("<transcript>", "").replace("</transcript>", "")
         if not body_txt:
+            self.last_fallback_reason = "empty_transcript"
+            logger.warning("Memory LLM fallback: %s", self.last_fallback_reason)
             return None
 
         sys_prompt = (
@@ -326,7 +339,7 @@ class MemoryService:
         payload = {
             "model": FAST_LLM_MODEL,
             "temperature": 0.2,
-            "max_tokens": 450,
+            "max_tokens": 600,
             "messages": [
                 {"role": "system", "content": sys_prompt},
                 {"role": "user", "content": f"<transcript>\n{body_txt}\n</transcript>"},
@@ -339,6 +352,8 @@ class MemoryService:
                 json=payload,
             )
             if resp.status_code >= 400:
+                self.last_fallback_reason = f"http_{resp.status_code}:{resp.text[:120]}"
+                logger.warning("Memory LLM fallback: %s", self.last_fallback_reason)
                 return None
             content = (resp.json().get("choices") or [{}])[0].get("message", {}).get("content", "")
             parsed = parse_memory_json(content)
@@ -352,8 +367,15 @@ class MemoryService:
                 note=note,
                 path=self.settings.usage_path,
             )
+            if parsed is None:
+                self.last_fallback_reason = f"invalid_json:{content[:120]!r}"
+                logger.warning("Memory LLM fallback: %s", self.last_fallback_reason)
+                return None
+            self.last_fallback_reason = ""
             return parsed
-        except Exception:
+        except Exception as exc:
+            self.last_fallback_reason = f"exception:{type(exc).__name__}:{exc}"
+            logger.warning("Memory LLM fallback: %s", self.last_fallback_reason)
             return None
 
     async def _synthesize_recap_wav(self, text: str, lang_code: str, note: str) -> bytes:
@@ -386,8 +408,10 @@ class MemoryService:
         mem_id = secrets.token_urlsafe(5)
         day_str = date_ist or datetime.now(IST).strftime("%Y-%m-%d")
 
+        self.last_fallback_reason = ""
         parsed = await self._summarize_with_llm(la, lb, transcript, note=f"memory:{mem_id}")
         used_llm = parsed is not None
+        fallback_reason = "" if used_llm else (self.last_fallback_reason or "unknown")
         if parsed is None:
             parsed = template_memory_fallback(la, lb, transcript)
 
@@ -424,11 +448,17 @@ class MemoryService:
             transcript=transcript,
             recap_audio_ready=recap_ready,
             used_llm=used_llm,
+            fallback_reason=fallback_reason,
         )
         self.store.put_memory(mem)
 
         created_reminders: List[CareReminder] = []
+        seen_rem: Set[str] = set()
         for item in health:
+            key = _norm_item(str(item))
+            if not key or key in seen_rem:
+                continue
+            seen_rem.add(key)
             rem = CareReminder(
                 reminder_id=secrets.token_urlsafe(4),
                 memory_id=mem_id,
@@ -437,6 +467,10 @@ class MemoryService:
             )
             created_reminders.append(self.store.add_reminder(rem))
         for item in promises:
+            key = _norm_item(str(item))
+            if not key or key in seen_rem:
+                continue
+            seen_rem.add(key)
             rem = CareReminder(
                 reminder_id=secrets.token_urlsafe(4),
                 memory_id=mem_id,

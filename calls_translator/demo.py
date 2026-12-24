@@ -17,10 +17,11 @@ import json
 from pathlib import Path
 import time
 from typing import List
+import wave
 from aiohttp import web
 from aiohttp.test_utils import TestClient, TestServer
 
-from .config import Settings
+from .config import APP_ROOT, Settings
 from .memory import MemoryService
 from .sarvam_client import PersistentTTSStream
 
@@ -44,36 +45,54 @@ DEFAULT_DEMO_SCRIPT: tuple[DemoTurn, ...] = (
 )
 
 
+DEMO_ASSETS_DIR = APP_ROOT / "demo_assets"
+
+
 def demo_cache_dir(settings: Settings) -> Path:
     return settings.cache_dir / "demo"
 
 
+def _read_wav_pcm(path: Path) -> bytes:
+    with wave.open(str(path), "rb") as wf:
+        return wf.readframes(wf.getnframes())
+
+
+def _find_clip_path(settings: Settings, clip_id: str) -> tuple[Path | None, bool]:
+    """Return (path, is_wav) checking committed demo_assets first, then cache_dir."""
+    asset = DEMO_ASSETS_DIR / f"{clip_id}.wav"
+    if asset.is_file():
+        return asset, True
+    cached = demo_cache_dir(settings) / f"{clip_id}.raw"
+    if cached.is_file():
+        return cached, False
+    return None, False
+
+
 def clip_cache_status(settings: Settings, script: tuple[DemoTurn, ...] = DEFAULT_DEMO_SCRIPT) -> List[dict]:
-    cdir = demo_cache_dir(settings)
-    return [
-        {
-            **asdict(t),
-            "cached": (cdir / f"{t.clip_id}.raw").is_file(),
-        }
-        for t in script
-    ]
+    items = []
+    for t in script:
+        path, _is_wav = _find_clip_path(settings, t.clip_id)
+        items.append({**asdict(t), "cached": path is not None})
+    return items
 
 
 async def ensure_demo_clips(
     settings: Settings,
     script: tuple[DemoTurn, ...] = DEFAULT_DEMO_SCRIPT,
 ) -> dict[str, tuple[bytes, bool]]:
-    """Return {clip_id: (pcm_bytes, was_cached)}; synthesizes missing clips once."""
+    """Return {clip_id: (pcm_bytes, was_cached)}; prefers committed demo_assets/*.wav."""
     cdir = demo_cache_dir(settings)
     cdir.mkdir(parents=True, exist_ok=True)
     result: dict[str, tuple[bytes, bool]] = {}
     tts_cache: dict[str, PersistentTTSStream] = {}
     try:
         for turn in script:
-            path = cdir / f"{turn.clip_id}.raw"
-            if path.is_file():
-                result[turn.clip_id] = (path.read_bytes(), True)
+            found, is_wav = _find_clip_path(settings, turn.clip_id)
+            if found is not None:
+                data = _read_wav_pcm(found) if is_wav else found.read_bytes()
+                result[turn.clip_id] = (data, True)
                 continue
+            path = cdir / f"{turn.clip_id}.raw"
             tts = tts_cache.get(turn.lang)
             if tts is None:
                 tts = PersistentTTSStream(settings, turn.lang)

@@ -91,6 +91,16 @@ class TestGlossary(unittest.TestCase):
         self.assertIn("data", prep.text)
         self.assertIn("Metformin", prep.text)
 
+    def test_tha_tha_spaced_alias(self):
+        prep = glossary.prepare_for_translate(
+            "Tha tha, Amma said she will bring Metformin.",
+            "en-IN",
+            "kn-IN",
+        )
+        self.assertIn("ತಾತ", prep.text)
+        self.assertIn("ಅಮ್ಮ", prep.text)
+        self.assertNotIn("tha tha", prep.text.lower())
+
 
 class TestPipelinePrimitives(unittest.TestCase):
     def test_echo_gate_mute_and_hangover(self):

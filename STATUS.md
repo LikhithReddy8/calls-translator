@@ -3,6 +3,22 @@
 Updated: **2026-12-25 00:15 IST**
 Repo: `https://github.com/LikhithReddy8/calls-translator` (`origin/main`)
 
+## Milestone 5.1 — Polish, Committed Demo WAVs & Real Two-Chrome Browser E2E (`COMPLETE — local commit`)
+- **3 polish fixes:**
+  1. Added spaced `"tha tha"` alias to `calls_translator/glossary.py` (+ unit test `test_tha_tha_spaced_alias`).
+  2. Deduplicated `extract_care_items()` and `create_memory()` reminders using normalized text keys (+ unit test).
+  3. Added explicit `fallback_reason` logging + `CallMemory.fallback_reason` field, stripped forged `</transcript>` tags, bumped `max_tokens=600` & `timeout=20s` in `memory.py`. Verified live on the 4-turn demo transcript: **`used_llm=True`**, `fallback_reason=''`, **5 deduped reminders** (`['BP is good', 'Dolo 650', 'Metformin', 'Amma will bring Metformin tomorrow morning.', 'Call again on Sunday.']`).
+- **Committed demo assets (`app/demo_assets/*.wav`, 416 KB total):** converted the 4 Bulbul demo clips to 16 kHz mono WAV (zero `ffmpeg` runtime dep for judges cloning the repo), allow-listed `!demo_assets/*.wav` in `.gitignore`, updated `demo.py` to prefer `app/demo_assets/` via stdlib `wave`.
+- **Real two-Chrome Playwright E2E (`app/tests/test_browser_e2e.py`):** **PASS** (first try, 0 JS errors!):
+  - Created room `QvN7pdj5` via actual home UI click; opened two real Chrome instances with fake-mic WAVs (`--use-file-for-fake-audio-capture`).
+  - `[CALLEE_RECV_EN_TO_KN]` PASS: `caption='ಊಟದ ಮೇಲೆ Dolo 650 ತಗೊಂಡ್ರಾ?'` | `hud='400 ms'` | `ws_audio_frames=3 (81,400 B)`.
+  - `[CALLER_RECV_KN_TO_EN]` PASS: `caption='Yes child, I ate now, BP is good.'` | `hud='172 ms'` | `ws_audio_frames=6 (116,600 B)`.
+  - Saved visually inspected screenshots to `app/docs/screens/{home,caller,callee}.png`.
+- **Unit tests:** **30/30 PASS** (206 ms, 0 credits).
+- **Credit meter (`python3 -m app.usage`):** `today=5.4045/120 (148 calls) | total=5.4045 | remaining=1094.5955/1100`.
+
+---
+
 ## Milestone 4.5 — Real-World Pause Merging & 15 dB Noise (`COMPLETE — local commit a3a1e21`)
 - **Pause test (`app/tests/test_robustness_live.py`, `'Grandma.' [500ms] 'Did you take' [800ms] 'your BP tablet?'`):**
   - Baseline: **3 choppy captions** (`'Grandma.'` / `'Did you take?'` / `'Your BP tablet?'`).

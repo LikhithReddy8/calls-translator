@@ -31,7 +31,7 @@ DEFAULT_TERMS: Tuple[ProtectedTerm, ...] = (
     ProtectedTerm(
         key="grandfather_south",
         en_form="Thatha",
-        en_variants=("thatha", "thaatha", "thaththa", "tata"),
+        en_variants=("thatha", "thaatha", "thaththa", "tata", "tha tha"),
         native_forms={"kn-IN": "ತಾತ", "te-IN": "తాత", "ta-IN": "தாத்தா"},
         native_variants={"kn-IN": ("ತಾತ", "ತಾತಾ", "ತಾತನವರೇ"), "te-IN": ("తాత", "తాతయ్య"), "ta-IN": ("தாத்தா",)},
         stiff_forms={"kn-IN": ("ತಾತನವರೇ", "ತಾತಯ್ಯನವರೇ")},
