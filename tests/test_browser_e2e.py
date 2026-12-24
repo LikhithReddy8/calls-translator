@@ -50,17 +50,18 @@ async def wait_for_turn(page, stats: dict, label: str, timeout_s: float = 18.0) 
     deadline = time.monotonic() + timeout_s
     while time.monotonic() < deadline:
         cap_count = await page.locator("#captions .bubble.peer").count()
-        hud_last = (await page.locator("#hudLast").text_content() or "").strip()
-        if cap_count >= 1 and "ms" in hud_last and stats["binary_frames"] > 0:
-            text = (await page.locator("#captions .bubble.peer p").first.text_content() or "").strip()
-            print(f"[{label}] PASS caption={text!r} hud={hud_last!r} ws_audio_frames={stats['binary_frames']} bytes={stats['binary_bytes']}")
+        chip_txt = (await page.locator("#latencyChip").text_content() or "").strip()
+        if cap_count >= 1 and "ms" in chip_txt and stats["binary_frames"] > 0:
+            text = (await page.locator("#captions .bubble.peer .bubble-primary").first.text_content() or "").strip()
+            sub = (await page.locator("#captions .bubble.peer .bubble-sub").first.text_content() or "").strip() if await page.locator("#captions .bubble.peer .bubble-sub").count() else ""
+            print(f"[{label}] PASS primary={text!r} sub={sub!r} chip={chip_txt!r} ws_audio_frames={stats['binary_frames']} bytes={stats['binary_bytes']}")
             return
         await asyncio.sleep(0.25)
     cap_txt = await page.locator("#captions").text_content()
-    hud_txt = await page.locator("#hudLast").text_content()
+    chip_txt = await page.locator("#latencyChip").text_content()
     raise AssertionError(
-        f"[{label}] timed out waiting for caption+audio+hud "
-        f"(hud={hud_txt!r}, audio_frames={stats['binary_frames']}, captions={cap_txt!r})"
+        f"[{label}] timed out waiting for caption+audio+chip "
+        f"(chip={chip_txt!r}, audio_frames={stats['binary_frames']}, captions={cap_txt!r})"
     )
 
 
@@ -140,9 +141,14 @@ async def main() -> int:
                     attach_monitors(p_caller, caller_stats)
                     attach_monitors(p_callee, callee_stats)
 
-                    # 1. Create room through the actual home UI
+                    # 1. Create room through the actual home UI (desktop + mobile 390x844 shots)
                     await p_caller.goto(base_url, wait_until="networkidle")
                     await p_caller.screenshot(path=str(SCREENS_DIR / "home.png"))
+                    await p_caller.set_viewport_size({"width": 390, "height": 844})
+                    await p_caller.screenshot(path=str(SCREENS_DIR / "home_mobile.png"))
+                    await p_caller.set_viewport_size({"width": 1280, "height": 800})
+                    await p_caller.fill("#nameA", "Rohan")
+                    await p_caller.fill("#nameB", "Amma")
                     await p_caller.click("button[type='submit']")
                     await p_caller.wait_for_selector("#linksCard:not(.hidden)", timeout=5000)
                     caller_url = base_url + await p_caller.get_attribute("#callerLink", "href")
@@ -156,13 +162,24 @@ async def main() -> int:
                     await asyncio.sleep(0.4)
                     await p_callee.click("#joinBtn")
 
-                    # 3. Wait for BOTH sides to receive caption + audio + HUD ms
+                    # 3. Wait for BOTH sides to receive caption + audio + latency chip
                     await wait_for_turn(p_callee, callee_stats, "CALLEE_RECV_EN_TO_KN", timeout_s=18.0)
                     await wait_for_turn(p_caller, caller_stats, "CALLER_RECV_KN_TO_EN", timeout_s=22.0)
 
-                    # 4. Save screenshots for README & review
+                    # Assert bilingual own-words bubble on caller (English primary + Kannada subtitle!)
+                    self_primary = (await p_caller.locator("#captions .bubble.self .bubble-primary").first.text_content() or "").strip()
+                    self_sub = (await p_caller.locator("#captions .bubble.self .bubble-sub").first.text_content() or "").strip()
+                    print(f"[CALLER_SELF_BILINGUAL] primary={self_primary!r} sub={self_sub!r}")
+                    assert "dolo" in self_primary.lower(), f"Expected caller English primary, got {self_primary!r}"
+                    assert any("\u0C80" <= ch <= "\u0CFF" for ch in self_sub), f"Expected Kannada subtitle, got {self_sub!r}"
+
+                    # 4. Save desktop & mobile (390x844) screenshots
                     await p_caller.screenshot(path=str(SCREENS_DIR / "caller.png"))
                     await p_callee.screenshot(path=str(SCREENS_DIR / "callee.png"))
+                    await p_caller.set_viewport_size({"width": 390, "height": 844})
+                    await p_callee.set_viewport_size({"width": 390, "height": 844})
+                    await p_caller.screenshot(path=str(SCREENS_DIR / "caller_mobile.png"))
+                    await p_callee.screenshot(path=str(SCREENS_DIR / "callee_mobile.png"))
                     assert not caller_stats["errors"], f"Caller JS errors: {caller_stats['errors']}"
                     assert not callee_stats["errors"], f"Callee JS errors: {callee_stats['errors']}"
                 finally:

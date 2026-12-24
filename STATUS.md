@@ -3,6 +3,18 @@
 Updated: **2026-12-25 00:15 IST**
 Repo: `https://github.com/LikhithReddy8/calls-translator` (`origin/main`)
 
+## Milestone 6 — Consumer-Grade Mobile-First UI Polish (`COMPLETE — local commit`)
+- **Phone-call UX (`web/{index.html,call.html,app.js,style.css}` + `room.py`):**
+  - Dev jargon (`lang_a`/`lang_b`, `Echo gated`, `p50/p95`, `fwd/drop`) tucked behind a collapsible **`Dev stats`** toggle; top bar shows one friendly **`⚡ 176 ms`** chip.
+  - Real phone-call header with pulsing avatar ring, contact name, native language label, live dot status, and `mm:ss` timer; clean circular **Mute** & **End** controls (`Start speaking` hides after joining).
+  - **Bilingual captions on both sides:** peer bubble shows translated text primary + original subtitle; own bubble shows your spoken words primary + translation subtitle underneath.
+  - Warm consumer home hero (**`"Talk to anyone in their language"`**), native-script language pickers (stacked full-width on `≤440px` so `"ಕನ್ನಡ · Kannada"` never clips), optional names, one bold **`Start call`** button, copy/Web-Share invite card, and footer listing all 4 Sarvam products (`saaras:v4 · sarvam-105b · mayura:v1 · bulbul:v4-flash`).
+- **Quality fix (`calls_translator/sarvam_client.py`):** added natural spoken Kannada idiom hint in system prompt — **`"after lunch"` now translates to `'ಊಟ ಆದ್ಮೇಲೆ'` instead of literal `'ಊಟದ ಮೇಲೆ'`!**
+- **Tests & screenshots:** **30/30** unit tests PASS; two-Chrome Playwright E2E **PASS** (`CALLEE`: `'ಊಟ ಆದ್ಮೇಲೆ Dolo 650 ತಗೊಂಡ್ರಾ?'` / `'Did you take your Dolo 650 after lunch?'` `⚡ 396 ms`; `CALLER`: `'Yes child, I ate now, BP is good.'` `⚡ 176 ms`; `CALLER_SELF_BILINGUAL` asserted!). Saved desktop + `390×844` mobile screenshots in `app/docs/screens/`.
+- **Credit meter (`python3 -m app.usage`):** `today=5.7062/120 (156 calls) | total=5.7062 | remaining=1094.2938/1100`.
+
+---
+
 ## Milestone 5.1 — Polish, Committed Demo WAVs & Real Two-Chrome Browser E2E (`COMPLETE — local commit`)
 - **3 polish fixes:**
   1. Added spaced `"tha tha"` alias to `calls_translator/glossary.py` (+ unit test `test_tha_tha_spaced_alias`).

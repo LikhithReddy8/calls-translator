@@ -166,6 +166,10 @@ class CallRoom:
         except Exception as exc:
             await self.send_json(role, {"type": "error", "message": f"TTS warmup error: {exc}"})
 
+        # Also send human-friendly native names so the call screen stays consumer-friendly.
+        from .languages import LANGUAGES
+        src_meta = LANGUAGES.get(src_lang)
+        tgt_meta = LANGUAGES.get(tgt_lang)
         await self.send_json(
             role,
             {
@@ -174,6 +178,8 @@ class CallRoom:
                 "role": role,
                 "src_lang": src_lang,
                 "tgt_lang": tgt_lang,
+                "src_label": src_meta.native_name if src_meta else "Auto-detect",
+                "tgt_label": tgt_meta.native_name if tgt_meta else tgt_lang,
                 "direct_translate": direct_mode,
                 "gate_mode": self.gate_mode,
                 "max_call_seconds": self.settings.max_call_seconds,

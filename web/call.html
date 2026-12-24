@@ -3,37 +3,46 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#0f4c5c">
+  <meta name="theme-color" content="#0d5c63">
   <link rel="manifest" href="/manifest.json">
   <link rel="stylesheet" href="/static/style.css">
-  <title>Live Call · Calls Translator</title>
+  <title>Call · Calls Translator</title>
 </head>
 <body>
   <main class="shell call-shell">
-    <header class="call-top">
-      <div>
-        <div id="roleBadge" class="pill">Connecting…</div>
-        <div id="pairText" class="pair-text">lang_a ⇄ lang_b</div>
-      </div>
-      <div id="statePill" class="state idle">Idle</div>
+    <header class="call-header">
+      <a href="/" class="chip-link" aria-label="Back">← Home</a>
+      <span id="latencyChip" class="latency-chip">⚡ —</span>
+      <button id="devStatsToggle" type="button" class="dev-btn" aria-expanded="false">Dev stats</button>
     </header>
 
-    <section class="hud" aria-label="Latency HUD">
-      <div class="hud-cell">
-        <span class="hud-label">EOS → 1st Audio</span>
-        <strong id="hudLast">—</strong>
+    <section class="contact-hero">
+      <div id="avatarRing" class="avatar" aria-hidden="true">G</div>
+      <div class="contact-meta">
+        <div id="peerName" class="contact-name">Connecting…</div>
+        <div class="contact-sub">
+          <span id="statusDot" class="dot"></span>
+          <span id="stateText">Ready to join</span>
+          <span>·</span>
+          <span id="peerLang">Translated call</span>
+        </div>
       </div>
-      <div class="hud-cell">
-        <span class="hud-label">TTS TTFA</span>
-        <strong id="hudTtfa">—</strong>
+      <div id="callTimer" class="timer">00:00</div>
+    </section>
+
+    <section id="devDrawer" class="dev-drawer hidden" aria-label="Developer stats">
+      <div class="hud">
+        <div class="hud-cell"><span class="hud-label">EOS → Audio</span><strong id="hudLast">—</strong></div>
+        <div class="hud-cell"><span class="hud-label">TTS TTFA</span><strong id="hudTtfa">—</strong></div>
+        <div class="hud-cell"><span class="hud-label">Direct p50/p95</span><strong id="hudDirect">—</strong></div>
+        <div class="hud-cell"><span class="hud-label">Translate p50/p95</span><strong id="hudTr">—</strong></div>
       </div>
-      <div class="hud-cell">
-        <span class="hud-label">Direct p50/p95</span>
-        <strong id="hudDirect">—</strong>
-      </div>
-      <div class="hud-cell">
-        <span class="hud-label">Translate p50/p95</span>
-        <strong id="hudTr">—</strong>
+      <div class="dev-row">
+        <label class="toggle">
+          <input id="gateToggle" type="checkbox" checked>
+          <span>Echo gate (+250ms)</span>
+        </label>
+        <span id="gateMeta">fwd 0 · drop 0</span>
       </div>
     </section>
 
@@ -41,23 +50,22 @@
     <div id="toast" class="alert hidden"></div>
 
     <section id="captions" class="captions" aria-live="polite">
-      <p class="empty-hint">Tap <strong>Join &amp; Speak</strong> to begin live translated audio.</p>
+      <p class="empty-hint">Tap <strong>Start speaking</strong> below to connect your live translated call.</p>
     </section>
 
     <footer class="controls">
-      <button id="joinBtn" class="btn primary big">Join &amp; Speak</button>
-      <div class="control-row">
-        <button id="muteBtn" class="btn secondary big" disabled>Mute</button>
-        <button id="hangupBtn" class="btn danger big" disabled>End Call</button>
+      <button id="joinBtn" class="btn primary big">Start speaking</button>
+      <div id="activeControls" class="phone-bar hidden">
+        <div class="round-wrap">
+          <button id="muteBtn" class="round-btn mute" type="button" aria-label="Mute">🎙</button>
+          <span id="muteLabel">Mute</span>
+        </div>
+        <div class="round-wrap">
+          <button id="hangupBtn" class="round-btn end" type="button" aria-label="End call">✕</button>
+          <span>End</span>
+        </div>
       </div>
-      <a id="memoryBtn" class="btn ghost hidden" href="/memories">Save Call Memory &amp; View Care Reminders →</a>
-      <div class="control-meta">
-        <label class="toggle">
-          <input id="gateToggle" type="checkbox" checked>
-          <span>Echo gate (+250ms)</span>
-        </label>
-        <span id="gateMeta" class="tiny">fwd 0 · drop 0</span>
-      </div>
+      <a id="memoryBtn" class="btn ghost hidden" href="/memories">Save memory &amp; view reminders →</a>
     </footer>
   </main>
 
