@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#0f4c5c">
+  <link rel="manifest" href="/manifest.json">
+  <link rel="stylesheet" href="/static/style.css">
+  <title>Call Memories &amp; Care · Calls Translator</title>
+</head>
+<body>
+  <main class="shell">
+    <header class="brand">
+      <a href="/" class="pill" style="text-decoration:none">← Back to Live Calls</a>
+      <h1>Call Memories &amp; Care</h1>
+      <p class="subtitle">Bilingual summaries, cached voice recaps, extracted care reminders, and your daily call streak.</p>
+    </header>
+
+    <section class="hud" aria-label="Call Streak">
+      <div class="hud-cell"><span class="hud-label">Current Streak</span><strong id="stCurrent">—</strong></div>
+      <div class="hud-cell"><span class="hud-label">Longest</span><strong id="stLongest">—</strong></div>
+      <div class="hud-cell"><span class="hud-label">Last 7 Days</span><strong id="stWeek">—</strong></div>
+      <div class="hud-cell"><span class="hud-label">Next Call</span><strong id="stNext">—</strong></div>
+    </section>
+
+    <section class="card">
+      <h2>Care Reminders &amp; Follow-Ups</h2>
+      <div id="remList" class="stack"><p class="muted">No reminders yet. Complete a call to extract action items automatically.</p></div>
+    </section>
+
+    <section class="card">
+      <h2>Memory Timeline</h2>
+      <div id="memList" class="stack"><p class="muted">No saved memories yet.</p></div>
+    </section>
+  </main>
+
+<script>
+const $ = (id) => document.getElementById(id);
+
+async function loadAll() {
+  const data = await fetch('/api/memories').then((r) => r.json());
+  const st = data.streak;
+  $('stCurrent').textContent = `${st.current_streak_days} day${st.current_streak_days === 1 ? '' : 's'}`;
+  $('stLongest').textContent = `${st.longest_streak_days}d`;
+  $('stWeek').textContent = `${st.calls_last_7_days}/${st.weekly_goal}${st.goal_met ? ' ✓' : ''}`;
+  $('stWeek').className = st.goal_met ? 'good' : '';
+  $('stNext').textContent = st.next_suggested_call;
+
+  const remBox = $('remList');
+  if (!data.reminders.length) {
+    remBox.innerHTML = '<p class="muted">No reminders yet.</p>';
+  } else {
+    remBox.innerHTML = '';
+    for (const r of data.reminders) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'btn ghost';
+      btn.style.justifyContent = 'space-between';
+      btn.style.textDecoration = r.done ? 'line-through' : 'none';
+      btn.style.opacity = r.done ? '0.6' : '1';
+      btn.textContent = `${r.done ? '☑' : '☐'} [${r.category}] ${r.text}`;
+      btn.onclick = async () => {
+        await fetch(`/api/reminders/${encodeURIComponent(r.reminder_id)}/toggle`, { method: 'POST' });
+        loadAll();
+      };
+      remBox.appendChild(btn);
+    }
+  }
+
+  const memBox = $('memList');
+  if (!data.memories.length) {
+    memBox.innerHTML = '<p class="muted">No saved memories yet.</p>';
+  } else {
+    memBox.innerHTML = '';
+    for (const m of data.memories) {
+      const card = document.createElement('div');
+      card.className = 'card';
+      card.style.background = '#fafbfc';
+      const head = document.createElement('div');
+      head.className = 'call-top';
+      head.innerHTML = `<strong>${m.date_ist} · ${m.lang_a} ⇄ ${m.lang_b}</strong><span class="pill">${m.source}${m.used_llm ? ' · LLM' : ' · template'}</span>`;
+      const pa = document.createElement('p');
+      pa.textContent = m.summary_a;
+      const pb = document.createElement('p');
+      pb.className = 'muted';
+      pb.textContent = m.summary_b;
+      card.append(head, pa, pb);
+      if (m.recap_audio_url) {
+        const audio = document.createElement('audio');
+        audio.controls = true;
+        audio.style.width = '100%';
+        audio.src = m.recap_audio_url;
+        card.appendChild(audio);
+      }
+      memBox.appendChild(card);
+    }
+  }
+}
+
+loadAll();
+</script>
+</body>
+</html>

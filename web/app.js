@@ -246,6 +246,16 @@
     if (capCtx) { capCtx.close().catch(() => {}); capCtx = null; }
     if (stream) { stream.getTracks().forEach((t) => t.stop()); stream = null; }
     setState('Ended', 'idle');
+    const mb = $('memoryBtn');
+    if (mb) {
+      mb.classList.remove('hidden');
+      mb.onclick = async (e) => {
+        e.preventDefault();
+        mb.textContent = 'Saving memory & voice recap…';
+        await fetch(`/api/rooms/${encodeURIComponent(roomId)}/memory`, { method: 'POST' });
+        location.href = '/memories';
+      };
+    }
   }
 
   $('joinBtn').onclick = startCall;

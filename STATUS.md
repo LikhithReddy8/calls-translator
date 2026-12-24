@@ -3,6 +3,15 @@
 Updated: **2026-12-25 00:15 IST**
 Repo: `https://github.com/LikhithReddy8/calls-translator` (`origin/main`)
 
+## Milestone 4 — Call Memory + Care Nudges + Call Streak (`COMPLETE — local commit`)
+- **Built:** `calls_translator/memory.py` (`CallMemory`, `CareReminder`, `MemoryStore`, `MemoryService` on `sarvam-105b-conversations` with zero-cost template fallback + cached `bulbul:v4-flash` narration WAV recap, deterministic `extract_care_items`, IST `compute_streak`), `web/memory.html` (streak HUD, toggleable reminders, timeline + audio recap player), routes `/memories`, `/api/memories*`, `/api/rooms/{id}/memory`, `/api/reminders/{id}/toggle`, plus Save Call Memory flow from `call.html` and link from `index.html`.
+- **Unit tests (`app/tests/test_memory.py`):** **25/25 total PASS** (0 credits; extraction, streak dedup/reset, fenced JSON parsing, template fallback, cached recap reload, reminder toggle, no secret leak).
+- **Live e2e (`app/tests/test_memory_live.py`):** **PASS** — `used_llm=True`, `recap=True` (cached WAV byte-identical on reload), bilingual `en-IN` + `kn-IN` summaries, `health=['BP is good', 'Dolo 650', 'Metformin']`, `promises=['Amma will bring Metformin tomorrow morning.', 'Call again on Sunday.']`, `5` reminders extracted, streak `1d`.
+- **Credit meter (`python3 -m app.usage`):** `today=3.4018/120 (98 calls) | total=3.4018 | remaining=1096.5982/1100`.
+- **Next:** **M5 (Demo Mode — scripted two-party call from cached Bulbul clips)**.
+
+---
+
 ## Milestone 1.3 — `VAD=200ms`, 350ms Hedging & 20s Keep-Alive (`COMPLETE — local commit`)
 
 ### Data-First Findings

@@ -8,6 +8,7 @@ from aiohttp import web
 from .autotalk import AutoTalkService, AutoTalkStore
 from .config import Settings
 from .languages import normalize_lang, public_language_list
+from .memory import MemoryService, MemoryStore
 from .pipeline import JudgeLimiter
 from .room import RoomManager
 from .sarvam_client import StreamingLLMTranslator, TranslateClient
@@ -18,6 +19,7 @@ SETTINGS_KEY = web.AppKey("settings", Settings)
 MANAGER_KEY = web.AppKey("manager", RoomManager)
 LIMITER_KEY = web.AppKey("limiter", JudgeLimiter)
 AUTOTALK_KEY = web.AppKey("autotalk", AutoTalkService)
+MEMORY_KEY = web.AppKey("memory", MemoryService)
 
 
 def _client_ip(request: web.Request) -> str:
@@ -40,16 +42,20 @@ def create_app(settings: Settings | None = None) -> web.Application:
     manager = RoomManager(cfg, translator, limiter, llm_translator=llm_translator)
     autotalk_store = AutoTalkStore(cfg.cache_dir / "autotalk")
     autotalk_svc = AutoTalkService(cfg, autotalk_store, llm_translator)
+    memory_store = MemoryStore(cfg.cache_dir / "memories")
+    memory_svc = MemoryService(cfg, memory_store)
 
     app = web.Application(client_max_size=8 * 1024 * 1024)
     app[SETTINGS_KEY] = cfg
     app[MANAGER_KEY] = manager
     app[LIMITER_KEY] = limiter
     app[AUTOTALK_KEY] = autotalk_svc
+    app[MEMORY_KEY] = memory_svc
 
     async def on_cleanup(_app: web.Application) -> None:
         for room in list(manager.rooms.values()):
             await room.close()
+        await memory_svc.close()
         await llm_translator.close()
         await translator.close()
 
@@ -196,10 +202,77 @@ def create_app(settings: Settings | None = None) -> web.Application:
         except Exception as exc:
             return web.json_response({"error": str(exc)}, status=502)
 
+    async def memories_page(_request: web.Request) -> web.FileResponse:
+        return web.FileResponse(WEB_DIR / "memory.html")
+
+    async def api_memories_list(_request: web.Request) -> web.Response:
+        return web.json_response(
+            {
+                "memories": [m.to_dict() for m in memory_store.list_memories()],
+                "reminders": [r.to_dict() for r in memory_store.list_reminders()],
+                "streak": memory_store.streak(),
+            }
+        )
+
+    async def api_memories_create(request: web.Request) -> web.Response:
+        try:
+            body = await request.json()
+            mem, rems = await memory_svc.create_memory(
+                room_id=body.get("room_id", "manual"),
+                lang_a=body.get("lang_a", "en-IN"),
+                lang_b=body.get("lang_b", "kn-IN"),
+                transcript=body.get("transcript") or [],
+                source=body.get("source", "call"),
+                synthesize_recap=bool(body.get("synthesize_recap", True)),
+            )
+            return web.json_response(
+                {"memory": mem.to_dict(), "reminders": [r.to_dict() for r in rems], "streak": memory_store.streak()},
+                status=201,
+            )
+        except ValueError as exc:
+            return web.json_response({"error": str(exc)}, status=400)
+        except Exception as exc:
+            return web.json_response({"error": str(exc)}, status=502)
+
+    async def api_room_memory(request: web.Request) -> web.Response:
+        room = manager.get(request.match_info["room"])
+        if room is None:
+            return web.json_response({"error": "Room not found."}, status=404)
+        mem, rems = await memory_svc.create_memory(
+            room_id=room.room_id,
+            lang_a=room.lang_a,
+            lang_b=room.lang_b,
+            transcript=[e.to_dict() for e in room.transcript_log],
+            source="call",
+        )
+        return web.json_response(
+            {"memory": mem.to_dict(), "reminders": [r.to_dict() for r in rems], "streak": memory_store.streak()},
+            status=201,
+        )
+
+    async def api_memory_get(request: web.Request) -> web.Response:
+        mem = memory_store.get_memory(request.match_info["memory_id"])
+        if mem is None:
+            return web.json_response({"error": "Memory not found."}, status=404)
+        return web.json_response(mem.to_dict())
+
+    async def api_memory_recap(request: web.Request) -> web.Response:
+        wav = memory_store.read_recap(request.match_info["memory_id"])
+        if wav is None:
+            return web.json_response({"error": "Recap audio not found."}, status=404)
+        return web.Response(body=wav, content_type="audio/wav", headers={"Cache-Control": "public, max-age=86400"})
+
+    async def api_reminder_toggle(request: web.Request) -> web.Response:
+        rem = memory_store.toggle_reminder(request.match_info["reminder_id"])
+        if rem is None:
+            return web.json_response({"error": "Reminder not found."}, status=404)
+        return web.json_response(rem.to_dict())
+
     app.router.add_get("/", index)
     app.router.add_get("/call/{room}", call_page)
     app.router.add_get("/autotalk", autotalk_page)
     app.router.add_get("/autotalk/{msg_id}", autotalk_page)
+    app.router.add_get("/memories", memories_page)
     app.router.add_get("/manifest.json", manifest)
     app.router.add_get("/sw.js", service_worker)
     app.router.add_static("/static", WEB_DIR)
@@ -207,11 +280,17 @@ def create_app(settings: Settings | None = None) -> web.Application:
     app.router.add_get("/api/status", api_status)
     app.router.add_post("/api/rooms", api_create_room)
     app.router.add_get("/api/rooms/{room}", api_get_room)
+    app.router.add_post("/api/rooms/{room}/memory", api_room_memory)
     app.router.add_get("/api/autotalk", api_autotalk_list)
     app.router.add_post("/api/autotalk", api_autotalk_create)
     app.router.add_get("/api/autotalk/{msg_id}", api_autotalk_get)
     app.router.add_get("/api/autotalk/{msg_id}/audio/{kind}", api_autotalk_audio)
     app.router.add_post("/api/autotalk/{msg_id}/reply", api_autotalk_reply)
+    app.router.add_get("/api/memories", api_memories_list)
+    app.router.add_post("/api/memories", api_memories_create)
+    app.router.add_get("/api/memories/{memory_id}", api_memory_get)
+    app.router.add_get("/api/memories/{memory_id}/recap", api_memory_recap)
+    app.router.add_post("/api/reminders/{reminder_id}/toggle", api_reminder_toggle)
     app.router.add_get("/ws/call/{room}/{role}", ws_call)
     return app
 
