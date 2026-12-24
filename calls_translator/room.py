@@ -207,6 +207,7 @@ class CallRoom:
         speech_end_at: Optional[float] = None
         last_audio_at: Optional[float] = None
         last_partial_text = ""
+        last_direct_src_text = ""
 
         async def speak_stream_to_peer(
             src_text: str,
@@ -340,12 +341,12 @@ class CallRoom:
             )
             await self.broadcast_json({"type": "state", "speaker": role, "status": "listening"})
 
-        async def handle_merged_final(text: str, eos_ref: float) -> None:
+        async def handle_merged_final(text: str, eos_ref: float, *, direct_src_text: str = "") -> None:
             decision = spec_tracker.on_final(text)
             if direct_mode:
                 stt_ms = (time.perf_counter() - eos_ref) * 1000.0
                 await speak_stream_to_peer(
-                    "",
+                    direct_src_text,
                     text_for_caption=text,
                     prebuilt_text=text,
                     stt_ms=stt_ms,
@@ -397,7 +398,7 @@ class CallRoom:
             except asyncio.CancelledError:
                 pass
 
-        async def dispatch_speculative_final(ftxt: str, eos_ref: float, now: float) -> None:
+        async def dispatch_speculative_final(ftxt: str, eos_ref: float, now: float, *, direct_src_text: str = "") -> None:
             """Start translate+TTS IMMEDIATELY on complete finals; hold incomplete fragments adaptively."""
             nonlocal active_turn_task, active_turn_audio_sent, active_turn_text, active_turn_deadline
             nonlocal pending_parts, pending_flush_task, last_fragment_at
@@ -439,7 +440,7 @@ class CallRoom:
                 active_turn_text = merged
                 active_turn_deadline = now + pause_model.window_s()
                 active_turn_audio_sent = False
-                active_turn_task = asyncio.create_task(handle_merged_final(merged, eos_ref))
+                active_turn_task = asyncio.create_task(handle_merged_final(merged, eos_ref, direct_src_text=direct_src_text))
                 return
 
             if within_merge and active_turn_audio_sent:
@@ -447,14 +448,14 @@ class CallRoom:
                 active_turn_text = join_fragments(active_turn_text, ftxt)
                 active_turn_deadline = now + pause_model.window_s()
                 active_turn_audio_sent = False
-                active_turn_task = asyncio.create_task(handle_merged_final(ftxt, eos_ref))
+                active_turn_task = asyncio.create_task(handle_merged_final(ftxt, eos_ref, direct_src_text=direct_src_text))
                 return
 
             # Complete utterance: start immediately with ZERO merge wait!
             active_turn_text = ftxt
             active_turn_deadline = now + utt_buf.window_s
             active_turn_audio_sent = False
-            active_turn_task = asyncio.create_task(handle_merged_final(ftxt, eos_ref))
+            active_turn_task = asyncio.create_task(handle_merged_final(ftxt, eos_ref, direct_src_text=direct_src_text))
 
         async def prefetch_speculative(partial_text: str) -> None:
             """Overlap translation HTTP with the tail of speech so final hits 0 ms translate."""
@@ -475,70 +476,90 @@ class CallRoom:
                 pass
 
         async def pump_stt() -> None:
-            nonlocal speech_end_at, last_partial_text, active_turn_deadline, pending_flush_task
-            try:
-                async for msg in stt.events():
-                    ev = msg.get("event")
-                    now = time.perf_counter()
-                    if ev == "vad.speech_start":
-                        speech_end_at = None
-                        if pending_parts and pending_flush_task and not pending_flush_task.done():
-                            # Speaker resumed talking mid-sentence -> reset adaptive hold timer!
-                            pending_flush_task.cancel()
-                            pending_flush_task = asyncio.create_task(
-                                flush_pending_incomplete(speech_end_at or last_audio_at or now)
-                            )
-                        if active_turn_text and now <= active_turn_deadline:
-                            active_turn_deadline = max(active_turn_deadline, now + pause_model.window_s())
-                        await self.broadcast_json({"type": "state", "speaker": role, "status": "listening"})
-                    elif ev == "vad.speech_end":
-                        speech_end_at = now
-                        # Trigger speculative translation at vad.speech_end on latest partial
-                        # so translation overlaps STT finalization (~100ms head start).
-                        if (not direct_mode) and self.settings.enable_speculative and last_partial_text:
-                            asyncio.create_task(prefetch_speculative(last_partial_text))
-                    elif ev in ("transcript.partial", "transcript.final"):
-                        det = msg.get("language_code")
-                        if det and det != "unknown" and role == "callee" and self.lang_b == "unknown":
-                            try:
-                                self.lang_b = normalize_lang(det, allow_auto=False)
-                                await self.broadcast_json({"type": "lang_detected", "role": role, "lang": self.lang_b})
-                            except ValueError:
-                                pass
-                        if ev == "transcript.partial":
-                            ptxt = msg.get("text", "").strip()
-                            if not ptxt:
-                                continue
-                            last_partial_text = ptxt
-                            await self.broadcast_json(
-                                {"type": "hearing", "role": role, "lang": src_lang, "text": ptxt}
-                            )
-                            if (not direct_mode) and self.settings.enable_speculative:
-                                dec = spec_tracker.on_partial(ptxt)
-                                if dec.action == "speculate":
-                                    asyncio.create_task(prefetch_speculative(dec.text))
-                        else:
-                            ftxt = msg.get("text", "").strip()
-                            last_partial_text = ""
-                            if ftxt:
-                                eos_ref = speech_end_at or last_audio_at or now
-                                speech_end_at = None
-                                await dispatch_speculative_final(ftxt, eos_ref, now)
-                    elif ev == "session.end":
-                        if active_turn_task is not None and not active_turn_task.done():
-                            try:
-                                await asyncio.wait_for(active_turn_task, timeout=4.0)
-                            except (asyncio.TimeoutError, asyncio.CancelledError):
-                                pass
-                        break
-                    elif ev == "error":
-                        await self.send_json(role, {"type": "error", "message": str(msg)})
-            except SarvamAPIError as exc:
-                await self.broadcast_json({"type": "error", "status": exc.status, "message": exc.message})
-            except asyncio.CancelledError:
-                pass
-            except Exception as exc:
-                await self.send_json(role, {"type": "error", "message": f"STT stream error: {exc}"})
+            nonlocal speech_end_at, last_partial_text, last_direct_src_text, active_turn_deadline, pending_flush_task
+            reconnect_attempts = 0
+            while not self.ended and not ws.closed:
+                try:
+                    async for msg in stt.events():
+                        reconnect_attempts = 0
+                        ev = msg.get("event")
+                        now = time.perf_counter()
+                        if ev == "vad.speech_start":
+                            speech_end_at = None
+                            if pending_parts and pending_flush_task and not pending_flush_task.done():
+                                pending_flush_task.cancel()
+                                pending_flush_task = asyncio.create_task(
+                                    flush_pending_incomplete(speech_end_at or last_audio_at or now)
+                                )
+                            if active_turn_text and now <= active_turn_deadline:
+                                active_turn_deadline = max(active_turn_deadline, now + pause_model.window_s())
+                            await self.broadcast_json({"type": "state", "speaker": role, "status": "listening"})
+                        elif ev == "vad.speech_end":
+                            speech_end_at = now
+                            if (not direct_mode) and self.settings.enable_speculative and last_partial_text:
+                                asyncio.create_task(prefetch_speculative(last_partial_text))
+                        elif ev in ("transcript.partial", "transcript.final"):
+                            det = (msg.get("language_code") or msg.get("detected_language") or ("" if direct_mode else msg.get("language")))
+                            if det and det not in ("unknown", "auto") and role == "callee" and self.lang_b == "unknown":
+                                try:
+                                    self.lang_b = normalize_lang(det, allow_auto=False)
+                                    await self.broadcast_json({"type": "lang_detected", "role": role, "lang": self.lang_b})
+                                except ValueError:
+                                    pass
+                            if ev == "transcript.partial":
+                                ptxt = msg.get("text", "").strip()
+                                if not ptxt:
+                                    continue
+                                last_partial_text = ptxt
+                                if direct_mode:
+                                    # Keep latest source-script partial so callee's own bubble shows
+                                    # their original Kannada/Hindi/Telugu/Tamil alongside English!
+                                    if len(ptxt) >= len(last_direct_src_text) or (not last_direct_src_text):
+                                        last_direct_src_text = ptxt
+                                await self.broadcast_json(
+                                    {"type": "hearing", "role": role, "lang": src_lang, "text": ptxt}
+                                )
+                                if (not direct_mode) and self.settings.enable_speculative:
+                                    dec = spec_tracker.on_partial(ptxt)
+                                    if dec.action == "speculate":
+                                        asyncio.create_task(prefetch_speculative(dec.text))
+                            else:
+                                ftxt = msg.get("text", "").strip()
+                                direct_src = last_direct_src_text if direct_mode else ""
+                                last_partial_text = ""
+                                last_direct_src_text = ""
+                                if ftxt:
+                                    eos_ref = speech_end_at or last_audio_at or now
+                                    speech_end_at = None
+                                    await dispatch_speculative_final(ftxt, eos_ref, now, direct_src_text=direct_src)
+                        elif ev == "session.end":
+                            if active_turn_task is not None and not active_turn_task.done():
+                                try:
+                                    await asyncio.wait_for(active_turn_task, timeout=4.0)
+                                except (asyncio.TimeoutError, asyncio.CancelledError):
+                                    pass
+                            return
+                        elif ev == "error":
+                            await self.send_json(role, {"type": "error", "message": str(msg)})
+                    return
+                except SarvamAPIError as exc:
+                    await self.broadcast_json({"type": "error", "status": exc.status, "message": exc.message})
+                    return
+                except asyncio.CancelledError:
+                    return
+                except Exception as exc:
+                    reconnect_attempts += 1
+                    if reconnect_attempts > 2 or self.ended or ws.closed:
+                        await self.send_json(role, {"type": "error", "message": f"STT stream error: {exc}"})
+                        return
+                    await self.send_json(role, {"type": "state", "speaker": role, "status": "reconnecting"})
+                    await asyncio.sleep(0.5 * reconnect_attempts)
+                    try:
+                        await stt.close(note=f"room:{self.room_id}:{role}:reconnect")
+                        stt._ws = None
+                        await stt.connect()
+                    except Exception:
+                        pass
 
         stt_task: Optional[asyncio.Task] = None
         try:

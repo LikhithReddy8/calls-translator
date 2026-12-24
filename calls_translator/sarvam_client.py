@@ -602,9 +602,15 @@ class PersistentSTTStream:
         self._usage_logged = False
 
     def build_url(self) -> str:
+        # saaras:v4 realtime WS uses `auto` (not `unknown`) and `or-IN` (not `od-IN`).
+        stt_lang = self.lang_code
+        if stt_lang == "unknown":
+            stt_lang = "auto"
+        elif stt_lang == "od-IN":
+            stt_lang = "or-IN"
         return (
             f"{STT_WS_BASE}"
-            f"?language_code={self.lang_code}&model=saaras:v4&mode={self.mode}"
+            f"?language_code={stt_lang}&model=saaras:v4&mode={self.mode}"
             f"&stream_type=fast&endpointing=vad"
             f"&silence_duration_ms={self.vad_silence_ms}"
             f"&encoding={self.encoding}&sample_rate={self.sample_rate}"

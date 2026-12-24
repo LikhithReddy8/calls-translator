@@ -42,6 +42,12 @@ class TestLanguages(unittest.TestCase):
         self.assertFalse(languages.uses_direct_stt_translate("en-IN", "kn-IN"))
         self.assertFalse(languages.uses_direct_stt_translate("hi-IN", "kn-IN"))
 
+    def test_stt_url_maps_auto_and_odia(self):
+        from calls_translator.sarvam_client import PersistentSTTStream
+        cfg = config.Settings.from_env()
+        self.assertIn("language_code=auto", PersistentSTTStream(cfg, "unknown").build_url())
+        self.assertIn("language_code=or-IN", PersistentSTTStream(cfg, "od-IN").build_url())
+
 
 class TestGlossary(unittest.TestCase):
     def test_en_to_kn_canonical_and_repair(self):

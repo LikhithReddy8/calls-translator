@@ -173,6 +173,13 @@ async def main() -> int:
                     assert "dolo" in self_primary.lower(), f"Expected caller English primary, got {self_primary!r}"
                     assert any("\u0C80" <= ch <= "\u0CFF" for ch in self_sub), f"Expected Kannada subtitle, got {self_sub!r}"
 
+                    # Assert bilingual own-words bubble on callee (Kannada primary + English subtitle!)
+                    cself_primary = (await p_callee.locator("#captions .bubble.self .bubble-primary").first.text_content() or "").strip()
+                    cself_sub = (await p_callee.locator("#captions .bubble.self .bubble-sub").first.text_content() or "").strip()
+                    print(f"[CALLEE_SELF_BILINGUAL] primary={cself_primary!r} sub={cself_sub!r}")
+                    assert any("\u0C80" <= ch <= "\u0CFF" for ch in cself_primary), f"Expected callee Kannada primary, got {cself_primary!r}"
+                    assert "ate" in cself_sub.lower() or "bp" in cself_sub.lower(), f"Expected English subtitle, got {cself_sub!r}"
+
                     # 4. Save desktop & mobile (390x844) screenshots
                     await p_caller.screenshot(path=str(SCREENS_DIR / "caller.png"))
                     await p_callee.screenshot(path=str(SCREENS_DIR / "callee.png"))

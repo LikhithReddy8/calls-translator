@@ -3,6 +3,22 @@
 Updated: **2026-12-25 00:15 IST**
 Repo: `https://github.com/LikhithReddy8/calls-translator` (`origin/main`)
 
+## Milestone 7 — Symmetrical Bilingual Bubbles, Reconnect/Mobile-Net, Auto-Detect Proof, README v1 & Day-1 Post (`COMPLETE — local commit`)
+- **1. Symmetrical callee bilingual bubble (`calls_translator/room.py`):** preserves latest source-script partial across `direct_mode` (`mode=translate`) turns so **both** sides display original + translation underneath:
+  - Callee self bubble: `'ಹೌದು ಮಗು ಈಗ ತಿಂದೆ ಬಿ ಪಿ ಚೆನ್ನಾಗಿದೆ'` / `'Yes child, I ate now, BP is good.'`
+  - Caller peer bubble: `'Yes child, I ate now, BP is good.'` / `'ಹೌದು ಮಗು ಈಗ ತಿಂದೆ ಬಿ ಪಿ ಚೆನ್ನಾಗಿದೆ'`
+- **2. Mobile-network robustness & CDP test:** exponential-backoff WS reconnect (`500 ms → 8 s`, `5` attempts, `"Reconnecting…"` pill) + `20 s` JSON ping in `web/app.js`; STT reconnect loop in `room.py`.
+  - **Playwright CDP test (`app/tests/test_browser_mobile_net.py`, 150 ms RTT / 1.5 Mbps):** **PASS** — server-side `vad_end→1stAudio` chip held steady (`en→kn`: **`⚡ 396 ms`** vs clean `396 ms`, `kn→en`: **`⚡ 173 ms`** vs clean `176 ms`; note real phone-to-phone adds `~+150 ms` one-way wire RTT).
+- **3. Auto-detect bug caught & fixed (`calls_translator/sarvam_client.py` + `app/tests/test_autodetect_live.py`):**
+  - `saaras:v4` realtime WS rejected `language_code=unknown` (HTTP/WS `4000`) and revealed the exact supported codes: **`auto`** (not `unknown`) and **`or-IN`** (not `od-IN`)! Fixed in `build_url()` (+ unit test `test_stt_url_maps_auto_and_odia`).
+  - Live `language_code=auto` test **PASS**: Hindi → `'Yes, son, I have eaten food.'`, Telugu → `'Brother, I just ate.'` (note: in `mode=translate`, `saaras:v4` returns `'language': 'en-IN'` = output lang, so `room.py` only reads `language` when `not direct_mode`).
+- **4. README v1 (`app/README.md`):** mobile screenshots at top, "Why This Doesn't Exist Yet" gap, mermaid diagram, p50/p95 latency table, all 4 Sarvam products, run/test commands, `spikes/` freshness note, AI-tools disclosure.
+- **5. Day-1 post + leaderboard update draft (`app/docs/posts/day1.md`):** ready for Likhith to review & post manually.
+- **Tests:** **31/31** unit tests PASS (203 ms, 0 credits); `test_browser_e2e.py` **PASS** (visually checked unclipped `home_mobile.png` + symmetrical `caller_mobile.png` / `callee_mobile.png`).
+- **Credit meter (`python3 -m app.usage`):** `today=6.3501/120 (171 calls) | total=6.3501 | remaining=1093.6499/1100`.
+
+---
+
 ## Milestone 6 — Consumer-Grade Mobile-First UI Polish (`COMPLETE — local commit`)
 - **Phone-call UX (`web/{index.html,call.html,app.js,style.css}` + `room.py`):**
   - Dev jargon (`lang_a`/`lang_b`, `Echo gated`, `p50/p95`, `fwd/drop`) tucked behind a collapsible **`Dev stats`** toggle; top bar shows one friendly **`⚡ 176 ms`** chip.

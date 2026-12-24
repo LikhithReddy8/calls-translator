@@ -20,7 +20,11 @@
   let muted = false;
   let pcmRemainder = new Int16Array(0);
   let timerId = null;
+  let pingId = null;
   let callStartedAt = 0;
+  let intentionalClose = false;
+  let reconnectAttempts = 0;
+  let reconnectTimer = null;
   let targets = { direct: 500, translate: 800, tts_ttfa: 120 };
 
   $('peerName').textContent = peerDisplayName;
@@ -179,19 +183,7 @@
     $('hudTr').textContent = fmt(hud.translate);
   }
 
-  async function startCall() {
-    $('joinBtn').disabled = true;
-    ensurePlayCtx();
-    try {
-      stream = await navigator.mediaDevices.getUserMedia({
-        audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
-      });
-    } catch (_) {
-      showToast('Microphone permission denied. Use HTTPS on mobile devices.');
-      $('joinBtn').disabled = false;
-      return;
-    }
-
+  function openSocket() {
     const proto = location.protocol === 'https:' ? 'wss' : 'ws';
     ws = new WebSocket(`${proto}://${location.host}/ws/call/${encodeURIComponent(roomId)}/${encodeURIComponent(role)}`);
     ws.binaryType = 'arraybuffer';
@@ -203,20 +195,20 @@
       }
       const msg = JSON.parse(ev.data);
       if (msg.type === 'ready') {
+        reconnectAttempts = 0;
         targets = msg.targets_ms || targets;
         $('peerLang').textContent = msg.tgt_label || msg.tgt_lang;
         $('gateToggle').checked = msg.gate_mode === 'aec+gate';
         $('joinBtn').classList.add('hidden');
         $('activeControls').classList.remove('hidden');
         setStatus('Listening', 'live');
-        startTimer();
+        if (!timerId) startTimer();
       } else if (msg.type === 'hearing') {
         const bar = $('hearingBar');
         bar.textContent = `Listening… ${msg.text}`;
         bar.classList.remove('hidden');
       } else if (msg.type === 'caption') {
         $('hearingBar').classList.add('hidden');
-        // Peer bubble: show translated text prominently, original softly below.
         appendCaption({
           primary: msg.tgt_text,
           secondary: msg.src_text,
@@ -224,7 +216,6 @@
         });
       } else if (msg.type === 'caption_echo') {
         $('hearingBar').classList.add('hidden');
-        // Your own bubble: show YOUR spoken words prominently, translated text below!
         const hasSrc = msg.src_text && msg.src_text.trim();
         appendCaption({
           primary: hasSrc ? msg.src_text : msg.tgt_text,
@@ -237,12 +228,14 @@
         updateHud(msg.hud);
       } else if (msg.type === 'state') {
         if (muted) setStatus('Muted', 'muted');
+        else if (msg.status === 'reconnecting') setStatus('Reconnecting…', 'speaking');
         else if (msg.status === 'playing') setStatus('Speaking…', 'speaking');
         else if (msg.status === 'translating') setStatus('Translating…', 'speaking');
         else setStatus('Listening', 'live');
       } else if (msg.type === 'gate') {
         $('gateMeta').textContent = `fwd ${msg.forwarded_frames} · drop ${msg.dropped_frames}`;
       } else if (msg.type === 'limit_reached') {
+        intentionalClose = true;
         showToast(msg.message);
         endCall();
       } else if (msg.type === 'error') {
@@ -251,25 +244,61 @@
     };
 
     ws.onopen = () => {
-      capCtx = new AudioContext();
-      source = capCtx.createMediaStreamSource(stream);
-      processor = capCtx.createScriptProcessor(2048, 1, 1);
-      processor.onaudioprocess = (e) => {
-        const pcm = downsampleToInt16(e.inputBuffer.getChannelData(0), capCtx.sampleRate, TARGET_RATE);
-        pushPcmFrames(pcm);
-      };
-      source.connect(processor);
-      processor.connect(capCtx.destination);
+      if (pingId) clearInterval(pingId);
+      pingId = setInterval(() => {
+        if (ws && ws.readyState === WebSocket.OPEN) {
+          ws.send(JSON.stringify({ type: 'ping' }));
+        }
+      }, 20000);
+      if (!capCtx && stream) {
+        capCtx = new AudioContext();
+        source = capCtx.createMediaStreamSource(stream);
+        processor = capCtx.createScriptProcessor(2048, 1, 1);
+        processor.onaudioprocess = (e) => {
+          const pcm = downsampleToInt16(e.inputBuffer.getChannelData(0), capCtx.sampleRate, TARGET_RATE);
+          pushPcmFrames(pcm);
+        };
+        source.connect(processor);
+        processor.connect(capCtx.destination);
+      }
     };
 
     ws.onclose = () => {
+      if (pingId) { clearInterval(pingId); pingId = null; }
+      if (!intentionalClose && stream && reconnectAttempts < 5) {
+        reconnectAttempts += 1;
+        const delayMs = Math.min(8000, 500 * (2 ** (reconnectAttempts - 1)));
+        setStatus('Reconnecting…', 'speaking');
+        reconnectTimer = setTimeout(openSocket, delayMs);
+        return;
+      }
       stopTimer();
       setStatus('Call ended', 'idle');
       $('activeControls').classList.add('hidden');
     };
   }
 
+  async function startCall() {
+    intentionalClose = false;
+    reconnectAttempts = 0;
+    $('joinBtn').disabled = true;
+    ensurePlayCtx();
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({
+        audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
+      });
+    } catch (_) {
+      showToast('Microphone permission denied. Use HTTPS on mobile devices.');
+      $('joinBtn').disabled = false;
+      return;
+    }
+    openSocket();
+  }
+
   function endCall() {
+    intentionalClose = true;
+    if (reconnectTimer) { clearTimeout(reconnectTimer); reconnectTimer = null; }
+    if (pingId) { clearInterval(pingId); pingId = null; }
     stopTimer();
     cancelAudio();
     if (ws && ws.readyState === WebSocket.OPEN) {
