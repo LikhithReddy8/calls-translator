@@ -7,6 +7,7 @@ from aiohttp import web
 
 from .autotalk import AutoTalkService, AutoTalkStore
 from .config import Settings
+from .demo import clip_cache_status, run_scripted_demo
 from .languages import normalize_lang, public_language_list
 from .memory import MemoryService, MemoryStore
 from .pipeline import JudgeLimiter
@@ -268,6 +269,18 @@ def create_app(settings: Settings | None = None) -> web.Application:
             return web.json_response({"error": "Reminder not found."}, status=404)
         return web.json_response(rem.to_dict())
 
+    async def api_demo_script(_request: web.Request) -> web.Response:
+        return web.json_response({"turns": clip_cache_status(cfg)})
+
+    async def api_demo_run(_request: web.Request) -> web.Response:
+        if limiter.disabled:
+            return web.json_response({"error": "Demo is temporarily paused."}, status=429)
+        try:
+            report = await run_scripted_demo(create_app(cfg), cfg, memory_svc)
+            return web.json_response(report)
+        except Exception as exc:
+            return web.json_response({"error": str(exc)}, status=502)
+
     app.router.add_get("/", index)
     app.router.add_get("/call/{room}", call_page)
     app.router.add_get("/autotalk", autotalk_page)
@@ -291,6 +304,8 @@ def create_app(settings: Settings | None = None) -> web.Application:
     app.router.add_get("/api/memories/{memory_id}", api_memory_get)
     app.router.add_get("/api/memories/{memory_id}/recap", api_memory_recap)
     app.router.add_post("/api/reminders/{reminder_id}/toggle", api_reminder_toggle)
+    app.router.add_get("/api/demo/script", api_demo_script)
+    app.router.add_post("/api/demo/run", api_demo_run)
     app.router.add_get("/ws/call/{room}/{role}", ws_call)
     return app
 

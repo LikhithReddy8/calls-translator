@@ -1,0 +1,239 @@
+"""Demo Mode (M5): repeatable scripted two-party call using cached Bulbul clips.
+
+Runs the full live pipeline (CallRoom -> saaras:v4 -> sarvam-105b-conversations
+-> bulbul:v4-flash -> Call Memory + Care reminders + streak) for judge video
+recording and CI-safe verification. Clips are cached under `app/caches/demo/`
+so re-runs never re-bill TTS synthesis.
+
+CLI (from workspace root):
+    set -a && . spikes/.env && set +a && python3 -m app.calls_translator.demo
+"""
+
+from __future__ import annotations
+
+import asyncio
+from dataclasses import asdict, dataclass
+import json
+from pathlib import Path
+import time
+from typing import List
+from aiohttp import web
+from aiohttp.test_utils import TestClient, TestServer
+
+from .config import Settings
+from .memory import MemoryService
+from .sarvam_client import PersistentTTSStream
+
+FRAME_BYTES = 640
+SILENCE = b"\x00" * FRAME_BYTES
+
+
+@dataclass(frozen=True)
+class DemoTurn:
+    clip_id: str
+    role: str       # "caller" | "callee"
+    lang: str       # "en-IN" | "kn-IN"
+    text: str
+
+
+DEFAULT_DEMO_SCRIPT: tuple[DemoTurn, ...] = (
+    DemoTurn("demo_01_callee_kn", "callee", "kn-IN", "ಹೌದು ಮಗೂ, ಈಗ ತಿಂದೆ. BP ಚೆನ್ನಾಗಿದೆ."),
+    DemoTurn("demo_02_caller_en", "caller", "en-IN", "Did you take your Dolo 650 after lunch?"),
+    DemoTurn("demo_03_caller_en", "caller", "en-IN", "Thatha, Amma said she will bring Metformin tomorrow morning."),
+    DemoTurn("demo_04_callee_kn", "callee", "kn-IN", "ಸರಿ ಮಗೂ, ಭಾನುವಾರ ಮತ್ತೆ phone ಮಾಡು."),
+)
+
+
+def demo_cache_dir(settings: Settings) -> Path:
+    return settings.cache_dir / "demo"
+
+
+def clip_cache_status(settings: Settings, script: tuple[DemoTurn, ...] = DEFAULT_DEMO_SCRIPT) -> List[dict]:
+    cdir = demo_cache_dir(settings)
+    return [
+        {
+            **asdict(t),
+            "cached": (cdir / f"{t.clip_id}.raw").is_file(),
+        }
+        for t in script
+    ]
+
+
+async def ensure_demo_clips(
+    settings: Settings,
+    script: tuple[DemoTurn, ...] = DEFAULT_DEMO_SCRIPT,
+) -> dict[str, tuple[bytes, bool]]:
+    """Return {clip_id: (pcm_bytes, was_cached)}; synthesizes missing clips once."""
+    cdir = demo_cache_dir(settings)
+    cdir.mkdir(parents=True, exist_ok=True)
+    result: dict[str, tuple[bytes, bool]] = {}
+    tts_cache: dict[str, PersistentTTSStream] = {}
+    try:
+        for turn in script:
+            path = cdir / f"{turn.clip_id}.raw"
+            if path.is_file():
+                result[turn.clip_id] = (path.read_bytes(), True)
+                continue
+            tts = tts_cache.get(turn.lang)
+            if tts is None:
+                tts = PersistentTTSStream(settings, turn.lang)
+                await tts.connect()
+                tts_cache[turn.lang] = tts
+            buf = bytearray()
+
+            async def collect(chunk: bytes, _ttfa) -> None:
+                buf.extend(chunk)
+
+            await tts.stream_text(turn.text, collect, note=f"demo_clip:{turn.clip_id}")
+            data = bytes(buf)
+            path.write_bytes(data)
+            result[turn.clip_id] = (data, False)
+    finally:
+        for tts in tts_cache.values():
+            await tts.close()
+    return result
+
+
+async def _play_turn(send_ws, recv_ws, pcm: bytes) -> dict:
+    first_audio_at = None
+    audio_bytes = 0
+    caption = None
+    hud = None
+
+    async def reader():
+        nonlocal first_audio_at, audio_bytes, caption, hud
+        async for msg in recv_ws:
+            if msg.type == web.WSMsgType.BINARY:
+                if first_audio_at is None:
+                    first_audio_at = time.perf_counter()
+                audio_bytes += len(msg.data)
+            elif msg.type == web.WSMsgType.TEXT:
+                data = json.loads(msg.data)
+                mt = data.get("type")
+                if mt == "caption":
+                    caption = data
+                elif mt == "latency":
+                    hud = data["hud"]["last"]
+                elif mt == "error":
+                    raise RuntimeError(data)
+                if caption is not None and hud is not None and audio_bytes > 0:
+                    return
+
+    rt = asyncio.create_task(reader())
+    for i in range(0, len(pcm), FRAME_BYTES):
+        chunk = pcm[i : i + FRAME_BYTES]
+        if len(chunk) < FRAME_BYTES:
+            chunk += b"\x00" * (FRAME_BYTES - len(chunk))
+        await send_ws.send_bytes(chunk)
+        await asyncio.sleep(0.02)
+    eos_at = time.perf_counter()
+    for _ in range(70):
+        if rt.done():
+            break
+        await send_ws.send_bytes(SILENCE)
+        await asyncio.sleep(0.02)
+    await asyncio.wait_for(rt, timeout=15.0)
+    return {
+        "src_text": caption.get("src_text", ""),
+        "tgt_text": caption.get("tgt_text", ""),
+        "audio_bytes": audio_bytes,
+        "clip_eos_ms": round((first_audio_at - eos_at) * 1000) if first_audio_at else -1,
+        "vad_end_ms": hud["eos_to_first_audio_ms"],
+        "tts_ttfa_ms": hud["tts_ttfa_ms"],
+    }
+
+
+async def run_scripted_demo(
+    app: web.Application,
+    settings: Settings,
+    memory_svc: MemoryService,
+    *,
+    script: tuple[DemoTurn, ...] = DEFAULT_DEMO_SCRIPT,
+) -> dict:
+    """Replay the scripted 4-turn call through a real CallRoom and save a Call Memory."""
+    clips = await ensure_demo_clips(settings, script)
+    tts_generated = sum(1 for _b, cached in clips.values() if not cached)
+    turns_out = []
+
+    async with TestClient(TestServer(app)) as client:
+        r = await client.post("/api/rooms", json={"lang_a": "en-IN", "lang_b": "kn-IN"})
+        room_info = await r.json()
+        rid = room_info["room_id"]
+        ws_caller = await client.ws_connect(f"/ws/call/{rid}/caller")
+        await ws_caller.receive()
+        await asyncio.sleep(0.35)
+        ws_callee = await client.ws_connect(f"/ws/call/{rid}/callee")
+        await ws_callee.receive()
+        await asyncio.sleep(0.25)
+
+        async def drain(ws):
+            while True:
+                try:
+                    msg = await asyncio.wait_for(ws.receive(), timeout=0.05)
+                    if msg.type != web.WSMsgType.TEXT:
+                        break
+                except asyncio.TimeoutError:
+                    break
+
+        for turn in script:
+            await drain(ws_caller)
+            await drain(ws_callee)
+            send_ws, recv_ws = (ws_caller, ws_callee) if turn.role == "caller" else (ws_callee, ws_caller)
+            pcm, was_cached = clips[turn.clip_id]
+            res = await _play_turn(send_ws, recv_ws, pcm)
+            res["clip_id"] = turn.clip_id
+            res["role"] = turn.role
+            res["expected_text"] = turn.text
+            res["clip_cached"] = was_cached
+            turns_out.append(res)
+            await asyncio.sleep(res["audio_bytes"] / 32000.0 + 0.6)
+
+        await ws_caller.send_json({"type": "hangup"})
+        await ws_callee.send_json({"type": "hangup"})
+        await ws_caller.close()
+        await ws_callee.close()
+
+    transcript = [
+        {
+            "role": t["role"],
+            "src_text": t["src_text"] or t["expected_text"],
+            "tgt_text": t["tgt_text"],
+        }
+        for t in turns_out
+    ]
+    mem, reminders = await memory_svc.create_memory(
+        room_id=rid,
+        lang_a="en-IN",
+        lang_b="kn-IN",
+        transcript=transcript,
+        source="demo",
+    )
+    return {
+        "room_id": rid,
+        "tts_clips_generated": tts_generated,
+        "turns": turns_out,
+        "memory": mem.to_dict(),
+        "reminders": [rm.to_dict() for rm in reminders],
+        "streak": memory_svc.store.streak(),
+    }
+
+
+async def _cli_main() -> int:
+    from . import server, usage
+
+    cfg = Settings.from_env()
+    app = server.create_app(cfg)
+    report = await run_scripted_demo(app, cfg, app[server.MEMORY_KEY])
+    print(f"=== SCRIPTED DEMO COMPLETE (room={report['room_id']}, tts_generated={report['tts_clips_generated']}) ===")
+    for t in report["turns"]:
+        print(f"  [{t['role']:6s}] {t['clip_eos_ms']:4d}ms (cached={t['clip_cached']}) -> {t['tgt_text']!r}")
+    print(f"Memory  : {report['memory']['summary_a']}")
+    print(f"Memory_B: {report['memory']['summary_b']}")
+    print(f"Reminders ({len(report['reminders'])}): {[r['text'] for r in report['reminders']]}")
+    print(f"Streak  : {report['streak']}")
+    print("USAGE   :", usage.summarize_usage(cfg.usage_path).format_line())
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(asyncio.run(_cli_main()))

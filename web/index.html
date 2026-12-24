@@ -39,6 +39,8 @@
           <a href="/autotalk" class="btn ghost">Auto-Talk Voice Msg</a>
           <a href="/memories" class="btn ghost">Memories &amp; Care</a>
         </div>
+        <button id="demoBtn" type="button" class="btn secondary">Run Scripted Demo (4 turns → Memory)</button>
+        <div id="demoStatus" class="tiny"></div>
       </form>
       <div id="errorBox" class="alert hidden"></div>
     </section>
@@ -115,6 +117,20 @@ $('createForm').addEventListener('submit', async (e) => {
     setTimeout(() => ($('copyCallee').textContent = 'Copy Callee Link'), 1500);
   };
   $('linksCard').classList.remove('hidden');
+});
+
+$('demoBtn').addEventListener('click', async () => {
+  $('demoBtn').disabled = true;
+  $('demoStatus').textContent = 'Running 4-turn scripted call through live pipeline…';
+  try {
+    const r = await fetch('/api/demo/run', { method: 'POST' });
+    const d = await r.json();
+    if (!r.ok) { $('demoStatus').textContent = d.error || 'Demo failed.'; return; }
+    $('demoStatus').textContent = `Done! ${d.turns.length} turns → saved memory + ${d.reminders.length} reminders. Opening timeline…`;
+    setTimeout(() => { location.href = '/memories'; }, 800);
+  } finally {
+    $('demoBtn').disabled = false;
+  }
 });
 
 init();

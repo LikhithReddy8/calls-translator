@@ -3,6 +3,26 @@
 Updated: **2026-12-25 00:15 IST**
 Repo: `https://github.com/LikhithReddy8/calls-translator` (`origin/main`)
 
+## Milestone 4.5 — Real-World Pause Merging & 15 dB Noise (`COMPLETE — local commit a3a1e21`)
+- **Pause test (`app/tests/test_robustness_live.py`, `'Grandma.' [500ms] 'Did you take' [800ms] 'your BP tablet?'`):**
+  - Baseline: **3 choppy captions** (`'Grandma.'` / `'Did you take?'` / `'Your BP tablet?'`).
+  - After **`is_likely_incomplete()` + `AdaptivePauseModel` + `join_fragments()`**: **`captions_emitted = 1`** → **`'Grandma, did you take your BP tablet?'` → `'ಅಜ್ಜಿ, ನೀವು ಬಿಪಿ ಮಾತ್ರೆ ತಗೊಂಡ್ರಾ?'`**! Complete sentences still start with **0 ms added wait**.
+- **15 dB SNR fan/traffic noise test (`kn_v4flash.raw` + low-pass noise):** **PASS** — `'Yes child, I ate now.'` (`captions_emitted = 1`).
+
+## Milestone 5 — Demo Mode (`COMPLETE — local commit`)
+- **Built:** `calls_translator/demo.py` (4-turn scripted Bengaluru `caller` ⇄ village `callee` BP-tablet call with cached Bulbul clips in `app/caches/demo/`, CLI `python3 -m app.calls_translator.demo`), routes `GET /api/demo/script` & `POST /api/demo/run`, and **"Run Scripted Demo"** button on `web/index.html`.
+- **Unit tests (`app/tests/test_demo.py`):** **28/28 total PASS** (0 credits).
+- **Live 4-turn e2e (`room=R4cDNMcH`):** **ALL 4 TURNS PASS** (clips now cached for zero-TTS reruns!):
+  - `[callee]` **`517 ms`** → `'Yes child, I just ate, BP is good.'`
+  - `[caller]` **`726 ms`** → `'ಊಟದ ಮೇಲೆ Dolo 650 ತಗೊಂಡ್ರಾ?'`
+  - `[caller]` **`683 ms`** → `'ತಾ ತಾ, ಅಮ್ಮ ನಾಳೆ ಬೆಳಿಗ್ಗೆ ಮೆಟ್‌ಫಾರ್ಮಿನ್ ತರ್ತೀನಿ ಅಂತ ಹೇಳಿದ್ರು.'` *(nice catch for polish: add `"tha tha"` alias to `glossary.py`!)*
+  - `[callee]` **`539 ms`** → `'Okay child, call again on Sunday.'`
+  - Saved Memory (`template` fallback ran on this call) + `7` reminders + streak `1d`. *(Note for polish: dedup `extract_care_items` when `src` and `tgt` match, and inspect LLM timeout in `memory.py`.)*
+- **Credit meter (`python3 -m app.usage`):** `today=5.1136/120 (141 calls) | total=5.1136 | remaining=1094.8864/1100`.
+- **All milestones M1, M1.1, M1.2, M1.3, M3, M4, M4.5, M5 COMPLETE** (M2 Twilio PSTN waiting on user creds).
+
+---
+
 ## Milestone 4 — Call Memory + Care Nudges + Call Streak (`COMPLETE — local commit`)
 - **Built:** `calls_translator/memory.py` (`CallMemory`, `CareReminder`, `MemoryStore`, `MemoryService` on `sarvam-105b-conversations` with zero-cost template fallback + cached `bulbul:v4-flash` narration WAV recap, deterministic `extract_care_items`, IST `compute_streak`), `web/memory.html` (streak HUD, toggleable reminders, timeline + audio recap player), routes `/memories`, `/api/memories*`, `/api/rooms/{id}/memory`, `/api/reminders/{id}/toggle`, plus Save Call Memory flow from `call.html` and link from `index.html`.
 - **Unit tests (`app/tests/test_memory.py`):** **25/25 total PASS** (0 credits; extraction, streak dedup/reset, fenced JSON parsing, template fallback, cached recap reload, reminder toggle, no secret leak).
