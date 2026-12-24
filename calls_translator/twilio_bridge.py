@@ -2,7 +2,8 @@
 
 Converts Twilio's 8 kHz G.711 mu-law WebSocket protocol (`connected`, `start`,
 `media`, `mark`, `stop`) to/from 16 kHz signed 16-bit linear PCM used by CallRoom
-and Sarvam APIs. Uses Python stdlib `audioop` (zero extra dependencies).
+and Sarvam APIs. Uses stdlib `audioop` on Python <=3.12 and the drop-in
+`audioop-lts` package on Python >=3.13 (where stdlib audioop was removed).
 
 Ready for live PSTN the moment TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN, and
 TWILIO_FROM_NUMBER are configured — no architecture changes needed.
@@ -11,7 +12,11 @@ TWILIO_FROM_NUMBER are configured — no architecture changes needed.
 from __future__ import annotations
 
 import asyncio
-import audioop
+
+try:  # stdlib on <=3.12; removed in 3.13 (PEP 594)
+    import audioop
+except ImportError:  # pragma: no cover
+    import audioop_lts as audioop  # type: ignore[no-redef]
 import base64
 import json
 import os

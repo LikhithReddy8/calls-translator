@@ -1,0 +1,16 @@
+.env
+*.env
+.git
+.venv
+venv
+__pycache__
+*.pyc
+.pytest_cache
+caches
+data
+usage.jsonl
+tests
+docs
+scripts
+*.raw
+*.pcm
