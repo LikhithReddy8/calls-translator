@@ -179,11 +179,14 @@ class CallRoom:
         stt = PersistentSTTStream(self.settings, src_lang, mode=stt_mode)
         spec_tracker = SpeculativeTracker(min_stable=self.settings.speculative_min_stable)
         utt_buf = UtteranceBuffer(window_ms=self.settings.utterance_merge_ms)
-        flush_task: Optional[asyncio.Task] = None
         spec_cache: Dict[str, tuple[str, float, List[str]]] = {}
+        active_turn_task: Optional[asyncio.Task] = None
+        active_turn_audio_sent = False
+        active_turn_text = ""
+        active_turn_deadline = 0.0
         speech_end_at: Optional[float] = None
         last_audio_at: Optional[float] = None
-        pending_eos_ref: Optional[float] = None
+        last_partial_text = ""
 
         async def speak_stream_to_peer(
             src_text: str,
@@ -197,6 +200,7 @@ class CallRoom:
             prebuilt_tr_ms: float = 0.0,
             glossary_notes: List[str] | None = None,
         ) -> None:
+            nonlocal active_turn_audio_sent
             peer_gate = self.echo_gates[peer]
             first_audio_recorded = False
             first_ttfa_ms = 0.0
@@ -209,10 +213,11 @@ class CallRoom:
                 peer_gate.trigger_playback(0.6)
 
             async def on_chunk(chunk: bytes, ttfa_ms: Optional[float]) -> None:
-                nonlocal first_audio_recorded, first_ttfa_ms, total_bytes
+                nonlocal first_audio_recorded, first_ttfa_ms, total_bytes, active_turn_audio_sent
                 total_bytes += len(chunk)
                 if not first_audio_recorded:
                     first_audio_recorded = True
+                    active_turn_audio_sent = True
                     first_ttfa_ms = ttfa_ms or 0.0
                     eos_to_audio = (time.perf_counter() - eos_ref) * 1000.0
                     metric = TurnMetric(
@@ -333,7 +338,7 @@ class CallRoom:
             await self.broadcast_json({"type": "state", "speaker": role, "status": "translating"})
             norm_key = SpeculativeTracker._norm(text)
             cached = spec_cache.pop(norm_key, None)
-            if cached is not None and decision.action == "commit_hit":
+            if cached is not None and decision.action in ("commit_hit", "commit_patch"):
                 translated, tr_ms, notes = cached
                 await speak_stream_to_peer(
                     text,
@@ -357,24 +362,43 @@ class CallRoom:
                 eos_ref=eos_ref,
             )
 
-        async def delayed_flush() -> None:
-            try:
-                while utt_buf.has_pending():
-                    wait_s = utt_buf.remaining_s()
-                    if wait_s <= 0:
-                        break
-                    await asyncio.sleep(wait_s)
-                merged = utt_buf.flush()
-                if merged:
-                    await handle_merged_final(merged, pending_eos_ref or time.perf_counter())
-            except asyncio.CancelledError:
-                pass
+        async def dispatch_speculative_final(ftxt: str, eos_ref: float, now: float) -> None:
+            """Start translate+TTS IMMEDIATELY on first final; cancel/re-issue on continuation."""
+            nonlocal active_turn_task, active_turn_audio_sent, active_turn_text, active_turn_deadline
+            within_merge = active_turn_text and (now <= active_turn_deadline)
+            if within_merge and active_turn_task is not None and not active_turn_task.done() and not active_turn_audio_sent:
+                # Continuation arrived BEFORE any audio hit the listener -> cancel & merge!
+                active_turn_task.cancel()
+                try:
+                    await active_turn_task
+                except (asyncio.CancelledError, Exception):
+                    pass
+                merged = f"{active_turn_text} {ftxt}".strip()
+                active_turn_text = merged
+                active_turn_deadline = now + utt_buf.window_s
+                active_turn_audio_sent = False
+                active_turn_task = asyncio.create_task(handle_merged_final(merged, eos_ref))
+                return
+
+            if within_merge and active_turn_audio_sent:
+                # Audio already streamed to peer -> simply append the continuation seamlessly.
+                active_turn_text = f"{active_turn_text} {ftxt}".strip()
+                active_turn_deadline = now + utt_buf.window_s
+                active_turn_audio_sent = False
+                active_turn_task = asyncio.create_task(handle_merged_final(ftxt, eos_ref))
+                return
+
+            # Fresh utterance: start immediately with ZERO merge wait!
+            active_turn_text = ftxt
+            active_turn_deadline = now + utt_buf.window_s
+            active_turn_audio_sent = False
+            active_turn_task = asyncio.create_task(handle_merged_final(ftxt, eos_ref))
 
         async def prefetch_speculative(partial_text: str) -> None:
             """Overlap translation HTTP with the tail of speech so final hits 0 ms translate."""
             try:
                 norm_key = SpeculativeTracker._norm(partial_text)
-                if norm_key in spec_cache:
+                if not norm_key or norm_key in spec_cache:
                     return
                 if self.llm_translator is not None:
                     tr, ms, notes = await self.llm_translator.translate(
@@ -389,17 +413,22 @@ class CallRoom:
                 pass
 
         async def pump_stt() -> None:
-            nonlocal speech_end_at, flush_task, pending_eos_ref
+            nonlocal speech_end_at, last_partial_text, active_turn_deadline
             try:
                 async for msg in stt.events():
                     ev = msg.get("event")
                     now = time.perf_counter()
                     if ev == "vad.speech_start":
                         speech_end_at = None
-                        utt_buf.extend_on_speech(now=now)
+                        if active_turn_text and now <= active_turn_deadline:
+                            active_turn_deadline = max(active_turn_deadline, now + utt_buf.window_s)
                         await self.broadcast_json({"type": "state", "speaker": role, "status": "listening"})
                     elif ev == "vad.speech_end":
                         speech_end_at = now
+                        # Trigger speculative translation at vad.speech_end on latest partial
+                        # so translation overlaps STT finalization (~100ms head start).
+                        if (not direct_mode) and self.settings.enable_speculative and last_partial_text:
+                            asyncio.create_task(prefetch_speculative(last_partial_text))
                     elif ev in ("transcript.partial", "transcript.final"):
                         det = msg.get("language_code")
                         if det and det != "unknown" and role == "callee" and self.lang_b == "unknown":
@@ -412,6 +441,7 @@ class CallRoom:
                             ptxt = msg.get("text", "").strip()
                             if not ptxt:
                                 continue
+                            last_partial_text = ptxt
                             await self.broadcast_json(
                                 {"type": "hearing", "role": role, "lang": src_lang, "text": ptxt}
                             )
@@ -421,23 +451,17 @@ class CallRoom:
                                     asyncio.create_task(prefetch_speculative(dec.text))
                         else:
                             ftxt = msg.get("text", "").strip()
+                            last_partial_text = ""
                             if ftxt:
-                                pending_eos_ref = speech_end_at or last_audio_at or now
-                                merged = utt_buf.push_final(ftxt, now=now)
-                                if merged is not None:
-                                    if flush_task and not flush_task.done():
-                                        flush_task.cancel()
-                                    await handle_merged_final(merged, pending_eos_ref)
-                                    speech_end_at = None
-                                else:
-                                    if flush_task is None or flush_task.done():
-                                        flush_task = asyncio.create_task(delayed_flush())
+                                eos_ref = speech_end_at or last_audio_at or now
+                                speech_end_at = None
+                                await dispatch_speculative_final(ftxt, eos_ref, now)
                     elif ev == "session.end":
-                        if flush_task and not flush_task.done():
-                            flush_task.cancel()
-                        leftover = utt_buf.flush()
-                        if leftover:
-                            await handle_merged_final(leftover, pending_eos_ref or last_audio_at or now)
+                        if active_turn_task is not None and not active_turn_task.done():
+                            try:
+                                await asyncio.wait_for(active_turn_task, timeout=4.0)
+                            except (asyncio.TimeoutError, asyncio.CancelledError):
+                                pass
                         break
                     elif ev == "error":
                         await self.send_json(role, {"type": "error", "message": str(msg)})
