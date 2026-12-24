@@ -1,5 +1,13 @@
 # Morning summary (Claude, overnight log; newest first)
 
+## 01:20 IST: M9 done (by Claude; Antigravity hit its Google AI quota at 00:52, resets 09:47)
+- **Draft demo video:** `docs/video/demo_draft.mp4` (38 s). Two real Chrome "phones" have a 4-turn Kannada⇄English call with
+  the real translated voices, bilingual captions and the callee UI in Kannada. Embedded at the top of the README. Re-record anytime: `python3 scripts/record_demo_video.py`.
+- **Deploy-ready:** Dockerfile (built + run + healthcheck verified locally), `docs/DEPLOY.md` (India region + cloudflared). Nothing deployed.
+- **Product feedback write-up for the official form:** `docs/FEEDBACK.md` (language-code inconsistencies, translate-mode source language, kinship evals).
+- Fixes: Python 3.13-safe audio conversion; "Tha tha" → "Thatha" in captions ("Tata" left alone). 43/43 tests + real browser e2e pass.
+- Credits: ~9.3 used today (limit 120), 1,090.7 left of 1,100.
+
 ## 00:55 IST: M8 pushed (keypad-phone adapter ready, 6 languages under 700 ms)
 - **Language matrix, all live and all under 700 ms:** ta→en 375 · hi→en 403 · te→en 442 · en→hi 687 · en→te 686 · en→ta 698 ms.
 - **Keypad-phone (Twilio) adapter is built and tested against a mock**: once you add the Twilio creds it's a config change, not new code.
