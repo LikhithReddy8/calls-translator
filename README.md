@@ -14,6 +14,12 @@ Built fresh during the **Sarvam Year-End Hackathon (Dec 25–29, 2026)**. Demo s
 
 ---
 
+## Demo
+
+▶️ **[Watch the draft demo (38 s, real call, 4 turns, both phones)](docs/video/demo_draft.mp4)**: recorded automatically by `scripts/record_demo_video.py` with two real Chrome "phones".
+
+[![Demo frame](docs/video/demo_draft_poster.png)](docs/video/demo_draft.mp4)
+
 ## Why This Doesn't Exist Yet
 
 - **Samsung Live Translate** and **Pixel Voice Translate** translate calls, but among Indian languages they cover only **Hindi** (plus Gujarati on Samsung) — and both require a flagship smartphone.
