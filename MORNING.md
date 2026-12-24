@@ -1,5 +1,10 @@
 # Morning summary (Claude, overnight log; newest first)
 
+## 00:45 IST: M6 consumer UI pushed
+- Looks like a real call app now: avatar, call timer, **⚡ ms badge**, bilingual captions, a warm mobile home page ("Talk to anyone in their language"); dev stats hidden. Screenshots: `docs/screens/*_mobile.png`.
+- Natural Kannada: "after lunch" → "ಊಟ ಆದ್ಮೇಲೆ" (was the literal "ಊಟದ ಮೇಲೆ").
+- Next (M7): reconnect on weak mobile networks, prove language auto-detect (Hindi/Telugu), README v1, Day-1 post drafts for you.
+
 ## 00:42 IST: real browser test passes + UI polish started
 - **Two real Chrome windows with fake mics, full call through the actual web UI:** captions + translated audio on both sides, HUD 172 ms (kn→en) / 400 ms (en→kn). 0 JS errors. Screenshots in `docs/screens/`.
 - Demo audio is committed, so judges can run the demo without spending credits. 30/30 tests pass.
