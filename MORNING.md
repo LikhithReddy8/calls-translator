@@ -1,5 +1,12 @@
 # Morning summary (Claude, overnight log; newest first)
 
+## 00:50 IST: M7 pushed (reconnect, auto-detect, README v1, Day-1 post draft)
+- Language **auto-detect works** (bug fixed): Hindi and Telugu speakers are detected and translated to English.
+- Auto-reconnect on weak mobile networks (tested at 150 ms RTT / 1.5 Mbps: still ⚡ 173–396 ms).
+- **README v1** is live on GitHub with mobile screenshots, the gap, an architecture diagram and the latency table.
+- **Your Day-1 post + leaderboard update text: `docs/posts/day1.md`** (review it, then post yourself with the screenshots).
+- Next (M8): keypad-phone leg built against a mock (so Twilio is a config flip), callee UI in their own language with big fonts, te/ta/hi kinship terms, a multi-language test.
+
 ## 00:45 IST: M6 consumer UI pushed
 - Looks like a real call app now: avatar, call timer, **⚡ ms badge**, bilingual captions, a warm mobile home page ("Talk to anyone in their language"); dev stats hidden. Screenshots: `docs/screens/*_mobile.png`.
 - Natural Kannada: "after lunch" → "ಊಟ ಆದ್ಮೇಲೆ" (was the literal "ಊಟದ ಮೇಲೆ").
