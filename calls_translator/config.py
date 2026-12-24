@@ -79,7 +79,7 @@ class Settings:
             sarvam_api_key=os.environ.get("SARVAM_API_KEY", "").strip(),
             host=os.environ.get("HOST", "0.0.0.0"),
             port=_env_int("PORT", 8000),
-            vad_silence_ms=_env_int("VAD_SILENCE_MS", 280),
+            vad_silence_ms=_env_int("VAD_SILENCE_MS", 200),
             echo_hangover_ms=_env_int("ECHO_HANGOVER_MS", 250),
             speculative_min_stable=_env_int("SPECULATIVE_MIN_STABLE", 2),
             enable_speculative=_env_bool("ENABLE_SPECULATIVE", True),

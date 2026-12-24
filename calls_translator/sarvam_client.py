@@ -357,17 +357,60 @@ class StreamingLLMTranslator:
         tgt_lang: str,
         *,
         use_glossary: bool = True,
+        hedge_ms: int = 350,
         note: str = "",
     ) -> Tuple[str, float, List[str]]:
-        collected: List[str] = []
+        """Translate with 350ms hedging: if LLM hasn't returned first token, race mayura:v1."""
+        cleaned = text.strip()
+        if not cleaned or src_lang == tgt_lang:
+            return cleaned, 0.0, []
+        if self.settings.translator_engine == "mayura":
+            return await self.fallback.translate(cleaned, src_lang, tgt_lang, use_glossary=use_glossary, note=note)
 
-        async def _collect(clause: str, _ms: float) -> None:
-            collected.append(clause)
+        first_token_ev = asyncio.Event()
+        t0 = time.perf_counter()
 
-        final_out, first_ms, _total_ms, notes = await self.stream_clauses(
-            text, src_lang, tgt_lang, on_clause=_collect, use_glossary=use_glossary, note=note
-        )
-        return final_out or " ".join(collected), first_ms, notes
+        async def run_llm() -> Tuple[str, float, List[str], str]:
+            collected: List[str] = []
+
+            async def _collect(clause: str, _ms: float) -> None:
+                first_token_ev.set()
+                collected.append(clause)
+
+            out, first_ms, _total_ms, notes = await self.stream_clauses(
+                cleaned, src_lang, tgt_lang, on_clause=_collect, use_glossary=use_glossary, note=note
+            )
+            first_token_ev.set()
+            return out or " ".join(collected), first_ms, notes, "llm"
+
+        async def run_hedge() -> Tuple[str, float, List[str], str]:
+            try:
+                await asyncio.wait_for(first_token_ev.wait(), timeout=max(0.05, hedge_ms / 1000.0))
+                # LLM already produced output before hedge deadline -> stand down.
+                await asyncio.sleep(30.0)
+            except asyncio.TimeoutError:
+                pass
+            out, ms, notes = await self.fallback.translate(
+                cleaned, src_lang, tgt_lang, use_glossary=use_glossary, note=f"{note}:hedge"
+            )
+            return out, (time.perf_counter() - t0) * 1000.0, notes + ["hedged:mayura:v1"], "mayura"
+
+        llm_task = asyncio.create_task(run_llm())
+        hedge_task = asyncio.create_task(run_hedge())
+        done, pending = await asyncio.wait({llm_task, hedge_task}, return_when=asyncio.FIRST_COMPLETED)
+        for p in pending:
+            p.cancel()
+        for p in pending:
+            try:
+                await p
+            except (asyncio.CancelledError, Exception):
+                pass
+        winner = next(iter(done))
+        if winner.exception() is not None:
+            # If the winner failed (e.g. LLM error), fall back cleanly to mayura.
+            return await self.fallback.translate(cleaned, src_lang, tgt_lang, use_glossary=use_glossary, note=f"{note}:fb")
+        out, ms, notes, _src = winner.result()
+        return out, ms, notes
 
 
 class PersistentTTSStream:
@@ -422,7 +465,7 @@ class PersistentTTSStream:
     async def _keepalive_loop(self) -> None:
         try:
             while not self._closed:
-                await asyncio.sleep(28.0)
+                await asyncio.sleep(20.0)
                 if self._ws is None or self._ws.state.name != "OPEN":
                     continue
                 if self._lock.locked():

@@ -3,6 +3,26 @@
 Updated: **2026-12-25 00:15 IST**
 Repo: `https://github.com/LikhithReddy8/calls-translator` (`origin/main`)
 
+## Milestone 1.3 — `VAD=200ms`, 350ms Hedging & 20s Keep-Alive (`COMPLETE — local commit`)
+
+### Data-First Findings
+- **Clip trailing silence check (RMS energy, 20 ms frames):** `kn_v4flash.raw` = `100 ms` trailing silence (`speech=60..1760/1860 ms`), `en_v4flash.raw` = `60 ms` trailing silence (`speech=120..2220/2280 ms`). The `en→kn` vs `kn→en` `vad_end` gap was purely `translate (~183 ms)` + minor `saaras:v4` finalization variance.
+- **`saaras:v4` `endpointing=manual` + `flush` probe:** SDK defines `RealtimeFlush {"event": "flush"}`, **but** on live `saaras:v4` WS it returned `total_utterances: 0` (did not finalize). However, **`endpointing=vad&silence_duration_ms=200`** is natively accepted (`session.begin` confirmed `silence_duration_ms: 200`), cutting `vad.speech_end` to `eos+332/359 ms`!
+- **Tail-spike hedging (`calls_translator/sarvam_client.py`):** `StreamingLLMTranslator.translate()` races `mayura:v1` if the LLM's first token hasn't arrived within `350 ms`; Bulbul WS keep-alive tightened from `28 s` → `20 s`.
+
+### Test & 5-Run Serial Benchmark (`app/tests/bench_latency.py`)
+- **Unit tests:** **21/21 PASS** (0 credits; adds `test_llm_hedge_fires_mayura_when_slow`).
+
+| Direction | `clip_EOS → 1stAudio` p50 / p95 | Best | `vad_end → 1stAudio` p50 / p95 | `translate` p50 / p95 | `TTS TTFA` p50 / p95 | Runs (`clip_EOS`) |
+|---|---|---|---|---|---|---|
+| **`kn→en`** (`saaras:v4` direct, `VAD=200ms`) | **`502 / 542 ms`** *(2/5 < 500 ms!)* | **`487 ms`** | **`189 / 209 ms`** | **`0 / 0 ms`** | **`98 / 124 ms`** | `[495, 502, 542, 487, 522]` |
+| **`en→kn`** (`sarvam-105b-conversations` + `350ms` hedge) | **`730 / 749 ms`** *(p95: **1396 → 749 ms**!)* | **`690 ms`** | **`360 / 387 ms`** | **`183 / 192 ms`** | **`95 / 101 ms`** | `[749, 738, 730, 690, 692]` |
+
+### Credit Meter (`python3 -m app.usage`)
+- `usage (2026-12-25): today=3.1095/120 (96 calls) | total=3.1095 | remaining=1096.8905/1100`
+
+---
+
 ## Milestone 2 — PSTN Leg (Twilio) (`SKIPPED — no TWILIO_* creds in .env yet`)
 - Checked `app/.env` and `spikes/.env` (names only): no Twilio creds present; web PWA remains default.
 

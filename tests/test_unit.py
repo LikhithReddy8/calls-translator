@@ -158,6 +158,42 @@ class TestPipelinePrimitives(unittest.TestCase):
         self.assertIsNotNone(check_translation_sanity("hello world test", "plain english output", "kn-IN"))
         self.assertIsNone(check_translation_sanity("Did you eat lunch?", "ಮಧ್ಯಾಹ್ನ ಊಟ ಮಾಡಿದ್ರಾ?", "kn-IN"))
 
+    def test_llm_hedge_fires_mayura_when_slow(self):
+        async def run():
+            from calls_translator.sarvam_client import StreamingLLMTranslator
+
+            class SlowFallback:
+                async def translate(self, *_a, **_kw):
+                    return "ವೇಗದ ಉತ್ತರ", 12.0, []
+
+                async def close(self):
+                    pass
+
+            with tempfile.TemporaryDirectory() as td:
+                cfg = config.Settings(
+                    sarvam_api_key="dummy", host="127.0.0.1", port=0,
+                    vad_silence_ms=200, echo_hangover_ms=250, speculative_min_stable=2,
+                    enable_speculative=True, enable_clause_tts=True,
+                    translator_engine="llm_stream", utterance_merge_ms=600,
+                    max_call_seconds=180, max_daily_calls=5, max_calls_per_ip_day=5,
+                    demo_disabled=False, usage_path=Path(td) / "u.jsonl", cache_dir=Path(td),
+                )
+                llm = StreamingLLMTranslator(cfg, SlowFallback())
+
+                async def stalled_stream(*_a, **_kw):
+                    await asyncio.sleep(2.0)
+                    return "slow", 2000.0, 2000.0, []
+
+                llm.stream_clauses = stalled_stream
+                try:
+                    out, _ms, notes = await llm.translate("hello", "en-IN", "kn-IN", hedge_ms=60)
+                    self.assertEqual(out, "ವೇಗದ ಉತ್ತರ")
+                    self.assertIn("hedged:mayura:v1", notes)
+                finally:
+                    await llm.close()
+
+        asyncio.run(run())
+
     def test_latency_tracker_percentiles(self):
         lat = pipeline.LatencyTracker()
         for ms in (400, 450, 500, 550, 900):
