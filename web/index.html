@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#0f4c5c">
+  <link rel="manifest" href="/manifest.json">
+  <link rel="stylesheet" href="/static/style.css">
+  <title>Calls Translator</title>
+</head>
+<body>
+  <main class="shell">
+    <header class="brand">
+      <div class="pill">Live · Milliseconds · Any Sarvam Pair</div>
+      <h1>Calls Translator</h1>
+      <p class="subtitle">Two-way voice translation between any two people, any supported Indian language pair, right from a mobile browser.</p>
+    </header>
+
+    <section class="card">
+      <h2>Start a translated call</h2>
+      <form id="createForm" class="stack">
+        <label>
+          <span>Caller language (<code>lang_a</code>)</span>
+          <select id="langA"></select>
+        </label>
+        <label>
+          <span>Callee language (<code>lang_b</code>)</span>
+          <select id="langB"></select>
+        </label>
+        <label>
+          <span>Echo protection</span>
+          <select id="gateMode">
+            <option value="aec+gate">WebRTC AEC + 250ms Gate (recommended)</option>
+            <option value="aec_only">WebRTC AEC only</option>
+          </select>
+        </label>
+        <button type="submit" class="btn primary big">Create Call Room</button>
+      </form>
+      <div id="errorBox" class="alert hidden"></div>
+    </section>
+
+    <section id="linksCard" class="card hidden">
+      <h2>Room ready</h2>
+      <p class="muted">Open one link on each phone (or two browser tabs):</p>
+      <div class="link-group">
+        <a id="callerLink" class="btn primary" href="#">Open Caller View</a>
+        <a id="calleeLink" class="btn secondary" href="#">Open Callee View</a>
+        <button id="copyCallee" class="btn ghost" type="button">Copy Callee Link</button>
+      </div>
+    </section>
+
+    <footer class="notice">
+      <div id="limitsText">Loading demo limits…</div>
+      <div class="tiny">Powered by Sarvam AI (<code>saaras:v4</code> · <code>mayura:v1</code> · <code>bulbul:v4-flash</code>). Audio stays transient; API keys stay server-side.</div>
+    </footer>
+  </main>
+
+<script>
+const $ = (id) => document.getElementById(id);
+
+async function init() {
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('/sw.js').catch(() => {});
+  }
+  const [langRes, statusRes] = await Promise.all([
+    fetch('/api/languages').then((r) => r.json()),
+    fetch('/api/status').then((r) => r.json()),
+  ]);
+  const langA = $('langA');
+  const langB = $('langB');
+  for (const l of langRes.languages) {
+    if (!l.auto) {
+      const o = new Option(`${l.name} (${l.native_name})`, l.code, l.code === 'en-IN', l.code === 'en-IN');
+      langA.add(o);
+    }
+    const o2 = new Option(`${l.name} (${l.native_name})`, l.code, l.code === 'kn-IN', l.code === 'kn-IN');
+    langB.add(o2);
+  }
+  const lim = statusRes.limits;
+  if (lim.disabled) {
+    $('limitsText').textContent = 'Demo temporarily paused by operator.';
+  } else {
+    $('limitsText').textContent = `Demo limits: max ${Math.round(lim.max_call_seconds / 60)} min/call · ${lim.calls_today}/${lim.max_daily_calls} calls used today · target ≤500ms direct / ≤800ms translated.`;
+  }
+}
+
+$('createForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  $('errorBox').classList.add('hidden');
+  const res = await fetch('/api/rooms', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      lang_a: $('langA').value,
+      lang_b: $('langB').value,
+      gate_mode: $('gateMode').value,
+    }),
+  });
+  const data = await res.json();
+  if (!res.ok) {
+    $('errorBox').textContent = data.error || 'Could not create room.';
+    $('errorBox').classList.remove('hidden');
+    return;
+  }
+  const fullCallee = `${location.origin}${data.callee_url}`;
+  $('callerLink').href = data.caller_url;
+  $('calleeLink').href = data.callee_url;
+  $('copyCallee').onclick = async () => {
+    await navigator.clipboard.writeText(fullCallee);
+    $('copyCallee').textContent = 'Copied!';
+    setTimeout(() => ($('copyCallee').textContent = 'Copy Callee Link'), 1500);
+  };
+  $('linksCard').classList.remove('hidden');
+});
+
+init();
+</script>
+</body>
+</html>

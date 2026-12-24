@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#0f4c5c">
+  <link rel="manifest" href="/manifest.json">
+  <link rel="stylesheet" href="/static/style.css">
+  <title>Live Call · Calls Translator</title>
+</head>
+<body>
+  <main class="shell call-shell">
+    <header class="call-top">
+      <div>
+        <div id="roleBadge" class="pill">Connecting…</div>
+        <div id="pairText" class="pair-text">lang_a ⇄ lang_b</div>
+      </div>
+      <div id="statePill" class="state idle">Idle</div>
+    </header>
+
+    <section class="hud" aria-label="Latency HUD">
+      <div class="hud-cell">
+        <span class="hud-label">EOS → 1st Audio</span>
+        <strong id="hudLast">—</strong>
+      </div>
+      <div class="hud-cell">
+        <span class="hud-label">TTS TTFA</span>
+        <strong id="hudTtfa">—</strong>
+      </div>
+      <div class="hud-cell">
+        <span class="hud-label">Direct p50/p95</span>
+        <strong id="hudDirect">—</strong>
+      </div>
+      <div class="hud-cell">
+        <span class="hud-label">Translate p50/p95</span>
+        <strong id="hudTr">—</strong>
+      </div>
+    </section>
+
+    <div id="hearingBar" class="hearing hidden"></div>
+    <div id="toast" class="alert hidden"></div>
+
+    <section id="captions" class="captions" aria-live="polite">
+      <p class="empty-hint">Tap <strong>Join &amp; Speak</strong> to begin live translated audio.</p>
+    </section>
+
+    <footer class="controls">
+      <button id="joinBtn" class="btn primary big">Join &amp; Speak</button>
+      <div class="control-row">
+        <button id="muteBtn" class="btn secondary big" disabled>Mute</button>
+        <button id="hangupBtn" class="btn danger big" disabled>End Call</button>
+      </div>
+      <div class="control-meta">
+        <label class="toggle">
+          <input id="gateToggle" type="checkbox" checked>
+          <span>Echo gate (+250ms)</span>
+        </label>
+        <span id="gateMeta" class="tiny">fwd 0 · drop 0</span>
+      </div>
+    </footer>
+  </main>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

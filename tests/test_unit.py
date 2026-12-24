@@ -1,0 +1,259 @@
+"""Zero-credit unit tests for Calls Translator M1.
+
+Run from app/:
+    python3 -m unittest tests/test_unit.py -v
+"""
+
+from __future__ import annotations
+
+import asyncio
+from pathlib import Path
+import sys
+import tempfile
+import unittest
+
+from aiohttp.test_utils import TestClient, TestServer
+
+APP_DIR = Path(__file__).resolve().parent.parent
+if str(APP_DIR) not in sys.path:
+    sys.path.insert(0, str(APP_DIR))
+
+from calls_translator import config, glossary, languages, pipeline, server, usage  # noqa: E402
+
+
+class TestLanguages(unittest.TestCase):
+    def test_all_11_languages_and_auto(self):
+        items = languages.public_language_list()
+        codes = {i["code"] for i in items}
+        self.assertIn("unknown", codes)
+        for lang in ("en-IN", "kn-IN", "hi-IN", "te-IN", "ta-IN", "ml-IN", "mr-IN", "bn-IN", "gu-IN", "pa-IN", "od-IN"):
+            self.assertIn(lang, codes)
+        # ml-IN and od-IN gracefully fall back to bulbul:v3 in sarvamai 0.1.50
+        self.assertEqual(languages.get_language("ml-IN").tts_model, "bulbul:v3")
+        self.assertEqual(languages.get_language("od-IN").tts_model, "bulbul:v3")
+        self.assertEqual(languages.get_language("kn").tts_model, "bulbul:v4-flash")
+        self.assertEqual(languages.normalize_lang("auto", allow_auto=True), "unknown")
+        with self.assertRaises(ValueError):
+            languages.normalize_lang("auto", allow_auto=False)
+
+    def test_direct_stt_translate_rule(self):
+        self.assertTrue(languages.uses_direct_stt_translate("kn-IN", "en-IN"))
+        self.assertTrue(languages.uses_direct_stt_translate("unknown", "en-IN"))
+        self.assertFalse(languages.uses_direct_stt_translate("en-IN", "kn-IN"))
+        self.assertFalse(languages.uses_direct_stt_translate("hi-IN", "kn-IN"))
+
+
+class TestGlossary(unittest.TestCase):
+    def test_en_to_kn_canonical_and_repair(self):
+        prep = glossary.prepare_for_translate(
+            "Thatha, Amma said she will bring Metformin tomorrow.",
+            "en-IN",
+            "kn-IN",
+        )
+        self.assertIn("ತಾತ", prep.text)
+        self.assertIn("ಅಮ್ಮ", prep.text)
+        self.assertTrue(prep.has_indirect_3p)
+        fixed, notes = glossary.finalize_translation(
+            "ಥಾ, ಅಮ್ಮ ನಾಳೆ Metformin ತರ್ತೀನಿ ಅಂತ ಹೇಳಿದ್ರು.",
+            prep,
+            "kn-IN",
+            rewrite_indirect_3p=True,
+        )
+        self.assertIn("ತಾತ", fixed)
+        self.assertIn("ತರ್ತಾರೆ", fixed)
+        self.assertIn("repaired:ಥಾ->ತಾತ", notes)
+
+    def test_kn_to_en_vocative_split_and_tokens(self):
+        prep = glossary.prepare_for_translate(
+            "ತಾತ, Amma ಸಂಜೆ phone ಮಾಡ್ತಾರೆ, tension ತಗೋಬೇಡಿ.",
+            "kn-IN",
+            "en-IN",
+        )
+        self.assertEqual(prep.vocative, "Thatha")
+        self.assertNotIn("ತಾತ", prep.text)
+        self.assertIn("CT900", prep.text)
+        out, notes = glossary.finalize_translation(
+            "No worries, ct 900 will call in the evening.",
+            prep,
+            "en-IN",
+        )
+        self.assertEqual(out, "Thatha, no worries, Amma will call in the evening.")
+        self.assertIn("vocative:Thatha", notes)
+
+    def test_word_boundary_safety_and_custom_terms(self):
+        prep = glossary.prepare_for_translate(
+            "Mammals and data stay intact; Metformin stays.",
+            "en-IN",
+            "kn-IN",
+            custom_terms={"Metformin": "Metformin"},
+        )
+        self.assertIn("Mammals", prep.text)
+        self.assertIn("data", prep.text)
+        self.assertIn("Metformin", prep.text)
+
+
+class TestPipelinePrimitives(unittest.TestCase):
+    def test_echo_gate_mute_and_hangover(self):
+        gate = pipeline.EchoGate(hangover_ms=250)
+        self.assertTrue(gate.allow(now=10.0))
+        gate.trigger_playback(1.0, now=10.0)
+        self.assertFalse(gate.allow(now=11.10))  # inside 250ms hangover
+        self.assertTrue(gate.allow(now=11.30))   # past hangover
+        gate.muted = True
+        self.assertFalse(gate.allow(now=20.0))
+        snap = gate.snapshot(now=20.0)
+        self.assertEqual(snap["forwarded_frames"], 2)
+        self.assertEqual(snap["dropped_frames"], 2)
+
+    def test_clause_splitter(self):
+        self.assertEqual(pipeline.split_clauses("Hello there."), ["Hello there."])
+        parts = pipeline.split_clauses("Yes, I ate lunch. I also took my tablet after resting.")
+        self.assertGreaterEqual(len(parts), 2)
+        self.assertIn("tablet", parts[-1])
+
+    def test_speculative_tracker_hit_and_patch(self):
+        tr = pipeline.SpeculativeTracker(min_stable=2, min_words=2)
+        self.assertEqual(tr.on_partial("did you").action, "wait")
+        self.assertEqual(tr.on_partial("did you").action, "speculate")
+        self.assertEqual(tr.on_partial("did you").action, "wait")  # already speculated
+        self.assertEqual(tr.on_final("Did you?").action, "commit_hit")
+
+        self.assertEqual(tr.on_partial("take your meds").action, "wait")
+        self.assertEqual(tr.on_partial("take your meds").action, "speculate")
+        self.assertEqual(tr.on_final("take your BP tablet").action, "commit_patch")
+
+    def test_latency_tracker_percentiles(self):
+        lat = pipeline.LatencyTracker()
+        for ms in (400, 450, 500, 550, 900):
+            lat.record(pipeline.TurnMetric("direct", "kn-IN", "en-IN", ms, tts_ttfa_ms=100))
+        snap = lat.snapshot()
+        self.assertEqual(snap["direct"]["count"], 5)
+        self.assertEqual(snap["direct"]["p50_ms"], 500)
+        self.assertEqual(snap["direct"]["p95_ms"], 900)
+        self.assertEqual(snap["tts_ttfa"]["p50_ms"], 100)
+
+    def test_judge_limiter_caps_and_kill_switch(self):
+        lim = pipeline.JudgeLimiter(max_daily_calls=3, max_calls_per_ip_day=2)
+        self.assertTrue(lim.check_and_allow("1.1.1.1", day="2026-12-25")[0])
+        self.assertTrue(lim.check_and_allow("1.1.1.1", day="2026-12-25")[0])
+        self.assertFalse(lim.check_and_allow("1.1.1.1", day="2026-12-25")[0])  # IP cap
+        self.assertTrue(lim.check_and_allow("2.2.2.2", day="2026-12-25")[0])
+        self.assertFalse(lim.check_and_allow("3.3.3.3", day="2026-12-25")[0])  # daily cap
+        self.assertTrue(lim.check_and_allow("1.1.1.1", day="2026-12-26")[0])   # next day reset
+        lim.disabled = True
+        self.assertFalse(lim.check_and_allow("9.9.9.9", day="2026-12-26")[0])
+
+
+class TestUsageAndConfig(unittest.TestCase):
+    def test_usage_meter_and_freeze_rule(self):
+        with tempfile.TemporaryDirectory() as td:
+            p = Path(td) / "usage.jsonl"
+            usage.record_usage("stt", "saaras:v4", audio_sec=60.0, path=p)
+            usage.record_usage("tts", "bulbul:v4-flash", chars=500, path=p)
+            usage.record_usage("translate", "mayura:v1", chars=250, path=p)
+            usage.record_usage("llm", "sarvam-105b", input_tokens=1_000_000, output_tokens=1_000_000, path=p)
+            s = usage.summarize_usage(p)
+            # 0.5 + 1.0 + 0.5 + 35.0 = 37.0
+            self.assertAlmostEqual(s.total_credits, 37.0, places=3)
+            self.assertAlmostEqual(s.remaining_credits, 1063.0, places=3)
+            self.assertFalse(s.freeze_active)
+
+            # Push past freeze threshold (<520 remaining before Dec 29)
+            usage.record_usage("tts", "bulbul:v4-flash", chars=300_000, path=p)
+            s2 = usage.summarize_usage(p, date_str="2026-12-25")
+            self.assertTrue(s2.freeze_active)
+
+    def test_dotenv_loader(self):
+        with tempfile.TemporaryDirectory() as td:
+            env = Path(td) / ".env"
+            env.write_text("# comment\nCT_TEST_KEY=hello_world\n", encoding="utf-8")
+            config.load_dotenv(env)
+            import os
+            self.assertEqual(os.environ.pop("CT_TEST_KEY", None), "hello_world")
+
+    def test_stt_flush_usage_idempotent(self):
+        with tempfile.TemporaryDirectory() as td:
+            p = Path(td) / "usage.jsonl"
+            cfg = config.Settings(
+                sarvam_api_key="dummy",
+                host="127.0.0.1",
+                port=0,
+                vad_silence_ms=280,
+                echo_hangover_ms=250,
+                speculative_min_stable=2,
+                enable_speculative=True,
+                enable_clause_tts=True,
+                max_call_seconds=180,
+                max_daily_calls=5,
+                max_calls_per_ip_day=5,
+                demo_disabled=False,
+                usage_path=p,
+                cache_dir=Path(td) / "cache",
+            )
+            from calls_translator.sarvam_client import PersistentSTTStream
+            s = PersistentSTTStream(cfg, "kn-IN", mode="translate")
+            s._audio_bytes_sent = 32000 * 60  # 60s at 16k linear16
+            s.flush_usage(note="unit")
+            s.flush_usage(note="unit_dup")
+            summary = usage.summarize_usage(p)
+            self.assertEqual(summary.total_calls, 1)
+            self.assertAlmostEqual(summary.total_credits, 0.5, places=4)
+
+
+class TestServerRoutes(unittest.TestCase):
+    def test_routes_and_no_secret_leak(self):
+        async def run_check():
+            with tempfile.TemporaryDirectory() as td:
+                fake_key = "sk_SUPER_SECRET_SHOULD_NEVER_LEAK_12345"
+                cfg = config.Settings(
+                    sarvam_api_key=fake_key,
+                    host="127.0.0.1",
+                    port=0,
+                    vad_silence_ms=280,
+                    echo_hangover_ms=250,
+                    speculative_min_stable=2,
+                    enable_speculative=True,
+                    enable_clause_tts=True,
+                    max_call_seconds=180,
+                    max_daily_calls=5,
+                    max_calls_per_ip_day=5,
+                    demo_disabled=False,
+                    usage_path=Path(td) / "usage.jsonl",
+                    cache_dir=Path(td) / "cache",
+                )
+                app = server.create_app(cfg)
+                async with TestClient(TestServer(app)) as client:
+                    r_home = await client.get("/")
+                    self.assertEqual(r_home.status, 200)
+                    home_html = await r_home.text()
+                    self.assertIn("Calls Translator", home_html)
+                    self.assertNotIn(fake_key, home_html)
+
+                    r_langs = await client.get("/api/languages")
+                    self.assertEqual(r_langs.status, 200)
+                    langs_json = await r_langs.json()
+                    self.assertGreaterEqual(len(langs_json["languages"]), 12)
+
+                    r_room = await client.post("/api/rooms", json={"lang_a": "en-IN", "lang_b": "unknown"})
+                    self.assertEqual(r_room.status, 201)
+                    room = await r_room.json()
+                    self.assertEqual(room["lang_b"], "unknown")
+                    self.assertNotIn(fake_key, str(room))
+
+                    r_call = await client.get(f"/call/{room['room_id']}?role=caller")
+                    self.assertEqual(r_call.status, 200)
+                    call_html = await r_call.text()
+                    self.assertIn("Echo gate", call_html)
+                    self.assertNotIn(fake_key, call_html)
+
+                    r_status = await client.get("/api/status")
+                    self.assertEqual(r_status.status, 200)
+                    st = await r_status.json()
+                    self.assertEqual(st["limits"]["calls_today"], 1)
+                    self.assertNotIn(fake_key, str(st))
+
+        asyncio.run(run_check())
+
+
+if __name__ == "__main__":
+    unittest.main()

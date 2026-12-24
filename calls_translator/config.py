@@ -1,0 +1,91 @@
+"""Runtime configuration loaded from environment and optional app/.env."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+import os
+from pathlib import Path
+
+APP_ROOT = Path(__file__).resolve().parent.parent
+
+
+def load_dotenv(env_path: Path | None = None) -> None:
+    """Minimal stdlib .env loader (does not overwrite already-set env vars)."""
+    path = env_path or (APP_ROOT / ".env")
+    if not path.is_file():
+        return
+    for raw_line in path.read_text(encoding="utf-8").splitlines():
+        line = raw_line.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        if line.startswith("export "):
+            line = line[7:].strip()
+        key, val = line.split("=", 1)
+        key = key.strip()
+        val = val.strip().strip('"').strip("'")
+        if key and key not in os.environ:
+            os.environ[key] = val
+
+
+def _env_int(name: str, default: int) -> int:
+    raw = os.environ.get(name, "").strip()
+    return int(raw) if raw else default
+
+
+def _env_bool(name: str, default: bool) -> bool:
+    raw = os.environ.get(name, "").strip().lower()
+    if not raw:
+        return default
+    return raw in ("1", "true", "yes", "on")
+
+
+@dataclass(frozen=True)
+class Settings:
+    sarvam_api_key: str
+    host: str
+    port: int
+    vad_silence_ms: int
+    echo_hangover_ms: int
+    speculative_min_stable: int
+    enable_speculative: bool
+    enable_clause_tts: bool
+    max_call_seconds: int
+    max_daily_calls: int
+    max_calls_per_ip_day: int
+    demo_disabled: bool
+    usage_path: Path
+    cache_dir: Path
+    # Latency targets (ms, EOS -> first translated audio)
+    target_direct_ms: int = 500
+    target_translate_ms: int = 800
+    target_tts_ttfa_ms: int = 120
+    # Credit governance (1 credit = INR 1)
+    starting_credits: float = 1100.0
+    freeze_remaining_threshold: float = 520.0
+    daily_budget_build: float = 120.0
+    daily_budget_final: float = 100.0
+    # API rate guardrails (req/min)
+    translate_rpm_limit: int = 60
+    llm_rpm_limit: int = 50
+    sample_rate: int = 16000
+    frame_ms: int = 20
+
+    @classmethod
+    def from_env(cls, env_path: Path | None = None) -> "Settings":
+        load_dotenv(env_path)
+        return cls(
+            sarvam_api_key=os.environ.get("SARVAM_API_KEY", "").strip(),
+            host=os.environ.get("HOST", "0.0.0.0"),
+            port=_env_int("PORT", 8000),
+            vad_silence_ms=_env_int("VAD_SILENCE_MS", 280),
+            echo_hangover_ms=_env_int("ECHO_HANGOVER_MS", 250),
+            speculative_min_stable=_env_int("SPECULATIVE_MIN_STABLE", 2),
+            enable_speculative=_env_bool("ENABLE_SPECULATIVE", True),
+            enable_clause_tts=_env_bool("ENABLE_CLAUSE_TTS", True),
+            max_call_seconds=_env_int("MAX_CALL_SECONDS", 180),
+            max_daily_calls=_env_int("MAX_DAILY_CALLS", 20),
+            max_calls_per_ip_day=_env_int("MAX_CALLS_PER_IP_DAY", 10),
+            demo_disabled=_env_bool("DEMO_DISABLED", False),
+            usage_path=Path(os.environ.get("USAGE_PATH", str(APP_ROOT / "usage.jsonl"))),
+            cache_dir=Path(os.environ.get("CACHE_DIR", str(APP_ROOT / "caches"))),
+        )
