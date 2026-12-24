@@ -1,5 +1,10 @@
 # Morning summary (Claude, overnight log; newest first)
 
+## 00:42 IST: real browser test passes + UI polish started
+- **Two real Chrome windows with fake mics, full call through the actual web UI:** captions + translated audio on both sides, HUD 172 ms (kn→en) / 400 ms (en→kn). 0 JS errors. Screenshots in `docs/screens/`.
+- Demo audio is committed, so judges can run the demo without spending credits. 30/30 tests pass.
+- Claude's review: the UI works but looks like a dev tool → **M6 consumer UI polish** (phone-call style screen, bilingual captions, friendly ⚡ ms chip, warm home page, share link/QR).
+
 ## 00:37 IST: M4.5 slow-speech + M5 Demo Mode pushed
 - Slow speakers with pauses ("Ajji… did you take… your BP tablet?") now become ONE clean translation; noisy rooms (fan/traffic) still transcribe correctly.
 - **Demo Mode:** a 4-turn scripted call runs end to end (517 / 726 / 683 / 539 ms per turn) → memory card + 7 reminders + streak. "Run Scripted Demo" button on the home page.
