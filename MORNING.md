@@ -1,5 +1,11 @@
 # Morning summary (Claude, overnight log; newest first)
 
+## 00:20 IST: M1.1 pushed
+- **en→kn now p50 841 ms / p95 865 ms** (was 1312). Switched translation to streaming **sarvam-105b-conversations** (first token in ~170 ms, ~3× faster and cheaper than mayura; mayura kept as fallback).
+- **kn→en p50 572 / p95 596 ms.** Bug fixed: "Did you eat lunch" no longer loses its first words (it was the echo gate cutting speech). 16/16 tests pass.
+- Phone test script ready: `app/scripts/tunnel.sh`. Credits used: ~0.94 of 1,100.
+- Next (M1.2): speculative start → en→kn target ≤650 ms; prompt-injection guard; quality A/B.
+
 ## 00:10 IST Dec 25: M1 done + repo public
 - Public repo: https://github.com/LikhithReddy8/calls-translator (M1 pushed). Secret scan clean, 14/14 unit tests pass (verified by Claude).
 - Live e2e latency, end-of-speech → first translated audio: **kn→en 595 ms** (was 703), **en→kn 1312 ms** (was 1431; target 800).
