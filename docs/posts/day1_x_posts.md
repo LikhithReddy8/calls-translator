@@ -40,6 +40,6 @@ Now, if they say yes, each person is heard in their own voice, in the other lang
 
 Tamil mother-in-law, Hindi daughter-in-law.
 
-Family words kept coming out as the wrong relation. No word lists: I built a test harness, compared models, and now route Indian-to-Indian calls to Gemma 4 on Sarvam Token Factory. Family words right 27/30 by exact match, up from 24/30.
+Family words kept coming out wrong. No word lists: a test harness picks the model per language pair (Gemma 4 on Sarvam Token Factory) and checks every fix. Family words: 24/30 → 27/30.
 
-#SarvamYearEndHackathon @SarvamAI @SarvamForDevs
+#SarvamYearEndHackathon @SarvamForDevs
