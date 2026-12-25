@@ -171,6 +171,7 @@ Pitch deck outline: **[`docs/PITCH.md`](docs/PITCH.md)** (10 slides) · Load tes
 ## Run Locally & Test
 
 ```bash
+python3 -m venv .venv && source .venv/bin/activate   # Python 3.11+
 pip install -r requirements.txt
 cp .env.example .env      # add SARVAM_API_KEY (never commit .env!)
 python3 -m calls_translator.server
@@ -180,7 +181,8 @@ Open `http://localhost:8000` (or run **`./scripts/tunnel.sh`** for a `cloudflare
 
 **Zero-credit unit & mock tests (162 tests):**
 ```bash
-python3 -m pytest -q
+pip install -r requirements-dev.txt
+python3 -m pytest -q        # browser tests are skipped unless Playwright is installed
 ```
 
 **Translation harness (70 sentences, LLM judge, ~0.8 credits):**
