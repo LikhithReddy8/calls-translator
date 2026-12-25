@@ -9,11 +9,29 @@ Reimplemented cleanly from pre-hackathon findings:
 
 from __future__ import annotations
 
+from collections import Counter
 from dataclasses import dataclass, field
 import re
 from typing import Dict, List, Optional, Tuple
 
 _INDIC_RANGE = r"\u0900-\u0DFF"
+
+# Zero-digit Unicode code points for Indic scripts -> ASCII '0'..'9'.
+_INDIC_DIGIT_ZEROS: Tuple[int, ...] = (
+    0x0966,  # Devanagari (hi/mr)
+    0x09E6,  # Bengali
+    0x0A66,  # Gurmukhi (pa)
+    0x0AE6,  # Gujarati
+    0x0B66,  # Odia
+    0x0BE6,  # Tamil
+    0x0C66,  # Telugu
+    0x0CE6,  # Kannada
+    0x0D66,  # Malayalam
+)
+_INDIC_DIGIT_TRANS = str.maketrans(
+    {zero + d: ord("0") + d for zero in _INDIC_DIGIT_ZEROS for d in range(10)}
+)
+_DIGIT_GROUP_RX = re.compile(r"(?<![A-Za-z])\d+")
 
 
 @dataclass(frozen=True)
@@ -320,3 +338,63 @@ def normalize_source_kinship(text: str, src_lang: str) -> str:
                 continue
             out = _ascii_rx(variant).sub(term.en_form, out)
     return out
+
+
+@dataclass(frozen=True)
+class NumberCheckResult:
+    ok: bool
+    src_digits: List[str]
+    tgt_digits: List[str]
+    missing: List[str]
+    extra: List[str]
+
+    @property
+    def caption_suffix(self) -> str:
+        """Compact bracketed digit hint for captions when source digits are missing."""
+        if not self.missing:
+            return ""
+        return f" [{', '.join(self.src_digits)}]"
+
+
+def normalize_digits(text: str) -> str:
+    """Convert Indic script digits (Devanagari/Kannada/Telugu/Tamil/etc.) to ASCII 0-9."""
+    if not text:
+        return ""
+    return text.translate(_INDIC_DIGIT_TRANS)
+
+
+def extract_digits(text: str) -> List[str]:
+    """Extract ordered numeric digit groups from text, ignoring placeholder tokens like CT900."""
+    norm = normalize_digits(text)
+    return _DIGIT_GROUP_RX.findall(norm)
+
+
+def check_number_preservation(src_text: str, tgt_text: str) -> NumberCheckResult:
+    """Verify source and target contain the same multiset of numeric digit groups."""
+    src_digits = extract_digits(src_text)
+    tgt_digits = extract_digits(tgt_text)
+    src_c = Counter(src_digits)
+    tgt_c = Counter(tgt_digits)
+    missing = list((src_c - tgt_c).elements())
+    extra = list((tgt_c - src_c).elements())
+    return NumberCheckResult(
+        ok=(not missing and not extra),
+        src_digits=src_digits,
+        tgt_digits=tgt_digits,
+        missing=missing,
+        extra=extra,
+    )
+
+
+def format_caption_with_number_guard(src_text: str, tgt_text: str) -> Tuple[str, List[str], NumberCheckResult]:
+    """Attach source digits to a caption if any source digits were dropped/altered."""
+    check = check_number_preservation(src_text, tgt_text)
+    notes: List[str] = []
+    if check.ok:
+        return tgt_text, notes, check
+    if check.missing:
+        notes.append(f"number_guard:missing={','.join(check.missing)}")
+        return f"{tgt_text}{check.caption_suffix}", notes, check
+    if check.extra:
+        notes.append(f"number_guard:extra={','.join(check.extra)}")
+    return tgt_text, notes, check
