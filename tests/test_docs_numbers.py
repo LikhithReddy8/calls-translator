@@ -8,6 +8,7 @@ import unittest
 
 APP_DIR = Path(__file__).resolve().parent.parent
 README_PATH = APP_DIR / "README.md"
+WHAT_WE_TRIED_PATH = APP_DIR / "docs" / "WHAT_WE_TRIED.md"
 
 # Maps human claim label -> (evals JSON path, nested key path, formatter into expected README substring)
 CLAIMS = {
@@ -73,23 +74,51 @@ CLAIMS = {
     ),
 }
 
+WHAT_WE_TRIED_CLAIMS = {
+    "ph_on_meaning": ("evals/mt_harness_ph_on.json", ("summary", "mean_meaning"), lambda v: f"mean_meaning={v:.2f}"),
+    "ph_on_added": ("evals/mt_harness_ph_on.json", ("summary", "added_content_n"), lambda v: f"added={v}"),
+    "ph_on_perfect": ("evals/mt_harness_ph_on.json", ("summary", "perfect_5_n"), lambda v: f"perfect={int(v)}/70"),
+    "ph_off_meaning": ("evals/mt_harness_ph_off.json", ("summary", "mean_meaning"), lambda v: f"mean_meaning={v:.2f}"),
+    "ph_off_added": ("evals/mt_harness_ph_off.json", ("summary", "added_content_n"), lambda v: f"added={v}"),
+    "ph_off_perfect": ("evals/mt_harness_ph_off.json", ("summary", "perfect_5_n"), lambda v: f"perfect={int(v)}/70"),
+    "m51_baseline_rel": ("evals/mt_harness_rule2b_r2_oracle.json", ("summary", "inlaw_rel_ok_mean"), lambda v: f"{v:.1f}/30"),
+    "m51_cand_rel": ("evals/mt_harness_m51_test.json", ("summary", "relation_ok_n"), lambda v: f"{v:.1f}/30"),
+    "m51_cand_meaning": ("evals/mt_harness_m51_test.json", ("summary", "mean_meaning"), lambda v: f"mean_meaning={v:.2f}"),
+    "m51_cand_added": ("evals/mt_harness_m51_test.json", ("summary", "added_content_n"), lambda v: f"added={v}"),
+    "vad_200_p50": ("evals/m64_vad.json", ("results", 0, "clip_p50_ms"), lambda v: f"{v} ms"),
+    "vad_160_p50": ("evals/m64_vad.json", ("results", 1, "clip_p50_ms"), lambda v: f"{v} ms"),
+    "vad_120_p50": ("evals/m64_vad.json", ("results", 2, "clip_p50_ms"), lambda v: f"{v} ms"),
+    "routed_v2_added": ("evals/mt_harness_routed_v2.json", ("summary", "added_content_n"), lambda v: f"added={v}"),
+    "routed_v2_perfect": ("evals/mt_harness_routed_v2.json", ("summary", "perfect_5_n"), lambda v: f"perfect={int(v)}"),
+    "m69_kn": ("evals/m69_clone_warmup.json", ("rows", 0), lambda r: f"{r['cold_ms']} → {r['warmed_ms']} ms"),
+    "m69_hi": ("evals/m69_clone_warmup.json", ("rows", 1), lambda r: f"{r['cold_ms']} → {r['warmed_ms']} ms"),
+    "m69_ta": ("evals/m69_clone_warmup.json", ("rows", 2), lambda r: f"{r['cold_ms']} → {r['warmed_ms']} ms"),
+}
+
+
+def _check_doc_claims(test_case: unittest.TestCase, doc_path: Path, claims: dict) -> None:
+    text = doc_path.read_text(encoding="utf-8")
+    cache: dict[str, dict] = {}
+    for name, (rel_path, keys, fmt) in claims.items():
+        if rel_path not in cache:
+            cache[rel_path] = json.loads((APP_DIR / rel_path).read_text(encoding="utf-8"))
+        val = cache[rel_path]
+        for k in keys:
+            val = val[k]
+        expected = fmt(val)
+        test_case.assertIn(
+            expected,
+            text,
+            f"{doc_path.name} drifted for claim {name!r}: expected {expected!r} from {rel_path}:{keys}",
+        )
+
 
 class TestDocsNumbers(unittest.TestCase):
     def test_readme_numbers_match_eval_jsons(self):
-        readme = README_PATH.read_text(encoding="utf-8")
-        cache: dict[str, dict] = {}
-        for name, (rel_path, keys, fmt) in CLAIMS.items():
-            if rel_path not in cache:
-                cache[rel_path] = json.loads((APP_DIR / rel_path).read_text(encoding="utf-8"))
-            val = cache[rel_path]
-            for k in keys:
-                val = val[k]
-            expected = fmt(val)
-            self.assertIn(
-                expected,
-                readme,
-                f"README.md drifted for claim {name!r}: expected {expected!r} from {rel_path}:{'.'.join(keys)}",
-            )
+        _check_doc_claims(self, README_PATH, CLAIMS)
+
+    def test_what_we_tried_numbers_match_eval_jsons(self):
+        _check_doc_claims(self, WHAT_WE_TRIED_PATH, WHAT_WE_TRIED_CLAIMS)
 
 
 if __name__ == "__main__":
