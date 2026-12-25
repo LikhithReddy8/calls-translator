@@ -1,0 +1,85 @@
+{
+  "base": "http://127.0.0.1:8001",
+  "only": "mr",
+  "credits_delta": 0.6519,
+  "rows": [
+    {
+      "leg": "mr_il18",
+      "dir": "mr-IN→en-IN",
+      "src_text": "तुम्ही सकाळी डोलो सहाशे पन्नास आणि पाचशे मिलिग्राम गोळी घ्या",
+      "tgt_text": "You in the morning, dolo 650 and take a 500 milligram tablet.",
+      "roman": "",
+      "audio_bytes": 189200,
+      "clip_eos_ms": -3463.8,
+      "vad_ms": 174,
+      "tts_ttfa_ms": 100,
+      "turns": 2,
+      "extra_caps": 1,
+      "extra_tgts": [
+        "BP 120."
+      ],
+      "issues": []
+    },
+    {
+      "leg": "kn_reply",
+      "dir": "kn-IN→en-IN",
+      "src_text": "ಹೌದು ಮಗು ಈಗ ತಿಂದೆ ಬಿ ಪಿ ಚೆನ್ನಾಗಿದೆ",
+      "tgt_text": "Yes child, I just ate, BP is good.",
+      "roman": "",
+      "audio_bytes": 114400,
+      "clip_eos_ms": 520.7,
+      "vad_ms": 169,
+      "tts_ttfa_ms": 102,
+      "turns": 1,
+      "extra_caps": 0,
+      "extra_tgts": [],
+      "issues": []
+    },
+    {
+      "leg": "hi_bp",
+      "dir": "hi-IN→en-IN",
+      "src_text": "पापा मेरा बीपी एक सौ तीस बाय पचासी है",
+      "tgt_text": "Papa, my BP is 130 by 85.",
+      "roman": "",
+      "audio_bytes": 103400,
+      "clip_eos_ms": 455.8,
+      "vad_ms": 180,
+      "tts_ttfa_ms": 96,
+      "turns": 1,
+      "extra_caps": 0,
+      "extra_tgts": [],
+      "issues": []
+    },
+    {
+      "leg": "te_med",
+      "dir": "te-IN→en-IN",
+      "src_text": "ఉదయం ఐదు మిల్లలీటర్ సిరప్ తీసుకోండి",
+      "tgt_text": "Take 5 ml of syrup in the morning.",
+      "roman": "",
+      "audio_bytes": 88000,
+      "clip_eos_ms": 441.6,
+      "vad_ms": 185,
+      "tts_ttfa_ms": 99,
+      "turns": 1,
+      "extra_caps": 0,
+      "extra_tgts": [],
+      "issues": []
+    },
+    {
+      "leg": "ta_med",
+      "dir": "ta-IN→hi-IN",
+      "src_text": "கண்ணா, ஈகோஸ்ப்ரின் 75 மில்லிகிராம் சாப்பிட்டீங்களா?",
+      "tgt_text": "कन्ना, ईगोस्प्रिन् 75 मिलीग्राम खा लिया?",
+      "roman": "",
+      "audio_bytes": 112200,
+      "clip_eos_ms": 959.4,
+      "vad_ms": 585,
+      "tts_ttfa_ms": 107,
+      "turns": 1,
+      "extra_caps": 0,
+      "extra_tgts": [],
+      "issues": []
+    }
+  ],
+  "usage_line": "usage (2026-12-26): today=11.4546/120 (265 calls) | total=95.6472 | remaining=1004.3528/1100"
+}

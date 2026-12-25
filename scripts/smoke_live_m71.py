@@ -14,6 +14,7 @@ Output: app/evals/M71_SMOKE.md
 
 from __future__ import annotations
 
+import argparse
 import asyncio
 import json
 import os
@@ -58,6 +59,15 @@ CALLS = [
 ]
 
 
+MR_ONLY_TURNS = [
+    ("mr_il18", "mr-IN", "en-IN", "mr_1"),
+    ("kn_reply", "kn-IN", "en-IN", "kn_1"),
+    ("hi_bp", "hi-IN", "en-IN", "hi_2"),
+    ("te_med", "te-IN", "en-IN", "te_1"),
+    ("ta_med", "ta-IN", "hi-IN", "ta_1"),
+]
+
+
 def check_caption_clean(tgt_text: str, tgt_lang: str) -> List[str]:
     errs: List[str] = []
     if not tgt_text.strip():
@@ -75,6 +85,14 @@ def check_caption_clean(tgt_text: str, tgt_lang: str) -> List[str]:
 
 
 async def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--base", default=BASE_URL, help="Base server URL")
+    ap.add_argument("--out", default=str(OUT_MD), help="Output path (.json or .md)")
+    ap.add_argument("--only", default="", choices=["", "mr"], help="mr = IL18 + 4 punctuation-less clips only")
+    args = ap.parse_args()
+    base_url = args.base.rstrip("/")
+    out_path = Path(args.out)
+
     cfg = config.Settings.from_env()
     start_cr = usage.summarize_usage(cfg.usage_path, starting_credits=cfg.starting_credits).today_credits
     clips = load_clips()
@@ -97,83 +115,133 @@ async def main() -> int:
     status_snap: dict = {}
 
     async with aiohttp.ClientSession(cookies=cookies, cookie_jar=aiohttp.CookieJar(unsafe=True)) as sess:
-        async with sess.get(f"{BASE_URL}/", headers={"Accept-Encoding": "gzip"}) as r_home:
+        async with sess.get(f"{base_url}/", headers={"Accept-Encoding": "gzip"}) as r_home:
             assert r_home.status == 200
             gzip_ok = r_home.headers.get("Content-Encoding") == "gzip"
 
-        for cname, la, lb, ca, cb in CALLS:
-            _guard(cname)
-            async with sess.post(f"{BASE_URL}/api/rooms", json={"lang_a": la, "lang_b": lb}) as r:
-                assert r.status == 201, f"{cname} create failed: {r.status}"
-                room_id = (await r.json())["room_id"]
-            if cname == "Call 1":
-                room1_id = room_id
-
-            ws_a = await sess.ws_connect(f"{BASE_URL}/ws/call/{room_id}/caller")
-            await ws_a.receive()
-            await asyncio.sleep(0.3)
-            ws_b = await sess.ws_connect(f"{BASE_URL}/ws/call/{room_id}/callee")
-            await ws_b.receive()
-            await asyncio.sleep(0.3)
-            await drain_ws(ws_a)
-            await drain_ws(ws_b)
-
-            try:
-                for idx, (leg, send_ws, recv_ws, sl, tl, ck) in enumerate((
-                    (f"{cname}.1", ws_a, ws_b, la, lb, ca),
-                    (f"{cname}.2", ws_b, ws_a, lb, la, cb),
-                )):
-                    _guard(leg)
-                    res = await stream_turn(send_ws, recv_ws, clips[ck])
+        if args.only == "mr":
+            for clip_label, la, lb, ck in MR_ONLY_TURNS:
+                _guard(clip_label)
+                async with sess.post(f"{base_url}/api/rooms", json={"lang_a": la, "lang_b": lb}) as r:
+                    assert r.status == 201, f"{clip_label} create failed: {r.status}"
+                    room_id = (await r.json())["room_id"]
+                ws_a = await sess.ws_connect(f"{base_url}/ws/call/{room_id}/caller")
+                await ws_a.receive()
+                await asyncio.sleep(0.3)
+                ws_b = await sess.ws_connect(f"{base_url}/ws/call/{room_id}/callee")
+                await ws_b.receive()
+                await asyncio.sleep(0.3)
+                await drain_ws(ws_a)
+                await drain_ws(ws_b)
+                try:
+                    res = await stream_turn(ws_a, ws_b, clips[ck])
                     extra_caps = 0
-                    # Peek 0.5s for any 2nd-sentence split caption (e.g. multi-sentence mr clip)
-                    for _ in range(5):
+                    extra_tgts: List[str] = []
+                    for _ in range(12):
                         try:
-                            msg = await asyncio.wait_for(recv_ws.receive(), timeout=0.1)
-                            if msg.type == aiohttp.WSMsgType.TEXT and json.loads(msg.data).get("type") == "caption":
-                                extra_caps += 1
+                            msg = await asyncio.wait_for(ws_b.receive(), timeout=0.1)
+                            if msg.type == aiohttp.WSMsgType.TEXT:
+                                d = json.loads(msg.data)
+                                if d.get("type") == "caption":
+                                    extra_caps += 1
+                                    extra_tgts.append(d.get("tgt_text", ""))
                         except asyncio.TimeoutError:
                             break
-                    issues = check_caption_clean(res["tgt_text"], tl)
+                    issues = check_caption_clean(res["tgt_text"], lb)
                     if res["audio_bytes"] <= 0:
                         issues.append("no_audio")
-                    turn_rows.append({"leg": leg, "dir": f"{sl}→{tl}", **res, "extra_caps": extra_caps, "issues": issues})
+                    turn_rows.append({
+                        "leg": clip_label,
+                        "dir": f"{la}→{lb}",
+                        **res,
+                        "turns": 1 + extra_caps,
+                        "extra_caps": extra_caps,
+                        "extra_tgts": extra_tgts,
+                        "issues": issues,
+                    })
                     print(
-                        f"  [{leg}] {sl}→{tl}: bytes={res['audio_bytes']} extra_caps={extra_caps} issues={issues} "
-                        f"| src={res['src_text']!r} -> tgt={res['tgt_text']!r}",
+                        f"  [{clip_label}] {la}→{lb}: turns={1 + extra_caps} clip={res['clip_eos_ms']}ms "
+                        f"src={res['src_text']!r} -> tgt={res['tgt_text']!r}",
                         flush=True,
                     )
-                    if idx == 0:
-                        # Wait for EchoGate playback + 250ms hangover before reply leg speaks
-                        await asyncio.sleep(max(0.8, res["audio_bytes"] / float(RATE * BPS) + 0.5))
-                        await drain_ws(ws_a)
-                        await drain_ws(ws_b)
-            finally:
-                for ws in (ws_a, ws_b):
-                    if not ws.closed:
-                        await ws.send_json({"type": "hangup"})
-                        await ws.close()
-                await asyncio.sleep(0.25)
+                finally:
+                    for ws in (ws_a, ws_b):
+                        if not ws.closed:
+                            await ws.send_json({"type": "hangup"})
+                            await ws.close()
+                    await asyncio.sleep(0.25)
+        else:
+            for cname, la, lb, ca, cb in CALLS:
+                _guard(cname)
+                async with sess.post(f"{base_url}/api/rooms", json={"lang_a": la, "lang_b": lb}) as r:
+                    assert r.status == 201, f"{cname} create failed: {r.status}"
+                    room_id = (await r.json())["room_id"]
+                if cname == "Call 1":
+                    room1_id = room_id
 
-            if cname == "Call 1":
-                _guard("Call 1 memory")
-                async with sess.post(f"{BASE_URL}/api/rooms/{room1_id}/memory") as rm:
-                    assert rm.status in (200, 201), f"memory failed: {rm.status}"
-                    mdata = await rm.json()
-                    mem_id = mdata["memory"]["memory_id"]
-                    mem_summary = mdata["memory"].get("summary_a", "")
-                async with sess.get(f"{BASE_URL}/api/memories") as rl1:
-                    ids1 = [m["memory_id"] for m in (await rl1.json()).get("memories", [])]
-                    owner_listed = mem_id in ids1
-                async with aiohttp.ClientSession(
-                    cookies={**(cookies or {}), "ct_owner": "other-device-m71"},
-                    cookie_jar=aiohttp.CookieJar(unsafe=True),
-                ) as sess2:
-                    async with sess2.get(f"{BASE_URL}/api/memories") as rl2:
-                        ids2 = [m["memory_id"] for m in (await rl2.json()).get("memories", [])]
-                        other_listed = mem_id in ids2
+                ws_a = await sess.ws_connect(f"{base_url}/ws/call/{room_id}/caller")
+                await ws_a.receive()
+                await asyncio.sleep(0.3)
+                ws_b = await sess.ws_connect(f"{base_url}/ws/call/{room_id}/callee")
+                await ws_b.receive()
+                await asyncio.sleep(0.3)
+                await drain_ws(ws_a)
+                await drain_ws(ws_b)
 
-        async with sess.get(f"{BASE_URL}/api/status") as rs:
+                try:
+                    for idx, (leg, send_ws, recv_ws, sl, tl, ck) in enumerate((
+                        (f"{cname}.1", ws_a, ws_b, la, lb, ca),
+                        (f"{cname}.2", ws_b, ws_a, lb, la, cb),
+                    )):
+                        _guard(leg)
+                        res = await stream_turn(send_ws, recv_ws, clips[ck])
+                        extra_caps = 0
+                        for _ in range(5):
+                            try:
+                                msg = await asyncio.wait_for(recv_ws.receive(), timeout=0.1)
+                                if msg.type == aiohttp.WSMsgType.TEXT and json.loads(msg.data).get("type") == "caption":
+                                    extra_caps += 1
+                            except asyncio.TimeoutError:
+                                break
+                        issues = check_caption_clean(res["tgt_text"], tl)
+                        if res["audio_bytes"] <= 0:
+                            issues.append("no_audio")
+                        turn_rows.append({"leg": leg, "dir": f"{sl}→{tl}", **res, "turns": 1 + extra_caps, "extra_caps": extra_caps, "issues": issues})
+                        print(
+                            f"  [{leg}] {sl}→{tl}: bytes={res['audio_bytes']} extra_caps={extra_caps} issues={issues} "
+                            f"| src={res['src_text']!r} -> tgt={res['tgt_text']!r}",
+                            flush=True,
+                        )
+                        if idx == 0:
+                            await asyncio.sleep(max(0.8, res["audio_bytes"] / float(RATE * BPS) + 0.5))
+                            await drain_ws(ws_a)
+                            await drain_ws(ws_b)
+                finally:
+                    for ws in (ws_a, ws_b):
+                        if not ws.closed:
+                            await ws.send_json({"type": "hangup"})
+                            await ws.close()
+                    await asyncio.sleep(0.25)
+
+                if cname == "Call 1":
+                    _guard("Call 1 memory")
+                    async with sess.post(f"{base_url}/api/rooms/{room1_id}/memory") as rm:
+                        assert rm.status in (200, 201), f"memory failed: {rm.status}"
+                        mdata = await rm.json()
+                        mem_id = mdata["memory"]["memory_id"]
+                        mem_summary = mdata["memory"].get("summary_a", "")
+                    async with sess.get(f"{base_url}/api/memories") as rl1:
+                        ids1 = [m["memory_id"] for m in (await rl1.json()).get("memories", [])]
+                        owner_listed = mem_id in ids1
+                    async with aiohttp.ClientSession(
+                        cookies={**(cookies or {}), "ct_owner": "other-device-m71"},
+                        cookie_jar=aiohttp.CookieJar(unsafe=True),
+                    ) as sess2:
+                        async with sess2.get(f"{base_url}/api/memories") as rl2:
+                            ids2 = [m["memory_id"] for m in (await rl2.json()).get("memories", [])]
+                            other_listed = mem_id in ids2
+
+        async with sess.get(f"{base_url}/api/status") as rs:
             assert rs.status == 200
             status_snap = await rs.json()
 
@@ -181,10 +249,24 @@ async def main() -> int:
     delta = round(end_usage.today_credits - start_cr, 4)
 
     all_issues = [f"{r['leg']}:{','.join(r['issues'])}" for r in turn_rows if r["issues"]]
-    assert len(mem_id) == 16, f"Expected 16-char 96-bit memory_id, got {mem_id!r}"
-    assert owner_listed and not other_listed, f"Owner scoping failed: owner={owner_listed}, other={other_listed}"
+    if args.only != "mr":
+        assert len(mem_id) == 16, f"Expected 16-char 96-bit memory_id, got {mem_id!r}"
+        assert owner_listed and not other_listed, f"Owner scoping failed: owner={owner_listed}, other={other_listed}"
     assert gzip_ok, "Expected gzip Content-Encoding on GET /"
     assert not all_issues, f"Turn issues found: {all_issues}"
+
+    if out_path.suffix == ".json":
+        out_path.write_text(
+            json.dumps(
+                {"base": base_url, "only": args.only or "all", "credits_delta": delta, "rows": turn_rows, "usage_line": end_usage.format_line()},
+                ensure_ascii=False,
+                indent=2,
+            ) + "\n",
+            encoding="utf-8",
+        )
+        print(f"\nSaved -> {out_path} | {len(turn_rows)} turns OK | Credits={delta:.4f}")
+        print("[USAGE]", end_usage.format_line())
+        return 0
 
     md = [
         "# M71 — Final Night Live Smoke Regression (`127.0.0.1:8000`)",
@@ -201,8 +283,8 @@ async def main() -> int:
     ]
     for r in turn_rows:
         md.append(f"| {r['leg']} | `{r['dir']}` | {r['audio_bytes']} | {r['clip_eos_ms']} / {r['vad_ms']} ms | `{r['src_text']}` | `{r['tgt_text']}` | {r['extra_caps']} | {','.join(r['issues']) or 'none'} |")
-    OUT_MD.write_text("\n".join(md) + "\n", encoding="utf-8")
-    print(f"\nSaved -> {OUT_MD} | 10/10 turns OK | mem_id={mem_id} (len={len(mem_id)}) | Credits={delta:.4f}")
+    out_path.write_text("\n".join(md) + "\n", encoding="utf-8")
+    print(f"\nSaved -> {out_path} | 10/10 turns OK | mem_id={mem_id} (len={len(mem_id)}) | Credits={delta:.4f}")
     print("[USAGE]", end_usage.format_line())
     return 0
 

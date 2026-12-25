@@ -1,0 +1,83 @@
+{
+  "base": "http://127.0.0.1:8000",
+  "only": "mr",
+  "credits_delta": 0.6498,
+  "rows": [
+    {
+      "leg": "mr_il18",
+      "dir": "mr-IN→en-IN",
+      "src_text": "तुम्ही सकाळी",
+      "tgt_text": "You in the morning,",
+      "roman": "",
+      "audio_bytes": 35200,
+      "clip_eos_ms": -8261.4,
+      "vad_ms": 116,
+      "tts_ttfa_ms": 102,
+      "turns": 1,
+      "extra_caps": 0,
+      "extra_tgts": [],
+      "issues": []
+    },
+    {
+      "leg": "kn_reply",
+      "dir": "kn-IN→en-IN",
+      "src_text": "ಹೌದು ಮಗು ಈಗ ತಿಂದೆ ಬಿ ಪಿ ಚೆನ್ನಾಗಿದೆ",
+      "tgt_text": "Yes child, I just ate, BP is good.",
+      "roman": "",
+      "audio_bytes": 101200,
+      "clip_eos_ms": 635.3,
+      "vad_ms": 299,
+      "tts_ttfa_ms": 224,
+      "turns": 1,
+      "extra_caps": 0,
+      "extra_tgts": [],
+      "issues": []
+    },
+    {
+      "leg": "hi_bp",
+      "dir": "hi-IN→en-IN",
+      "src_text": "पापा मेरा बीपी एक सौ तीस बाय पचासी है",
+      "tgt_text": "Papa, my BP is 130 by 85.",
+      "roman": "",
+      "audio_bytes": 112200,
+      "clip_eos_ms": 467.8,
+      "vad_ms": 146,
+      "tts_ttfa_ms": 95,
+      "turns": 1,
+      "extra_caps": 0,
+      "extra_tgts": [],
+      "issues": []
+    },
+    {
+      "leg": "te_med",
+      "dir": "te-IN→en-IN",
+      "src_text": "ఉదయం ఐదు మిల్లలీటర్ సిరప్ తీసుకోండి",
+      "tgt_text": "Take 5 ml of syrup in the morning.",
+      "roman": "",
+      "audio_bytes": 99000,
+      "clip_eos_ms": 434.1,
+      "vad_ms": 181,
+      "tts_ttfa_ms": 109,
+      "turns": 1,
+      "extra_caps": 0,
+      "extra_tgts": [],
+      "issues": []
+    },
+    {
+      "leg": "ta_med",
+      "dir": "ta-IN→hi-IN",
+      "src_text": "கண்ணா, ஈகோஸ்ப்ரின் 75 மில்லிகிராம் சாப்பிட்டீங்களா?",
+      "tgt_text": "कन्ना, ईगोस्प्रिन् 75 मिलीग्राम खा लिया?",
+      "roman": "",
+      "audio_bytes": 110000,
+      "clip_eos_ms": 826.0,
+      "vad_ms": 459,
+      "tts_ttfa_ms": 100,
+      "turns": 1,
+      "extra_caps": 0,
+      "extra_tgts": [],
+      "issues": []
+    }
+  ],
+  "usage_line": "usage (2026-12-26): today=10.8027/120 (250 calls) | total=94.9953 | remaining=1005.0047/1100"
+}
