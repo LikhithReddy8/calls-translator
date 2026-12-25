@@ -18,15 +18,16 @@ Built fresh during the **Sarvam Year-End Hackathon (Dec 25–29, 2026)**. Demo s
 ### Three things that make a family call feel real
 
 1. **You sound like you.** Each person can choose to be heard in *their own voice*, just in the other language (Sarvam cross-lingual voice cloning). Each person says yes on their own screen, can switch it off mid-call, and the voice sample is deleted when the call ends. Without it, everyone gets a voice that matches them (a grandson is heard as a man, a grandmother as a woman; every voice was pitch-checked).
-2. **Family words stay family words, even between two Indian languages.** A Tamil mother-in-law and a Hindi daughter-in-law talk with no English in between. A live model router sends each language direction to the model our test harness measured best. Between Indian languages that's Gemma 4 on Sarvam Token Factory (family words right 28/30 vs 18/30). If a model errors, the same sentence moves to the next model; a model that turns slow sits out for a minute.
-3. **Nothing added, nothing lost.** The translator follows general rules instead of word lists: say exactly what was said, keep the relation, keep names, dishes and medicine names, keep the politeness. "Dolo 650" stays "Dolo 650" and is spoken "Dolo six fifty", not "Dolo 600". Every change is measured on a 70-sentence harness with an LLM judge before it ships (latest: meaning 4.93/5, 63/70 perfect, 2/70 with added words).
+2. **Family words stay family words, even between two Indian languages.** A Tamil mother-in-law and a Hindi daughter-in-law talk with no English in between. A live model router sends each language direction to the model our test harness measured best. Between Indian languages that's Gemma 4 on Sarvam Token Factory, with a rule never to copy the source relation word as a sound-alike (ಅತ್ತಿಗೆ becomes भाभी, not अत्तिगे). On our 30 in-law sentences, family words are right 27/30 by exact word match (24/30 before the rule). If a model errors, the same sentence moves to the next model; a model that turns slow sits out for a minute.
+3. **Nothing added, nothing lost.** The translator follows general rules instead of word lists: say exactly what was said, keep the relation, keep names, dishes and medicine names, keep the politeness. "Dolo 650" stays "Dolo 650" and is spoken "Dolo six fifty", not "Dolo 600". Every change is measured on a 70-sentence harness with an LLM judge before it ships (latest, averaged over 2 runs: meaning 4.94/5, 65/70 perfect, 2.5/70 with added words).
+4. **Made for elders and families.** A listener can turn on a slower, clearer voice (about 16% slower) with bigger captions, and a "Show in English letters" line under Indian-language captions for family who speak a language but can't read its script. A [privacy page](web/privacy.html) says exactly what is sent and stored, and each person can delete the memories and messages they saved.
 
 ---
 
 > **⏱ How to judge in 2 minutes**
 > 1. **One laptop (no mic needed):** Start the server (`python3 -m calls_translator.server`), open **`/try`**, click **Start session**, then click **▶ Play sample line** on Caller and Callee — see live captions, translated audio, and **⚡ ms** badges on both sides.
 > 2. **Two phones:** Open **`/`**, pick languages, tap **Start call**, open the invite link on phone #2 (HTTPS required for mobile mic).
-> 3. **Zero-credit verification:** Run the **122** unit/mock tests below (plus a live two-Chrome Playwright e2e), or watch the **57 s** demo recorded on the real app (burnt-in English subtitles).
+> 3. **Zero-credit verification:** Run the **144** unit/mock tests below (plus a live two-Chrome Playwright e2e), or watch the **57 s** demo recorded on the real app (burnt-in English subtitles).
 > 4. **Honest status:** Live PWA calls (11 langs + auto-detect), Auto-Talk, Call Memory, number/unit guards, live noise filter, and `/try` are **live & verified**; the **Twilio keypad-phone (PSTN) adapter** is **built + mock-tested** (awaits live +91 Twilio creds).
 
 ---
@@ -177,7 +178,7 @@ python3 -m calls_translator.server
 
 Open `http://localhost:8000` (or run **`./scripts/tunnel.sh`** for a `cloudflared` HTTPS link so two phones can join with mobile microphone permissions).
 
-**Zero-credit unit & mock tests (122 tests):**
+**Zero-credit unit & mock tests (144 tests):**
 ```bash
 python3 -m pytest -q
 ```
