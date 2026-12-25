@@ -161,6 +161,8 @@ select:focus, input[type="text"]:focus {
   justify-content: center;
   min-height: 48px;
   min-width: 48px;
+  flex-shrink: 0;
+  white-space: nowrap;
   background: rgba(255, 255, 255, 0.9);
   border: 1px solid #c9d6d8;
   border-radius: 999px;

@@ -3,11 +3,12 @@
 > **Talk to anyone in their language.** Real-time two-way voice translation for any call between any two people across **all 11 Sarvam-supported languages + auto-detect**, with bilingual captions, async Voice Messages (**Auto-Talk**), and bilingual **Call Memory** + Care Reminders.
 
 <p align="center">
-  <img src="docs/screens/home_mobile.png" width="230" alt="Home screen">
-  &nbsp;
-  <img src="docs/screens/caller_mobile.png" width="230" alt="Caller screen (en->kn)">
-  &nbsp;
-  <img src="docs/screens/callee_mobile.png" width="230" alt="Callee screen (kn->en)">
+  <img src="docs/screens/home_mobile.png" width="150" alt="Home screen">
+  <img src="docs/screens/callee_incoming_mobile.png" width="150" alt="Incoming call screen (Kannada)">
+  <img src="docs/screens/caller_mobile.png" width="150" alt="Caller screen (en→kn)">
+  <img src="docs/screens/callee_mobile.png" width="150" alt="Callee screen (kn→en)">
+  <img src="docs/screens/memory_mobile.png" width="150" alt="Call Memory & Care Reminders">
+  <img src="docs/screens/try_mobile.png" width="150" alt="One-Laptop Judge Mode (/try)">
 </p>
 
 **A live call, not voice notes.** Both people talk at the same time, like a normal phone call. The other person hears your words in their language **~0.2–0.7 s after you stop speaking** (p50: kn→en 502 ms, en→kn 730 ms; measured end-of-speech → first translated audio).
@@ -19,14 +20,14 @@ Built fresh during the **Sarvam Year-End Hackathon (Dec 25–29, 2026)**. Demo s
 > **⏱ How to judge in 2 minutes**
 > 1. **One laptop (no mic needed):** Start the server (`python3 -m calls_translator.server`), open **`/try`**, click **Start session**, then click **▶ Play sample line** on Caller and Callee — see live captions, translated audio, and **⚡ ms** badges on both sides.
 > 2. **Two phones:** Open **`/`**, pick languages, tap **Start call**, open the invite link on phone #2 (HTTPS required for mobile mic).
-> 3. **Zero-credit verification:** Run the **82** unit/mock/Playwright tests below, or watch the **53 s** auto-recorded call + Call Memory recap video.
+> 3. **Zero-credit verification:** Run the **92** unit/mock/Playwright tests below, or watch the **59 s** auto-recorded call + Call Memory recap video (with burnt-in English subtitles).
 > 4. **Honest status:** Live PWA calls (11 langs + auto-detect), Auto-Talk, Call Memory, number/unit guards, live noise filter, and `/try` are **live & verified**; the **Twilio keypad-phone (PSTN) adapter** is **built + mock-tested** (awaits live +91 Twilio creds).
 
 ---
 
 ## Demo
 
-▶️ **[Watch the draft demo (53 s, real call + Call Memory & voice recap)](docs/video/demo_draft.mp4)**: recorded automatically by `scripts/record_demo_video.py` with two real Chrome "phones".
+▶️ **[Watch the draft demo v3 (59 s, incoming call + 4-turn call + dose guard + Call Memory & voice recap, burnt-in subtitles)](docs/video/demo_draft.mp4)**: recorded automatically by `scripts/record_demo_video.py` with two real Chrome "phones".
 
 [![Demo frame](docs/video/demo_draft_poster.png)](docs/video/demo_draft.mp4)
 
@@ -162,9 +163,9 @@ python3 -m calls_translator.server
 
 Open `http://localhost:8000` (or run **`./scripts/tunnel.sh`** for a `cloudflared` HTTPS link so two phones can join with mobile microphone permissions).
 
-**Zero-credit unit tests (67 tests):**
+**Zero-credit unit & Playwright tests (92 tests):**
 ```bash
-python3 -m unittest tests/test_unit.py tests/test_autotalk.py tests/test_memory.py tests/test_demo.py tests/test_twilio_mock.py tests/test_judge_limits.py tests/test_privacy_guards.py tests/test_source_normalize.py tests/test_premium_tts.py tests/test_number_guard.py tests/test_m12_barge_cost_sanity.py -v
+python3 -m unittest discover -s tests -p 'test_*.py' -v
 ```
 
 **Demo Mode (uses committed WAVs in `demo_assets/`, zero TTS re-synthesis):**

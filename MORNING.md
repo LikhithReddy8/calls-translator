@@ -1,5 +1,9 @@
 # Morning summary (Claude, overnight log; newest first)
 
+## 08:42 IST: M24 refreshed 6 mobile screenshots + demo video v3 w/ burnt-in subtitles (by Antigravity, committed locally — awaiting Claude review/push)
+- **Video v3 (`docs/video/demo_draft.mp4`, `59.0 s`, `1,101 KB`, `20/30` live calls, `1.63` cr):** incoming-call screen → Answer + cached Kannada greeting → 4-turn call (`Dolo 650`, `BP`, `metformin`, `Sunday`, `⚡ 179 ms`) → Call Memory & voice recap, with Pillow + `ffmpeg overlay` burnt-in English subtitles. Poster updated at `41.5 s` (`4/4` turns + `⚡ 179 ms`).
+- **README & screenshots:** Refreshed all 6 `390×844` mobile screenshots (`home`, `callee_incoming`, `caller`, `callee`, `memory`, `try`), updated `README.md` image strip (`92` tests / `59 s` video), fixed `.chip-link` wrapping on mobile, and left `VIDEO_SCRIPT.md` untouched. Secret scan: `0` hits. Credits: 22.91 used today, 1,077.09 left.
+
 ## 08:36 IST: M23 elder-first incoming-call screen + 10-language i18n + a11y pass (by Antigravity, committed locally — awaiting Claude review/push)
 - **Callee incoming-call UX (`call.html`, `app.js`, `style.css`):** pulsing avatar, caller name, generated Web Audio ringtone (no external asset), huge green Answer (`#067647`) + red Decline (`#b42318`) buttons (`≥112 px`, inline SVG), calm declined screen, dev toggle & latency chip hidden while ringing.
 - **Cached greeting TTS (`greetings.py`, `GET /api/greeting/{lang}`):** plays once on first answer; all **10 Indic greetings pre-warmed** (`10/10` live calls, `0.81` cr; `bn/gu` flash, `ml/od` v3, `kn/hi/te/ta/mr/pa` Sarvam's latest TTS model; `0` calls on repeat).
