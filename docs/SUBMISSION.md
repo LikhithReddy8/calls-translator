@@ -75,7 +75,7 @@ Unlike generic translators, we protect what matters on family calls: a **number 
 | **Load test (3 rooms / 6 legs)** | `1003`/`429` errors · p50/p95 `vad_end` · footprint | **`0` errors** · `en→kn` `393/473 ms` · `kn→en` `173/189 ms` · **`7.00 MB` RSS/room** · `MAX_CONCURRENT_ROOMS=4` | `docs/LOAD_TEST.md` (M22) |
 | **Elder-first callee UX** | Incoming-call screen + 10-lang i18n + greetings | Answer/Decline `≥112 px`, Web Audio ringtone, 10 cached Indic greetings, AA contrast, `prefers-reduced-motion` | M23 (`web/i18n.js`) |
 | **MT harness (70 utt. × 2 runs)** | Meaning / perfect / added / in-law family words | **4.94 / 5** · **63 / 70** perfect · **2.5 / 70** added · **27 / 30** family words | `evals/mt_harness_rule2b_r2_oracle.json` |
-| **Automated tests** | Zero-credit unit + mock + Playwright mobile | **162 / 162 PASS** | `tests/` |
+| **Automated tests** | Zero-credit unit + mock + Playwright mobile | **167 / 167 PASS** | `tests/` |
 
 ---
 
@@ -96,7 +96,14 @@ Every file in `app/` was written fresh starting **Dec 25, 2026** (an external pr
 
 1. **One laptop (fastest, ~30 s):** Open **`/try`**, click **Start session**, then click **▶ Play sample line** on Caller and Callee (no microphone needed) — watch bilingual captions, translated audio, and **⚡ ms** badges on both sides.
 2. **Two real phones:** Open `/`, pick languages, click **Start call**, open the invite link on phone #2 (over HTTPS/tunnel), talk naturally.
-3. **Locally with zero API credits:** Run the **162** unit/mock/Playwright tests or inspect `docs/video/demo_v4.mp4` (`57 s`, burnt-in subtitles).
+3. **Locally with zero API credits:** Run the **167** unit/mock/Playwright tests or inspect `docs/video/demo_v4.mp4` (`57 s`, burnt-in subtitles).
+
+## Security & Privacy
+
+- **API keys never leave the server:** `SARVAM_API_KEY` stays strictly server-side; error messages never return stack traces or keys. An optional `ACCESS_KEY` locks remote access behind a 30-day `HttpOnly` cookie.
+- **Per-device isolation & own-device delete:** Each browser gets an anonymous `HttpOnly`, `SameSite=Lax` cookie (`Secure` over HTTPS/tunnel). Lists only show your own device's memories and messages, and only your device can delete them (`404` for anyone else).
+- **Unguessable links & private audio:** Call rooms, saved memories, and Auto-Talk links use random 96-bit IDs (`secrets.token_urlsafe`), recap audio is marked `Cache-Control: private`, and file routes block `..` path traversal.
+- **Voice cloning stays temporary:** If a person chooses to use their own voice, the short sample stays in memory only for that call and is deleted at hang-up. Full details live on `/privacy`, backed by `docs/SECURITY_REVIEW.md` and `tests/test_security_audit.py`.
 
 ## Current Limitations (Honest)
 

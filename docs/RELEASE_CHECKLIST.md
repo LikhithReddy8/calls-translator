@@ -51,3 +51,15 @@ Status as of Dec 25, 2026, 20:45 IST. ✅ = done and tested, ⬜ = still to do.
 - ✅ **Elderly accessibility (`a11y`) audit:** `axe-core` audit across all pages at 390 px and 1280 px (`0` violations), `aria-live` on captions/own-voice prompt, `>=48 px` tap targets (`tests/test_a11y_static.py`, `tests/test_m23_callee_a11y_pw.py`).
 - ✅ **Soak test & leak fixes:** simulated 10-min call (200 turns) + 20 short calls (`2.45 s` wall); asyncio tasks (`1→6→1`), open TTS streams (`0→4→0`), rooms (`0→1→0`), and `spec_inflight` (`0`) all return to baseline (`tests/test_soak.py`, `evals/M47_SOAK.md`).
 - ✅ **Post-refactor live smoke:** 2 real calls (`en-IN⇄kn-IN`, `hi-IN⇄ta-IN`), `4/4` turns ok, Roman + slow voice ok, memory saved, `0` errors, `0.51` cr (`evals/M48_SMOKE.md`).
+
+## Release verification & polish (M50–M61)
+- ✅ **Fair medicine STT rescore (M50):** offline native-script + Latin oracle (`evals/m46_oracle.json`, `evals/M46_STT_BIAS.md`).
+- ✅ **In-law prompt experiment (M51):** tested English disambiguation rule and reverted cleanly when accuracy dropped (`evals/M51_REPORT.md`).
+- ✅ **Code hygiene (M52):** `ruff` and `pyflakes` at `0` issues across `calls_translator/` and `scripts/`; `0` `TODO`/`FIXME` left.
+- ✅ **Python 3.13+ audio codec (M53):** pure-Python G.711 μ-law & PCM16 resampler replacing removed `audioop` (`calls_translator/audio_codec.py`, `tests/test_audio_codec.py`).
+- ✅ **Fresh-clone & Docker check (M54):** clean venv + Docker `/api/languages` verified (`docs/RUN_NOTES.md`, `requirements-dev.txt`, `tests/conftest.py`).
+- ✅ **Mobile judge walk-through (M55):** `390×844` Playwright pass across all pages (`0` console/HTTP errors, `0` overflow, `>=48 px` back pills & selects; `docs/JUDGE_WALKTHROUGH.md`).
+- ✅ **Docs fact audit & sync (M56–M57):** audited `README.md` (`docs/README_AUDIT.md`) and synced `SUBMISSION.md`, `deck/index.html`, `VIDEO_SCRIPT.md`, `STATUS.md`, and `MORNING.md`.
+- ✅ **Slow 3G web performance (M58):** gzip + `ETag` + `Cache-Control` cut Slow 3G payload `-68%` on `/` and `-72%` on `/call` while keeping media `Range` requests intact (`tests/test_static_caching.py`, `docs/PERF_SLOW3G.md`).
+- ✅ **Network-drop reconnect & i18n (M59–M60):** immediate `online` retry + localized connection-lost rejoin UI across all 11 languages (`tests/test_reconnect_pw.py`, `tests/test_i18n_keys.py`).
+- ✅ **Security self-review (M61):** Bandit + manual audit (`SHA-256` ETag, cookie preservation, recap ID check, 96-bit share IDs, no path traversal or key leaks; `docs/SECURITY_REVIEW.md`, `tests/test_security_audit.py`).
