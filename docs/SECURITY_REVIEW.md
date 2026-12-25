@@ -14,3 +14,8 @@ Ran `bandit -r calls_translator/` (temporary venv deleted after) plus a manual a
 | Path traversal (`/static`, `/api/demo/assets/{clip_id}`, `/api/memories/{id}/recap`, `/api/autotalk/{id}/audio/{kind}`) | Check (Clean) | `calls_translator/server.py:556-583`, `autotalk.py` | **Clean** — `StaticResource` blocks `..`, `demo/assets` uses allowlist, memories/autotalk look up stored IDs. |
 | Owner checks on `/api/*` | Check (Clean) | `calls_translator/server.py:425-566` | **Clean** — `LIST`/`DELETE`/`TOGGLE` enforce `owner`; `GET` by unguessable `secrets.token_urlsafe(5)` ID is intentionally shareable (`test_privacy_guards.py`). |
 | Room IDs (`secrets.token_urlsafe(6)`), Cookies (`HttpOnly`, `SameSite=Lax`, `Secure` on HTTPS/`X-Forwarded-Proto`), CSP (no `unsafe-eval`), errors/logs (no stack traces or `SARVAM_API_KEY`/`ACCESS_KEY`) | Check (Clean) | `room.py:1061`, `access.py:39-45`, `server.py:88-93, 193` | **Clean** — verified in `tests/test_security_audit.py`. |
+
+## Claude review (Dec 26 00:50)
+- Kept the cookie-copy fix: since the M58 gzip change, the first HTML load could drop the `ct_owner` cookie, which breaks owner-scoped lists and deletes.
+- Memory share links stay readable by id from any device (intended: share with family; covered by `test_privacy_guards.py`). New memory ids are now 96-bit (`token_urlsafe(12)`, was 40-bit); old ids keep working.
+- Recap audio is now `Cache-Control: private` (was `public`), so shared proxies never keep a family's voice.

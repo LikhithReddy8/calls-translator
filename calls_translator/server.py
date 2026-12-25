@@ -542,6 +542,7 @@ def create_app(settings: Settings | None = None) -> web.Application:
         )
 
     async def api_memory_get(request: web.Request) -> web.Response:
+        # Share links: readable by unguessable id from any device (lists stay owner-scoped).
         mem = memory_store.get_memory(request.match_info["memory_id"])
         if mem is None:
             return web.json_response({"error": "Memory not found."}, status=404)
@@ -563,7 +564,8 @@ def create_app(settings: Settings | None = None) -> web.Application:
         wav = memory_store.read_recap(memory_id)
         if wav is None:
             return web.json_response({"error": "Recap audio not found."}, status=404)
-        return web.Response(body=wav, content_type="audio/wav", headers={"Cache-Control": "public, max-age=86400"})
+        # A family's voice recap: never stored by shared caches.
+        return web.Response(body=wav, content_type="audio/wav", headers={"Cache-Control": "private, max-age=86400"})
 
     async def api_reminder_toggle(request: web.Request) -> web.Response:
         rem = memory_store.toggle_reminder(request.match_info["reminder_id"], owner=_owner(request))

@@ -461,7 +461,7 @@ class MemoryService:
         ]
         la = normalize_lang(lang_a, allow_auto=False)
         lb = normalize_lang(lang_b if lang_b != "unknown" else "en-IN", allow_auto=False)
-        mem_id = secrets.token_urlsafe(5)
+        mem_id = secrets.token_urlsafe(12)  # share-link id: 96 bits, unguessable
         day_str = date_ist or datetime.now(IST).strftime("%Y-%m-%d")
 
         self.last_fallback_reason = ""
