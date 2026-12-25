@@ -1,0 +1,36 @@
+{
+  "credits_delta": 0.368,
+  "p50_cold_ms": 402.0,
+  "p50_warmed_ms": 272.9,
+  "p50_saved_ms": 129.1,
+  "rows": [
+    {
+      "id": "kn",
+      "lang": "kn-IN",
+      "cold_ms": 441.0,
+      "warmed_ms": 444.5,
+      "saved_ms": -3.5,
+      "warmup_chars": 4,
+      "warmup_ms": 392.5
+    },
+    {
+      "id": "hi",
+      "lang": "hi-IN",
+      "cold_ms": 363.9,
+      "warmed_ms": 272.9,
+      "saved_ms": 91.0,
+      "warmup_chars": 3,
+      "warmup_ms": 399.7
+    },
+    {
+      "id": "ta",
+      "lang": "ta-IN",
+      "cold_ms": 402.0,
+      "warmed_ms": 268.5,
+      "saved_ms": 133.5,
+      "warmup_chars": 3,
+      "warmup_ms": 433.0
+    }
+  ],
+  "usage_line": "usage (2026-12-26): today=5.7006/120 (124 calls) | total=89.8932 | remaining=1010.1068/1100"
+}
