@@ -125,6 +125,30 @@ class TestGlossary(unittest.TestCase):
         self.assertEqual(untouched, "Brother, I just ate.")
         self.assertEqual(notes2, [])
 
+    def test_leading_vocative_direct_translate_kn_hi_te_ta(self):
+        cases = [
+            ("kn-IN", "ಮಗು ಈಗ ತಿಂದೆ ಬಿ ಪಿ ಚೆನ್ನಾಗಿದೆ", "The baby ate now, BP is good.", "Child, I ate now, BP is good.", "kn_vocative:Child"),
+            ("kn-IN", "ಮುದುಮಗು ಈಗ ತಿಂದೆ", "The child just ate.", "Child, I just ate.", "kn_vocative:Child"),
+            ("kn-IN", "ಕಂದ ಈಗ ತಿಂದೆ", "The child ate now.", "Child, I ate now.", "kn_vocative:Child"),
+            ("kn-IN", "ಮಗನೇ ಈಗ ತಿಂದೆ", "The baby ate now.", "Child, I ate now.", "kn_vocative:Child"),
+            ("kn-IN", "ಬೇಟಾ ಈಗ ತಿಂದೆ", "The child ate now.", "Child, I ate now.", "kn_vocative:Child"),
+            ("hi-IN", "बेटा अभी खाना खाया है", "The child ate food just now.", "Child, I ate food just now.", "hi_vocative:Child"),
+            ("te-IN", "బిడ్డా ఇప్పుడే తిన్నాను", "The baby ate just now.", "Child, I ate just now.", "te_vocative:Child"),
+            ("ta-IN", "கண்ணா இப்போதான் சாப்பிட்டேன்", "The child just ate.", "Child, I just ate.", "ta_vocative:Child"),
+        ]
+        for lang, src, en, expected, expected_note in cases:
+            got, notes = glossary.fix_stt_direct_kinship(src, en, lang)
+            self.assertEqual(got, expected, f"Failed for {lang}: {src}")
+            self.assertIn(expected_note, notes)
+
+        # Must NOT rewrite when source does NOT start with the vocative token
+        same, notes_mid = glossary.fix_stt_direct_kinship("ಅವಳ ಮಗು ಈಗ ತಿಂದೆ", "The baby ate now.", "kn-IN")
+        self.assertEqual(same, "The baby ate now.")
+        self.assertEqual(notes_mid, [])
+        same2, notes_mid2 = glossary.fix_stt_direct_kinship("ಇವತ್ತು ಹವಾಮಾನ ಚೆನ್ನಾಗಿದೆ", "The baby ate now.", "kn-IN")
+        self.assertEqual(same2, "The baby ate now.")
+        self.assertEqual(notes_mid2, [])
+
 
 class TestPipelinePrimitives(unittest.TestCase):
     def test_echo_gate_mute_and_hangover(self):

@@ -1,5 +1,9 @@
 # Morning summary (Claude, overnight log; newest first)
 
+## 07:55 IST: M15 leading-vocative fix + 3× browser E2E variance check (by Antigravity, committed locally — awaiting Claude review/push)
+- **Vocative fix (`glossary.py`):** leading `kn/hi/te/ta` vocatives (`ಮಗು`/`ಮುದುಮಗು`/`ಕಂದ`/`ಮಗನೇ`/`ಬೇಟಾ`/`बेटा`/`బిడ్డా`/`கண்ணா`) rewrite `"The baby/The child …"` → `"Child, …"` only when source starts with the vocative token.
+- **3× live browser E2E (`27/30` calls, 1.15 cr):** 3/3 PASS, **0 `"The baby"` errors** — `kn→en`: Run 1 `'I ate now, BP is good.'` (`169 ms`), Run 2 `'Yes child, I ate now, BP is good.'` (`174 ms`), Run 3 `'Child, I just ate, BP is good.'` (`206 ms`). `70/70` unit/Playwright tests pass. Credits: 13.22 used today, 1,086.78 left.
+
 ## 07:48 IST: M14 real-phone audio hardening + 10-slide HTML pitch deck (by Antigravity, committed locally — awaiting Claude review/push)
 - **Mobile hardening (`web/app.js`, `web/call.html`):** iOS `AudioContext` gesture unlock + `webkitAudioContext` fallback + 48→16 kHz resample + silent-switch hint; Android Wake Lock + `visibilitychange` resume; Bluetooth/earpiece routing note; `#micHelpCard` blocked-mic help state.
 - **Memory contrast fix (`web/memory.html`):** streak values now dark ink on white cards.

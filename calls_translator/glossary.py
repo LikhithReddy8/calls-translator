@@ -307,18 +307,57 @@ def finalize_translation(
     return out, notes
 
 
+_DIRECT_LEADING_VOCATIVES: Dict[str, Tuple[str, ...]] = {
+    "kn-IN": ("ಮುದುಮಗು", "ಮಗು", "ಮಗೂ", "ಕಂದಾ", "ಕಂದ", "ಮಗನೇ", "ಮಗಳೇ", "ಬೇಟಾ"),
+    "hi-IN": ("बेटा", "बेटी", "बच्चा", "बच्चे", "मुन्ना"),
+    "te-IN": ("బిడ్డా", "బిడ్డ", "చిన్నారి", "చిన్నా", "కన్నా"),
+    "ta-IN": ("கண்ணா", "குழந்தாய்", "குழந்தை", "மகனே", "மகளே"),
+}
+_EN_MISREAD_VOCATIVE_RX = re.compile(
+    r"^(?:the|a)\s+(?:baby|child)\s+(?P<rest>.+)$",
+    re.IGNORECASE,
+)
+_EN_1P_LEAD_VERB_RX = re.compile(
+    r"^(?:ate|took|had|drank|slept|came|went|called|checked|finished|just\s+\w+|already\s+\w+)\b",
+    re.IGNORECASE,
+)
+
+
+def _starts_with_vocative(src_text: str, src_lang: str) -> bool:
+    tokens = _DIRECT_LEADING_VOCATIVES.get(src_lang, ())
+    if not tokens:
+        return False
+    stripped = (src_text or "").lstrip()
+    for tok in sorted(tokens, key=len, reverse=True):
+        if re.match(rf"^{re.escape(tok)}(?![{_INDIC_RANGE}])", stripped):
+            return True
+    return False
+
+
 def fix_stt_direct_kinship(src_text: str, en_text: str, src_lang: str) -> Tuple[str, List[str]]:
     """Repair known direct STT translate kinship mistranslations.
 
-    In Telugu, a parent affectionately calling a son/child "నాన్న" (nanna) is
-    sometimes translated by saaras:v4 as "Brother". When "నాన్న" appears in the
-    source utterance and "Brother" appears in the English output, map it to "Dear".
+    - Telugu: parent affectionately calling "నాన్న" (nanna) is sometimes translated
+      by saaras:v4 as "Brother" -> rewrite to "Dear".
+    - Leading vocatives (kn/hi/te/ta: ಮಗು, ಕಂದ, ಮಗನೇ, ಬೇಟಾ, बेटा, బిడ్డా, கண்ணா, etc.):
+      when STT drops a leading affirmation and emits "The baby/The child ...", rewrite
+      it to "Child, ..." so it reads as addressing the listener rather than a 3rd person.
     """
     notes: List[str] = []
     out = en_text
     if src_lang == "te-IN" and "నాన్న" in src_text and re.search(r"\bBrother\b", out, re.IGNORECASE):
         out = re.sub(r"\bBrother\b", "Dear", out, count=1, flags=re.IGNORECASE)
         notes.append("te_nanna:Brother->Dear")
+
+    if _starts_with_vocative(src_text, src_lang):
+        m = _EN_MISREAD_VOCATIVE_RX.match(out.strip())
+        if m:
+            rest = m.group("rest").strip()
+            if _EN_1P_LEAD_VERB_RX.match(rest) and not re.match(r"^i\b", rest, re.IGNORECASE):
+                rest = f"I {rest}"
+            out = f"Child, {rest}"
+            lang_short = src_lang.split("-")[0]
+            notes.append(f"{lang_short}_vocative:Child")
     return out, notes
 
 
