@@ -11,7 +11,9 @@
   <img src="docs/screens/try_mobile.png" width="150" alt="One-Laptop Judge Mode (/try)">
 </p>
 
-**A live call, not voice notes.** Both people talk at the same time, like a normal phone call. The other person hears your words in their language **~0.2–0.7 s after you stop speaking** (p50: kn→en 502 ms, en→kn 730 ms; measured end-of-speech → first translated audio).
+> **Try it in 30 s:** ▶ [Watch the 57 s demo](docs/video/demo_v4.mp4) (real app, real Sarvam output) · or run it on one laptop with no mic: `python3 -m calls_translator.server`, open **`/try`**, click **Start session**, then **▶ Play sample line** · zero-credit proof: 221 tests, 90% code coverage ([`docs/COVERAGE.md`](docs/COVERAGE.md)).
+
+**A live call, not voice notes.** Both people talk at the same time, like a normal phone call. The other person hears your words in their language **~0.2–0.7 s after you stop speaking** (typical, median of 5 runs: kn→en 502 ms, en→kn 730 ms, from end of speech to first translated audio; [`docs/LANG_MATRIX.md`](docs/LANG_MATRIX.md)).
 
 Built fresh during the **Sarvam Year-End Hackathon (Dec 25–29, 2026)**. Demo story for **Resolution 06: "Call Family More"**.
 
@@ -19,7 +21,7 @@ Built fresh during the **Sarvam Year-End Hackathon (Dec 25–29, 2026)**. Demo s
 
 1. **You sound like you.** Each person can choose to be heard in *their own voice*, just in the other language (Sarvam cross-lingual voice cloning). Each person says yes on their own screen, can switch it off mid-call, and the voice sample is deleted when the call ends. Without it, everyone gets a voice that matches them (a grandson is heard as a man, a grandmother as a woman; every voice was pitch-checked). Trade-off we measured: your own voice starts about 0.3 s later than a standard voice (about 330 ms vs 100 ms once warm, [`evals/M68_CLONE_TTFA.md`](evals/M68_CLONE_TTFA.md)).
 2. **Family words stay family words, even between two Indian languages.** A Tamil mother-in-law and a Hindi daughter-in-law talk with no English in between. A live model router sends each language direction to the model our test harness measured best. Between Indian languages that's Gemma 4 on Sarvam Token Factory, with a rule never to copy the source relation word as a sound-alike (ಅತ್ತಿಗೆ becomes भाभी, not अत्तिगे). On our 30 in-law sentences, family words are right 27/30 by exact word match (24/30 before the rule). If a model errors, the same sentence moves to the next model; a model that turns slow sits out for a minute.
-3. **Nothing added, nothing lost.** The translator follows general rules instead of word lists: say exactly what was said, keep the relation, keep names, dishes and medicine names, keep the politeness. "Dolo 650" stays "Dolo 650" and is spoken "Dolo six fifty", not "Dolo 600". Every change is measured on a 70-sentence harness with an LLM judge before it ships (latest, averaged over 2 runs: meaning 4.94/5, 63/70 perfect, 2.5/70 with added words).
+3. **Nothing added, nothing lost.** The translator follows general rules instead of word lists: say exactly what was said, keep the relation, keep names, dishes and medicine names, keep the politeness. "Dolo 650" stays "Dolo 650" and is spoken "Dolo six fifty", not "Dolo 600". Every change is measured on a 70-sentence harness with an LLM judge before it ships (latest, averaged over 2 runs: meaning 4.94/5, 63/70 perfect, 2.5/70 with added words; [`evals/mt_harness_rule2b_r2_oracle.json`](evals/mt_harness_rule2b_r2_oracle.json)).
 4. **Made for elders and families.** A listener can turn on a slower, clearer voice (about 16% slower) with bigger captions, and a "Show in English letters" line under Indian-language captions for family who speak a language but can't read its script. A [privacy page](web/privacy.html) says exactly what is sent and stored, and each person can delete the memories and messages they saved.
 
 ---
@@ -27,7 +29,7 @@ Built fresh during the **Sarvam Year-End Hackathon (Dec 25–29, 2026)**. Demo s
 > **⏱ How to judge in 2 minutes**
 > 1. **One laptop (no mic needed):** Start the server (`python3 -m calls_translator.server`), open **`/try`**, click **Start session**, then click **▶ Play sample line** on Caller and Callee — see live captions, translated audio, and **⚡ ms** badges on both sides.
 > 2. **Two phones:** Open **`/`**, pick languages, tap **Start call**, open the invite link on phone #2 (HTTPS required for mobile mic).
-> 3. **Zero-credit verification:** Run the **221** unit/mock tests below (plus a live two-Chrome Playwright e2e), or watch the **57 s** demo recorded on the real app (burnt-in English subtitles).
+> 3. **Zero-credit verification:** Run the **221** unit/mock tests below (plus a live two-browser call test), or watch the **57 s** demo recorded on the real app (burnt-in English subtitles).
 > 4. **Honest status:** Live PWA calls (11 langs + auto-detect), Auto-Talk, Call Memory, number/unit guards, live noise filter, and `/try` are **live & verified**; the **Twilio keypad-phone (PSTN) adapter** is **built + mock-tested** (awaits live +91 Twilio creds).
 
 ---
