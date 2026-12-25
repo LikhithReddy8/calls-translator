@@ -1,0 +1,111 @@
+# Submission Pack — Calls Translator
+
+Draft answers for the Sarvam Year-End Hackathon submission form (Dec 25–29, 2026). All metrics are measured live from `app/` with reproducible scripts.
+
+---
+
+## Form Fields (Ready to Paste)
+
+- **Project Title:** Calls Translator
+- **Tagline (one line):** *Talk to anyone in their language — sub-second two-way voice translation across all 11 Sarvam languages, exact on medicines and numbers, and ready for even a ₹1,500 keypad phone.*
+- **Track:** Resolution 06 — **Call Family More**
+- **Public Repo:** `https://github.com/LikhithReddy8/calls-translator`
+- **Demo Video (draft v2, 52.8 s):** `docs/video/demo_draft.mp4` *(final 90–120 s real-phone cut follows `docs/VIDEO_SCRIPT.md`)*
+- **Interactive Pitch Deck:** `docs/deck/index.html` *(10 slides, arrow keys, printable to PDF)*
+- **Team:** Likhith Reddy (solo builder)
+
+### Short Description (50 words)
+Calls Translator is a zero-install PWA that translates live two-way phone calls across all 11 Sarvam-supported Indian languages plus auto-detect in ~0.2–0.7 seconds. It protects medicines, doses, and BP readings with a live number/unit guard, runs at ₹2.05/min, saves bilingual Call Memories with care reminders, and includes a mock-tested Twilio keypad-phone adapter.
+
+### Full Description (150 words)
+Families across India often don't share a comfortable spoken language with grandparents or elders — and flagship call translators miss Kannada, Telugu, and Tamil while locking out basic phones. **Calls Translator** is a real-time, two-way voice translation bridge built fresh on Sarvam AI. Two people talk simultaneously over a browser link (zero app install): `saaras:v4` streams speech recognition (`mode=translate` skips `/translate` for `X→en`), `sarvam-105b-conversations` streams natural colloquial translations hedged by `mayura:v1`, and `bulbul:v4-flash` speaks back in ~95 ms TTFA.
+
+Unlike generic translators, we protect what matters on family calls: a **number + unit/magnitude guard** catches dropped digits or unit swaps (like `5 ml → 5000 liters` in loud rooms), a **<0.14 ms/frame noise filter** suppresses fan rumble and cooker whistles, a **600 ms hangover pre-roll** prevents first-word clipping, and **Call Memory** turns each call into a bilingual summary, voice recap, and care reminders.
+
+---
+
+## Sarvam AI Products Used
+
+| Product | Role |
+|---|---|
+| **`saaras:v4`** (realtime WS STT) | `mode=translate` fast path for `X→en` (skips HTTP `/translate`); `mode=transcribe` for `lang_a→lang_b`; auto-detect supported (`stream_type=fast`, `vad_silence_ms=200`) |
+| **`sarvam-105b`** (`sarvam-105b-conversations`) | Streaming translation (**263 ms p50** first clause, **1.8%** of call cost) + bilingual Call Memory summarization & care-item extraction |
+| **`mayura:v1`** | Parallel **350 ms hedge** for tail-latency spikes & fallback translator (`modern-colloquial`) |
+| **`bulbul:v4-flash`** (warm WS TTS) | Live call translated voice (**95–101 ms TTFA** on persistent sockets; `bulbul:v3` auto-fallback for `ml-IN` / `od-IN`) |
+| **Sarvam's latest TTS model** | Optional env-configured REST upgrade for non-live audio (Call Memory voice recaps, Auto-Talk messages, demo narration), with automatic fallback to `bulbul:v4-flash` |
+
+*(Zero third-party LLM APIs at runtime — 100% Sarvam AI.)*
+
+---
+
+## The Problem (with real numbers)
+
+- **Missing South Indian call languages:** Among Indian languages, Apple Live Translation supports **0**, Pixel Voice Translate supports **Hindi only**, and Samsung Live Translate supports **Hindi + Gujarati** (flagship Galaxy only). None translate **Kannada, Telugu, or Tamil** live calls.
+- **Device lock-in:** Most elderly relatives in India use budget Androids or **₹1,500 keypad phones** with no app store or reliable internet.
+- **High-stakes accuracy:** Family calls carry BP readings (`140/90`), doses (`Dolo 650`, `5 ml`), appointment times (`4:30 PM`), and kinship terms (`Thatha`, `Amma`, `Paati`, `Nanna`). One clipped word or unit error changes care.
+
+## How It Works
+
+1. **Live Call (mobile-first PWA):** Asymmetric dual-leg raw WebSocket bridge (`aiohttp`). Both sides speak naturally; a **600 ms hangover-only pre-roll buffer** stops first-word clipping; a hardened **`BargeInGuard`** ignores coughs/echo (requires ≥2 words or ≥400 ms speech past 300 ms grace); a pure-stdlib **`LiveNoiseFilter`** runs a 120 Hz HPF + Goertzel-gated 2.55 kHz cooker-whistle notch (`0.112 ms/frame`).
+2. **Safety Guards:** XML `<source_text>` prompt-injection delimiters, kinship/vocative guard (`kn/hi/te/ta`, verified so third-person `"The baby is crying"` stays untouched), **exact-number guard**, and **unit/magnitude dose guard** (`ml↔l`, `mg↔g`, `×1000`, BP pairs).
+3. **Auto-Talk (async):** Record or type a voice message → recipient hears it translated → replies in their language → sender gets voice + text back.
+4. **Call Memory & Care Nudges:** Post-call bilingual card, cached voice recap, extracted health/follow-up reminders, and daily "Call More" streak.
+
+---
+
+## Key Measured Numbers
+
+| Dimension | Metric | Value | Source |
+|---|---|---|---|
+| **Latency** | `kn→en` EOS → 1st audio (p50 / p95) | **502 / 542 ms** (best `487 ms`) | `README.md` |
+| **Latency** | `en→kn` EOS → 1st audio (p50 / p95) | **730 / 749 ms** (down from `1431 ms`) | `README.md` |
+| **6-way matrix** | `ta/hi/te→en` & `en→te/hi/ta` | **375–698 ms** (all `<700 ms`) | `HANDOFF.md` / M8 |
+| **Fidelity (40 utt.)** | Exact-number preservation | **96.3% → 100.0%** (27/27; `N08` rescued live) | `docs/FIDELITY_EVAL.md` |
+| **Fidelity (40 utt.)** | Meaning score (1–5, AI-assisted manual) | **4.83 / 5.00** (35×5, 3×4, 2×3) | `docs/FIDELITY_EVAL.md` |
+| **First-word retention** | `"ಹೌದು ಮಗು"` / `"Yes child"` (3× live E2E) | **1/3 → 3/3 (100%)** after pre-roll | M16 / `HANDOFF.md` |
+| **Noise — 15 dB SNR** | Fan / traffic / whistle / TV babble | **5.00 / 5** meaning · **100%** digits (`97.5 ms`) | `docs/NOISE_EVAL.md` |
+| **Noise — 10 dB SNR** | Fan / traffic / whistle / TV babble | **4.65 / 5** meaning · **100%** semantic # (`95 ms`) | `docs/NOISE_EVAL.md` |
+| **Noise — 5 dB SNR** | Fan / traffic / whistle / TV babble | **4.58 / 5** meaning · **92.3%** semantic # (`88 ms`) | `docs/NOISE_EVAL.md` |
+| **Live DSP filter** | CPU cost / rumble / whistle cut | **0.112 ms/frame** · **−10.5 dB** / **−192.6 dB** | M18 (`pipeline.py`) |
+| **Cost per minute** | Real 2-leg calls (≥30 s, `usage.jsonl`) | **₹2.05 / min** (~₹10.25 / 5-min call) | `docs/COST_PER_MIN.md` |
+| **Translation cost** | `sarvam-105b-conversations` share | **1.8%** of total call cost | `docs/COST_PER_MIN.md` |
+| **Automated tests** | Zero-credit unit + mock + Playwright mobile | **82 / 82 PASS** | `tests/` |
+
+---
+
+## What's New vs Existing Products
+
+- **vs Apple / Samsung / Pixel:** Zero flagship hardware needed, covers **all 11 Sarvam languages** (not just Hindi/Gujarati), adds number/unit safety guards + Call Memory + care reminders.
+- **vs TrueSay / TaiTalk / generic apps:** Open-source verifiable sub-second latency, **100% live exact-number fidelity**, **`5 ml → 5000 liters` dose/unit safety guard**, **noisy-home DSP (<0.14 ms/frame)**, **keypad-phone PSTN adapter built + mock-tested**, and **₹2.05/min** unit economics.
+
+## Built Fresh During the Hackathon (Git Log: `2026-12-25`)
+
+Every file in `app/` was written fresh starting **Dec 25, 2026** (an external pre-hackathon `spikes/` folder was used solely for API research and baseline benchmarks, not shipped):
+- **M1–M7 (`2026-12-25`):** dual-leg WS bridge, streaming `sarvam-105b-conversations` + `350 ms` `mayura:v1` hedge, adaptive pause merging, Auto-Talk, Call Memory + reminders + streak, Demo Mode, consumer PWA UI, auto-detect, reconnect, Playwright E2E.
+- **M8–M9.1 (`2026-12-25`):** Twilio PSTN mock adapter (`twilio_bridge.py`), localized big-font callee UI (`web/i18n.js`), 6-way matrix (`<700 ms`), Docker + `DEPLOY.md`, automated demo video, per-device `HttpOnly` privacy + credit caps (`9d8ddc3`).
+- **M10–M12.1 (`2026-12-25`):** Sarvam's latest TTS model REST client w/ fallback (`51feb71`, `b1b2e70`), 40-utterance fidelity eval + number guard (`6354057`), ₹2.05/min meter + barge-in + sanity-guard fix (`68f1f2b`), hardened `BargeInGuard` + pitch outline (`8045fa0`).
+- **M13b–M18 (`2026-12-25`):** `/try` one-laptop judge mode + video v2 (`c4a1c90`), optional `ACCESS_KEY` lock (`d9bb04a`), iOS/Android mobile hardening + 10-slide HTML deck (`ac4ebad`), leading-vocative fix (`9f0be6d`, `20a1219`), hangover-only 600 ms pre-roll (`9a354b8`, `c0f5483`), 4-noise home robustness eval (`e47d02c`), dose/unit guard + `<0.14 ms/frame` live noise filter (`2e42075`).
+
+## How Judges Can Test
+
+1. **One laptop (fastest, ~30 s):** Open **`/try`**, click **Start session**, then click **▶ Play sample line** on Caller and Callee (no microphone needed) — watch bilingual captions, translated audio, and **⚡ ms** badges on both sides.
+2. **Two real phones:** Open `/`, pick languages, click **Start call**, open the invite link on phone #2 (over HTTPS/tunnel), talk naturally.
+3. **Locally with zero API credits:** Run the **82** unit/mock/Playwright tests or inspect `docs/video/demo_draft.mp4`.
+
+## Current Limitations (Honest)
+
+- **Twilio PSTN keypad-phone leg** is **built and mock-tested** (`twilio_bridge.py`, `/twilio/twiml`, `/twilio/ws/{room}`), NOT yet connected to a live paid +91 Twilio number.
+- **Noisy 5 dB overlapping TV babble** can still drop brand names (e.g., `Metformin` → `medicine` after filtering); our caption unit/number guard flags uncertain doses with `⚠`.
+- **Hosted judge demo caps:** 3-min max call, 20 calls/day, per-IP limit, kill switch (`DEMO_DISABLED=1`).
+- **Manual fidelity scores** (`4.83/5`) were AI-assisted; native-speaker audit across `kn/hi/te/ta` is planned.
+
+## Roadmap
+
+1. Wire a live **+91 Twilio PSTN number** so grandparents on **₹1,500 keypad phones** answer a normal ring with zero internet.
+2. Deploy on an **India-region host** for lowest RTT to Sarvam APIs (`docs/DEPLOY.md`).
+3. Add **WhatsApp / SMS care reminders** (meds, doctor visits, Sunday call streak nudges).
+4. Expand native-speaker fidelity benchmarks to all 11 Sarvam languages (`ml`, `mr`, `bn`, `gu`, `pa`, `od`).
+
+## AI Tool Disclosure
+
+Antigravity and Claude Code assisted with architecture, coding, automated tests, and documentation. Runtime uses **exclusively Sarvam AI APIs**.

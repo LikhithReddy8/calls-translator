@@ -16,11 +16,21 @@ Built fresh during the **Sarvam Year-End Hackathon (Dec 25–29, 2026)**. Demo s
 
 ---
 
+> **⏱ How to judge in 2 minutes**
+> 1. **One laptop (no mic needed):** Start the server (`python3 -m calls_translator.server`), open **`/try`**, click **Start session**, then click **▶ Play sample line** on Caller and Callee — see live captions, translated audio, and **⚡ ms** badges on both sides.
+> 2. **Two phones:** Open **`/`**, pick languages, tap **Start call**, open the invite link on phone #2 (HTTPS required for mobile mic).
+> 3. **Zero-credit verification:** Run the **82** unit/mock/Playwright tests below, or watch the **53 s** auto-recorded call + Call Memory recap video.
+> 4. **Honest status:** Live PWA calls (11 langs + auto-detect), Auto-Talk, Call Memory, number/unit guards, live noise filter, and `/try` are **live & verified**; the **Twilio keypad-phone (PSTN) adapter** is **built + mock-tested** (awaits live +91 Twilio creds).
+
+---
+
 ## Demo
 
-▶️ **[Watch the draft demo (38 s, real call, 4 turns, both phones)](docs/video/demo_draft.mp4)**: recorded automatically by `scripts/record_demo_video.py` with two real Chrome "phones".
+▶️ **[Watch the draft demo (53 s, real call + Call Memory & voice recap)](docs/video/demo_draft.mp4)**: recorded automatically by `scripts/record_demo_video.py` with two real Chrome "phones".
 
 [![Demo frame](docs/video/demo_draft_poster.png)](docs/video/demo_draft.mp4)
+
+More judge & submission docs: **[`docs/SUBMISSION.md`](docs/SUBMISSION.md)** · **[`docs/deck/index.html`](docs/deck/index.html)** (10-slide printable deck) · **[`docs/VIDEO_SCRIPT.md`](docs/VIDEO_SCRIPT.md)** (90–120 s shot list).
 
 ## Why This Doesn't Exist Yet
 

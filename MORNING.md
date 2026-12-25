@@ -1,5 +1,8 @@
 # Morning summary (Claude, overnight log; newest first)
 
+## 08:15 IST: M19 submission pack draft (by Antigravity, committed locally — awaiting Claude review/push)
+- Added `docs/SUBMISSION.md` (complete form answers, measured metrics, fresh `2026-12-25` git milestones, honest limits, roadmap; beta TTS model never named), `docs/VIDEO_SCRIPT.md` (~108 s real-phone shot list + narration), and a `"How to judge in 2 minutes"` box near the top of `README.md` (Twilio marked `"built + mock-tested"`). 0 live calls; 0 secrets.
+
 ## 08:12 IST: M18 dose/unit guard + live pure-stdlib noise filter (by Antigravity, committed locally — awaiting Claude review/push)
 - **Unit/magnitude guard (`glossary.py`, `sarvam_client.py`, `room.py`):** catches `ml→l`, `mg→g`, `≥10×` jumps, BP swaps, and absurd ≥100 L doses; retries once with unit hint and appends `⚠ [source unit]` in captions.
 - **Live DSP (`LiveNoiseFilter`, `ENABLE_NOISE_FILTER=1`):** **`0.112 ms/frame`** speech / `0.135 ms/frame` whistle (`-10.5 dB` @ 60 Hz rumble, `-192.6 dB` @ 2550 Hz whistle, `-0.02 dB` @ 450 Hz speech).
