@@ -42,6 +42,40 @@ def _owner(request: web.Request) -> str:
     return request.get("owner", "")
 
 
+# Pages use small inline scripts, so scripts allow 'unsafe-inline' but nothing off-site.
+_CSP = (
+    "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; "
+    "img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' ws: wss:; "
+    "frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'"
+)
+_SECURITY_HEADERS = {
+    "Content-Security-Policy": _CSP,
+    "X-Frame-Options": "DENY",
+    "X-Content-Type-Options": "nosniff",
+    # Never leak the private ?key= link (or room ids) to other sites.
+    "Referrer-Policy": "no-referrer",
+    "Permissions-Policy": "microphone=(self), camera=(), geolocation=(), payment=()",
+    "Cross-Origin-Opener-Policy": "same-origin",
+}
+
+
+@web.middleware
+async def security_headers_middleware(request: web.Request, handler):
+    try:
+        resp = await handler(request)
+    except web.HTTPException as exc:
+        resp = exc
+        for k, v in _SECURITY_HEADERS.items():
+            resp.headers.setdefault(k, v)
+        raise
+    if isinstance(resp, web.StreamResponse) and not resp.prepared:
+        for k, v in _SECURITY_HEADERS.items():
+            resp.headers.setdefault(k, v)
+        if request.secure or request.headers.get("X-Forwarded-Proto", "") == "https":
+            resp.headers.setdefault("Strict-Transport-Security", "max-age=31536000")
+    return resp
+
+
 @web.middleware
 async def owner_cookie_middleware(request: web.Request, handler):
     """Give each device an opaque HttpOnly token so lists only show that device's data."""
@@ -76,7 +110,7 @@ def create_app(settings: Settings | None = None) -> web.Application:
     greeting_svc = GreetingService(cfg, premium_tts=premium_tts)
     saved_room_memories: dict[tuple[str, str], str] = {}
 
-    app = web.Application(client_max_size=4 * 1024 * 1024, middlewares=[make_access_middleware(), owner_cookie_middleware])
+    app = web.Application(client_max_size=4 * 1024 * 1024, middlewares=[security_headers_middleware, make_access_middleware(), owner_cookie_middleware])
     app[SETTINGS_KEY] = cfg
     app[MANAGER_KEY] = manager
     app[LIMITER_KEY] = limiter

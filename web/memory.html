@@ -84,7 +84,12 @@ async function loadAll() {
       card.style.background = '#fafbfc';
       const head = document.createElement('div');
       head.className = 'call-top';
-      head.innerHTML = `<strong>${m.date_ist} · ${m.lang_a} ⇄ ${m.lang_b}</strong><span class="pill">${m.source}${m.used_llm ? ' · LLM' : ' · template'}</span>`;
+      const strong = document.createElement('strong');
+      strong.textContent = `${m.date_ist} · ${m.lang_a} ⇄ ${m.lang_b}`;
+      const pill = document.createElement('span');
+      pill.className = 'pill';
+      pill.textContent = `${m.source}${m.used_llm ? ' · LLM' : ' · template'}`;
+      head.replaceChildren(strong, pill);
       const pa = document.createElement('p');
       pa.textContent = m.summary_a;
       const pb = document.createElement('p');

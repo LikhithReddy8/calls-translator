@@ -263,6 +263,10 @@ class CallRoom:
         for stream in list(self.tts_streams.values()):
             await stream.close()
         self.tts_streams.clear()
+        # Voice samples never outlive the call (nothing is written to disk).
+        self.voice_refs.clear()
+        for buf in self.voice_samples.values():
+            buf.clear()
 
     async def handle_participant(self, role: str, ws: web.WebSocketResponse) -> None:
         """Serve one participant WebSocket for the duration of their call."""
@@ -817,6 +821,16 @@ class CallRoom:
                     elif ctype == "hangup":
                         await stt.finish()
                         break
+                    elif ctype == "own_voice":
+                        # Either person can refuse to have their own voice cloned, at any time.
+                        if not bool(ctrl.get("enabled", True)):
+                            self.clone_failed.add(role)
+                            self.voice_refs.pop(role, None)
+                            self.voice_samples[role].clear()
+                            for key in [k for k in self.tts_streams if k.endswith(f"|clone:{role}")]:
+                                stream = self.tts_streams.pop(key)
+                                await stream.close()
+                            await self.broadcast_json({"type": "own_voice", "role": role, "status": "off"})
                     elif ctype == "ping":
                         await self.send_json(role, {"type": "pong"})
         finally:

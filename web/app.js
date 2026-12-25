@@ -439,6 +439,13 @@
     const proto = location.protocol === 'https:' ? 'wss' : 'ws';
     ws = new WebSocket(`${proto}://${location.host}/ws/call/${encodeURIComponent(roomId)}/${encodeURIComponent(role)}`);
     ws.binaryType = 'arraybuffer';
+    const ownOff = $('ownVoiceOff');
+    if (ownOff && !ownOff.dataset.bound) {
+      ownOff.dataset.bound = '1';
+      ownOff.addEventListener('click', () => {
+        if (ws && ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify({ type: 'own_voice', enabled: false }));
+      });
+    }
 
     ws.onmessage = (ev) => {
       if (ev.data instanceof ArrayBuffer) {
@@ -457,6 +464,17 @@
         $('activeControls').classList.remove('hidden');
         setStatus(ui.listening || 'Listening', 'live');
         if (!timerId) startTimer();
+      } else if (msg.type === 'own_voice') {
+        const note = $('ownVoiceNote');
+        if (note) {
+          const mine = msg.role === role;
+          $('ownVoiceText').textContent = msg.status === 'on'
+            ? (mine ? 'The other person now hears your translation in your own (AI-cloned) voice.'
+                    : 'You now hear their translation in their own (AI-cloned) voice.')
+            : (mine ? 'Your voice is no longer cloned.' : 'They turned off their cloned voice.');
+          $('ownVoiceOff').classList.toggle('hidden', !(mine && msg.status === 'on'));
+          note.classList.remove('hidden');
+        }
       } else if (msg.type === 'hearing') {
         const bar = $('hearingBar');
         bar.textContent = `${ui.hearingPrefix || 'Listening… '}${msg.text}`;

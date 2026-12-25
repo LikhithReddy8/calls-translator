@@ -1,4 +1,5 @@
-aiohttp>=3.9
-websockets>=12.0
-httpx>=0.27
+# Pinned for reproducible releases (versions tested Dec 25 2026).
+aiohttp==3.13.5
+websockets==17.4
+httpx==0.28.1
 audioop-lts>=0.2; python_version >= "3.13"

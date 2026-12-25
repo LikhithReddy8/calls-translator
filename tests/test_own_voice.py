@@ -63,3 +63,12 @@ async def test_falls_back_to_gender_voice_when_cloning_fails(monkeypatch):
     r.voice_refs["callee"] = b"RIFF...."
     await r.ensure_tts("en-IN", "callee")
     assert made == ["simran_en_conversation"] and "callee" in r.clone_failed
+
+
+@pytest.mark.asyncio
+async def test_voice_samples_deleted_when_call_ends():
+    r = _room()
+    r.voice_refs["caller"] = b"RIFF"
+    r.voice_samples["callee"].extend(b"\x01\x02")
+    await r.close()
+    assert r.voice_refs == {} and not r.voice_samples["callee"]
