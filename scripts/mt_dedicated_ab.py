@@ -197,7 +197,7 @@ async def run_model(
 async def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--hybrid-winner", default="auto", choices=["auto", "mayura:v1", "sarvam-translate:v1", "none"])
-    args = ap.parse_args()
+    ap.parse_args()
 
     cfg = config.Settings.from_env()
     assert cfg.sarvam_api_key, "SARVAM_API_KEY not set"

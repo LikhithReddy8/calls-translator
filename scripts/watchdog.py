@@ -24,7 +24,6 @@ from email.message import EmailMessage
 import json
 import os
 import smtplib
-import sys
 import time
 from typing import List, Optional, Tuple
 import urllib.error

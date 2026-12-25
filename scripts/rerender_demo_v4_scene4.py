@@ -25,7 +25,6 @@ import tempfile
 
 from aiohttp import web
 import httpx
-from PIL import Image
 from playwright.async_api import async_playwright
 
 APP_DIR = Path(__file__).resolve().parent.parent

@@ -23,10 +23,8 @@ import array
 import asyncio
 import base64
 import json
-import math
 from pathlib import Path
 import random
-import re
 import sys
 import urllib.parse
 import wave

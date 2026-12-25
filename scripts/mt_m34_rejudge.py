@@ -19,7 +19,7 @@ import copy
 import json
 from pathlib import Path
 import sys
-from typing import Any, Dict, List, Tuple
+from typing import Dict, List, Tuple
 
 import httpx
 

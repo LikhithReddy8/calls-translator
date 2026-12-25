@@ -139,7 +139,6 @@ def compact_internal_pauses(pcm: bytes, max_pause_s: float = 0.45, keep_pause_s:
     n_bytes = (len(pcm) // (win * 2)) * (win * 2)
     out = bytearray()
     sil_frames = 0
-    max_sil_frames = int(max_pause_s / 0.02)
     keep_sil_frames = int(keep_pause_s / 0.02)
     for off in range(0, n_bytes, win * 2):
         chunk = pcm[off : off + win * 2]

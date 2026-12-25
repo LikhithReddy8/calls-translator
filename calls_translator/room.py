@@ -7,7 +7,7 @@ import io
 import struct
 import wave
 from collections import deque
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 import json
 import secrets
 import time
@@ -446,7 +446,6 @@ class CallRoom:
             prebuilt_tr_ms: float = 0.0,
             glossary_notes: List[str] | None = None,
         ) -> None:
-            nonlocal active_turn_audio_sent
             src_text = normalize_source_kinship(src_text, src_lang)
             text_for_caption = normalize_source_kinship(text_for_caption, src_lang)
             peer_gate = self.echo_gates[peer]

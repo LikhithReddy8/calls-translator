@@ -27,10 +27,9 @@ import subprocess
 import sys
 import tempfile
 import time
-from typing import Any, Dict, List
+from typing import Any, Dict
 from unittest.mock import patch
 
-from aiohttp import WSMsgType
 from aiohttp.test_utils import TestClient, TestServer
 
 APP_DIR = Path(__file__).resolve().parent.parent

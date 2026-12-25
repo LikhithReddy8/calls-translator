@@ -25,7 +25,7 @@ from pathlib import Path
 import sys
 import time
 import wave
-from typing import Any, Dict, List
+from typing import Dict, List
 
 import aiohttp
 

@@ -11,7 +11,6 @@ TWILIO_FROM_NUMBER are configured — no architecture changes needed.
 
 from __future__ import annotations
 
-import asyncio
 
 try:  # stdlib on <=3.12; removed in 3.13 (PEP 594)
     import audioop
