@@ -97,6 +97,11 @@ async function loadAll() {
       pb.textContent = m.summary_b;
       card.append(head, pa, pb);
       if (m.recap_audio_url) {
+        const aiBadge = document.createElement('span');
+        aiBadge.className = 'ai-voice-badge';
+        aiBadge.textContent = 'AI voice';
+        aiBadge.setAttribute('aria-label', 'AI voice');
+        card.appendChild(aiBadge);
         const audio = document.createElement('audio');
         audio.controls = true;
         audio.style.width = '100%';

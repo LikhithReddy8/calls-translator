@@ -35,6 +35,8 @@
   let reconnectAttempts = 0;
   let reconnectTimer = null;
   let targets = { direct: 500, translate: 800, tts_ttfa: 120 };
+  let slowVoiceEnabled = false;
+  let peerOwnVoiceActive = false;
   let ui = (window.CT_GET_LOCALE && window.CT_GET_LOCALE('en-IN')) || (window.CT_I18N && window.CT_I18N['en-IN']) || {};
   let peerDisplayName = rawPeerParam || (role === 'caller' ? (ui.guestDefault || 'Guest') : (ui.callerDefault || 'Caller'));
 
@@ -105,6 +107,7 @@
     if ($('micAndroidTip')) $('micAndroidTip').textContent = ui.micAndroidTip || '';
     if ($('micHttpsTip')) $('micHttpsTip').textContent = ui.micHttpsTip || '';
     if ($('retryMicBtn')) $('retryMicBtn').textContent = ui.retryMic || '';
+    updateAiVoiceBadge();
     refreshPeerIdentity();
   }
 
@@ -112,11 +115,13 @@
     const incoming = $('incomingCallScreen');
     const hero = $('callHero');
     const captions = $('captions');
+    const aiRow = $('aiVoiceBadge') ? $('aiVoiceBadge').parentElement : null;
     const controls = $('callControls');
     const chip = $('latencyChip');
     if (incoming) incoming.classList.toggle('hidden', !visible);
     if (hero) hero.classList.toggle('hidden', visible);
     if (captions) captions.classList.toggle('hidden', visible);
+    if (aiRow) aiRow.classList.toggle('hidden', visible);
     if (controls) controls.classList.toggle('hidden', visible);
     if (chip) chip.classList.toggle('hidden', visible);
   }
@@ -451,8 +456,16 @@
   }
 
   const SLOW_KEY = 'ct_slow_voice';
-  let slowVoiceEnabled = false;
-  let peerOwnVoiceActive = false;
+  function updateAiVoiceBadge() {
+    const badge = $('aiVoiceBadge');
+    if (!badge) return;
+    const cloned = peerOwnVoiceActive && !slowVoiceEnabled;
+    const label = cloned
+      ? (ui.aiVoiceCloned || 'AI copy of their voice')
+      : (ui.aiVoice || 'AI voice');
+    badge.textContent = label;
+    badge.setAttribute('aria-label', label);
+  }
   try { slowVoiceEnabled = localStorage.getItem(SLOW_KEY) === '1'; } catch (_) {}
   function applySlowVoiceToggle() {
     document.body.classList.toggle('slow-voice', slowVoiceEnabled);
@@ -460,6 +473,7 @@
     if (btn) btn.setAttribute('aria-pressed', slowVoiceEnabled ? 'true' : 'false');
     const note = $('slowVoiceCloneNote');
     if (note) note.classList.toggle('hidden', !(slowVoiceEnabled && peerOwnVoiceActive));
+    updateAiVoiceBadge();
   }
   applySlowVoiceToggle();
   if ($('slowVoiceToggle')) {
