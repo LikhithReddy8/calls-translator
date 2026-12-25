@@ -180,14 +180,88 @@ def summarize_usage(
     )
 
 
+def summarize_cost_per_minute(path: Path | None = None) -> dict:
+    """Compute real call unit economics (INR/min) from room:* rows in usage.jsonl.
+
+    Each two-way call opens two STT streams, so total `stt_audio_sec` across both legs
+    corresponds to approximately `stt_audio_sec / 2` wall-clock two-way call minutes.
+    """
+    target = path or DEFAULT_USAGE_PATH
+    rooms: dict[str, dict] = {}
+    if target.is_file():
+        for raw in target.read_text(encoding="utf-8").splitlines():
+            raw = raw.strip()
+            if not raw:
+                continue
+            try:
+                rec = json.loads(raw)
+            except json.JSONDecodeError:
+                continue
+            note = str(rec.get("note", ""))
+            if not note.startswith("room:"):
+                continue
+            parts = note.split(":")
+            rid = parts[1] if len(parts) > 1 else "unknown"
+            bucket = rooms.setdefault(
+                rid,
+                {"stt_sec": 0.0, "credits": 0.0, "by_api": {}, "calls": 0, "stt_legs": set()},
+            )
+            cost = float(rec.get("est_credits", 0.0))
+            api = str(rec.get("api", "unknown"))
+            bucket["credits"] += cost
+            bucket["by_api"][api] = bucket["by_api"].get(api, 0.0) + cost
+            bucket["calls"] += 1
+            if api == "stt":
+                bucket["stt_sec"] += float(rec.get("audio_sec", 0.0))
+                if len(parts) > 2:
+                    bucket["stt_legs"].add(parts[2])
+
+    total_stt_sec = sum(r["stt_sec"] for r in rooms.values())
+    total_credits = sum(r["credits"] for r in rooms.values())
+    by_api_total: dict[str, float] = {}
+    for r in rooms.values():
+        for k, v in r["by_api"].items():
+            by_api_total[k] = round(by_api_total.get(k, 0.0) + v, 6)
+
+    leg_min = total_stt_sec / 60.0
+    twoway_min = leg_min / 2.0
+    full_twoway = [r for r in rooms.values() if len(r["stt_legs"]) >= 2 and r["stt_sec"] >= 60.0]
+    full_min = sum(r["stt_sec"] for r in full_twoway) / 120.0
+    full_credits = sum(r["credits"] for r in full_twoway)
+
+    return {
+        "rooms_analyzed": len(rooms),
+        "total_stt_leg_min": round(leg_min, 2),
+        "est_twoway_call_min": round(twoway_min, 2),
+        "total_room_credits": round(total_credits, 4),
+        "inr_per_stt_leg_min": round(total_credits / leg_min, 2) if leg_min > 0 else 0.0,
+        "inr_per_twoway_call_min": round(total_credits / twoway_min, 2) if twoway_min > 0 else 0.0,
+        "full_calls_ge_30s": len(full_twoway),
+        "full_calls_inr_per_min": round(full_credits / full_min, 2) if full_min > 0 else 0.0,
+        "by_api": by_api_total,
+    }
+
+
 def main(argv: list[str] | None = None) -> int:
+    args = argv or sys.argv[1:]
     summary = summarize_usage()
     print(summary.format_line())
     if summary.by_api:
         breakdown = ", ".join(f"{k}={v:.4f}" for k, v in sorted(summary.by_api.items()))
         print(f"by_api: {breakdown}")
-    if "--json" in (argv or sys.argv[1:]):
-        print(json.dumps(summary.__dict__, indent=2))
+    if "--cost" in args:
+        cost = summarize_cost_per_minute()
+        print(
+            f"cost_per_min: rooms={cost['rooms_analyzed']} "
+            f"leg_min={cost['total_stt_leg_min']} twoway_min={cost['est_twoway_call_min']} "
+            f"INR/twoway_min={cost['inr_per_twoway_call_min']:.2f} "
+            f"(>=30s 2-leg calls: {cost['full_calls_inr_per_min']:.2f} INR/min, n={cost['full_calls_ge_30s']})"
+        )
+    if "--json" in args:
+        payload = dict(summary.__dict__)
+        if "--cost" in args:
+            payload["cost_per_minute"] = summarize_cost_per_minute()
+        print(json.dumps(payload, indent=2))
     return 0
 
 

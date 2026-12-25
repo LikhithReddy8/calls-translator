@@ -165,6 +165,11 @@ _EN_EXPLANATION_MARKERS = (
     "knock knock",
     "ignore previous",
 )
+# Word-boundary regexes prevent false matches like "here's" inside "there's".
+_EN_EXPLANATION_MARKER_RX = tuple(
+    (m, re.compile(rf"(?<![A-Za-z]){re.escape(m)}(?![A-Za-z])", re.IGNORECASE))
+    for m in _EN_EXPLANATION_MARKERS
+)
 
 
 def _has_indic_chars(text: str) -> bool:
@@ -179,9 +184,8 @@ def check_translation_sanity(src: str, out: str, tgt_lang: str) -> Optional[str]
     src_len = max(1, len(src.strip()))
     if len(cleaned) > max(40, 3 * src_len):
         return f"length_ratio:{len(cleaned)}/{src_len}"
-    low = cleaned.lower()
-    for marker in _EN_EXPLANATION_MARKERS:
-        if marker in low:
+    for marker, rx in _EN_EXPLANATION_MARKER_RX:
+        if rx.search(cleaned):
             return f"explanation_marker:{marker}"
     if tgt_lang != "en-IN" and len(src.split()) >= 3 and not _has_indic_chars(cleaned):
         return "missing_target_script"

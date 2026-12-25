@@ -81,6 +81,9 @@ class CallRoom:
             "callee": EchoGate(settings.echo_hangover_ms),
         }
         self.tts_streams: Dict[str, PersistentTTSStream] = {}
+        # Active peer-speaking TTS task keyed by the *listener* role receiving audio (for barge-in).
+        self.active_tts_tasks: Dict[str, asyncio.Task] = {}
+        self.barge_in_count: int = 0
         self.transcript_log: List[TranscriptEntry] = []
         self.latency = LatencyTracker()
         self._tasks: List[asyncio.Task] = []
@@ -102,6 +105,7 @@ class CallRoom:
             "gate_mode": self.gate_mode,
             "participants": sorted(self.sockets.keys()),
             "transcript_count": len(self.transcript_log),
+            "barge_in_count": self.barge_in_count,
             "max_call_seconds": self.settings.max_call_seconds,
             "latency": self.latency.snapshot(),
             "ended": self.ended,
@@ -126,6 +130,20 @@ class CallRoom:
                 await ws.send_bytes(pcm_bytes)
             except Exception:
                 pass
+
+    async def barge_in(self, listener_role: str) -> bool:
+        """Stop the peer's active TTS immediately when the listener starts speaking."""
+        task = self.active_tts_tasks.pop(listener_role, None)
+        if task is None or task.done():
+            return False
+        task.cancel()
+        gate = self.echo_gates.get(listener_role)
+        if gate is not None:
+            gate.clear_playback_gate()
+        self.barge_in_count += 1
+        await self.send_json(listener_role, {"type": "cancel_audio", "reason": "barge_in"})
+        await self.broadcast_json({"type": "barge_in", "by": listener_role, "count": self.barge_in_count})
+        return True
 
     async def ensure_tts(self, lang_code: str) -> PersistentTTSStream:
         stream = self.tts_streams.get(lang_code)
@@ -240,12 +258,17 @@ class CallRoom:
             total_bytes = 0
 
             await self.broadcast_json({"type": "state", "speaker": role, "status": "playing"})
+            cur_task = asyncio.current_task()
+            if cur_task is not None:
+                self.active_tts_tasks[peer] = cur_task
             tts = await self.ensure_tts(tgt_lang)
             if self.gate_mode == "aec+gate":
                 peer_gate.trigger_playback(0.6)
 
             async def on_chunk(chunk: bytes, ttfa_ms: Optional[float]) -> None:
                 nonlocal first_audio_recorded, first_ttfa_ms, total_bytes, active_turn_audio_sent
+                if cur_task is not None and self.active_tts_tasks.get(peer) is not cur_task:
+                    raise asyncio.CancelledError()
                 total_bytes += len(chunk)
                 if not first_audio_recorded:
                     first_audio_recorded = True
@@ -268,45 +291,51 @@ class CallRoom:
 
             final_text = prebuilt_text if prebuilt_text is not None else text_for_caption
             final_notes = list(glossary_notes or [])
-
-            if prebuilt_text is not None:
-                seg_bytes, _ = await tts.stream_text(
-                    prebuilt_text,
-                    on_chunk,
-                    note=f"room:{self.room_id}:{role}",
-                )
-                total_bytes = max(total_bytes, seg_bytes)
-            elif self.llm_translator is not None and not direct_mode:
-                async def on_clause(clause: str, tr_clause_ms: float) -> None:
-                    nonlocal first_tr_ms
-                    if first_tr_ms == 0.0:
-                        first_tr_ms = tr_clause_ms
-                    await tts.stream_text(
-                        clause,
+            try:
+                if prebuilt_text is not None:
+                    seg_bytes, _ = await tts.stream_text(
+                        prebuilt_text,
                         on_chunk,
-                        clause_streaming=False,
-                        note=f"room:{self.room_id}:{role}:clause",
+                        note=f"room:{self.room_id}:{role}",
                     )
+                    total_bytes = max(total_bytes, seg_bytes)
+                elif self.llm_translator is not None and not direct_mode:
+                    async def on_clause(clause: str, tr_clause_ms: float) -> None:
+                        nonlocal first_tr_ms
+                        if first_tr_ms == 0.0:
+                            first_tr_ms = tr_clause_ms
+                        await tts.stream_text(
+                            clause,
+                            on_chunk,
+                            clause_streaming=False,
+                            note=f"room:{self.room_id}:{role}:clause",
+                        )
 
-                final_text, first_tr_ms, _total_tr_ms, final_notes = await self.llm_translator.stream_clauses(
-                    src_text,
-                    src_lang,
-                    tgt_lang,
-                    on_clause=on_clause,
-                    note=f"room:{self.room_id}:{role}",
-                )
-            else:
-                translated, tr_ms, final_notes = await self.translator.translate(
-                    src_text, src_lang, tgt_lang, note=f"room:{self.room_id}:{role}"
-                )
-                first_tr_ms = tr_ms
-                final_text = translated
-                seg_bytes, _ = await tts.stream_text(
-                    final_text,
-                    on_chunk,
-                    note=f"room:{self.room_id}:{role}",
-                )
-                total_bytes = max(total_bytes, seg_bytes)
+                    final_text, first_tr_ms, _total_tr_ms, final_notes = await self.llm_translator.stream_clauses(
+                        src_text,
+                        src_lang,
+                        tgt_lang,
+                        on_clause=on_clause,
+                        note=f"room:{self.room_id}:{role}",
+                    )
+                else:
+                    translated, tr_ms, final_notes = await self.translator.translate(
+                        src_text, src_lang, tgt_lang, note=f"room:{self.room_id}:{role}"
+                    )
+                    first_tr_ms = tr_ms
+                    final_text = translated
+                    seg_bytes, _ = await tts.stream_text(
+                        final_text,
+                        on_chunk,
+                        note=f"room:{self.room_id}:{role}",
+                    )
+                    total_bytes = max(total_bytes, seg_bytes)
+            except asyncio.CancelledError:
+                await self.broadcast_json({"type": "state", "speaker": role, "status": "listening"})
+                raise
+            finally:
+                if cur_task is not None and self.active_tts_tasks.get(peer) is cur_task:
+                    self.active_tts_tasks.pop(peer, None)
 
             if self.gate_mode == "aec+gate":
                 dur_s = total_bytes / float(self.settings.sample_rate * 2)
@@ -504,6 +533,8 @@ class CallRoom:
                         now = time.perf_counter()
                         if ev == "vad.speech_start":
                             speech_end_at = None
+                            # Barge-in: listener started speaking while peer TTS is playing.
+                            await self.barge_in(role)
                             if pending_parts and pending_flush_task and not pending_flush_task.done():
                                 pending_flush_task.cancel()
                                 pending_flush_task = asyncio.create_task(
@@ -614,6 +645,8 @@ class CallRoom:
                         if mode in ("aec+gate", "aec_only"):
                             self.gate_mode = mode
                             await self.broadcast_json({"type": "gate_mode", "mode": mode})
+                    elif ctype == "barge_in":
+                        await self.barge_in(role)
                     elif ctype == "hangup":
                         await stt.finish()
                         break

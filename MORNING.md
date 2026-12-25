@@ -1,5 +1,10 @@
 # Morning summary (Claude, overnight log; newest first)
 
+## 07:30 IST: M12 cost/min + barge-in + sanity-guard fix (by Antigravity, committed locally — awaiting Claude review/push)
+- **Unit economics (`usage.py --cost`, `docs/COST_PER_MIN.md`):** real ≥30s 2-leg calls **₹2.05/min** (~₹10.25 per 5-min call; 22-room avg **₹2.29/min**; LLM translate is only **1.8%** of cost).
+- **Barge-in:** `CallRoom.barge_in()` cancels peer TTS + clears listener playback gate + sends `cancel_audio` on `vad.speech_start` or WS `barge_in`.
+- **Sanity-guard fix (`here's`/`there's`):** live `K07` (`te→en`) dropped from `754 ms` fallback → **`364 ms`** clean output. 66/66 tests pass. Credits: 10.55 used today, 1,089.45 left.
+
 ## 07:25 IST: M11 fidelity eval + number guard (by Antigravity, committed locally — awaiting Claude review/push)
 - 40-utterance live eval (41/60 calls, ~0.13 credits): exact-number **96.3% → 100.0%** (`N08` rescued live by digit-hint retry), strict terms **95.0%** (100% semantic), meaning **4.83/5.00**, first-clause **p50 263 ms / p95 394 ms**. Report: `docs/FIDELITY_EVAL.md`.
 - Caught `K07` false-positive `"here's"` inside `"there's"` in `check_translation_sanity()` (for M12 `\b` fix). 62/62 tests pass. Credits: 10.25 used today, 1,089.75 left.

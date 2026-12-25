@@ -26,6 +26,10 @@ class EchoGate:
         ts = time.monotonic() if now is None else now
         self.gate_until = max(self.gate_until, ts + max(0.0, duration_s) + self.hangover_s)
 
+    def clear_playback_gate(self) -> None:
+        """Drop playback hangover immediately (e.g. on listener barge-in) without unmuting."""
+        self.gate_until = 0.0
+
     def is_gated(self, now: float | None = None) -> bool:
         ts = time.monotonic() if now is None else now
         return self.muted or (ts < self.gate_until)
