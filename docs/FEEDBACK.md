@@ -66,6 +66,13 @@
 - **Repro:** It's REST-only, with a 500-character limit and about 420–860 ms to audio. That's too slow for a live call, so callers get the flatter v4-flash voice and the warmer model is limited to recaps and greetings.
 - **Ask:** A WebSocket streaming endpoint for the latest TTS model, so live voice apps can carry emotion.
 
+## 15. `sarvam-105b-conversations` understands Indic kinship relations in English but emits the wrong Indic kinship word
+- **Repro (Dec 25, M29.1):** When prompted to first emit `<meaning_en>` or `<rel>` in English before translating Indic→Indic, the model identified the **exact right** English relation every time — yet still wrote a wrong/opposite relation in the target Indian language:
+  - `IL02` (`hi-IN→ta-IN`): `"बहू, मैं बाज़ार से शाम तक आ रही हूँ, चाय बना रखना।"` → `<meaning_en>` *"Daughter-in-law, I'm coming back from the market by evening, make the tea."* / `<rel>` `daughter-in-law` → target output **`புத்திரியே`** (*"daughter"*) and **`புருஷன்`** (*"husband"*).
+  - `IL25` (`pa-IN→ta-IN`): `"ਨੂੰਹ, ਮੈਂ ਸ਼ਾਮ 5 ਵਜੇ ਘਰ ਆ ਰਹੀ ਹਾਂ, ਚਾਹ ਤਿਆਰ ਰੱਖਣਾ।"` → `<meaning_en>` *"Daughter-in-law, I'm coming home at 5 PM, have tea ready."* / `<rel>` `daughter-in-law` → target output **`பேத்தி`** (*"granddaughter"*) and **`நுழை`** (*"enter"*).
+  - `IL27` (`kn-IN→hi-IN`): `"ಅತ್ತಿಗೆ, ನೀವ್ ನಾಳೆ Jayanagar ಬರ್ತೀರಾ? ಅಲ್ಲಿ ಬಿಸಿ ಬೇಳೆ ಬಾತ್ ತಿನ್ನೋಣ."` → `<rel>` `sister-in-law` → target output **`बहनोई`** (*"brother-in-law"*).
+- **Ask:** Strengthen Indic→Indic cross-lingual kinship generation (especially `daughter-in-law`, `sister-in-law`, `mother-in-law` across Dravidian ↔ Indo-Aryan pairs) and add a non-English family-relation eval slice.
+
 ---
 
 Happy to share minimal repro scripts from [`tests/`](../tests/) for every item above.
