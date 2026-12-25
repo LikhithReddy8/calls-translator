@@ -15,7 +15,7 @@ Draft answers for the Sarvam Year-End Hackathon submission form (Dec 25–29, 20
 - **Team:** Likhith Reddy (solo builder)
 
 ### Short Description (50 words)
-Calls Translator is a zero-install PWA that translates live two-way calls in ~0.2–0.7 seconds. It supports all 11 Sarvam languages plus auto-detect (6 measured live so far: en, kn, hi, te, ta, and auto-detect for hi/te). It protects medicines, doses, and BP readings with a live number/unit guard, runs at ₹2.05/min, saves bilingual Call Memories with care reminders, and includes a mock-tested Twilio keypad-phone adapter.
+Calls Translator is a zero-install PWA that translates live two-way calls in ~0.2–0.7 seconds across all 11 Sarvam-supported Indian languages (all 11 measured live, plus `kn⇄hi` and auto-detect). It protects medicines, doses, and BP readings with a live number/unit guard, runs at ₹2.05/min, saves bilingual Call Memories with care reminders, and includes a mock-tested Twilio keypad-phone adapter.
 
 ### Full Description (150 words)
 Families across India often don't share a comfortable spoken language with grandparents or elders — and flagship call translators miss Kannada, Telugu, and Tamil while locking out basic phones. **Calls Translator** is a real-time, two-way voice translation bridge built fresh on Sarvam AI. Two people talk simultaneously over a browser link (zero app install): `saaras:v4` streams speech recognition (`mode=translate` skips `/translate` for `X→en`), `sarvam-105b-conversations` streams natural colloquial translations hedged by `mayura:v1`, and `bulbul:v4-flash` speaks back in ~95 ms TTFA.
@@ -59,7 +59,8 @@ Unlike generic translators, we protect what matters on family calls: a **number 
 |---|---|---|---|
 | **Latency** | `kn→en` EOS → 1st audio (p50 / p95) | **502 / 542 ms** (best `487 ms`) | `README.md` |
 | **Latency** | `en→kn` EOS → 1st audio (p50 / p95) | **730 / 749 ms** (down from `1431 ms`) | `README.md` |
-| **6-way matrix** | `ta/hi/te→en` & `en→te/hi/ta` | **375–698 ms** (all `<700 ms`) | `HANDOFF.md` / M8 |
+| **6-way core matrix** | `ta/hi/te→en` & `en→te/hi/ta` | **375–698 ms** (all `<700 ms`) | `docs/LANG_MATRIX.md` (M8) |
+| **Extended 6 langs + `kn⇄hi`** | `ml/mr/bn/gu/pa/od` + `kn⇄hi` | **184–505 ms `vad_end`** (`13/14` legs `4–5/5`; `ml`/`od` `bulbul:v3` OK; `mr→en` early VAD flagged) | `docs/LANG_MATRIX.md` (M20) |
 | **Fidelity (40 utt.)** | Exact-number preservation | **96.3% → 100.0%** (27/27; `N08` rescued live) | `docs/FIDELITY_EVAL.md` |
 | **Fidelity (40 utt.)** | Meaning score (1–5, AI-assisted manual) | **4.83 / 5.00** (35×5, 3×4, 2×3) | `docs/FIDELITY_EVAL.md` |
 | **First-word retention** | `"ಹೌದು ಮಗು"` / `"Yes child"` (3× live E2E) | **1/3 → 3/3 (100%)** after pre-roll | M16 / `HANDOFF.md` |

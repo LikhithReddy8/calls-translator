@@ -1,0 +1,237 @@
+{
+  "summary": {
+    "live_api_calls_used": 52,
+    "max_live_calls": 50,
+    "tts_clips_generated": 6,
+    "usage": "usage (2026-12-25): today=19.1605/120 (484 calls) | total=19.1605 | remaining=1080.8395/1100"
+  },
+  "results": [
+    {
+      "pair": "en-IN<->ml-IN",
+      "lang": "ml-IN",
+      "tts_model": "bulbul:v3",
+      "in": {
+        "clip_eos_ms": 166,
+        "vad_end_ms": 184,
+        "tts_ttfa_ms": 96,
+        "audio_bytes": 112200,
+        "src": "ഞാൻ ഉച്ചയ്ക്ക് ഡോലോ അറുന്നൂറ്റമ്പത് കഴിച്ചു",
+        "tgt": "I took Dolo 650 at noon.",
+        "notes": [
+          "number_guard:extra=650"
+        ],
+        "ok": true,
+        "num_ok": true,
+        "script_ok": true,
+        "err": ""
+      },
+      "out": {
+        "clip_eos_ms": 809,
+        "vad_end_ms": 498,
+        "tts_ttfa_ms": 190,
+        "audio_bytes": 136400,
+        "src": "Did you take your Dolo 650 after lunch?",
+        "tgt": "ഉച്ചഭക്ഷണത്തിന് ശേഷം Dolo 650 കഴിച്ചോ?",
+        "notes": [],
+        "ok": true,
+        "num_ok": true,
+        "script_ok": true,
+        "err": ""
+      }
+    },
+    {
+      "pair": "en-IN<->mr-IN",
+      "lang": "mr-IN",
+      "tts_model": "bulbul:v4-flash",
+      "in": {
+        "clip_eos_ms": -3212,
+        "vad_end_ms": 190,
+        "tts_ttfa_ms": 99,
+        "audio_bytes": 17600,
+        "src": "मी",
+        "tgt": "Me.",
+        "notes": [],
+        "ok": true,
+        "num_ok": false,
+        "script_ok": true,
+        "err": ""
+      },
+      "out": {
+        "clip_eos_ms": 788,
+        "vad_end_ms": 471,
+        "tts_ttfa_ms": 97,
+        "audio_bytes": 118800,
+        "src": "Did you take your Dolo 650 after lunch?",
+        "tgt": "दुपारच्या जेवणानंतर तू Dolo 650 घेतलास का?",
+        "notes": [],
+        "ok": true,
+        "num_ok": true,
+        "script_ok": true,
+        "err": ""
+      }
+    },
+    {
+      "pair": "en-IN<->bn-IN",
+      "lang": "bn-IN",
+      "tts_model": "bulbul:v4-flash",
+      "in": {
+        "clip_eos_ms": 505,
+        "vad_end_ms": 195,
+        "tts_ttfa_ms": 95,
+        "audio_bytes": 123200,
+        "src": "আমি দুপুরে ডোলো ছশো পঞ্চাশ খেয়েছি",
+        "tgt": "I took Dolo 650 in the afternoon.",
+        "notes": [
+          "number_guard:extra=650"
+        ],
+        "ok": true,
+        "num_ok": true,
+        "script_ok": true,
+        "err": ""
+      },
+      "out": {
+        "clip_eos_ms": 788,
+        "vad_end_ms": 505,
+        "tts_ttfa_ms": 111,
+        "audio_bytes": 125400,
+        "src": "Did you take your Dolo 650 after lunch?",
+        "tgt": "দুপুরের খাবারের পর তুমি Dolo 650 খেয়েছ?",
+        "notes": [],
+        "ok": true,
+        "num_ok": true,
+        "script_ok": true,
+        "err": ""
+      }
+    },
+    {
+      "pair": "en-IN<->gu-IN",
+      "lang": "gu-IN",
+      "tts_model": "bulbul:v4-flash",
+      "in": {
+        "clip_eos_ms": 506,
+        "vad_end_ms": 217,
+        "tts_ttfa_ms": 100,
+        "audio_bytes": 107800,
+        "src": "મેં બપોરે ડોલો છસો પચાસ લીધી",
+        "tgt": "I took Dolo 650 in the afternoon.",
+        "notes": [
+          "number_guard:extra=650"
+        ],
+        "ok": true,
+        "num_ok": true,
+        "script_ok": true,
+        "err": ""
+      },
+      "out": {
+        "clip_eos_ms": 699,
+        "vad_end_ms": 407,
+        "tts_ttfa_ms": 99,
+        "audio_bytes": 114400,
+        "src": "Did you take your Dolo 650 after lunch?",
+        "tgt": "તમે જમીને Dolo 650 લીધી?",
+        "notes": [],
+        "ok": true,
+        "num_ok": true,
+        "script_ok": true,
+        "err": ""
+      }
+    },
+    {
+      "pair": "en-IN<->pa-IN",
+      "lang": "pa-IN",
+      "tts_model": "bulbul:v4-flash",
+      "in": {
+        "clip_eos_ms": 404,
+        "vad_end_ms": 206,
+        "tts_ttfa_ms": 106,
+        "audio_bytes": 112200,
+        "src": "ਮੈਂ ਦੁਪਹਿਰ ਨੂੰ ਡੋਲੋ ਛੇ ਸੌ ਪੰਜਾਹ ਲਈ",
+        "tgt": "I will take Dolo 650 in the afternoon.",
+        "notes": [
+          "number_guard:extra=650"
+        ],
+        "ok": true,
+        "num_ok": true,
+        "script_ok": true,
+        "err": ""
+      },
+      "out": {
+        "clip_eos_ms": 726,
+        "vad_end_ms": 433,
+        "tts_ttfa_ms": 96,
+        "audio_bytes": 123200,
+        "src": "Did you take your Dolo 650 after lunch?",
+        "tgt": "ਕੀ ਤੁਸੀਂ ਲंच ਤੋਂ ਬਾਅਦ ਆਪਣੀ Dolo 650 ਲਈ ਸੀ?",
+        "notes": [],
+        "ok": true,
+        "num_ok": true,
+        "script_ok": true,
+        "err": ""
+      }
+    },
+    {
+      "pair": "en-IN<->od-IN",
+      "lang": "od-IN",
+      "tts_model": "bulbul:v3",
+      "in": {
+        "clip_eos_ms": 524,
+        "vad_end_ms": 192,
+        "tts_ttfa_ms": 96,
+        "audio_bytes": 88000,
+        "src": "ମୁଁ ମଧ୍ୟାହ୍ନରେ ଡୋଲୋ ଛଅ ଶହ ପଚାଶ ଖାଇଲି",
+        "tgt": "I took Dolo 650 at noon.",
+        "notes": [
+          "number_guard:extra=650"
+        ],
+        "ok": true,
+        "num_ok": true,
+        "script_ok": true,
+        "err": ""
+      },
+      "out": {
+        "clip_eos_ms": 771,
+        "vad_end_ms": 478,
+        "tts_ttfa_ms": 180,
+        "audio_bytes": 116600,
+        "src": "Did you take your Dolo 650 after lunch?",
+        "tgt": "ତୁମେ ଲଞ୍ଚ୍ ପରେ ତୁମର Dolo 650 ଖାଇଲ କି?",
+        "notes": [],
+        "ok": true,
+        "num_ok": true,
+        "script_ok": true,
+        "err": ""
+      }
+    },
+    {
+      "pair": "kn-IN<->hi-IN",
+      "lang": "kn-hi",
+      "tts_model": "bulbul:v4-flash",
+      "in": {
+        "clip_eos_ms": 662,
+        "vad_end_ms": 393,
+        "tts_ttfa_ms": 102,
+        "audio_bytes": 103400,
+        "src": "पापा, मेरा बीपी 130/85 है।",
+        "tgt": "ಪಾಪ, ನನ್ನ BP 130/85 ಇದೆ.",
+        "notes": [],
+        "ok": true,
+        "num_ok": true,
+        "script_ok": true,
+        "err": ""
+      },
+      "out": {
+        "clip_eos_ms": 798,
+        "vad_end_ms": 430,
+        "tts_ttfa_ms": 94,
+        "audio_bytes": 112200,
+        "src": "ಹೌದು ಮಗು, ಈಗ ತಿಂದೆ. ಬಿಪಿ ಚೆನ್ನಾಗಿದೆ.",
+        "tgt": "हाँ बेटा, अभी खा लिया। बीपी ठीक है।",
+        "notes": [],
+        "ok": true,
+        "num_ok": true,
+        "script_ok": true,
+        "err": ""
+      }
+    }
+  ]
+}

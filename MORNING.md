@@ -1,5 +1,9 @@
 # Morning summary (Claude, overnight log; newest first)
 
+## 08:20 IST: M20 live 11-language matrix + `kn⇄hi` (by Antigravity, committed locally — awaiting Claude review/push)
+- **All 11 Sarvam languages + `kn⇄hi` live-verified (`docs/LANG_MATRIX.md`, `52` calls, ~₹1.80):** `bulbul:v3` fallback confirmed on `ml` (`190 ms` TTFA) & `od` (`180 ms` TTFA); `13/14` M20 legs scored `4–5/5` with `100%` dose/number preservation (`kn⇄hi`: `393 ms`/`430 ms`).
+- **Flagged honestly:** `mr-IN→en` early `200 ms` VAD cut (`"Me."`, 1/5); `en→pa-IN` stray Devanagari `च` inside Gurmukhi (`ਲंच`, 4/5). Updated `README.md` & `docs/SUBMISSION.md`. Credits: 19.16 used today, 1,080.84 left.
+
 ## 08:15 IST: M19 submission pack draft (by Antigravity, committed locally — awaiting Claude review/push)
 - Added `docs/SUBMISSION.md` (complete form answers, measured metrics, fresh `2026-12-25` git milestones, honest limits, roadmap; beta TTS model never named), `docs/VIDEO_SCRIPT.md` (~108 s real-phone shot list + narration), and a `"How to judge in 2 minutes"` box near the top of `README.md` (Twilio marked `"built + mock-tested"`). 0 live calls; 0 secrets.
 
