@@ -627,3 +627,7 @@ body.callee-a11y #devStatsToggle { display: none; }
 /* Own-voice (AI-cloned) notice on the call screen */
 .own-voice-note { margin: 8px auto 0; max-width: 32rem; text-align: center; opacity: .9; }
 .link-btn { background: none; border: 0; color: inherit; text-decoration: underline; cursor: pointer; font: inherit; padding: 0 4px; }
+
+/* Footer links: still a full 48px tap target for elderly users. */
+.footer-links { text-align: center; margin: 0; }
+.footer-link { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; min-width: 48px; padding: 0 12px; }
