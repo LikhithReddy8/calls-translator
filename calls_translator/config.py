@@ -75,7 +75,7 @@ class Settings:
     premium_tts_model: str = ""
     enable_noise_filter: bool = True
     max_concurrent_rooms: int = 4
-    api_ip_rpm: int = 30
+    api_ip_rpm: int = 60  # per client IP; headroom for a family or a class behind one shared NAT
 
     @classmethod
     def from_env(cls, env_path: Path | None = None) -> "Settings":
