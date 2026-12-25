@@ -2,8 +2,8 @@
 
 Converts Twilio's 8 kHz G.711 mu-law WebSocket protocol (`connected`, `start`,
 `media`, `mark`, `stop`) to/from 16 kHz signed 16-bit linear PCM used by CallRoom
-and Sarvam APIs. Uses stdlib `audioop` on Python <=3.12 and the drop-in
-`audioop-lts` package on Python >=3.13 (where stdlib audioop was removed).
+and Sarvam APIs using pure-Python G.711 mu-law and PCM16 resampling in
+``audio_codec`` (no ``audioop`` dependency, Python 3.13+ compatible).
 
 Ready for live PSTN the moment TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN, and
 TWILIO_FROM_NUMBER are configured — no architecture changes needed.
@@ -12,15 +12,13 @@ TWILIO_FROM_NUMBER are configured — no architecture changes needed.
 from __future__ import annotations
 
 
-try:  # stdlib on <=3.12; removed in 3.13 (PEP 594)
-    import audioop
-except ImportError:  # pragma: no cover
-    import audioop_lts as audioop  # type: ignore[no-redef]
 import base64
 import json
 import os
 from typing import Awaitable, Callable, Optional
 from aiohttp import web
+
+from .audio_codec import lin2ulaw, resample_pcm16, ulaw2lin
 
 TWILIO_RATE = 8000
 APP_RATE = 16000
@@ -31,17 +29,16 @@ def mulaw8k_to_pcm16k(mulaw_bytes: bytes) -> bytes:
     """Decode 8 kHz mu-law to 16 kHz signed 16-bit little-endian PCM."""
     if not mulaw_bytes:
         return b""
-    pcm8 = audioop.ulaw2lin(mulaw_bytes, 2)
-    pcm16, _state = audioop.ratecv(pcm8, 2, 1, TWILIO_RATE, APP_RATE, None)
-    return pcm16
+    pcm8 = ulaw2lin(mulaw_bytes)
+    return resample_pcm16(pcm8, TWILIO_RATE, APP_RATE)
 
 
 def pcm16k_to_mulaw8k(pcm16_bytes: bytes) -> bytes:
     """Downsample 16 kHz signed 16-bit PCM and encode as 8 kHz mu-law."""
     if not pcm16_bytes:
         return b""
-    pcm8, _state = audioop.ratecv(pcm16_bytes, 2, 1, APP_RATE, TWILIO_RATE, None)
-    return audioop.lin2ulaw(pcm8, 2)
+    pcm8 = resample_pcm16(pcm16_bytes, APP_RATE, TWILIO_RATE)
+    return lin2ulaw(pcm8)
 
 
 def build_twiml_response(ws_url: str, *, greeting: str = "Connecting your translated call.") -> str:

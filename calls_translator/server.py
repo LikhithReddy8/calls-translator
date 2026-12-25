@@ -20,7 +20,6 @@ from .pipeline import JudgeLimiter
 from .room import RoomManager
 from .sarvam_client import PremiumTTSClient, StreamingLLMTranslator, TranslateClient
 from .transliterate import TransliterateClient
-from .twilio_bridge import TwilioMediaBridge, build_twiml_response, twilio_configured
 from .usage import summarize_usage
 
 WEB_DIR = Path(__file__).resolve().parent.parent / "web"
@@ -201,6 +200,8 @@ def create_app(settings: Settings | None = None) -> web.Application:
         return web.json_response({"languages": public_language_list()})
 
     async def api_twilio_twiml(request: web.Request) -> web.Response:
+        from .twilio_bridge import build_twiml_response
+
         room_id = request.query.get("room", "default")
         host = request.headers.get("Host", f"127.0.0.1:{cfg.port}")
         scheme = "wss" if request.headers.get("X-Forwarded-Proto") == "https" else "ws"
@@ -208,6 +209,8 @@ def create_app(settings: Settings | None = None) -> web.Application:
         return web.Response(text=xml, content_type="application/xml")
 
     async def ws_twilio(request: web.Request) -> web.WebSocketResponse:
+        from .twilio_bridge import TwilioMediaBridge
+
         room_id = request.match_info["room"]
         ws = web.WebSocketResponse(max_msg_size=1024 * 1024)
         await ws.prepare(request)
@@ -224,6 +227,8 @@ def create_app(settings: Settings | None = None) -> web.Application:
         return ws
 
     async def api_status(_request: web.Request) -> web.Response:
+        from .twilio_bridge import twilio_configured
+
         usage = summarize_usage(cfg.usage_path, starting_credits=cfg.starting_credits)
         return web.json_response(
             {
