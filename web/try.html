@@ -11,33 +11,35 @@
     .try-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; }
     .try-controls { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
     .try-mic-bar { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: .65rem .85rem; box-shadow: var(--shadow-sm); }
-    .mic-btn { border: 1.5px solid var(--border); background: #fff; color: var(--ink); border-radius: 999px; padding: .42rem .9rem; font-size: .86rem; font-weight: 650; cursor: pointer; }
+    .mic-btn { min-height: 48px; min-width: 48px; border: 1.5px solid var(--border); background: #fff; color: var(--ink); border-radius: 999px; padding: .5rem 1rem; font-size: .9rem; font-weight: 650; cursor: pointer; }
     .mic-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .mic-btn:disabled { opacity: .6; cursor: not-allowed; }
+    .try-select { width: auto; min-height: 48px; padding: .5rem .75rem; font-size: .92rem; }
     .split-grid { display: grid; grid-template-columns: 1fr 1fr; gap: .9rem; }
     @media (max-width: 780px) { .split-grid { grid-template-columns: 1fr; } }
     .try-panel { background: var(--card); border: 1px solid var(--border); border-radius: 22px; padding: 1rem; display: flex; flex-direction: column; gap: .65rem; box-shadow: var(--shadow); min-height: 460px; }
     .try-panel.callee-panel .bubble-primary { font-size: 1.2rem; }
     .panel-head { display: flex; justify-content: space-between; align-items: center; gap: .5rem; }
-    .panel-title { display: flex; align-items: center; gap: .5rem; font-weight: 750; font-size: 1.05rem; }
+    .panel-title { display: flex; align-items: center; gap: .5rem; font-weight: 750; font-size: 1.05rem; margin: 0; }
     .panel-captions { flex: 1; min-height: 260px; max-height: 48dvh; overflow-y: auto; border: 1px solid var(--border); border-radius: 16px; padding: .8rem; background: #fafcfc; display: flex; flex-direction: column; gap: .6rem; }
     .sample-row { display: flex; flex-wrap: wrap; gap: .45rem; }
-    .status-line { font-size: .8rem; color: var(--muted); }
+    .status-line { font-size: .88rem; color: var(--muted); }
   </style>
 </head>
 <body>
   <main class="try-shell">
     <header class="try-top">
-      <div style="display:flex;align-items:center;gap:.6rem">
-        <a href="/" class="chip-link">← Home</a>
+      <div style="display:flex;align-items:center;gap:.7rem">
+        <a href="/" class="chip-link" aria-label="Back to home">← Home</a>
         <div>
-          <div style="font-weight:750;font-size:1.15rem">One-Laptop Judge Mode</div>
-          <div class="tiny">Two live WebSockets side by side — speak with one shared mic or play sample lines (no mic needed).</div>
+          <h1 style="margin:0;font-weight:750;font-size:1.2rem">One-Laptop Judge Mode</h1>
+          <p class="tiny" style="margin:.1rem 0 0">Two live WebSockets side by side — speak with one shared mic or play sample lines (no mic needed).</p>
         </div>
       </div>
       <div class="try-controls">
-        <select id="langA" aria-label="Caller language" style="width:auto;padding:.45rem .65rem;font-size:.88rem"></select>
-        <span class="muted">⇄</span>
-        <select id="langB" aria-label="Callee language" style="width:auto;padding:.45rem .65rem;font-size:.88rem"></select>
+        <select id="langA" class="try-select" aria-label="Caller language"></select>
+        <span class="muted" aria-hidden="true">⇄</span>
+        <select id="langB" class="try-select" aria-label="Callee language"></select>
         <button id="startBtn" type="button" class="btn primary">Start session</button>
         <button id="saveMemBtn" type="button" class="btn secondary hidden">Save memory</button>
       </div>
@@ -45,21 +47,21 @@
 
     <div class="try-mic-bar" role="group" aria-label="Shared microphone toggle">
       <span class="tiny" style="font-weight:700;color:var(--ink)">Shared Mic:</span>
-      <button id="micOffBtn" type="button" class="mic-btn active" disabled>Off</button>
-      <button id="micCallerBtn" type="button" class="mic-btn" disabled>🎙 Caller listens</button>
-      <button id="micCalleeBtn" type="button" class="mic-btn" disabled>🎙 Callee listens</button>
-      <span id="tryStatus" class="status-line" style="margin-left:auto">Press “Start session” to open both legs.</span>
+      <button id="micOffBtn" type="button" class="mic-btn active" aria-pressed="true" disabled>Off</button>
+      <button id="micCallerBtn" type="button" class="mic-btn" aria-pressed="false" disabled>🎙 Caller listens</button>
+      <button id="micCalleeBtn" type="button" class="mic-btn" aria-pressed="false" disabled>🎙 Callee listens</button>
+      <span id="tryStatus" class="status-line" role="status" aria-live="polite" style="margin-left:auto">Press “Start session” to open both legs.</span>
     </div>
 
-    <div id="tryError" class="alert hidden"></div>
+    <div id="tryError" class="alert hidden" role="alert"></div>
 
-    <section class="split-grid">
+    <section class="split-grid" aria-label="Live call legs">
       <article class="try-panel caller-panel" id="panelCaller">
         <div class="panel-head">
-          <div class="panel-title"><span>Caller</span><span id="callerLangTag" class="pill">English</span></div>
-          <span id="callerChip" class="latency-chip">⚡ — ms</span>
+          <h2 class="panel-title"><span>Caller</span><span id="callerLangTag" class="pill">English</span></h2>
+          <span id="callerChip" class="latency-chip" aria-label="Caller latency">⚡ — ms</span>
         </div>
-        <div id="callerCaptions" class="panel-captions"><div class="empty-hint">Translated words heard by Caller appear here.</div></div>
+        <div id="callerCaptions" class="panel-captions" aria-live="polite" aria-label="Caller captions"><div class="empty-hint">Translated words heard by Caller appear here.</div></div>
         <div class="sample-row">
           <button id="sampleCallerBtn" type="button" class="btn secondary" disabled>▶ Play sample line</button>
           <span class="tiny" style="align-self:center">“Did you take your Dolo 650 after lunch?”</span>
@@ -68,10 +70,10 @@
 
       <article class="try-panel callee-panel" id="panelCallee">
         <div class="panel-head">
-          <div class="panel-title"><span>Callee</span><span id="calleeLangTag" class="pill">ಕನ್ನಡ</span></div>
-          <span id="calleeChip" class="latency-chip">⚡ — ms</span>
+          <h2 class="panel-title"><span>Callee</span><span id="calleeLangTag" class="pill">ಕನ್ನಡ</span></h2>
+          <span id="calleeChip" class="latency-chip" aria-label="Callee latency">⚡ — ms</span>
         </div>
-        <div id="calleeCaptions" class="panel-captions"><div class="empty-hint">Translated words heard by Callee appear here.</div></div>
+        <div id="calleeCaptions" class="panel-captions" aria-live="polite" aria-label="Callee captions"><div class="empty-hint">Translated words heard by Callee appear here.</div></div>
         <div class="sample-row">
           <button id="sampleCalleeBtn" type="button" class="btn secondary" disabled>▶ Play sample line</button>
           <span class="tiny" style="align-self:center">“ಹೌದು ಮಗೂ, ಈಗ ತಿಂದೆ. BP ಚೆನ್ನಾಗಿದೆ.”</span>
@@ -227,6 +229,9 @@
     $('micOffBtn').classList.toggle('active', mode === 'off');
     $('micCallerBtn').classList.toggle('active', mode === 'caller');
     $('micCalleeBtn').classList.toggle('active', mode === 'callee');
+    $('micOffBtn').setAttribute('aria-pressed', String(mode === 'off'));
+    $('micCallerBtn').setAttribute('aria-pressed', String(mode === 'caller'));
+    $('micCalleeBtn').setAttribute('aria-pressed', String(mode === 'callee'));
     $('tryStatus').textContent = mode === 'off' ? 'Shared mic muted (use sample buttons or pick a side).' : `Shared mic → ${mode === 'caller' ? 'Caller' : 'Callee'} listening.`;
   }
 

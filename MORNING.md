@@ -1,5 +1,10 @@
 # Morning summary (Claude, overnight log; newest first)
 
+## 08:36 IST: M23 elder-first incoming-call screen + 10-language i18n + a11y pass (by Antigravity, committed locally — awaiting Claude review/push)
+- **Callee incoming-call UX (`call.html`, `app.js`, `style.css`):** pulsing avatar, caller name, generated Web Audio ringtone (no external asset), huge green Answer (`#067647`) + red Decline (`#b42318`) buttons (`≥112 px`, inline SVG), calm declined screen, dev toggle & latency chip hidden while ringing.
+- **Cached greeting TTS (`greetings.py`, `GET /api/greeting/{lang}`):** plays once on first answer; all **10 Indic greetings pre-warmed** (`10/10` live calls, `0.81` cr; `bn/gu` flash, `ml/od` v3, `kn/hi/te/ta/mr/pa` Sarvam's latest TTS model; `0` calls on repeat).
+- **Full i18n & a11y (`i18n.js`, `try.html`, `style.css`):** 10 Indic languages (`kn/hi/te/ta/ml/mr/bn/gu/pa/od`) + `en`, `0` English leaks on callee, proper `<h1>`, `≥48 px` tap targets, AA contrast, `focus-visible`, `prefers-reduced-motion` (Chromium Playwright audit; `lighthouse` CLI not installed). **`92/92` tests pass**, 0 secrets. Credits: 21.28 used today, 1,078.72 left.
+
 ## 08:30 IST: M22 3-room live load test + WS burst pacer + room cap (by Antigravity, committed locally — awaiting Claude review/push)
 - **Live 3-room / 6-participant test (`docs/LOAD_TEST.md`, `18/60` calls, `0.60` cr, `15.03 s`):** **`0`** `1003`/`429`/other errors; `en→kn` `vad_end` **`393`/`473 ms`** (`clip_eos` `699`/`761 ms`, TTFA `85–103 ms`), `kn→en` `vad_end` **`173`/`189 ms`** (`clip_eos` `504`/`518 ms`, TTFA `96–104 ms`). Peak est. `24` rpm (`16%` STT/TTS, `48%` LLM); `+7.00 MB` RSS/room, `0.541 s` CPU/room.
 - **Hardening:** loop-keyed `_WsOpenPacer` (`150 ms` spacing) in `sarvam_client.py` + `MAX_CONCURRENT_ROOMS=4` default (`config.py`, `room.py`, `server.py`) returning HTTP `503` without burning quota (verified Room 4=`201`, Room 5=`503`). **`89/89` tests pass.** Credits: 20.47 used today, 1,079.53 left.

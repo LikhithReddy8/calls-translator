@@ -140,7 +140,7 @@ class TestMobileHardeningAndDeck(unittest.TestCase):
                         """)
                         await and_page.goto(f"{base}/call/testroom?role=callee", wait_until="networkidle")
                         self.assertTrue(await and_page.locator("#iosSilentHint").is_hidden())
-                        await and_page.click("#joinBtn")
+                        await and_page.click("#answerBtn")
                         await and_page.wait_for_timeout(120)
                         wake_req = await and_page.evaluate("window.__wakeReq")
                         self.assertGreaterEqual(wake_req, 1)

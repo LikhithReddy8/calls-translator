@@ -11,26 +11,53 @@
 <body>
   <main class="shell call-shell">
     <header class="call-header">
-      <a href="/" class="chip-link" aria-label="Back">← Home</a>
-      <span id="latencyChip" class="latency-chip">⚡ —</span>
-      <button id="devStatsToggle" type="button" class="dev-btn" aria-expanded="false">Dev stats</button>
+      <a id="homeLink" href="/" class="chip-link" aria-label="Back to home">← Home</a>
+      <span id="latencyChip" class="latency-chip" aria-label="Translation latency">⚡ —</span>
+      <button id="devStatsToggle" type="button" class="dev-btn" aria-expanded="false" aria-controls="devDrawer">Dev stats</button>
     </header>
 
-    <section class="contact-hero">
+    <section id="incomingCallScreen" class="incoming-screen hidden" role="dialog" aria-labelledby="incomingTitle" aria-describedby="incomingSub">
+      <p id="incomingEyebrow" class="incoming-eyebrow">Incoming call</p>
+      <div class="incoming-avatar-wrap">
+        <div id="incomingAvatar" class="avatar incoming-avatar" aria-hidden="true">C</div>
+      </div>
+      <div>
+        <h1 id="incomingTitle" class="incoming-title">Caller is calling you</h1>
+        <p id="incomingSub" class="incoming-sub">Tap green to answer and just speak normally.</p>
+      </div>
+      <div class="incoming-actions">
+        <button id="declineBtn" type="button" class="call-action-btn decline" aria-label="Decline incoming call">
+          <svg class="call-action-svg" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+          <span id="declineLabel">Decline</span>
+        </button>
+        <button id="answerBtn" type="button" class="call-action-btn answer" aria-label="Answer incoming call">
+          <svg class="call-action-svg" width="34" height="34" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.62 10.79a15.05 15.05 0 006.59 6.59l2.2-2.2a1 1 0 011.01-.24c1.12.37 2.33.57 3.58.57a1 1 0 011 1V20a1 1 0 01-1 1C10.07 21 3 13.93 3 5a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.46.57 3.58a1 1 0 01-.25 1.02l-2.2 2.19z"/></svg>
+          <span id="answerLabel">Answer</span>
+        </button>
+      </div>
+    </section>
+
+    <section id="declinedScreen" class="declined-screen hidden" role="status" aria-live="polite">
+      <h1 id="declinedTitle">Call declined</h1>
+      <p id="declinedHint">You declined the call. You can return home anytime.</p>
+      <a id="declinedHomeBtn" href="/" class="btn primary big">← Home</a>
+    </section>
+
+    <section id="callHero" class="contact-hero">
       <div id="avatarRing" class="avatar" aria-hidden="true">G</div>
       <div class="contact-meta">
-        <div id="peerName" class="contact-name">Connecting…</div>
+        <h1 id="peerName" class="contact-name" style="margin:0">Connecting…</h1>
         <div class="contact-sub">
-          <span id="statusDot" class="dot"></span>
+          <span id="statusDot" class="dot" aria-hidden="true"></span>
           <span id="stateText">Ready to join</span>
-          <span>·</span>
+          <span aria-hidden="true">·</span>
           <span id="peerLang">Translated call</span>
         </div>
       </div>
-      <div id="callTimer" class="timer">00:00</div>
+      <div id="callTimer" class="timer" aria-label="Call duration">00:00</div>
     </section>
 
-    <section id="devDrawer" class="dev-drawer hidden" aria-label="Developer stats">
+    <section id="devDrawer" class="dev-drawer hidden" aria-label="Developer statistics">
       <div class="hud">
         <div class="hud-cell"><span class="hud-label">EOS → Audio</span><strong id="hudLast">—</strong></div>
         <div class="hud-cell"><span class="hud-label">TTS TTFA</span><strong id="hudTtfa">—</strong></div>
@@ -46,42 +73,40 @@
       </div>
     </section>
 
-    <div id="hearingBar" class="hearing hidden"></div>
-    <div id="toast" class="alert hidden"></div>
-    <section id="micHelpCard" class="card hidden" role="alert" style="border-color:#fecaca;background:#fef2f2;padding:.95rem">
-      <h2 style="color:#991b1b;margin:0 0 .45rem;font-size:1rem">Microphone is blocked</h2>
-      <p class="tiny" style="color:#7f1d1d;margin:0 0 .45rem;line-height:1.45">
-        Allow mic access so the other person can hear your translation:
-      </p>
-      <ul class="tiny" style="color:#7f1d1d;margin:0 0 .65rem;padding-left:1.15rem;line-height:1.45">
-        <li><strong>iPhone Safari:</strong> tap <strong>aA</strong> in the address bar → <em>Website Settings → Microphone → Allow</em>, then reload.</li>
-        <li><strong>Android Chrome:</strong> tap the tune/lock icon → <em>Permissions → Microphone → Allow</em>.</li>
-        <li><strong>Note:</strong> mobile browsers require an <strong>HTTPS</strong> link for microphone access.</li>
+    <div id="hearingBar" class="hearing hidden" aria-live="polite"></div>
+    <div id="toast" class="alert hidden" role="alert"></div>
+    <section id="micHelpCard" class="card mic-help-card hidden" role="alert">
+      <h2 id="micHelpTitle" class="mic-help-title">Microphone is blocked</h2>
+      <p id="micHelpDesc" class="mic-help-text">Allow mic access so the other person can hear your translation:</p>
+      <ul class="mic-help-list">
+        <li id="micIosTip">iPhone Safari: tap aA in the address bar → Website Settings → Microphone → Allow, then reload.</li>
+        <li id="micAndroidTip">Android Chrome: tap the tune/lock icon → Permissions → Microphone → Allow.</li>
+        <li id="micHttpsTip">Note: mobile browsers require an HTTPS link for microphone access.</li>
       </ul>
       <button id="retryMicBtn" type="button" class="btn primary" style="width:100%">Try microphone again</button>
     </section>
 
-    <section id="captions" class="captions" aria-live="polite">
-      <p class="empty-hint">Tap <strong>Start speaking</strong> below to connect your live translated call.</p>
+    <section id="captions" class="captions" aria-live="polite" aria-label="Call captions">
+      <p id="emptyHint" class="empty-hint">Tap Start speaking below to connect your live translated call.</p>
     </section>
 
-    <footer class="controls">
-      <button id="joinBtn" class="btn primary big">Start speaking</button>
+    <footer id="callControls" class="controls">
+      <button id="joinBtn" type="button" class="btn primary big">Start speaking</button>
       <div id="activeControls" class="phone-bar hidden">
         <div class="round-wrap">
-          <button id="muteBtn" class="round-btn mute" type="button" aria-label="Mute">🎙</button>
+          <button id="muteBtn" class="round-btn mute" type="button" aria-label="Mute microphone">🎙</button>
           <span id="muteLabel">Mute</span>
         </div>
         <div class="round-wrap">
           <button id="hangupBtn" class="round-btn end" type="button" aria-label="End call">✕</button>
-          <span>End</span>
+          <span id="endLabel">End</span>
         </div>
       </div>
       <a id="memoryBtn" class="btn ghost hidden" href="/memories">Save memory &amp; view reminders →</a>
-      <p id="iosSilentHint" class="tiny hidden" style="text-align:center;margin:.1rem 0 0;color:#92400e">
+      <p id="iosSilentHint" class="ios-silent-hint hidden">
         iPhone tip: flip the side silent switch off (or use headphones) to hear translated audio.
       </p>
-      <p id="audioRouteHint" class="tiny" style="text-align:center;margin:.1rem 0 0">
+      <p id="audioRouteHint" class="audio-route-hint">
         Audio follows your phone output (Bluetooth / earpiece / speaker). Headphones prevent echo best.
       </p>
     </footer>

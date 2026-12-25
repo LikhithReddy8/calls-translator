@@ -10,6 +10,7 @@ from .autotalk import AutoTalkService, AutoTalkStore, check_input_size
 from .access import make_access_middleware
 from .config import Settings
 from .demo import DEMO_ASSETS_DIR, DEFAULT_DEMO_SCRIPT, clip_cache_status, run_scripted_demo
+from .greetings import GreetingService
 from .languages import normalize_lang, public_language_list
 from .memory import MemoryService, MemoryStore
 from .pipeline import JudgeLimiter
@@ -24,6 +25,7 @@ MANAGER_KEY = web.AppKey("manager", RoomManager)
 LIMITER_KEY = web.AppKey("limiter", JudgeLimiter)
 AUTOTALK_KEY = web.AppKey("autotalk", AutoTalkService)
 MEMORY_KEY = web.AppKey("memory", MemoryService)
+GREETING_KEY = web.AppKey("greeting", GreetingService)
 
 
 def _client_ip(request: web.Request) -> str:
@@ -71,6 +73,7 @@ def create_app(settings: Settings | None = None) -> web.Application:
     autotalk_svc = AutoTalkService(cfg, autotalk_store, llm_translator, premium_tts=premium_tts)
     memory_store = MemoryStore(cfg.cache_dir / "memories")
     memory_svc = MemoryService(cfg, memory_store, premium_tts=premium_tts)
+    greeting_svc = GreetingService(cfg, premium_tts=premium_tts)
     saved_room_memories: dict[tuple[str, str], str] = {}
 
     app = web.Application(client_max_size=4 * 1024 * 1024, middlewares=[make_access_middleware(), owner_cookie_middleware])
@@ -79,6 +82,7 @@ def create_app(settings: Settings | None = None) -> web.Application:
     app[LIMITER_KEY] = limiter
     app[AUTOTALK_KEY] = autotalk_svc
     app[MEMORY_KEY] = memory_svc
+    app[GREETING_KEY] = greeting_svc
 
     async def on_cleanup(_app: web.Application) -> None:
         for room in list(manager.rooms.values()):
@@ -390,6 +394,31 @@ def create_app(settings: Settings | None = None) -> web.Application:
             headers={"Cache-Control": "public, max-age=86400"},
         )
 
+    async def api_greeting(request: web.Request) -> web.Response:
+        raw_lang = request.match_info["lang"]
+        try:
+            lang_code = normalize_lang(raw_lang, allow_auto=False)
+        except ValueError:
+            return web.json_response({"error": "Unsupported language."}, status=400)
+        cached = greeting_svc.get_cached(lang_code)
+        if cached is not None:
+            return web.Response(
+                body=cached,
+                content_type="audio/wav",
+                headers={"Cache-Control": "public, max-age=604800", "X-Greeting-Cache": "hit"},
+            )
+        if (blocked := _guard(request)) is not None:
+            return blocked
+        try:
+            wav, hit, _src = await greeting_svc.get_or_synthesize(lang_code)
+        except Exception as exc:
+            return web.json_response({"error": f"Greeting unavailable: {exc}"}, status=502)
+        return web.Response(
+            body=wav,
+            content_type="audio/wav",
+            headers={"Cache-Control": "public, max-age=604800", "X-Greeting-Cache": "hit" if hit else "miss"},
+        )
+
     async def api_demo_script(_request: web.Request) -> web.Response:
         return web.json_response({"turns": clip_cache_status(cfg)})
 
@@ -429,6 +458,7 @@ def create_app(settings: Settings | None = None) -> web.Application:
     app.router.add_get("/api/demo/script", api_demo_script)
     app.router.add_get("/api/demo/assets/{clip_id}", api_demo_asset)
     app.router.add_post("/api/demo/run", api_demo_run)
+    app.router.add_get("/api/greeting/{lang}", api_greeting)
     app.router.add_post("/twilio/twiml", api_twilio_twiml)
     app.router.add_get("/twilio/twiml", api_twilio_twiml)
     app.router.add_get("/twilio/ws/{room}", ws_twilio)

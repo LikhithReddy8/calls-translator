@@ -166,7 +166,7 @@ async def main() -> int:
                     await p_callee.goto(callee_url, wait_until="networkidle")
                     await p_caller.click("#joinBtn")
                     await asyncio.sleep(0.4)
-                    await p_callee.click("#joinBtn")
+                    await p_callee.click("#answerBtn")
 
                     # 3. Wait for BOTH sides to receive caption + audio + latency chip
                     await wait_for_turn(p_callee, callee_stats, "CALLEE_RECV_EN_TO_KN", timeout_s=18.0)
