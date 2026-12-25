@@ -49,3 +49,7 @@ Audited every claim in `README.md` against current code, evals, and tests (0 API
 | `Run Locally & Test` commands (`venv`, `requirements.txt`, `requirements-dev.txt`, `.env.example`, `pytest`, `mt_harness.py`, `demo`, `usage --cost`) | 173–201 | `requirements.txt`, `requirements-dev.txt`, `.env.example`, `scripts/mt_harness.py`, `calls_translator/demo.py`, `calls_translator/usage.py` | VERIFIED | — |
 | `mt_harness.py` note: `~0.8 credits` | 188 | `README.md:188` (current 70-item harness with `--judge-cache` / 1 repeat is ~0.5–0.8 cr; `evals/mt_harness_ph_off.json` exists) | STALE | Clarify `~0.5–0.8 credits` (varies with `--judge-cache`). |
 | Safeguards: 3-min max call (`180s`), 20 calls/day, per-IP limit (`60 req/min`, `10 calls/IP/day`), `DEMO_DISABLED=1` | 206 | `calls_translator/config.py:78, 94-97` | VERIFIED | — |
+
+## Claude review (Dec 26 00:20)
+- Routing finding corrected: with the clear-win rule (+0.3 meaning or 2 fewer additions, n>=12) the live router deviates from the defaults ONLY for en-IN>od-IN (gemma4). ta>hi, te>ta, mr>gu stay on gemma4. README now says "Indian↔Indian, en→od".
+- Applied: 63/70 perfect, mermaid title, noise 88–97.5 ms, dropped unproven 232 ms, competitor date note, harness ~0.5–0.8 cr.
