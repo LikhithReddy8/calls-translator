@@ -26,16 +26,16 @@ Built fresh during the **Sarvam Year-End Hackathon (Dec 25–29, 2026)**. Demo s
 > **⏱ How to judge in 2 minutes**
 > 1. **One laptop (no mic needed):** Start the server (`python3 -m calls_translator.server`), open **`/try`**, click **Start session**, then click **▶ Play sample line** on Caller and Callee — see live captions, translated audio, and **⚡ ms** badges on both sides.
 > 2. **Two phones:** Open **`/`**, pick languages, tap **Start call**, open the invite link on phone #2 (HTTPS required for mobile mic).
-> 3. **Zero-credit verification:** Run the **122** unit/mock tests below (plus a live two-Chrome Playwright e2e), or watch the **66 s** auto-recorded call + Call Memory recap video (with burnt-in English subtitles).
+> 3. **Zero-credit verification:** Run the **122** unit/mock tests below (plus a live two-Chrome Playwright e2e), or watch the **57 s** demo recorded on the real app (burnt-in English subtitles).
 > 4. **Honest status:** Live PWA calls (11 langs + auto-detect), Auto-Talk, Call Memory, number/unit guards, live noise filter, and `/try` are **live & verified**; the **Twilio keypad-phone (PSTN) adapter** is **built + mock-tested** (awaits live +91 Twilio creds).
 
 ---
 
 ## Demo
 
-▶️ **[Watch the draft demo v3 (66 s, incoming call + 4-turn call + dose guard + Call Memory & voice recap, burnt-in subtitles)](docs/video/demo_draft.mp4)**: recorded automatically by `scripts/record_demo_video.py` with two real Chrome "phones". · 🌐 **[Multilingual player (`en`/`kn`/`hi`/`te`/`ta` subtitles)](docs/video/index.html)** · **[`demo_multilang.mp4`](docs/video/demo_multilang.mp4)** (`mov_text` tracks).
+▶️ **[Watch the demo (57 s)](docs/video/demo_v4.mp4)**: two real Chrome "phones" running the real app (`scripts/record_demo_video_v4.py`). It shows a grandson (English) ⇄ grandma (Kannada) with "Dolo 650" spoken correctly, a Tamil mother-in-law ⇄ Hindi daughter-in-law with no English in between (Gemma 4), each person choosing on their own screen whether to be heard in their own cloned voice, and the Call Memory card. Captions and audio are live Sarvam output, not edited. ([contact sheet](docs/video/demo_v4_sheet.png)) · Older draft: [demo v3](docs/video/demo_draft.mp4). · 🌐 **[Multilingual player (`en`/`kn`/`hi`/`te`/`ta` subtitles)](docs/video/index.html)** · **[`demo_multilang.mp4`](docs/video/demo_multilang.mp4)** (`mov_text` tracks).
 
-[![Demo frame](docs/video/demo_draft_poster.png)](docs/video/demo_draft.mp4)
+[![Demo contact sheet](docs/video/demo_v4_sheet.png)](docs/video/demo_v4.mp4)
 
 More judge & submission docs: **[`docs/SUBMISSION.md`](docs/SUBMISSION.md)** · **[`docs/deck/index.html`](docs/deck/index.html)** (10-slide printable deck) · **[`docs/VIDEO_SCRIPT.md`](docs/VIDEO_SCRIPT.md)** (90–120 s shot list).
 
