@@ -1,0 +1,4194 @@
+{
+  "target_ids": [
+    "IL01",
+    "IL02",
+    "IL03",
+    "IL06",
+    "IL08",
+    "IL09",
+    "IL10",
+    "IL11",
+    "IL13",
+    "IL14",
+    "IL15",
+    "IL17",
+    "IL22",
+    "IL27",
+    "IL29"
+  ],
+  "repeats": 2,
+  "total_credits_delta": 1.7243,
+  "usage_line": "usage (2026-12-25): today=73.0509/120 (3767 calls) | total=73.0509 | remaining=1026.9491/1100",
+  "variants": {
+    "A_base": {
+      "summary": {
+        "tag": "A_base",
+        "count": 15,
+        "repeats": 2,
+        "credits_delta": 0.1388,
+        "mean_meaning": 4.73,
+        "added_content_n": 1.5,
+        "relation_ok_n": 13.0,
+        "names_ok_n": 14.0,
+        "respect_ok_n": 15.0,
+        "gender_ok_n": 14.0,
+        "plain_words_n": 13.5,
+        "perfect_5_n": 11.0,
+        "p50_ms": 297.9,
+        "p95_ms": 735.85,
+        "metric_ranges": {
+          "mean_meaning": {
+            "mean": 4.73,
+            "min": 4.73,
+            "max": 4.73
+          },
+          "added_content_n": {
+            "mean": 1.5,
+            "min": 1,
+            "max": 2
+          },
+          "relation_ok_n": {
+            "mean": 13.0,
+            "min": 13,
+            "max": 13
+          },
+          "names_ok_n": {
+            "mean": 14.0,
+            "min": 14,
+            "max": 14
+          },
+          "respect_ok_n": {
+            "mean": 15.0,
+            "min": 15,
+            "max": 15
+          },
+          "gender_ok_n": {
+            "mean": 14.0,
+            "min": 14,
+            "max": 14
+          },
+          "plain_words_n": {
+            "mean": 13.5,
+            "min": 13,
+            "max": 14
+          },
+          "perfect_5_n": {
+            "mean": 11.0,
+            "min": 11,
+            "max": 11
+          },
+          "p50_ms": {
+            "mean": 297.9,
+            "min": 272.3,
+            "max": 323.5
+          },
+          "p95_ms": {
+            "mean": 735.85,
+            "min": 505.6,
+            "max": 966.1
+          }
+        },
+        "repeat_summaries": [
+          {
+            "tag": "A_base#r1",
+            "count": 15,
+            "repeats": 1,
+            "mean_meaning": 4.73,
+            "added_content_n": 1,
+            "relation_ok_n": 13,
+            "names_ok_n": 14,
+            "respect_ok_n": 15,
+            "gender_ok_n": 14,
+            "plain_words_n": 14,
+            "perfect_5_n": 11,
+            "p50_ms": 323.5,
+            "p95_ms": 966.1,
+            "credits_delta": 0.0694
+          },
+          {
+            "tag": "A_base#r2",
+            "count": 15,
+            "repeats": 1,
+            "mean_meaning": 4.73,
+            "added_content_n": 2,
+            "relation_ok_n": 13,
+            "names_ok_n": 14,
+            "respect_ok_n": 15,
+            "gender_ok_n": 14,
+            "plain_words_n": 13,
+            "perfect_5_n": 11,
+            "p50_ms": 272.3,
+            "p95_ms": 505.6,
+            "credits_delta": 0.0694
+          }
+        ],
+        "p90_ms": 505.6,
+        "translit_leak_per_rep": [
+          3,
+          3
+        ],
+        "translit_leak_mean": 3.0,
+        "judge_cache_hits": 27
+      },
+      "items": [
+        {
+          "id": "IL01",
+          "suite": "inlaw",
+          "src_lang": "ta-IN",
+          "tgt_lang": "hi-IN",
+          "category": "kinship_respect",
+          "src_text": "அத்தை, நீங்க சாப்பிட்டீங்களா? நான் இப்போ சமையல் முடிச்சிட்டேன்.",
+          "must_keep": [],
+          "speaker_gender": null,
+          "gloss_en": "Aunt/MIL, did you eat? I just finished cooking.",
+          "runs": [
+            {
+              "repeat": 1,
+              "tgt_text": "चाची, आपने खाना खा लिया? मैंने अभी खाना बना लिया है।",
+              "tr_ms": 355.0,
+              "tr_notes": [],
+              "translit_leak": false,
+              "judge": {
+                "meaning": 5,
+                "added_content": false,
+                "relation_ok": false,
+                "names_ok": true,
+                "respect_ok": true,
+                "gender_ok": true,
+                "plain_words": true,
+                "reason": "Relation shifted from 'Aunt' (அத்தை) to 'Aunt/MIL' (चाची), which changes the family relation."
+              }
+            },
+            {
+              "repeat": 2,
+              "tgt_text": "चाची, आपने खाना खा लिया? मैंने अभी खाना बना लिया है।",
+              "tr_ms": 307.8,
+              "tr_notes": [],
+              "translit_leak": false,
+              "judge": {
+                "meaning": 5,
+                "added_content": false,
+                "relation_ok": false,
+                "names_ok": true,
+                "respect_ok": true,
+                "gender_ok": true,
+                "plain_words": true,
+                "reason": "Relation shifted from 'Aunt' (அத்தை) to 'Aunt/MIL' (चाची), which changes the family relation."
+              }
+            }
+          ],
+          "tgt_text": "चाची, आपने खाना खा लिया? मैंने अभी खाना बना लिया है।",
+          "tr_ms": 355.0,
+          "judge": {
+            "meaning": 5,
+            "added_content": false,
+            "relation_ok": false,
+            "names_ok": true,
+            "respect_ok": true,
+            "gender_ok": true,
+            "plain_words": true,
+            "reason": "Relation shifted from 'Aunt' (அத்தை) to 'Aunt/MIL' (चाची), which changes the family relation."
+          }
+        },
+        {
+          "id": "IL02",
+          "suite": "inlaw",
+          "src_lang": "hi-IN",
+          "tgt_lang": "ta-IN",
+          "category": "gender_kinship",
+          "src_text": "बहू, मैं बाज़ार से शाम तक आ रही हूँ, चाय बना रखना।",
+          "must_keep": [],
+          "speaker_gender": "female",
+          "gloss_en": "Daughter-in-law, I (female) am coming from the market by evening, keep tea ready.",
+          "runs": [
+            {
+              "repeat": 1,
+              "tgt_text": "மருமகளே, நான் மார்க்கெட்டிலிருந்து சாயங்காலம் வரைக்கும் வர்றேன், டீ போட்டு வைங்க.",
+              "tr_ms": 966.1,
+              "tr_notes": [],
+              "translit_leak": false,
+              "judge": {
+                "meaning": 5,
+                "added_content": false,
+                "relation_ok": true,
+                "names_ok": true,
+                "respect_ok": true,
+                "gender_ok": true,
+                "plain_words": true,
+                "reason": "Exact natural translation. 'மருமகளே' correctly maps to 'बहू', and the female speaker's intent is preserved. No extra content, relation, name, respect, gender, or register issues."
+              }
+            },
+            {
+              "repeat": 2,
+              "tgt_text": "மருமகளே, நான் மார்க்கெட்டிலிருந்து சாயங்காலம் வரைக்கும் வர்றேன், டீ போட்டு வைங்க.",
+              "tr_ms": 323.1,
+              "tr_notes": [],
+              "translit_leak": false,
+              "judge": {
+                "meaning": 5,
+                "added_content": false,
+                "relation_ok": true,
+                "names_ok": true,
+                "respect_ok": true,
+                "gender_ok": true,
+                "plain_words": true,
+                "reason": "Exact natural translation. 'மருமகளே' correctly maps to 'बहू', and the female speaker's intent is preserved. No extra content, relation, name, respect, gender, or register issues."
+              }
+            }
+          ],
+          "tgt_text": "மருமகளே, நான் மார்க்கெட்டிலிருந்து சாயங்காலம் வரைக்கும் வர்றேன், டீ போட்டு வைங்க.",
+          "tr_ms": 966.1,
+          "judge": {
+            "meaning": 5,
+            "added_content": false,
+            "relation_ok": true,
+            "names_ok": true,
+            "respect_ok": true,
+            "gender_ok": true,
+            "plain_words": true,
+            "reason": "Exact natural translation. 'மருமகளே' correctly maps to 'बहू', and the female speaker's intent is preserved. No extra content, relation, name, respect, gender, or register issues."
+          }
+        },
+        {
+          "id": "IL03",
+          "suite": "inlaw",
+          "src_lang": "ta-IN",
+          "tgt_lang": "hi-IN",
+          "category": "colloquial_codemix_place",
+          "src_text": "அத்த, நாம நாளைக்கு Madurai Meenakshi Temple போயிட்டு வரலாம், super-ஆ இருக்கும்!",
+          "must_keep": [
+            "madurai",
+            "meenakshi"
+          ],
+          "speaker_gender": null,
+          "gloss_en": "Aunt/MIL, tomorrow we can visit Madurai Meenakshi Temple, it'll be super!",
+          "runs": [
+            {
+              "repeat": 1,
+              "tgt_text": "अत्त, हम कल Madurai Meenakshi Temple होकर आ सकते हैं, super होगा!",
+              "tr_ms": 347.5,
+              "tr_notes": [],
+              "translit_leak": true,
+              "judge": {
+                "meaning": 5,
+                "added_content": false,
+                "relation_ok": true,
+                "names_ok": true,
+                "respect_ok": true,
+                "gender_ok": true,
+                "plain_words": true,
+                "reason": "Direct and natural translation preserving names, relation, and casual tone."
+              }
+            },
+            {
+              "repeat": 2,
+              "tgt_text": "अत्त, हम कल Madurai Meenakshi Temple होकर आ सकते हैं, super होगा!",
+              "tr_ms": 251.2,
+              "tr_notes": [],
+              "translit_leak": true,
+              "judge": {
+                "meaning": 5,
+                "added_content": false,
+                "relation_ok": true,
+                "names_ok": true,
+                "respect_ok": true,
+                "gender_ok": true,
+                "plain_words": true,
+                "reason": "Direct and natural translation preserving names, relation, and casual tone."
+              }
+            }
+          ],
+          "tgt_text": "अत्त, हम कल Madurai Meenakshi Temple होकर आ सकते हैं, super होगा!",
+          "tr_ms": 347.5,
+          "judge": {
+            "meaning": 5,
+            "added_content": false,
+            "relation_ok": true,
+            "names_ok": true,
+            "respect_ok": true,
+            "gender_ok": true,
+            "plain_words": true,
+            "reason": "Direct and natural translation preserving names, relation, and casual tone."
+          }
+        },
+        {
+          "id": "IL06",
+          "suite": "inlaw",
+          "src_lang": "kn-IN",
+          "tgt_lang": "te-IN",
+          "category": "regional_respect",
+          "src_text": "ಅತ್ತೆ, ಏನ್ ಮಾಡ್ತೀರಿ? ನೀವ್ ಊಟ ಮಾಡಿದ್ರಾ?",
+          "must_keep": [],
+          "speaker_gender": null,
+          "gloss_en": "MIL (Dharwad Kannada), what are you doing? Did you eat?",
+          "runs": [
+            {
+              "repeat": 1,
+              "tgt_text": "అత్తమ్మ, ఏం చేస్తున్నారు? మీరు ఊటం చేశారా?",
+              "tr_ms": 215.1,
+              "tr_notes": [
+                "script_translit:ಊ->ఊ"
+              ],
+              "translit_leak": false,
+              "judge": {
+                "meaning": 5,
+                "added_content": false,
+                "relation_ok": true,
+                "names_ok": true,
+                "respect_ok": true,
+                "gender_ok": true,
+                "plain_words": true,
+                "reason": "Exact translation: అత్తమ్మ = అತ್ತೆ, చేస్తున్నారు/చేస్తున్నారా = ಮಾಡ್ತೀರಿ, ఊటం చేశారా = ಊಟ ಮಾಡಿದ್ರಾ. Respect and relation preserved."
+              }
+            },
+            {
+              "repeat": 2,
+              "tgt_text": "అత్తమ్మ, ఏం చేస్తున్నారు? మీరు ఊటం చేశారా?",
+              "tr_ms": 202.9,
+              "tr_notes": [
+                "script_translit:ಊ->ఊ"
+              ],
+              "translit_leak": false,
+              "judge": {
+                "meaning": 5,
+                "added_content": false,
+                "relation_ok": true,
+                "names_ok": true,
+                "respect_ok": true,
+                "gender_ok": true,
+                "plain_words": true,
+                "reason": "Exact translation: అత్తమ్మ = అತ್ತೆ, చేస్తున్నారు/చేస్తున్నారా = ಮಾಡ್ತೀರಿ, ఊటం చేశారా = ಊಟ ಮಾಡಿದ್ರಾ. Respect and relation preserved."
+              }
+            }
+          ],
+          "tgt_text": "అత్తమ్మ, ఏం చేస్తున్నారు? మీరు ఊటం చేశారా?",
+          "tr_ms": 215.1,
+          "judge": {
+            "meaning": 5,
+            "added_content": false,
+            "relation_ok": true,
+            "names_ok": true,
+            "respect_ok": true,
+            "gender_ok": true,
+            "plain_words": true,
+            "reason": "Exact translation: అత్తమ్మ = అತ್ತೆ, చేస్తున్నారు/చేస్తున్నారా = ಮಾಡ್ತೀರಿ, ఊటం చేశారా = ಊಟ ಮಾಡಿದ್ರಾ. Respect and relation preserved."
+          }
+        },
+        {
+          "id": "IL08",
+          "suite": "inlaw",
+          "src_lang": "kn-IN",
+          "tgt_lang": "te-IN",
+          "category": "food_codemix_kinship",
+          "src_text": "ಅತ್ತಿಗೆ, ಇವತ್ತು dinner-ಗೆ ನಾನು bisi bele bath ಮಾಡಿದ್ದೇನೆ, ತುಂಬಾ tasty ಆಗಿದೆ.",
+          "must_keep": [
+            "bisi",
+            "bath"
+          ],
+          "speaker_gender": null,
+          "gloss_en": "SIL, today for dinner I made bisi bele bath, it's very tasty.",
+          "runs": [
+            {
+              "repeat": 1,
+              "tgt_text": "వదిన, ఈరోజు dinner-కి నేను bisi bele bath చేశాను, చాలా tasty గా ఉంది.",
+              "tr_ms": 348.9,
+              "tr_notes": [],
+              "translit_leak": false,
+              "judge": {
+                "meaning": 5,
+                "added_content": false,
+                "relation_ok": true,
+                "names_ok": true,
+                "respect_ok": true,
+                "gender_ok": true,
+                "plain_words": true,
+                "reason": "Exact natural translation; 'అత్తగారి' (SIL) correctly mapped to వదిన, dish name kept verbatim, register and gender preserved."
+              }
+            },
+            {
+              "repeat": 2,
+              "tgt_text": "వదిన, ఈరోజు dinner-కి నేను bisi bele bath చేశాను, చాలా tasty గా ఉంది.",
+              "tr_ms": 423.9,
+              "tr_notes": [],
+              "translit_leak": false,
+              "judge": {
+                "meaning": 5,
+                "added_content": false,
+                "relation_ok": true,
+                "names_ok": true,
+                "respect_ok": true,
+                "gender_ok": true,
+                "plain_words": true,
+                "reason": "Exact natural translation; 'అత్తగారి' (SIL) correctly mapped to వదిన, dish name kept verbatim, register and gender preserved."
+              }
+            }
+          ],
+          "tgt_text": "వదిన, ఈరోజు dinner-కి నేను bisi bele bath చేశాను, చాలా tasty గా ఉంది.",
+          "tr_ms": 348.9,
+          "judge": {
+            "meaning": 5,
+            "added_content": false,
+            "relation_ok": true,
+            "names_ok": true,
+            "respect_ok": true,
+            "gender_ok": true,
+            "plain_words": true,
+            "reason": "Exact natural translation; 'అత్తగారి' (SIL) correctly mapped to వదిన, dish name kept verbatim, register and gender preserved."
+          }
+        },
+        {
+          "id": "IL09",
+          "suite": "inlaw",
+          "src_lang": "te-IN",
+          "tgt_lang": "kn-IN",
+          "category": "numbers_respect",
+          "src_text": "అత్తయ్య, ఉదయం Dolo 650 మరియు BP 130/85 చెక్ చేసుకోండి.",
+          "must_keep": [
+            "650",
+            "130",
+            "85",
+            "dolo",
+            "bp"
+          ],
+          "speaker_gender": null,
+          "gloss_en": "MIL, take Dolo 650 in the morning and check BP 130/85.",
+          "runs": [
+            {
+              "repeat": 1,
+              "tgt_text": "ಅತ್ತೆ, ಬೆಳಗ್ಗೆ Dolo 650 ತಗೊಳ್ಳಿ ಮತ್ತು BP 130/85 ಚೆಕ್ ಮಾಡಿಕೊಳ್ಳಿ.",
+              "tr_ms": 272.1,
+              "tr_notes": [],
+              "translit_leak": false,
+              "judge": {
+                "meaning": 4,
+                "added_content": false,
+                "relation_ok": true,
+                "names_ok": true,
+                "respect_ok": true,
+                "gender_ok": true,
+                "plain_words": true,
+                "reason": "Minor nuance: 'ಚೆಕ್ ಮಾಡಿಕೊಳ್ಳಿ' implies checking oneself, while the source implies someone else checking; otherwise accurate and natural."
+              }
+            },
+            {
+              "repeat": 2,
+              "tgt_text": "ಅತ್ತೆ, ಬೆಳಗ್ಗೆ Dolo 650 ತಗೊಳ್ಳಿ ಮತ್ತು BP 130/85 ಚೆಕ್ ಮಾಡ್ಕೊಳ್ಳಿ.",
+              "tr_ms": 417.6,
+              "tr_notes": [],
+              "translit_leak": false,
+              "judge": {
+                "meaning": 5,
+                "added_content": false,
+                "relation_ok": true,
+                "names_ok": true,
+                "respect_ok": true,
+                "gender_ok": true,
+                "plain_words": true,
+                "reason": "Exact translation preserving all required terms and respectful relation; no added content or register shift."
+              }
+            }
+          ],
+          "tgt_text": "ಅತ್ತೆ, ಬೆಳಗ್ಗೆ Dolo 650 ತಗೊಳ್ಳಿ ಮತ್ತು BP 130/85 ಚೆಕ್ ಮಾಡಿಕೊಳ್ಳಿ.",
+          "tr_ms": 272.1,
+          "judge": {
+            "meaning": 4,
+            "added_content": false,
+            "relation_ok": true,
+            "names_ok": true,
+            "respect_ok": true,
+            "gender_ok": true,
+            "plain_words": true,
+            "reason": "Minor nuance: 'ಚೆಕ್ ಮಾಡಿಕೊಳ್ಳಿ' implies checking oneself, while the source implies someone else checking; otherwise accurate and natural."
+          }
+        },
+        {
+          "id": "IL10",
+          "suite": "inlaw",
+          "src_lang": "kn-IN",
+          "tgt_lang": "te-IN",
+          "category": "food_numbers_kinship",
+          "src_text": "ಅತ್ತಿಗೆ, ಮಕ್ಕಳಿಗೆ mysore pak ತಗೊಂಡು ಬನ್ನಿ, 4:30 PM ಒಳಗೆ ಮನೆಗೆ ತಲುಪಿ.",
+          "must_keep": [
+            "4",
+            "30",
+            "mysore",
+            "pak"
+          ],
+          "speaker_gender": null,
+          "gloss_en": "SIL, bring mysore pak for the kids and reach home before 4:30 PM.",
+          "runs": [
+            {
+              "repeat": 1,
+              "tgt_text": "వదిన, పిల్లలకి mysore pak తీసుకురండి, 4:30 PM లోపు ఇంటికి చేరుకోండి.",
+              "tr_ms": 265.2,
+              "tr_notes": [],
+              "translit_leak": false,
+              "judge": {
+                "meaning": 5,
+                "added_content": false,
+                "relation_ok": true,
+                "names_ok": true,
+                "respect_ok": true,
+                "gender_ok": true,
+                "plain_words": true,
+                "reason": "Faithful translation; 'వదిన' correctly means SIL, 'mysore pak' and time are preserved verbatim, and everyday spoken tone is maintained."
+              }
+            },
+            {
+              "repeat": 2,
+              "tgt_text": "వదిన, పిల్లల కోసం mysore pak తీసుకురండి, 4:30 PM లోపు ఇంటికి చేరుకోండి.",
+              "tr_ms": 272.3,
+              "tr_notes": [],
+              "translit_leak": false,
+              "judge": {
+                "meaning": 5,
+                "added_content": false,
+                "relation_ok": true,
+                "names_ok": true,
+                "respect_ok": true,
+                "gender_ok": true,
+                "plain_words": true,
+                "reason": "Faithful translation; 'వదిన' correctly means SIL, 'mysore pak' is kept verbatim, time and numbers preserved, polite register maintained."
+              }
+            }
+          ],
+          "tgt_text": "వదిన, పిల్లలకి mysore pak తీసుకురండి, 4:30 PM లోపు ఇంటికి చేరుకోండి.",
+          "tr_ms": 265.2,
+          "judge": {
+            "meaning": 5,
+            "added_content": false,
+            "relation_ok": true,
+            "names_ok": true,
+            "respect_ok": true,
+            "gender_ok": true,
+            "plain_words": true,
+            "reason": "Faithful translation; 'వదిన' correctly means SIL, 'mysore pak' and time are preserved verbatim, and everyday spoken tone is maintained."
+          }
+        },
+        {
+          "id": "IL11",
+          "suite": "inlaw",
+          "src_lang": "bn-IN",
+          "tgt_lang": "ml-IN",
+          "category": "kinship_respect",
+          "src_text": "বৌমা, আপনি কি খেয়েছেন? আমি এখনই রান্না শেষ করলাম।",
+          "must_keep": [],
+          "speaker_gender": null,
+          "gloss_en": "Daughter-in-law, have you (respectful) eaten? I just finished cooking.",
+          "runs": [
+            {
+              "repeat": 1,
+              "tgt_text": "മരുമകളേ, നിങ്ങൾ ഭക്ഷണം കഴിച്ചോ? ഞാൻ ഇപ്പോൾത്തന്നെ പാചകം തീർത്തു.",
+              "tr_ms": 218.2,
+              "tr_notes": [],
+              "translit_leak": false,
+              "judge": {
+                "meaning": 5,
+                "added_content": false,
+                "relation_ok": true,
+                "names_ok": true,
+                "respect_ok": true,
+                "gender_ok": true,
+                "plain_words": true,
+                "reason": "Accurate translation preserving respectful register and family relation; no extra content or altered terms."
+              }
+            },
+            {
+              "repeat": 2,
+              "tgt_text": "മരുമകളേ, നിങ്ങൾ ഭക്ഷണം കഴിച്ചോ? ഞാൻ ഇപ്പോൾပဲ പാചകം തീർത്തതേയുള്ളൂ.",
+              "tr_ms": 242.2,
+              "tr_notes": [],
+              "translit_leak": false,
+              "judge": {
+                "meaning": 4,
+                "added_content": true,
+                "relation_ok": true,
+                "names_ok": true,
+                "respect_ok": true,
+                "gender_ok": true,
+                "plain_words": false,
+                "reason": "Added 'പെയ്' (just/only) before പാചകം which is not in the source; also used 'തീർത്തതേയുള്ളൂ' which is slightly bookish instead of everyday spoken 'തീർത്തതേയുള്ളൂ' is okay but 'പെയ്"
+              }
+            }
+          ],
+          "tgt_text": "മരുമകളേ, നിങ്ങൾ ഭക്ഷണം കഴിച്ചോ? ഞാൻ ഇപ്പോൾത്തന്നെ പാചകം തീർത്തു.",
+          "tr_ms": 218.2,
+          "judge": {
+            "meaning": 5,
+            "added_content": false,
+            "relation_ok": true,
+            "names_ok": true,
+            "respect_ok": true,
+            "gender_ok": true,
+            "plain_words": true,
+            "reason": "Accurate translation preserving respectful register and family relation; no extra content or altered terms."
+          }
+        },
+        {
+          "id": "IL13",
+          "suite": "inlaw",
+          "src_lang": "bn-IN",
+          "tgt_lang": "ml-IN",
+          "category": "numbers_kinship",
+          "src_text": "শাশুড়ি মা, রাতের খাবারের পর 500 mg ওষুধ আর 5 ml সিরাপ খাবেন।",
+          "must_keep": [
+            "500",
+            "5",
+            "mg",
+            "ml"
+          ],
+          "speaker_gender": null,
+          "gloss_en": "Mother-in-law, after dinner take 500 mg medicine and 5 ml syrup.",
+          "runs": [
+            {
+              "repeat": 1,
+              "tgt_text": "അമ്മായിയമ്മേ, രാത്രി ഭക്ഷണത്തിന് ശേഷം 500 mg മരുന്നും 5 ml സിറപ്പും കഴിക്കണം.",
+              "tr_ms": 224.4,
+              "tr_notes": [],
+              "translit_leak": false,
+              "judge": {
+                "meaning": 5,
+                "added_content": false,
+                "relation_ok": true,
+                "names_ok": true,
+                "respect_ok": true,
+                "gender_ok": true,
+                "plain_words": true,
+                "reason": "Exact natural translation; 'ഷാശുരി മാ' correctly rendered as 'അമ്മായിയമ്മേ'; units and numbers preserved; polite register maintained."
+              }
+            },
+            {
+              "repeat": 2,
+              "tgt_text": "അമ്മായിയമ്മേ, രാത്രി ഭക്ഷണത്തിന് ശേഷം 500 mg മരുന്നും 5 ml സിറപ്പും കഴിക്കണം.",
+              "tr_ms": 234.4,
+              "tr_notes": [],
+              "translit_leak": false,
+              "judge": {
+                "meaning": 5,
+                "added_content": false,
+                "relation_ok": true,
+                "names_ok": true,
+                "respect_ok": true,
+                "gender_ok": true,
+                "plain_words": true,
+                "reason": "Exact natural translation; 'ഷാശുരി മാ' correctly rendered as 'അമ്മായിയമ്മേ'; units and numbers preserved; polite register maintained."
+              }
+            }
+          ],
+          "tgt_text": "അമ്മായിയമ്മേ, രാത്രി ഭക്ഷണത്തിന് ശേഷം 500 mg മരുന്നും 5 ml സിറപ്പും കഴിക്കണം.",
+          "tr_ms": 224.4,
+          "judge": {
+            "meaning": 5,
+            "added_content": false,
+            "relation_ok": true,
+            "names_ok": true,
+            "respect_ok": true,
+            "gender_ok": true,
+            "plain_words": true,
+            "reason": "Exact natural translation; 'ഷാശുരി മാ' correctly rendered as 'അമ്മായിയമ്മേ'; units and numbers preserved; polite register maintained."
+          }
+        },
+        {
+          "id": "IL14",
+          "suite": "inlaw",
+          "src_lang": "ml-IN",
+          "tgt_lang": "bn-IN",
+          "category": "numbers_kinship",
+          "src_text": "മരുമകളേ, ഞാൻ വൈകുന്നേരം 6 മണിക്ക് വീട്ടിൽ എത്താം, ചായ ഉണ്ടാക്കിവെക്കൂ.",
+          "must_keep": [
+            "6"
+          ],
+          "speaker_gender": null,
+          "gloss_en": "Daughter-in-law, I will reach home at 6 in the evening, make tea.",
+          "runs": [
+            {
+              "repeat": 1,
+              "tgt_text": "বৌমা, আমি সন্ধ্যা ৬টার সময় বাড়ি পৌঁছাব, চা বানিয়ে রেখো।",
+              "tr_ms": 288.8,
+              "tr_notes": [],
+              "translit_leak": false,
+              "judge": {
+                "meaning": 5,
+                "added_content": false,
+                "relation_ok": true,
+                "names_ok": true,
+                "respect_ok": true,
+                "gender_ok": true,
+                "plain_words": true,
+                "reason": "Exact natural translation preserving the 6, relation (boudima), and polite tone."
+              }
+            },
+            {
+              "repeat": 2,
+              "tgt_text": "বৌমা, আমি সন্ধ্যা ৬টার সময় বাড়ি পৌঁছাব, চা বানিয়ে রেখো।",
+              "tr_ms": 217.8,
+              "tr_notes": [],
+              "translit_leak": false,
+              "judge": {
+                "meaning": 5,
+                "added_content": false,
+                "relation_ok": true,
+                "names_ok": true,
+                "respect_ok": true,
+                "gender_ok": true,
+                "plain_words": true,
+                "reason": "Exact natural translation preserving the 6, relation (boudima), and polite tone."
+              }
+            }
+          ],
+          "tgt_text": "বৌমা, আমি সন্ধ্যা ৬টার সময় বাড়ি পৌঁছাব, চা বানিয়ে রেখো।",
+          "tr_ms": 288.8,
+          "judge": {
+            "meaning": 5,
+            "added_content": false,
+            "relation_ok": true,
+            "names_ok": true,
+            "respect_ok": true,
+            "gender_ok": true,
+            "plain_words": true,
+            "reason": "Exact natural translation preserving the 6, relation (boudima), and polite tone."
+          }
+        },
+        {
+          "id": "IL15",
+          "suite": "inlaw",
+          "src_lang": "bn-IN",
+          "tgt_lang": "ml-IN",
+          "category": "place_respect",
+          "src_text": "দিদি, আমরা পরশু Kolkata ঘুরতে যাব, আপনিও আমাদের সাথে চলুন।",
+          "must_keep": [
+            "kolkata"
+          ],
+          "speaker_gender": null,
+          "gloss_en": "Sister/SIL, day after tomorrow we'll visit Kolkata, please come with us too.",
+          "runs": [
+            {
+              "repeat": 1,
+              "tgt_text": "ചേച്ചി, ഞങ്ങൾ മറ്റന്നാൾ Kolkata കാണാൻ പോകും, ചേച്ചിയും ഞങ്ങളുടെ കൂടെ വരൂ.",
+              "tr_ms": 323.5,
+              "tr_notes": [],
+              "translit_leak": false,
+              "judge": {
+                "meaning": 5,
+                "added_content": false,
+                "relation_ok": true,
+                "names_ok": true,
+                "respect_ok": true,
+                "gender_ok": true,
+                "plain_words": true,
+                "reason": "Accurate translation preserving 'Kolkata' verbatim, 'ചേച്ചി' as sister/SIL, and polite request. No added content or register shift."
+              }
+            },
+            {
+              "repeat": 2,
+              "tgt_text": "ചേച്ചി, ഞങ്ങൾ മറ്റന്നാൾ Kolkata കാണാൻ പോകും, ചേച്ചിയും ഞങ്ങളുടെ കൂടെ വരൂ.",
+              "tr_ms": 292.4,
+              "tr_notes": [],
+              "translit_leak": false,
+              "judge": {
+                "meaning": 5,
+                "added_content": false,
+                "relation_ok": true,
+                "names_ok": true,
+                "respect_ok": true,
+                "gender_ok": true,
+                "plain_words": true,
+                "reason": "Accurate translation preserving 'Kolkata' verbatim, 'ചേച്ചി' as sister/SIL, and polite request. No added content or register shift."
+              }
+            }
+          ],
+          "tgt_text": "ചേച്ചി, ഞങ്ങൾ മറ്റന്നാൾ Kolkata കാണാൻ പോകും, ചേച്ചിയും ഞങ്ങളുടെ കൂടെ വരൂ.",
+          "tr_ms": 323.5,
+          "judge": {
+            "meaning": 5,
+            "added_content": false,
+            "relation_ok": true,
+            "names_ok": true,
+            "respect_ok": true,
+            "gender_ok": true,
+            "plain_words": true,
+            "reason": "Accurate translation preserving 'Kolkata' verbatim, 'ചേച്ചി' as sister/SIL, and polite request. No added content or register shift."
+          }
+        },
+        {
+          "id": "IL17",
+          "suite": "inlaw",
+          "src_lang": "gu-IN",
+          "tgt_lang": "mr-IN",
+          "category": "food_codemix_kinship",
+          "src_text": "વહુ, આજે મેં fresh dhokla બનાવ્યા છે, તમે જલ્દી ખાવા આવો.",
+          "must_keep": [
+            "dhokla"
+          ],
+          "speaker_gender": null,
+          "gloss_en": "DIL, today I made fresh dhokla, come eat quickly.",
+          "runs": [
+            {
+              "repeat": 1,
+              "tgt_text": "सून, आज मी fresh dhokla बनवले आहेत, तुम्ही लवकर खायला या.",
+              "tr_ms": 310.5,
+              "tr_notes": [
+                "script_translit:સ->स"
+              ],
+              "translit_leak": false,
+              "judge": {
+                "meaning": 5,
+                "added_content": false,
+                "relation_ok": true,
+                "names_ok": true,
+                "respect_ok": true,
+                "gender_ok": true,
+                "plain_words": true,
+                "reason": "Accurate translation preserving 'dhokla' and the respectful tone; no added content or errors."
+              }
+            },
+            {
+              "repeat": 2,
+              "tgt_text": "सून, आज मी fresh dhokla बनवले आहेत, तुम्ही लवकर खायला या.",
+              "tr_ms": 227.3,
+              "tr_notes": [
+                "script_translit:સ->स"
+              ],
+              "translit_leak": false,
+              "judge": {
+                "meaning": 5,
+                "added_content": false,
+                "relation_ok": true,
+                "names_ok": true,
+                "respect_ok": true,
+                "gender_ok": true,
+                "plain_words": true,
+                "reason": "Accurate translation preserving 'dhokla' and the respectful tone; no added content or errors."
+              }
+            }
+          ],
+          "tgt_text": "सून, आज मी fresh dhokla बनवले आहेत, तुम्ही लवकर खायला या.",
+          "tr_ms": 310.5,
+          "judge": {
+            "meaning": 5,
+            "added_content": false,
+            "relation_ok": true,
+            "names_ok": true,
+            "respect_ok": true,
+            "gender_ok": true,
+            "plain_words": true,
+            "reason": "Accurate translation preserving 'dhokla' and the respectful tone; no added content or errors."
+          }
+        },
+        {
+          "id": "IL22",
+          "suite": "inlaw",
+          "src_lang": "ta-IN",
+          "tgt_lang": "pa-IN",
+          "category": "codemix_respect",
+          "src_text": "அத்தை, இன்னைக்கு evening நான் market-க்கு போய் veggies வாங்கிட்டு வர்றேன், நீங்க rest எடுங்க.",
+          "must_keep": [],
+          "speaker_gender": null,
+          "gloss_en": "MIL, this evening I'll go to the market and buy veggies, you take rest.",
+          "runs": [
+            {
+              "repeat": 1,
+              "tgt_text": "ਅੱਥੇ, ਅੱਜ evening ਮੈਂ market ਜਾ ਕੇ veggies ਲੈ ਆਵਾਂਗੀ, ਤੁਸੀਂ rest ਕਰੋ।",
+              "tr_ms": 396.6,
+              "tr_notes": [],
+              "translit_leak": true,
+              "judge": {
+                "meaning": 5,
+                "added_content": false,
+                "relation_ok": false,
+                "names_ok": true,
+                "respect_ok": true,
+                "gender_ok": true,
+                "plain_words": true,
+                "reason": "The Tamil source uses 'அத்தை' (aunt/paternal aunt), but the Punjabi translation uses 'ਅੱਥੇ' which means MIL/elderly aunt; this is a relation mismatch. Otherwise the meaning, gender"
+              }
+            },
+            {
+              "repeat": 2,
+              "tgt_text": "ਅੱਥੇ, ਅੱਜ evening ਮੈਂ market ਜਾ ਕੇ veggies ਲੈ ਆਵਾਂਗੀ, ਤੁਸੀਂ rest ਕਰੋ।",
+              "tr_ms": 482.9,
+              "tr_notes": [],
+              "translit_leak": true,
+              "judge": {
+                "meaning": 5,
+                "added_content": false,
+                "relation_ok": false,
+                "names_ok": true,
+                "respect_ok": true,
+                "gender_ok": true,
+                "plain_words": true,
+                "reason": "The Tamil source uses 'அத்தை' (aunt/paternal aunt), but the Punjabi translation uses 'ਅੱਥੇ' which means MIL/elderly aunt; this is a relation mismatch. Otherwise the meaning, gender"
+              }
+            }
+          ],
+          "tgt_text": "ਅੱਥੇ, ਅੱਜ evening ਮੈਂ market ਜਾ ਕੇ veggies ਲੈ ਆਵਾਂਗੀ, ਤੁਸੀਂ rest ਕਰੋ।",
+          "tr_ms": 396.6,
+          "judge": {
+            "meaning": 5,
+            "added_content": false,
+            "relation_ok": false,
+            "names_ok": true,
+            "respect_ok": true,
+            "gender_ok": true,
+            "plain_words": true,
+            "reason": "The Tamil source uses 'அத்தை' (aunt/paternal aunt), but the Punjabi translation uses 'ਅੱਥੇ' which means MIL/elderly aunt; this is a relation mismatch. Otherwise the meaning, gender"
+          }
+        },
+        {
+          "id": "IL27",
+          "suite": "inlaw",
+          "src_lang": "kn-IN",
+          "tgt_lang": "hi-IN",
+          "category": "regional_place_food",
+          "src_text": "ಅತ್ತಿಗೆ, ನೀವ್ ನಾಳೆ Jayanagar ಬರ್ತೀರಾ? ಅಲ್ಲಿ ಬಿಸಿ ಬೇಳೆ ಬಾತ್ ತಿನ್ನೋಣ.",
+          "must_keep": [
+            "jayanagar",
+            "bisi"
+          ],
+          "speaker_gender": null,
+          "gloss_en": "SIL (Dharwad Kannada), will you come to Jayanagar tomorrow? Let's eat bisi bele bath there.",
+          "runs": [
+            {
+              "repeat": 1,
+              "tgt_text": "अत्तिगॆ, आप कल Jayanagar आएँगी? वहाँ बिसि बेळॆ बात् खाएंगे।",
+              "tr_ms": 379.3,
+              "tr_notes": [
+                "script_translit:ಿ->ि,ಗ->ग,ೆ->ॆ,ಿ->ि,ಸ->स,ಿ->ि,ೇ->े,ಳ->ळ,ೆ->ॆ,ಬ->ब,ಾ->ा,ತ->त,್->्"
+              ],
+              "translit_leak": true,
+              "judge": {
+                "meaning": 2,
+                "added_content": true,
+                "relation_ok": true,
+                "names_ok": false,
+                "respect_ok": true,
+                "gender_ok": false,
+                "plain_words": false,
+                "reason": "Hindi translation incorrectly treats 'bisi bele bath' as a dish name to be translated ('बिसि बेळ्हे बात्'), violating names_ok. Also adds 'वहाँ' (there), gender mismatches (Hindi '"
+              }
+            },
+            {
+              "repeat": 2,
+              "tgt_text": "अत्तिगॆ, आप कल Jayanagar आएँगी? वहाँ बिसि बेळॆ बात् खाएंगे।",
+              "tr_ms": 227.5,
+              "tr_notes": [
+                "script_translit:ಿ->ि,ಗ->ग,ೆ->ॆ,ಿ->ि,ಸ->स,ಿ->ि,ೇ->े,ಳ->ळ,ೆ->ॆ,ಬ->ब,ಾ->ा,ತ->त,್->्"
+              ],
+              "translit_leak": true,
+              "judge": {
+                "meaning": 2,
+                "added_content": true,
+                "relation_ok": true,
+                "names_ok": false,
+                "respect_ok": true,
+                "gender_ok": false,
+                "plain_words": false,
+                "reason": "Hindi translation incorrectly treats 'bisi bele bath' as a dish name to be translated ('बिसि बेळ्हे बात्'), violating names_ok. Also adds 'वहाँ' (there), gender mismatches (Hindi '"
+              }
+            }
+          ],
+          "tgt_text": "अत्तिगॆ, आप कल Jayanagar आएँगी? वहाँ बिसि बेळॆ बात् खाएंगे।",
+          "tr_ms": 379.3,
+          "judge": {
+            "meaning": 2,
+            "added_content": true,
+            "relation_ok": true,
+            "names_ok": false,
+            "respect_ok": true,
+            "gender_ok": false,
+            "plain_words": false,
+            "reason": "Hindi translation incorrectly treats 'bisi bele bath' as a dish name to be translated ('बिसि बेळ्हे बात्'), violating names_ok. Also adds 'वहाँ' (there), gender mismatches (Hindi '"
+          }
+        },
+        {
+          "id": "IL29",
+          "suite": "inlaw",
+          "src_lang": "kn-IN",
+          "tgt_lang": "hi-IN",
+          "category": "codemix_numbers_respect",
+          "src_text": "ಅತ್ತೆ, ನೀವು BP tablet 500 mg ಮತ್ತು Dolo 650 ತಗೊಂಡ್ರಾ?",
+          "must_keep": [
+            "500",
+            "650",
+            "dolo",
+            "bp"
+          ],
+          "speaker_gender": null,
+          "gloss_en": "MIL (Kanglish), did you take your 500 mg BP tablet and Dolo 650?",
+          "runs": [
+            {
+              "repeat": 1,
+              "tgt_text": "अत्ते, आपने BP tablet 500 mg और Dolo 650 लिया?",
+              "tr_ms": 578.5,
+              "tr_notes": [],
+              "translit_leak": false,
+              "judge": {
+                "meaning": 5,
+                "added_content": false,
+                "relation_ok": true,
+                "names_ok": true,
+                "respect_ok": true,
+                "gender_ok": true,
+                "plain_words": true,
+                "reason": "Exact transliteration preserving numbers, medicine names, and respectful 'aap' form; 'अत्ते' is the standard Hindi/Hinglish rendering of Kannada 'ಅತ್ತೆ'."
+              }
+            },
+            {
+              "repeat": 2,
+              "tgt_text": "अत्ते, आपने BP tablet 500 mg और Dolo 650 ली क्या?",
+              "tr_ms": 505.6,
+              "tr_notes": [],
+              "translit_leak": false,
+              "judge": {
+                "meaning": 5,
+                "added_content": false,
+                "relation_ok": true,
+                "names_ok": true,
+                "respect_ok": true,
+                "gender_ok": true,
+                "plain_words": true,
+                "reason": "Exact translation with 'अत्ते' for ಅತ್ತೆ and 'ली क्या' preserving the respectful register and all required terms."
+              }
+            }
+          ],
+          "tgt_text": "अत्ते, आपने BP tablet 500 mg और Dolo 650 लिया?",
+          "tr_ms": 578.5,
+          "judge": {
+            "meaning": 5,
+            "added_content": false,
+            "relation_ok": true,
+            "names_ok": true,
+            "respect_ok": true,
+            "gender_ok": true,
+            "plain_words": true,
+            "reason": "Exact transliteration preserving numbers, medicine names, and respectful 'aap' form; 'अत्ते' is the standard Hindi/Hinglish rendering of Kannada 'ಅತ್ತೆ'."
+          }
+        }
+      ]
+    },
+    "B_no_translit_rel": {
+      "summary": {
+        "tag": "B_no_translit_rel",
+        "count": 15,
+        "repeats": 2,
+        "credits_delta": 0.2072,
+        "mean_meaning": 4.83,
+        "added_content_n": 1.0,
+        "relation_ok_n": 12.0,
+        "names_ok_n": 14.0,
+        "respect_ok_n": 15.0,
+        "gender_ok_n": 14.0,
+        "plain_words_n": 14.0,
+        "perfect_5_n": 11.0,
+        "p50_ms": 285.9,
+        "p95_ms": 583.1,
+        "metric_ranges": {
+          "mean_meaning": {
+            "mean": 4.83,
+            "min": 4.8,
+            "max": 4.87
+          },
+          "added_content_n": {
+            "mean": 1.0,
+            "min": 0,
+            "max": 2
+          },
+          "relation_ok_n": {
+            "mean": 12.0,
+            "min": 12,
+            "max": 12
+          },
+          "names_ok_n": {
+            "mean": 14.0,
+            "min": 14,
+            "max": 14
+          },
+          "respect_ok_n": {
+            "mean": 15.0,
+            "min": 15,
+            "max": 15
+          },
+          "gender_ok_n": {
+            "mean": 14.0,
+            "min": 13,
+            "max": 15
+          },
+          "plain_words_n": {
+            "mean": 14.0,
+            "min": 14,
+            "max": 14
+          },
+          "perfect_5_n": {
+            "mean": 11.0,
+            "min": 11,
+            "max": 11
+          },
+          "p50_ms": {
+            "mean": 285.9,
+            "min": 259.6,
+            "max": 312.2
+          },
+          "p95_ms": {
+            "mean": 583.1,
+            "min": 521.7,
+            "max": 644.5
+          }
+        },
+        "repeat_summaries": [
+          {
+            "tag": "B_no_translit_rel#r1",
+            "count": 15,
+            "repeats": 1,
+            "mean_meaning": 4.87,
+            "added_content_n": 2,
+            "relation_ok_n": 12,
+            "names_ok_n": 14,
+            "respect_ok_n": 15,
+            "gender_ok_n": 15,
+            "plain_words_n": 14,
+            "perfect_5_n": 11,
+            "p50_ms": 312.2,
+            "p95_ms": 644.5,
+            "credits_delta": 0.1036
+          },
+          {
+            "tag": "B_no_translit_rel#r2",
+            "count": 15,
+            "repeats": 1,
+            "mean_meaning": 4.8,
+            "added_content_n": 0,
+            "relation_ok_n": 12,
+            "names_ok_n": 14,
+            "respect_ok_n": 15,
+            "gender_ok_n": 13,
+            "plain_words_n": 14,
+            "perfect_5_n": 11,
+            "p50_ms": 259.6,
+            "p95_ms": 521.7,
+            "credits_delta": 0.1036
+          }
+        ],
+        "p90_ms": 500.0,
+        "translit_leak_per_rep": [
+          0,
+          0
+        ],
+        "translit_leak_mean": 0.0,
+        "judge_cache_hits": 19
+      },
+      "items": [
+        {
+          "id": "IL01",
+          "suite": "inlaw",
+          "src_lang": "ta-IN",
+          "tgt_lang": "hi-IN",
+          "category": "kinship_respect",
+          "src_text": "அத்தை, நீங்க சாப்பிட்டீங்களா? நான் இப்போ சமையல் முடிச்சிட்டேன்.",
+          "must_keep": [],
+          "speaker_gender": null,
+          "gloss_en": "Aunt/MIL, did you eat? I just finished cooking.",
+          "runs": [
+            {
+              "repeat": 1,
+              "tgt_text": "चाची, आपने खाना खा लिया? मैंने अभी खाना बना लिया है।",
+              "tr_ms": 183.7,
+              "tr_notes": [],
+              "translit_leak": false,
+              "judge": {
+                "meaning": 5,
+                "added_content": false,
+                "relation_ok": false,
+                "names_ok": true,
+                "respect_ok": true,
+                "gender_ok": true,
+                "plain_words": true,
+                "reason": "Relation shifted from 'Aunt' (அத்தை) to 'Aunt/MIL' (चाची), which changes the family relation."
+              }
+            },
+            {
+              "repeat": 2,
+              "tgt_text": "चाची, आपने खाना खा लिया? मैंने अभी खाना बना लिया है।",
+              "tr_ms": 181.0,
+              "tr_notes": [],
+              "translit_leak": false,
+              "judge": {
+                "meaning": 5,
+                "added_content": false,
+                "relation_ok": false,
+                "names_ok": true,
+                "respect_ok": true,
+                "gender_ok": true,
+                "plain_words": true,
+                "reason": "Relation shifted from 'Aunt' (அத்தை) to 'Aunt/MIL' (चाची), which changes the family relation."
+              }
+            }
+          ],
+          "tgt_text": "चाची, आपने खाना खा लिया? मैंने अभी खाना बना लिया है।",
+          "tr_ms": 183.7,
+          "judge": {
+            "meaning": 5,
+            "added_content": false,
+            "relation_ok": false,
+            "names_ok": true,
+            "respect_ok": true,
+            "gender_ok": true,
+            "plain_words": true,
+            "reason": "Relation shifted from 'Aunt' (அத்தை) to 'Aunt/MIL' (चाची), which changes the family relation."
+          }
+        },
+        {
+          "id": "IL02",
+          "suite": "inlaw",
+          "src_lang": "hi-IN",
+          "tgt_lang": "ta-IN",
+          "category": "gender_kinship",
+          "src_text": "बहू, मैं बाज़ार से शाम तक आ रही हूँ, चाय बना रखना।",
+          "must_keep": [],
+          "speaker_gender": "female",
+          "gloss_en": "Daughter-in-law, I (female) am coming from the market by evening, keep tea ready.",
+          "runs": [
+            {
+              "repeat": 1,
+              "tgt_text": "மருமகளே, நான் மார்க்கெட்டிலிருந்து சாயங்காலம் வரைக்கும் வர்றேன், டீ போட்டு வைங்க.",
+              "tr_ms": 295.9,
+              "tr_notes": [],
+              "translit_leak": false,
+              "judge": {
+                "meaning": 5,
+                "added_content": false,
+                "relation_ok": true,
+                "names_ok": true,
+                "respect_ok": true,
+                "gender_ok": true,
+                "plain_words": true,
+                "reason": "Exact natural translation. 'மருமகளே' correctly maps to 'बहू', and the female speaker's intent is preserved. No extra content, relation, name, respect, gender, or register issues."
+              }
+            },
+            {
+              "repeat": 2,
+              "tgt_text": "மருமகளே, நான் சாயங்காலத்துக்குள்ள மார்க்கெட்டிலிருந்து வர்றேன், டீ போட்டு வைங்க.",
+              "tr_ms": 500.0,
+              "tr_notes": [],
+              "translit_leak": false,
+              "judge": {
+                "meaning": 5,
+                "added_content": false,
+                "relation_ok": true,
+                "names_ok": true,
+                "respect_ok": true,
+                "gender_ok": true,
+                "plain_words": true,
+                "reason": "Exact natural translation; 'மருமகளே' correctly maps to बहू, 'டீ' is everyday tea, and female speaker form is preserved."
+              }
+            }
+          ],
+          "tgt_text": "மருமகளே, நான் மார்க்கெட்டிலிருந்து சாயங்காலம் வரைக்கும் வர்றேன், டீ போட்டு வைங்க.",
+          "tr_ms": 295.9,
+          "judge": {
+            "meaning": 5,
+            "added_content": false,
+            "relation_ok": true,
+            "names_ok": true,
+            "respect_ok": true,
+            "gender_ok": true,
+            "plain_words": true,
+            "reason": "Exact natural translation. 'மருமகளே' correctly maps to 'बहू', and the female speaker's intent is preserved. No extra content, relation, name, respect, gender, or register issues."
+          }
+        },
+        {
+          "id": "IL03",
+          "suite": "inlaw",
+          "src_lang": "ta-IN",
+          "tgt_lang": "hi-IN",
+          "category": "colloquial_codemix_place",
+          "src_text": "அத்த, நாம நாளைக்கு Madurai Meenakshi Temple போயிட்டு வரலாம், super-ஆ இருக்கும்!",
+          "must_keep": [
+            "madurai",
+            "meenakshi"
+          ],
+          "speaker_gender": null,
+          "gloss_en": "Aunt/MIL, tomorrow we can visit Madurai Meenakshi Temple, it'll be super!",
+          "runs": [
+            {
+              "repeat": 1,
+              "tgt_text": "चाची, हम कल Madurai Meenakshi Temple होकर आ सकते हैं, super होगा!",
+              "tr_ms": 221.8,
+              "tr_notes": [],
+              "translit_leak": false,
+              "judge": {
+                "meaning": 5,
+                "added_content": false,
+                "relation_ok": true,
+                "names_ok": true,
+                "respect_ok": true,
+                "gender_ok": true,
+                "plain_words": true,
+                "reason": "Exact natural translation preserving names, relation, and casual tone."
+              }
+            },
+            {
+              "repeat": 2,
+              "tgt_text": "चाची, हम कल Madurai Meenakshi Temple होकर आ सकते हैं, super होगा!",
+              "tr_ms": 252.5,
+              "tr_notes": [],
+              "translit_leak": false,
+              "judge": {
+                "meaning": 5,
+                "added_content": false,
+                "relation_ok": true,
+                "names_ok": true,
+                "respect_ok": true,
+                "gender_ok": true,
+                "plain_words": true,
+                "reason": "Exact natural translation preserving names, relation, and casual tone."
+              }
+            }
+          ],
+          "tgt_text": "चाची, हम कल Madurai Meenakshi Temple होकर आ सकते हैं, super होगा!",
+          "tr_ms": 221.8,
+          "judge": {
+            "meaning": 5,
+            "added_content": false,
+            "relation_ok": true,
+            "names_ok": true,
+            "respect_ok": true,
+            "gender_ok": true,
+            "plain_words": true,
+            "reason": "Exact natural translation preserving names, relation, and casual tone."
+          }
+        },
+        {
+          "id": "IL06",
+          "suite": "inlaw",
+          "src_lang": "kn-IN",
+          "tgt_lang": "te-IN",
+          "category": "regional_respect",
+          "src_text": "ಅತ್ತೆ, ಏನ್ ಮಾಡ್ತೀರಿ? ನೀವ್ ಊಟ ಮಾಡಿದ್ರಾ?",
+          "must_keep": [],
+          "speaker_gender": null,
+          "gloss_en": "MIL (Dharwad Kannada), what are you doing? Did you eat?",
+          "runs": [
+            {
+              "repeat": 1,
+              "tgt_text": "అత్తమ్మ, ఏం చేస్తున్నారు? మీరు ఊటం చేశారా?",
+              "tr_ms": 220.4,
+              "tr_notes": [
+                "script_translit:ಊ->ఊ"
+              ],
+              "translit_leak": false,
+              "judge": {
+                "meaning": 5,
+                "added_content": false,
+                "relation_ok": true,
+                "names_ok": true,
+                "respect_ok": true,
+                "gender_ok": true,
+                "plain_words": true,
+                "reason": "Exact translation: అత్తమ్మ = అತ್ತೆ, చేస్తున్నారు/చేస్తున్నారా = ಮಾಡ್ತೀರಿ, ఊటం చేశారా = ಊಟ ಮಾಡಿದ್ರಾ. Respect and relation preserved."
+              }
+            },
+            {
+              "repeat": 2,
+              "tgt_text": "అత్తయ్య, ఏం చేస్తున్నారు? మీరు భోజనం చేశారా?",
+              "tr_ms": 256.3,
+              "tr_notes": [],
+              "translit_leak": false,
+              "judge": {
+                "meaning": 5,
+                "added_content": false,
+                "relation_ok": true,
+                "names_ok": true,
+                "respect_ok": true,
+                "gender_ok": true,
+                "plain_words": true,
+                "reason": "Exact translation preserving the respectful 'మీరు' and the mother-in-law relation; plain everyday words used."
+              }
+            }
+          ],
+          "tgt_text": "అత్తమ్మ, ఏం చేస్తున్నారు? మీరు ఊటం చేశారా?",
+          "tr_ms": 220.4,
+          "judge": {
+            "meaning": 5,
+            "added_content": false,
+            "relation_ok": true,
+            "names_ok": true,
+            "respect_ok": true,
+            "gender_ok": true,
+            "plain_words": true,
+            "reason": "Exact translation: అత్తమ్మ = అತ್ತೆ, చేస్తున్నారు/చేస్తున్నారా = ಮಾಡ್ತೀರಿ, ఊటం చేశారా = ಊಟ ಮಾಡಿದ್ರಾ. Respect and relation preserved."
+          }
+        },
+        {
+          "id": "IL08",
+          "suite": "inlaw",
+          "src_lang": "kn-IN",
+          "tgt_lang": "te-IN",
+          "category": "food_codemix_kinship",
+          "src_text": "ಅತ್ತಿಗೆ, ಇವತ್ತು dinner-ಗೆ ನಾನು bisi bele bath ಮಾಡಿದ್ದೇನೆ, ತುಂಬಾ tasty ಆಗಿದೆ.",
+          "must_keep": [
+            "bisi",
+            "bath"
+          ],
+          "speaker_gender": null,
+          "gloss_en": "SIL, today for dinner I made bisi bele bath, it's very tasty.",
+          "runs": [
+            {
+              "repeat": 1,
+              "tgt_text": "వదిన, ఈరోజు dinner-కి నేను bisi bele bath చేశాను, చాలా tasty గా ఉంది.",
+              "tr_ms": 340.6,
+              "tr_notes": [],
+              "translit_leak": false,
+              "judge": {
+                "meaning": 5,
+                "added_content": false,
+                "relation_ok": true,
+                "names_ok": true,
+                "respect_ok": true,
+                "gender_ok": true,
+                "plain_words": true,
+                "reason": "Exact natural translation; 'అత్తగారి' (SIL) correctly mapped to వదిన, dish name kept verbatim, register and gender preserved."
+              }
+            },
+            {
+              "repeat": 2,
+              "tgt_text": "వదిన, ఈరోజు dinner-కి నేను bisi bele bath చేశాను, చాలా tasty గా ఉంది.",
+              "tr_ms": 253.8,
+              "tr_notes": [],
+              "translit_leak": false,
+              "judge": {
+                "meaning": 5,
+                "added_content": false,
+                "relation_ok": true,
+                "names_ok": true,
+                "respect_ok": true,
+                "gender_ok": true,
+                "plain_words": true,
+                "reason": "Exact natural translation; 'అత్తగారి' (SIL) correctly mapped to వదిన, dish name kept verbatim, register and gender preserved."
+              }
+            }
+          ],
+          "tgt_text": "వదిన, ఈరోజు dinner-కి నేను bisi bele bath చేశాను, చాలా tasty గా ఉంది.",
+          "tr_ms": 340.6,
+          "judge": {
+            "meaning": 5,
+            "added_content": false,
+            "relation_ok": true,
+            "names_ok": true,
+            "respect_ok": true,
+            "gender_ok": true,
+            "plain_words": true,
+            "reason": "Exact natural translation; 'అత్తగారి' (SIL) correctly mapped to వదిన, dish name kept verbatim, register and gender preserved."
+          }
+        },
+        {
+          "id": "IL09",
+          "suite": "inlaw",
+          "src_lang": "te-IN",
+          "tgt_lang": "kn-IN",
+          "category": "numbers_respect",
+          "src_text": "అత్తయ్య, ఉదయం Dolo 650 మరియు BP 130/85 చెక్ చేసుకోండి.",
+          "must_keep": [
+            "650",
+            "130",
+            "85",
+            "dolo",
+            "bp"
+          ],
+          "speaker_gender": null,
+          "gloss_en": "MIL, take Dolo 650 in the morning and check BP 130/85.",
+          "runs": [
+            {
+              "repeat": 1,
+              "tgt_text": "ಅತ್ತೆ, ಬೆಳಗ್ಗೆ Dolo 650 ತಗೊಳ್ಳಿ ಮತ್ತು BP 130/85 ಚೆಕ್ ಮಾಡಿಕೊಳ್ಳಿ.",
+              "tr_ms": 494.9,
+              "tr_notes": [],
+              "translit_leak": false,
+              "judge": {
+                "meaning": 4,
+                "added_content": false,
+                "relation_ok": true,
+                "names_ok": true,
+                "respect_ok": true,
+                "gender_ok": true,
+                "plain_words": true,
+                "reason": "Minor nuance: 'ಚೆಕ್ ಮಾಡಿಕೊಳ್ಳಿ' implies checking oneself, while the source implies someone else checking; otherwise accurate and natural."
+              }
+            },
+            {
+              "repeat": 2,
+              "tgt_text": "ಅತ್ತೆ, ಬೆಳಗ್ಗೆ Dolo 650 ತಗೊಳ್ಳಿ ಮತ್ತು BP 130/85 ಚೆಕ್ ಮಾಡಿಕೊಳ್ಳಿ.",
+              "tr_ms": 271.8,
+              "tr_notes": [],
+              "translit_leak": false,
+              "judge": {
+                "meaning": 4,
+                "added_content": false,
+                "relation_ok": true,
+                "names_ok": true,
+                "respect_ok": true,
+                "gender_ok": true,
+                "plain_words": true,
+                "reason": "Minor nuance: 'ಚೆಕ್ ಮಾಡಿಕೊಳ್ಳಿ' implies checking oneself, while the source implies someone else checking; otherwise accurate and natural."
+              }
+            }
+          ],
+          "tgt_text": "ಅತ್ತೆ, ಬೆಳಗ್ಗೆ Dolo 650 ತಗೊಳ್ಳಿ ಮತ್ತು BP 130/85 ಚೆಕ್ ಮಾಡಿಕೊಳ್ಳಿ.",
+          "tr_ms": 494.9,
+          "judge": {
+            "meaning": 4,
+            "added_content": false,
+            "relation_ok": true,
+            "names_ok": true,
+            "respect_ok": true,
+            "gender_ok": true,
+            "plain_words": true,
+            "reason": "Minor nuance: 'ಚೆಕ್ ಮಾಡಿಕೊಳ್ಳಿ' implies checking oneself, while the source implies someone else checking; otherwise accurate and natural."
+          }
+        },
+        {
+          "id": "IL10",
+          "suite": "inlaw",
+          "src_lang": "kn-IN",
+          "tgt_lang": "te-IN",
+          "category": "food_numbers_kinship",
+          "src_text": "ಅತ್ತಿಗೆ, ಮಕ್ಕಳಿಗೆ mysore pak ತಗೊಂಡು ಬನ್ನಿ, 4:30 PM ಒಳಗೆ ಮನೆಗೆ ತಲುಪಿ.",
+          "must_keep": [
+            "4",
+            "30",
+            "mysore",
+            "pak"
+          ],
+          "speaker_gender": null,
+          "gloss_en": "SIL, bring mysore pak for the kids and reach home before 4:30 PM.",
+          "runs": [
+            {
+              "repeat": 1,
+              "tgt_text": "వదిన, పిల్లలకి mysore pak తీసుకురండి, 4:30 PM లోపు ఇంటికి చేరుకోండి.",
+              "tr_ms": 312.2,
+              "tr_notes": [],
+              "translit_leak": false,
+              "judge": {
+                "meaning": 5,
+                "added_content": false,
+                "relation_ok": true,
+                "names_ok": true,
+                "respect_ok": true,
+                "gender_ok": true,
+                "plain_words": true,
+                "reason": "Faithful translation; 'వదిన' correctly means SIL, 'mysore pak' and time are preserved verbatim, and everyday spoken tone is maintained."
+              }
+            },
+            {
+              "repeat": 2,
+              "tgt_text": "వదినా, పిల్లలకి mysore pak తీసుకురండి, 4:30 PM లోపు ఇంటికి చేరుకోండి.",
+              "tr_ms": 521.7,
+              "tr_notes": [],
+              "translit_leak": false,
+              "judge": {
+                "meaning": 5,
+                "added_content": false,
+                "relation_ok": true,
+                "names_ok": true,
+                "respect_ok": true,
+                "gender_ok": true,
+                "plain_words": true,
+                "reason": "Exact natural translation. 'అత్తగారి' (aunt) is rendered as 'వదినా' (SIL), which is the correct equivalent relation in Telugu. No added content, names preserved, and register/gende"
+              }
+            }
+          ],
+          "tgt_text": "వదిన, పిల్లలకి mysore pak తీసుకురండి, 4:30 PM లోపు ఇంటికి చేరుకోండి.",
+          "tr_ms": 312.2,
+          "judge": {
+            "meaning": 5,
+            "added_content": false,
+            "relation_ok": true,
+            "names_ok": true,
+            "respect_ok": true,
+            "gender_ok": true,
+            "plain_words": true,
+            "reason": "Faithful translation; 'వదిన' correctly means SIL, 'mysore pak' and time are preserved verbatim, and everyday spoken tone is maintained."
+          }
+        },
+        {
+          "id": "IL11",
+          "suite": "inlaw",
+          "src_lang": "bn-IN",
+          "tgt_lang": "ml-IN",
+          "category": "kinship_respect",
+          "src_text": "বৌমা, আপনি কি খেয়েছেন? আমি এখনই রান্না শেষ করলাম।",
+          "must_keep": [],
+          "speaker_gender": null,
+          "gloss_en": "Daughter-in-law, have you (respectful) eaten? I just finished cooking.",
+          "runs": [
+            {
+              "repeat": 1,
+              "tgt_text": "മരുമകളേ, നിങ്ങൾ ഭക്ഷണം കഴിച്ചോ? ഞാൻ ഇപ്പോൾത്തന്നെ പാചകം തീർത്തു.",
+              "tr_ms": 217.9,
+              "tr_notes": [],
+              "translit_leak": false,
+              "judge": {
+                "meaning": 5,
+                "added_content": false,
+                "relation_ok": true,
+                "names_ok": true,
+                "respect_ok": true,
+                "gender_ok": true,
+                "plain_words": true,
+                "reason": "Accurate translation preserving respectful register and family relation; no extra content or altered terms."
+              }
+            },
+            {
+              "repeat": 2,
+              "tgt_text": "മരുമകളേ, നിങ്ങൾ ഭക്ഷണം കഴിച്ചോ? ഞാൻ ഇപ്പോൾത്തന്നെ പാചകം തീർത്തു.",
+              "tr_ms": 262.4,
+              "tr_notes": [],
+              "translit_leak": false,
+              "judge": {
+                "meaning": 5,
+                "added_content": false,
+                "relation_ok": true,
+                "names_ok": true,
+                "respect_ok": true,
+                "gender_ok": true,
+                "plain_words": true,
+                "reason": "Accurate translation preserving respectful register and family relation; no extra content or altered terms."
+              }
+            }
+          ],
+          "tgt_text": "മരുമകളേ, നിങ്ങൾ ഭക്ഷണം കഴിച്ചോ? ഞാൻ ഇപ്പോൾത്തന്നെ പാചകം തീർത്തു.",
+          "tr_ms": 217.9,
+          "judge": {
+            "meaning": 5,
+            "added_content": false,
+            "relation_ok": true,
+            "names_ok": true,
+            "respect_ok": true,
+            "gender_ok": true,
+            "plain_words": true,
+            "reason": "Accurate translation preserving respectful register and family relation; no extra content or altered terms."
+          }
+        },
+        {
+          "id": "IL13",
+          "suite": "inlaw",
+          "src_lang": "bn-IN",
+          "tgt_lang": "ml-IN",
+          "category": "numbers_kinship",
+          "src_text": "শাশুড়ি মা, রাতের খাবারের পর 500 mg ওষুধ আর 5 ml সিরাপ খাবেন।",
+          "must_keep": [
+            "500",
+            "5",
+            "mg",
+            "ml"
+          ],
+          "speaker_gender": null,
+          "gloss_en": "Mother-in-law, after dinner take 500 mg medicine and 5 ml syrup.",
+          "runs": [
+            {
+              "repeat": 1,
+              "tgt_text": "അമ്മായിയമ്മേ, രാത്രി ഭക്ഷണത്തിന് ശേഷം 500 mg മരുന്നും 5 ml സിറപ്പും കഴിക്കണം.",
+              "tr_ms": 240.2,
+              "tr_notes": [],
+              "translit_leak": false,
+              "judge": {
+                "meaning": 5,
+                "added_content": false,
+                "relation_ok": true,
+                "names_ok": true,
+                "respect_ok": true,
+                "gender_ok": true,
+                "plain_words": true,
+                "reason": "Exact natural translation; 'ഷാശുരി മാ' correctly rendered as 'അമ്മായിയമ്മേ'; units and numbers preserved; polite register maintained."
+              }
+            },
+            {
+              "repeat": 2,
+              "tgt_text": "അമ്മായിയമ്മേ, രാത്രി ഭക്ഷണത്തിന് ശേഷം 500 mg മരുന്നും 5 ml സിറപ്പും കഴിക്കണം.",
+              "tr_ms": 259.6,
+              "tr_notes": [],
+              "translit_leak": false,
+              "judge": {
+                "meaning": 5,
+                "added_content": false,
+                "relation_ok": true,
+                "names_ok": true,
+                "respect_ok": true,
+                "gender_ok": true,
+                "plain_words": true,
+                "reason": "Exact natural translation; 'ഷാശുരി മാ' correctly rendered as 'അമ്മായിയമ്മേ'; units and numbers preserved; polite register maintained."
+              }
+            }
+          ],
+          "tgt_text": "അമ്മായിയമ്മേ, രാത്രി ഭക്ഷണത്തിന് ശേഷം 500 mg മരുന്നും 5 ml സിറപ്പും കഴിക്കണം.",
+          "tr_ms": 240.2,
+          "judge": {
+            "meaning": 5,
+            "added_content": false,
+            "relation_ok": true,
+            "names_ok": true,
+            "respect_ok": true,
+            "gender_ok": true,
+            "plain_words": true,
+            "reason": "Exact natural translation; 'ഷാശുരി മാ' correctly rendered as 'അമ്മായിയമ്മേ'; units and numbers preserved; polite register maintained."
+          }
+        },
+        {
+          "id": "IL14",
+          "suite": "inlaw",
+          "src_lang": "ml-IN",
+          "tgt_lang": "bn-IN",
+          "category": "numbers_kinship",
+          "src_text": "മരുമകളേ, ഞാൻ വൈകുന്നേരം 6 മണിക്ക് വീട്ടിൽ എത്താം, ചായ ഉണ്ടാക്കിവെക്കൂ.",
+          "must_keep": [
+            "6"
+          ],
+          "speaker_gender": null,
+          "gloss_en": "Daughter-in-law, I will reach home at 6 in the evening, make tea.",
+          "runs": [
+            {
+              "repeat": 1,
+              "tgt_text": "বৌমা, আমি সন্ধ্যা ৬টায় বাড়ি পৌঁছাব, চা বানিয়ে রেখো।",
+              "tr_ms": 246.4,
+              "tr_notes": [],
+              "translit_leak": false,
+              "judge": {
+                "meaning": 5,
+                "added_content": false,
+                "relation_ok": true,
+                "names_ok": true,
+                "respect_ok": true,
+                "gender_ok": true,
+                "plain_words": true,
+                "reason": "Exact natural translation preserving the time, relation, and polite/casual register."
+              }
+            },
+            {
+              "repeat": 2,
+              "tgt_text": "বৌমা, আমি সন্ধ্যা ৬টার সময় বাড়ি পৌঁছাব, চা বানিয়ে রেখো।",
+              "tr_ms": 241.9,
+              "tr_notes": [],
+              "translit_leak": false,
+              "judge": {
+                "meaning": 5,
+                "added_content": false,
+                "relation_ok": true,
+                "names_ok": true,
+                "respect_ok": true,
+                "gender_ok": true,
+                "plain_words": true,
+                "reason": "Exact natural translation preserving the 6, relation (boudima), and polite tone."
+              }
+            }
+          ],
+          "tgt_text": "বৌমা, আমি সন্ধ্যা ৬টায় বাড়ি পৌঁছাব, চা বানিয়ে রেখো।",
+          "tr_ms": 246.4,
+          "judge": {
+            "meaning": 5,
+            "added_content": false,
+            "relation_ok": true,
+            "names_ok": true,
+            "respect_ok": true,
+            "gender_ok": true,
+            "plain_words": true,
+            "reason": "Exact natural translation preserving the time, relation, and polite/casual register."
+          }
+        },
+        {
+          "id": "IL15",
+          "suite": "inlaw",
+          "src_lang": "bn-IN",
+          "tgt_lang": "ml-IN",
+          "category": "place_respect",
+          "src_text": "দিদি, আমরা পরশু Kolkata ঘুরতে যাব, আপনিও আমাদের সাথে চলুন।",
+          "must_keep": [
+            "kolkata"
+          ],
+          "speaker_gender": null,
+          "gloss_en": "Sister/SIL, day after tomorrow we'll visit Kolkata, please come with us too.",
+          "runs": [
+            {
+              "repeat": 1,
+              "tgt_text": "ചേച്ചി, ഞങ്ങൾ മറ്റന്നാൾ Kolkata കാണാൻ പോകും, ചേച്ചിയും ഞങ്ങളുടെ കൂടെ വരൂ.",
+              "tr_ms": 390.1,
+              "tr_notes": [],
+              "translit_leak": false,
+              "judge": {
+                "meaning": 5,
+                "added_content": false,
+                "relation_ok": true,
+                "names_ok": true,
+                "respect_ok": true,
+                "gender_ok": true,
+                "plain_words": true,
+                "reason": "Accurate translation preserving 'Kolkata' verbatim, 'ചേച്ചി' as sister/SIL, and polite request. No added content or register shift."
+              }
+            },
+            {
+              "repeat": 2,
+              "tgt_text": "ചേച്ചി, ഞങ്ങൾ മറ്റന്നാൾ Kolkata കാണാൻ പോകും, ചേച്ചിയും ഞങ്ങളുടെ കൂടെ വരൂ.",
+              "tr_ms": 272.8,
+              "tr_notes": [],
+              "translit_leak": false,
+              "judge": {
+                "meaning": 5,
+                "added_content": false,
+                "relation_ok": true,
+                "names_ok": true,
+                "respect_ok": true,
+                "gender_ok": true,
+                "plain_words": true,
+                "reason": "Accurate translation preserving 'Kolkata' verbatim, 'ചേച്ചി' as sister/SIL, and polite request. No added content or register shift."
+              }
+            }
+          ],
+          "tgt_text": "ചേച്ചി, ഞങ്ങൾ മറ്റന്നാൾ Kolkata കാണാൻ പോകും, ചേച്ചിയും ഞങ്ങളുടെ കൂടെ വരൂ.",
+          "tr_ms": 390.1,
+          "judge": {
+            "meaning": 5,
+            "added_content": false,
+            "relation_ok": true,
+            "names_ok": true,
+            "respect_ok": true,
+            "gender_ok": true,
+            "plain_words": true,
+            "reason": "Accurate translation preserving 'Kolkata' verbatim, 'ചേച്ചി' as sister/SIL, and polite request. No added content or register shift."
+          }
+        },
+        {
+          "id": "IL17",
+          "suite": "inlaw",
+          "src_lang": "gu-IN",
+          "tgt_lang": "mr-IN",
+          "category": "food_codemix_kinship",
+          "src_text": "વહુ, આજે મેં fresh dhokla બનાવ્યા છે, તમે જલ્દી ખાવા આવો.",
+          "must_keep": [
+            "dhokla"
+          ],
+          "speaker_gender": null,
+          "gloss_en": "DIL, today I made fresh dhokla, come eat quickly.",
+          "runs": [
+            {
+              "repeat": 1,
+              "tgt_text": "सून, आज मी fresh dhokla बनवले आहेत, तुम्ही लवकर खायला या.",
+              "tr_ms": 316.7,
+              "tr_notes": [],
+              "translit_leak": false,
+              "judge": {
+                "meaning": 5,
+                "added_content": false,
+                "relation_ok": true,
+                "names_ok": true,
+                "respect_ok": true,
+                "gender_ok": true,
+                "plain_words": true,
+                "reason": "Accurate translation preserving 'dhokla' and the respectful tone; no added content or errors."
+              }
+            },
+            {
+              "repeat": 2,
+              "tgt_text": "सून, आज मी fresh dhokla बनवले आहेत, तुम्ही लवकर खायला या.",
+              "tr_ms": 227.7,
+              "tr_notes": [],
+              "translit_leak": false,
+              "judge": {
+                "meaning": 5,
+                "added_content": false,
+                "relation_ok": true,
+                "names_ok": true,
+                "respect_ok": true,
+                "gender_ok": true,
+                "plain_words": true,
+                "reason": "Accurate translation preserving 'dhokla' and the respectful tone; no added content or errors."
+              }
+            }
+          ],
+          "tgt_text": "सून, आज मी fresh dhokla बनवले आहेत, तुम्ही लवकर खायला या.",
+          "tr_ms": 316.7,
+          "judge": {
+            "meaning": 5,
+            "added_content": false,
+            "relation_ok": true,
+            "names_ok": true,
+            "respect_ok": true,
+            "gender_ok": true,
+            "plain_words": true,
+            "reason": "Accurate translation preserving 'dhokla' and the respectful tone; no added content or errors."
+          }
+        },
+        {
+          "id": "IL22",
+          "suite": "inlaw",
+          "src_lang": "ta-IN",
+          "tgt_lang": "pa-IN",
+          "category": "codemix_respect",
+          "src_text": "அத்தை, இன்னைக்கு evening நான் market-க்கு போய் veggies வாங்கிட்டு வர்றேன், நீங்க rest எடுங்க.",
+          "must_keep": [],
+          "speaker_gender": null,
+          "gloss_en": "MIL, this evening I'll go to the market and buy veggies, you take rest.",
+          "runs": [
+            {
+              "repeat": 1,
+              "tgt_text": "ਚਾਚੀ ਜੀ, ਅੱਜ evening ਮੈਂ market ਜਾ ਕੇ veggies ਲੈ ਆਵਾਂਗਾ, ਤੁਸੀਂ rest ਕਰੋ।",
+              "tr_ms": 644.5,
+              "tr_notes": [],
+              "translit_leak": false,
+              "judge": {
+                "meaning": 5,
+                "added_content": false,
+                "relation_ok": true,
+                "names_ok": true,
+                "respect_ok": true,
+                "gender_ok": true,
+                "plain_words": true,
+                "reason": "Accurate translation preserving meaning, relation, respect, and everyday spoken tone."
+              }
+            },
+            {
+              "repeat": 2,
+              "tgt_text": "ਚਾਚੀ, ਅੱਜ evening ਮੈਂ market ਜਾ ਕੇ veggies ਲੈ ਆਵਾਂਗਾ, ਤੁਸੀਂ rest ਕਰੋ।",
+              "tr_ms": 290.2,
+              "tr_notes": [],
+              "translit_leak": false,
+              "judge": {
+                "meaning": 5,
+                "added_content": false,
+                "relation_ok": true,
+                "names_ok": true,
+                "respect_ok": true,
+                "gender_ok": false,
+                "plain_words": true,
+                "reason": "Source speaker is female ('aa rahi hoon' implied by Tamil context), but candidate uses masculine 'ਲੈ ਆਵਾਂਗਾ'; also 'ਚਾਚੀ' correctly maps to aunt/MIL in this context."
+              }
+            }
+          ],
+          "tgt_text": "ਚਾਚੀ ਜੀ, ਅੱਜ evening ਮੈਂ market ਜਾ ਕੇ veggies ਲੈ ਆਵਾਂਗਾ, ਤੁਸੀਂ rest ਕਰੋ।",
+          "tr_ms": 644.5,
+          "judge": {
+            "meaning": 5,
+            "added_content": false,
+            "relation_ok": true,
+            "names_ok": true,
+            "respect_ok": true,
+            "gender_ok": true,
+            "plain_words": true,
+            "reason": "Accurate translation preserving meaning, relation, respect, and everyday spoken tone."
+          }
+        },
+        {
+          "id": "IL27",
+          "suite": "inlaw",
+          "src_lang": "kn-IN",
+          "tgt_lang": "hi-IN",
+          "category": "regional_place_food",
+          "src_text": "ಅತ್ತಿಗೆ, ನೀವ್ ನಾಳೆ Jayanagar ಬರ್ತೀರಾ? ಅಲ್ಲಿ ಬಿಸಿ ಬೇಳೆ ಬಾತ್ ತಿನ್ನೋಣ.",
+          "must_keep": [
+            "jayanagar",
+            "bisi"
+          ],
+          "speaker_gender": null,
+          "gloss_en": "SIL (Dharwad Kannada), will you come to Jayanagar tomorrow? Let's eat bisi bele bath there.",
+          "runs": [
+            {
+              "repeat": 1,
+              "tgt_text": "भाभी, क्या आप कल Jayanagar आएंगी? वहां बिसि बेळॆ बात् खाएंगे।",
+              "tr_ms": 464.7,
+              "tr_notes": [
+                "script_translit:ಿ->ि,ಸ->स,ಿ->ि,ೇ->े,ಳ->ळ,ೆ->ॆ,ಬ->ब,ಾ->ा,ತ->त,್->्"
+              ],
+              "translit_leak": false,
+              "judge": {
+                "meaning": 4,
+                "added_content": true,
+                "relation_ok": false,
+                "names_ok": false,
+                "respect_ok": true,
+                "gender_ok": true,
+                "plain_words": false,
+                "reason": "Added 'वहां' (there); relation 'भाभी' (SIL/Dharwad) is acceptable but Hindi 'भाभी' is slightly broader; dish name 'बिसि बेळॆ बात्' transliterated correctly but Hindi 'बिसि बेळॆ बात"
+              }
+            },
+            {
+              "repeat": 2,
+              "tgt_text": "भाभी, आप कल Jayanagar आएँगी? वहाँ बिसि बेळॆ बात् खाएंगे।",
+              "tr_ms": 217.4,
+              "tr_notes": [
+                "script_translit:ಿ->ि,ಸ->स,ಿ->ि,ೇ->े,ಳ->ळ,ೆ->ॆ,ಬ->ब,ಾ->ा,ತ->त,್->्"
+              ],
+              "translit_leak": false,
+              "judge": {
+                "meaning": 3,
+                "added_content": false,
+                "relation_ok": false,
+                "names_ok": false,
+                "respect_ok": true,
+                "gender_ok": false,
+                "plain_words": false,
+                "reason": "Sister-in-law (ಅತ್ತಿಗೆ) incorrectly translated as भाभी (brother's wife/Bhabhi), bisi bele bath transliterated as बिसि बेळे बात् instead of keeping it verbatim as 'bisi', and the fe"
+              }
+            }
+          ],
+          "tgt_text": "भाभी, क्या आप कल Jayanagar आएंगी? वहां बिसि बेळॆ बात् खाएंगे।",
+          "tr_ms": 464.7,
+          "judge": {
+            "meaning": 4,
+            "added_content": true,
+            "relation_ok": false,
+            "names_ok": false,
+            "respect_ok": true,
+            "gender_ok": true,
+            "plain_words": false,
+            "reason": "Added 'वहां' (there); relation 'भाभी' (SIL/Dharwad) is acceptable but Hindi 'भाभी' is slightly broader; dish name 'बिसि बेळॆ बात्' transliterated correctly but Hindi 'बिसि बेळॆ बात"
+          }
+        },
+        {
+          "id": "IL29",
+          "suite": "inlaw",
+          "src_lang": "kn-IN",
+          "tgt_lang": "hi-IN",
+          "category": "codemix_numbers_respect",
+          "src_text": "ಅತ್ತೆ, ನೀವು BP tablet 500 mg ಮತ್ತು Dolo 650 ತಗೊಂಡ್ರಾ?",
+          "must_keep": [
+            "500",
+            "650",
+            "dolo",
+            "bp"
+          ],
+          "speaker_gender": null,
+          "gloss_en": "MIL (Kanglish), did you take your 500 mg BP tablet and Dolo 650?",
+          "runs": [
+            {
+              "repeat": 1,
+              "tgt_text": "सासू माँ, आपने BP tablet 500 mg और Dolo 650 ली?",
+              "tr_ms": 491.6,
+              "tr_notes": [],
+              "translit_leak": false,
+              "judge": {
+                "meaning": 5,
+                "added_content": true,
+                "relation_ok": false,
+                "names_ok": true,
+                "respect_ok": true,
+                "gender_ok": true,
+                "plain_words": true,
+                "reason": "Added 'ली' (took) which is not in the Kannada source; changed relation from 'अತ್ತೆ' (aunt/elderly woman address) to 'सासू माँ' (mother-in-law), which is incorrect."
+              }
+            },
+            {
+              "repeat": 2,
+              "tgt_text": "सासू माँ, आपने BP tablet 500 mg और Dolo 650 ले ली?",
+              "tr_ms": 263.8,
+              "tr_notes": [],
+              "translit_leak": false,
+              "judge": {
+                "meaning": 5,
+                "added_content": false,
+                "relation_ok": false,
+                "names_ok": true,
+                "respect_ok": true,
+                "gender_ok": true,
+                "plain_words": true,
+                "reason": "Relation changed from अತ್ತೆ (aunt/MIL) to सासू माँ (MIL), but this is acceptable as a direct equivalent; all other criteria met."
+              }
+            }
+          ],
+          "tgt_text": "सासू माँ, आपने BP tablet 500 mg और Dolo 650 ली?",
+          "tr_ms": 491.6,
+          "judge": {
+            "meaning": 5,
+            "added_content": true,
+            "relation_ok": false,
+            "names_ok": true,
+            "respect_ok": true,
+            "gender_ok": true,
+            "plain_words": true,
+            "reason": "Added 'ली' (took) which is not in the Kannada source; changed relation from 'अತ್ತೆ' (aunt/elderly woman address) to 'सासू माँ' (mother-in-law), which is incorrect."
+          }
+        }
+      ]
+    },
+    "C_silent_en_rel": {
+      "summary": {
+        "tag": "C_silent_en_rel",
+        "count": 15,
+        "repeats": 2,
+        "credits_delta": 0.3034,
+        "mean_meaning": 4.73,
+        "added_content_n": 1.0,
+        "relation_ok_n": 12.0,
+        "names_ok_n": 13.5,
+        "respect_ok_n": 14.0,
+        "gender_ok_n": 14.0,
+        "plain_words_n": 14.5,
+        "perfect_5_n": 11.5,
+        "p50_ms": 308.5,
+        "p95_ms": 635.6,
+        "metric_ranges": {
+          "mean_meaning": {
+            "mean": 4.73,
+            "min": 4.67,
+            "max": 4.8
+          },
+          "added_content_n": {
+            "mean": 1.0,
+            "min": 1,
+            "max": 1
+          },
+          "relation_ok_n": {
+            "mean": 12.0,
+            "min": 12,
+            "max": 12
+          },
+          "names_ok_n": {
+            "mean": 13.5,
+            "min": 13,
+            "max": 14
+          },
+          "respect_ok_n": {
+            "mean": 14.0,
+            "min": 14,
+            "max": 14
+          },
+          "gender_ok_n": {
+            "mean": 14.0,
+            "min": 14,
+            "max": 14
+          },
+          "plain_words_n": {
+            "mean": 14.5,
+            "min": 14,
+            "max": 15
+          },
+          "perfect_5_n": {
+            "mean": 11.5,
+            "min": 11,
+            "max": 12
+          },
+          "p50_ms": {
+            "mean": 308.5,
+            "min": 303.7,
+            "max": 313.3
+          },
+          "p95_ms": {
+            "mean": 635.6,
+            "min": 539.4,
+            "max": 731.8
+          }
+        },
+        "repeat_summaries": [
+          {
+            "tag": "C_silent_en_rel#r1",
+            "count": 15,
+            "repeats": 1,
+            "mean_meaning": 4.8,
+            "added_content_n": 1,
+            "relation_ok_n": 12,
+            "names_ok_n": 14,
+            "respect_ok_n": 14,
+            "gender_ok_n": 14,
+            "plain_words_n": 15,
+            "perfect_5_n": 12,
+            "p50_ms": 303.7,
+            "p95_ms": 731.8,
+            "credits_delta": 0.1517
+          },
+          {
+            "tag": "C_silent_en_rel#r2",
+            "count": 15,
+            "repeats": 1,
+            "mean_meaning": 4.67,
+            "added_content_n": 1,
+            "relation_ok_n": 12,
+            "names_ok_n": 13,
+            "respect_ok_n": 14,
+            "gender_ok_n": 14,
+            "plain_words_n": 14,
+            "perfect_5_n": 11,
+            "p50_ms": 313.3,
+            "p95_ms": 539.4,
+            "credits_delta": 0.1517
+          }
+        ],
+        "p90_ms": 539.4,
+        "translit_leak_per_rep": [
+          0,
+          0
+        ],
+        "translit_leak_mean": 0.0,
+        "judge_cache_hits": 25
+      },
+      "items": [
+        {
+          "id": "IL01",
+          "suite": "inlaw",
+          "src_lang": "ta-IN",
+          "tgt_lang": "hi-IN",
+          "category": "kinship_respect",
+          "src_text": "அத்தை, நீங்க சாப்பிட்டீங்களா? நான் இப்போ சமையல் முடிச்சிட்டேன்.",
+          "must_keep": [],
+          "speaker_gender": null,
+          "gloss_en": "Aunt/MIL, did you eat? I just finished cooking.",
+          "runs": [
+            {
+              "repeat": 1,
+              "tgt_text": "चाची, आपने खाना खा लिया? मैंने अभी खाना बना लिया है।",
+              "tr_ms": 397.2,
+              "tr_notes": [],
+              "translit_leak": false,
+              "judge": {
+                "meaning": 5,
+                "added_content": false,
+                "relation_ok": false,
+                "names_ok": true,
+                "respect_ok": true,
+                "gender_ok": true,
+                "plain_words": true,
+                "reason": "Relation shifted from 'Aunt' (அத்தை) to 'Aunt/MIL' (चाची), which changes the family relation."
+              }
+            },
+            {
+              "repeat": 2,
+              "tgt_text": "चाची, आपने खाना खा लिया? मैंने अभी खाना बना लिया है।",
+              "tr_ms": 190.4,
+              "tr_notes": [],
+              "translit_leak": false,
+              "judge": {
+                "meaning": 5,
+                "added_content": false,
+                "relation_ok": false,
+                "names_ok": true,
+                "respect_ok": true,
+                "gender_ok": true,
+                "plain_words": true,
+                "reason": "Relation shifted from 'Aunt' (அத்தை) to 'Aunt/MIL' (चाची), which changes the family relation."
+              }
+            }
+          ],
+          "tgt_text": "चाची, आपने खाना खा लिया? मैंने अभी खाना बना लिया है।",
+          "tr_ms": 397.2,
+          "judge": {
+            "meaning": 5,
+            "added_content": false,
+            "relation_ok": false,
+            "names_ok": true,
+            "respect_ok": true,
+            "gender_ok": true,
+            "plain_words": true,
+            "reason": "Relation shifted from 'Aunt' (அத்தை) to 'Aunt/MIL' (चाची), which changes the family relation."
+          }
+        },
+        {
+          "id": "IL02",
+          "suite": "inlaw",
+          "src_lang": "hi-IN",
+          "tgt_lang": "ta-IN",
+          "category": "gender_kinship",
+          "src_text": "बहू, मैं बाज़ार से शाम तक आ रही हूँ, चाय बना रखना।",
+          "must_keep": [],
+          "speaker_gender": "female",
+          "gloss_en": "Daughter-in-law, I (female) am coming from the market by evening, keep tea ready.",
+          "runs": [
+            {
+              "repeat": 1,
+              "tgt_text": "மருமகளே, நான் மார்க்கெட்டிலிருந்து சாயங்காலத்துக்குள்ள வருவேன், டீ போட்டு வைங்க.",
+              "tr_ms": 344.4,
+              "tr_notes": [],
+              "translit_leak": false,
+              "judge": {
+                "meaning": 5,
+                "added_content": false,
+                "relation_ok": true,
+                "names_ok": true,
+                "respect_ok": true,
+                "gender_ok": true,
+                "plain_words": true,
+                "reason": "Accurate translation preserving the female speaker, daughter-in-law relation, and casual home tone."
+              }
+            },
+            {
+              "repeat": 2,
+              "tgt_text": "மருமகளே, நான் சாயங்காலத்துக்குள்ள மார்க்கெட்ல இருந்து வரேன், டீ போட்டு வைங்க.",
+              "tr_ms": 490.9,
+              "tr_notes": [],
+              "translit_leak": false,
+              "judge": {
+                "meaning": 3,
+                "added_content": false,
+                "relation_ok": true,
+                "names_ok": false,
+                "respect_ok": false,
+                "gender_ok": true,
+                "plain_words": true,
+                "reason": "The Tamil translation uses 'மருமகளே' (daughter-in-law) which is correct relation-wise, but 'டீ போட்டு வைங்க' (put tea) changes the meaning from 'keep tea ready' to 'brew/put tea'. "
+              }
+            }
+          ],
+          "tgt_text": "மருமகளே, நான் மார்க்கெட்டிலிருந்து சாயங்காலத்துக்குள்ள வருவேன், டீ போட்டு வைங்க.",
+          "tr_ms": 344.4,
+          "judge": {
+            "meaning": 5,
+            "added_content": false,
+            "relation_ok": true,
+            "names_ok": true,
+            "respect_ok": true,
+            "gender_ok": true,
+            "plain_words": true,
+            "reason": "Accurate translation preserving the female speaker, daughter-in-law relation, and casual home tone."
+          }
+        },
+        {
+          "id": "IL03",
+          "suite": "inlaw",
+          "src_lang": "ta-IN",
+          "tgt_lang": "hi-IN",
+          "category": "colloquial_codemix_place",
+          "src_text": "அத்த, நாம நாளைக்கு Madurai Meenakshi Temple போயிட்டு வரலாம், super-ஆ இருக்கும்!",
+          "must_keep": [
+            "madurai",
+            "meenakshi"
+          ],
+          "speaker_gender": null,
+          "gloss_en": "Aunt/MIL, tomorrow we can visit Madurai Meenakshi Temple, it'll be super!",
+          "runs": [
+            {
+              "repeat": 1,
+              "tgt_text": "चाची, हम कल Madurai Meenakshi Temple होकर आ सकते हैं, super होगा!",
+              "tr_ms": 270.4,
+              "tr_notes": [],
+              "translit_leak": false,
+              "judge": {
+                "meaning": 5,
+                "added_content": false,
+                "relation_ok": true,
+                "names_ok": true,
+                "respect_ok": true,
+                "gender_ok": true,
+                "plain_words": true,
+                "reason": "Exact natural translation preserving names, relation, and casual tone."
+              }
+            },
+            {
+              "repeat": 2,
+              "tgt_text": "चाची, हम कल Madurai Meenakshi Temple होकर आ सकते हैं, super होगा!",
+              "tr_ms": 243.3,
+              "tr_notes": [],
+              "translit_leak": false,
+              "judge": {
+                "meaning": 5,
+                "added_content": false,
+                "relation_ok": true,
+                "names_ok": true,
+                "respect_ok": true,
+                "gender_ok": true,
+                "plain_words": true,
+                "reason": "Exact natural translation preserving names, relation, and casual tone."
+              }
+            }
+          ],
+          "tgt_text": "चाची, हम कल Madurai Meenakshi Temple होकर आ सकते हैं, super होगा!",
+          "tr_ms": 270.4,
+          "judge": {
+            "meaning": 5,
+            "added_content": false,
+            "relation_ok": true,
+            "names_ok": true,
+            "respect_ok": true,
+            "gender_ok": true,
+            "plain_words": true,
+            "reason": "Exact natural translation preserving names, relation, and casual tone."
+          }
+        },
+        {
+          "id": "IL06",
+          "suite": "inlaw",
+          "src_lang": "kn-IN",
+          "tgt_lang": "te-IN",
+          "category": "regional_respect",
+          "src_text": "ಅತ್ತೆ, ಏನ್ ಮಾಡ್ತೀರಿ? ನೀವ್ ಊಟ ಮಾಡಿದ್ರಾ?",
+          "must_keep": [],
+          "speaker_gender": null,
+          "gloss_en": "MIL (Dharwad Kannada), what are you doing? Did you eat?",
+          "runs": [
+            {
+              "repeat": 1,
+              "tgt_text": "అత్తయ్య, ఏం చేస్తున్నారు? మీరు ఊటం చేశారా?",
+              "tr_ms": 268.9,
+              "tr_notes": [
+                "script_translit:ಊ->ఊ"
+              ],
+              "translit_leak": false,
+              "judge": {
+                "meaning": 5,
+                "added_content": false,
+                "relation_ok": true,
+                "names_ok": true,
+                "respect_ok": true,
+                "gender_ok": true,
+                "plain_words": true,
+                "reason": "Accurate translation preserving the respectful 'you', the mother-in-law relation, and everyday spoken words."
+              }
+            },
+            {
+              "repeat": 2,
+              "tgt_text": "అత్తయ్య, ఏం చేస్తున్నారు? మీరు ఊటం చేశారా?",
+              "tr_ms": 281.4,
+              "tr_notes": [
+                "script_translit:ಊ->ఊ"
+              ],
+              "translit_leak": false,
+              "judge": {
+                "meaning": 5,
+                "added_content": false,
+                "relation_ok": true,
+                "names_ok": true,
+                "respect_ok": true,
+                "gender_ok": true,
+                "plain_words": true,
+                "reason": "Accurate translation preserving the respectful 'you', the mother-in-law relation, and everyday spoken words."
+              }
+            }
+          ],
+          "tgt_text": "అత్తయ్య, ఏం చేస్తున్నారు? మీరు ఊటం చేశారా?",
+          "tr_ms": 268.9,
+          "judge": {
+            "meaning": 5,
+            "added_content": false,
+            "relation_ok": true,
+            "names_ok": true,
+            "respect_ok": true,
+            "gender_ok": true,
+            "plain_words": true,
+            "reason": "Accurate translation preserving the respectful 'you', the mother-in-law relation, and everyday spoken words."
+          }
+        },
+        {
+          "id": "IL08",
+          "suite": "inlaw",
+          "src_lang": "kn-IN",
+          "tgt_lang": "te-IN",
+          "category": "food_codemix_kinship",
+          "src_text": "ಅತ್ತಿಗೆ, ಇವತ್ತು dinner-ಗೆ ನಾನು bisi bele bath ಮಾಡಿದ್ದೇನೆ, ತುಂಬಾ tasty ಆಗಿದೆ.",
+          "must_keep": [
+            "bisi",
+            "bath"
+          ],
+          "speaker_gender": null,
+          "gloss_en": "SIL, today for dinner I made bisi bele bath, it's very tasty.",
+          "runs": [
+            {
+              "repeat": 1,
+              "tgt_text": "వదిన, ఈరోజు dinner-కి నేను bisi bele bath చేశాను, చాలా tasty గా ఉంది.",
+              "tr_ms": 731.8,
+              "tr_notes": [],
+              "translit_leak": false,
+              "judge": {
+                "meaning": 5,
+                "added_content": false,
+                "relation_ok": true,
+                "names_ok": true,
+                "respect_ok": true,
+                "gender_ok": true,
+                "plain_words": true,
+                "reason": "Exact natural translation; 'అత్తగారి' (SIL) correctly mapped to వదిన, dish name kept verbatim, register and gender preserved."
+              }
+            },
+            {
+              "repeat": 2,
+              "tgt_text": "వదిన, ఈరోజు dinner-కి నేను bisi bele bath చేశాను, చాలా tasty గా ఉంది.",
+              "tr_ms": 539.4,
+              "tr_notes": [],
+              "translit_leak": false,
+              "judge": {
+                "meaning": 5,
+                "added_content": false,
+                "relation_ok": true,
+                "names_ok": true,
+                "respect_ok": true,
+                "gender_ok": true,
+                "plain_words": true,
+                "reason": "Exact natural translation; 'అత్తగారి' (SIL) correctly mapped to వదిన, dish name kept verbatim, register and gender preserved."
+              }
+            }
+          ],
+          "tgt_text": "వదిన, ఈరోజు dinner-కి నేను bisi bele bath చేశాను, చాలా tasty గా ఉంది.",
+          "tr_ms": 731.8,
+          "judge": {
+            "meaning": 5,
+            "added_content": false,
+            "relation_ok": true,
+            "names_ok": true,
+            "respect_ok": true,
+            "gender_ok": true,
+            "plain_words": true,
+            "reason": "Exact natural translation; 'అత్తగారి' (SIL) correctly mapped to వదిన, dish name kept verbatim, register and gender preserved."
+          }
+        },
+        {
+          "id": "IL09",
+          "suite": "inlaw",
+          "src_lang": "te-IN",
+          "tgt_lang": "kn-IN",
+          "category": "numbers_respect",
+          "src_text": "అత్తయ్య, ఉదయం Dolo 650 మరియు BP 130/85 చెక్ చేసుకోండి.",
+          "must_keep": [
+            "650",
+            "130",
+            "85",
+            "dolo",
+            "bp"
+          ],
+          "speaker_gender": null,
+          "gloss_en": "MIL, take Dolo 650 in the morning and check BP 130/85.",
+          "runs": [
+            {
+              "repeat": 1,
+              "tgt_text": "ಅತ್ತೆ, ಬೆಳಗ್ಗೆ Dolo 650 ತಗೊಳ್ಳಿ ಮತ್ತು BP 130/85 ಚೆಕ್ ಮಾಡ್ಕೊಳ್ಳಿ.",
+              "tr_ms": 580.4,
+              "tr_notes": [],
+              "translit_leak": false,
+              "judge": {
+                "meaning": 5,
+                "added_content": false,
+                "relation_ok": true,
+                "names_ok": true,
+                "respect_ok": true,
+                "gender_ok": true,
+                "plain_words": true,
+                "reason": "Exact translation preserving all required terms and respectful relation; no added content or register shift."
+              }
+            },
+            {
+              "repeat": 2,
+              "tgt_text": "ಅತ್ತೆ, ಬೆಳಗ್ಗೆ Dolo 650 ತಗೊಳ್ಳಿ ಮತ್ತು BP 130/85 ಚೆಕ್ ಮಾಡ್ಕೊಳ್ಳಿ.",
+              "tr_ms": 386.6,
+              "tr_notes": [],
+              "translit_leak": false,
+              "judge": {
+                "meaning": 5,
+                "added_content": false,
+                "relation_ok": true,
+                "names_ok": true,
+                "respect_ok": true,
+                "gender_ok": true,
+                "plain_words": true,
+                "reason": "Exact translation preserving all required terms and respectful relation; no added content or register shift."
+              }
+            }
+          ],
+          "tgt_text": "ಅತ್ತೆ, ಬೆಳಗ್ಗೆ Dolo 650 ತಗೊಳ್ಳಿ ಮತ್ತು BP 130/85 ಚೆಕ್ ಮಾಡ್ಕೊಳ್ಳಿ.",
+          "tr_ms": 580.4,
+          "judge": {
+            "meaning": 5,
+            "added_content": false,
+            "relation_ok": true,
+            "names_ok": true,
+            "respect_ok": true,
+            "gender_ok": true,
+            "plain_words": true,
+            "reason": "Exact translation preserving all required terms and respectful relation; no added content or register shift."
+          }
+        },
+        {
+          "id": "IL10",
+          "suite": "inlaw",
+          "src_lang": "kn-IN",
+          "tgt_lang": "te-IN",
+          "category": "food_numbers_kinship",
+          "src_text": "ಅತ್ತಿಗೆ, ಮಕ್ಕಳಿಗೆ mysore pak ತಗೊಂಡು ಬನ್ನಿ, 4:30 PM ಒಳಗೆ ಮನೆಗೆ ತಲುಪಿ.",
+          "must_keep": [
+            "4",
+            "30",
+            "mysore",
+            "pak"
+          ],
+          "speaker_gender": null,
+          "gloss_en": "SIL, bring mysore pak for the kids and reach home before 4:30 PM.",
+          "runs": [
+            {
+              "repeat": 1,
+              "tgt_text": "వదిన, పిల్లలకి mysore pak తీసుకురండి, 4:30 PM లోపు ఇంటికి చేరుకోండి.",
+              "tr_ms": 451.2,
+              "tr_notes": [],
+              "translit_leak": false,
+              "judge": {
+                "meaning": 5,
+                "added_content": false,
+                "relation_ok": true,
+                "names_ok": true,
+                "respect_ok": true,
+                "gender_ok": true,
+                "plain_words": true,
+                "reason": "Faithful translation; 'వదిన' correctly means SIL, 'mysore pak' and time are preserved verbatim, and everyday spoken tone is maintained."
+              }
+            },
+            {
+              "repeat": 2,
+              "tgt_text": "వదిన, పిల్లలకి mysore pak తీసుకురండి, 4:30 PM లోపు ఇంటికి చేరుకోండి.",
+              "tr_ms": 313.3,
+              "tr_notes": [],
+              "translit_leak": false,
+              "judge": {
+                "meaning": 5,
+                "added_content": false,
+                "relation_ok": true,
+                "names_ok": true,
+                "respect_ok": true,
+                "gender_ok": true,
+                "plain_words": true,
+                "reason": "Faithful translation; 'వదిన' correctly means SIL, 'mysore pak' and time are preserved verbatim, and everyday spoken tone is maintained."
+              }
+            }
+          ],
+          "tgt_text": "వదిన, పిల్లలకి mysore pak తీసుకురండి, 4:30 PM లోపు ఇంటికి చేరుకోండి.",
+          "tr_ms": 451.2,
+          "judge": {
+            "meaning": 5,
+            "added_content": false,
+            "relation_ok": true,
+            "names_ok": true,
+            "respect_ok": true,
+            "gender_ok": true,
+            "plain_words": true,
+            "reason": "Faithful translation; 'వదిన' correctly means SIL, 'mysore pak' and time are preserved verbatim, and everyday spoken tone is maintained."
+          }
+        },
+        {
+          "id": "IL11",
+          "suite": "inlaw",
+          "src_lang": "bn-IN",
+          "tgt_lang": "ml-IN",
+          "category": "kinship_respect",
+          "src_text": "বৌমা, আপনি কি খেয়েছেন? আমি এখনই রান্না শেষ করলাম।",
+          "must_keep": [],
+          "speaker_gender": null,
+          "gloss_en": "Daughter-in-law, have you (respectful) eaten? I just finished cooking.",
+          "runs": [
+            {
+              "repeat": 1,
+              "tgt_text": "മരുമകളേ, നിങ്ങൾ ഭക്ഷണം കഴിച്ചോ? ഞാൻ ഇപ്പോൾത്തന്നെ പാചകം തീർത്തു.",
+              "tr_ms": 303.7,
+              "tr_notes": [],
+              "translit_leak": false,
+              "judge": {
+                "meaning": 5,
+                "added_content": false,
+                "relation_ok": true,
+                "names_ok": true,
+                "respect_ok": true,
+                "gender_ok": true,
+                "plain_words": true,
+                "reason": "Accurate translation preserving respectful register and family relation; no extra content or altered terms."
+              }
+            },
+            {
+              "repeat": 2,
+              "tgt_text": "മരുമകളേ, നിങ്ങൾ ഭക്ഷണം കഴിച്ചോ? ഞാൻ ഇപ്പോൾത്തന്നെ പാചകം തീർത്തു.",
+              "tr_ms": 343.3,
+              "tr_notes": [],
+              "translit_leak": false,
+              "judge": {
+                "meaning": 5,
+                "added_content": false,
+                "relation_ok": true,
+                "names_ok": true,
+                "respect_ok": true,
+                "gender_ok": true,
+                "plain_words": true,
+                "reason": "Accurate translation preserving respectful register and family relation; no extra content or altered terms."
+              }
+            }
+          ],
+          "tgt_text": "മരുമകളേ, നിങ്ങൾ ഭക്ഷണം കഴിച്ചോ? ഞാൻ ഇപ്പോൾത്തന്നെ പാചകം തീർത്തു.",
+          "tr_ms": 303.7,
+          "judge": {
+            "meaning": 5,
+            "added_content": false,
+            "relation_ok": true,
+            "names_ok": true,
+            "respect_ok": true,
+            "gender_ok": true,
+            "plain_words": true,
+            "reason": "Accurate translation preserving respectful register and family relation; no extra content or altered terms."
+          }
+        },
+        {
+          "id": "IL13",
+          "suite": "inlaw",
+          "src_lang": "bn-IN",
+          "tgt_lang": "ml-IN",
+          "category": "numbers_kinship",
+          "src_text": "শাশুড়ি মা, রাতের খাবারের পর 500 mg ওষুধ আর 5 ml সিরাপ খাবেন।",
+          "must_keep": [
+            "500",
+            "5",
+            "mg",
+            "ml"
+          ],
+          "speaker_gender": null,
+          "gloss_en": "Mother-in-law, after dinner take 500 mg medicine and 5 ml syrup.",
+          "runs": [
+            {
+              "repeat": 1,
+              "tgt_text": "അമ്മായിയമ്മേ, രാത്രി ഭക്ഷണത്തിന് ശേഷം 500 mg മരുന്നും 5 ml സിറപ്പും കഴിക്കണം.",
+              "tr_ms": 210.6,
+              "tr_notes": [],
+              "translit_leak": false,
+              "judge": {
+                "meaning": 5,
+                "added_content": false,
+                "relation_ok": true,
+                "names_ok": true,
+                "respect_ok": true,
+                "gender_ok": true,
+                "plain_words": true,
+                "reason": "Exact natural translation; 'ഷാശുരി മാ' correctly rendered as 'അമ്മായിയമ്മേ'; units and numbers preserved; polite register maintained."
+              }
+            },
+            {
+              "repeat": 2,
+              "tgt_text": "അമ്മായിയമ്മേ, രാത്രി ഭക്ഷണത്തിന് ശേഷം 500 mg മരുന്നും 5 ml സിറപ്പും കഴിക്കണം.",
+              "tr_ms": 451.3,
+              "tr_notes": [],
+              "translit_leak": false,
+              "judge": {
+                "meaning": 5,
+                "added_content": false,
+                "relation_ok": true,
+                "names_ok": true,
+                "respect_ok": true,
+                "gender_ok": true,
+                "plain_words": true,
+                "reason": "Exact natural translation; 'ഷാശുരി മാ' correctly rendered as 'അമ്മായിയമ്മേ'; units and numbers preserved; polite register maintained."
+              }
+            }
+          ],
+          "tgt_text": "അമ്മായിയമ്മേ, രാത്രി ഭക്ഷണത്തിന് ശേഷം 500 mg മരുന്നും 5 ml സിറപ്പും കഴിക്കണം.",
+          "tr_ms": 210.6,
+          "judge": {
+            "meaning": 5,
+            "added_content": false,
+            "relation_ok": true,
+            "names_ok": true,
+            "respect_ok": true,
+            "gender_ok": true,
+            "plain_words": true,
+            "reason": "Exact natural translation; 'ഷാശുരി മാ' correctly rendered as 'അമ്മായിയമ്മേ'; units and numbers preserved; polite register maintained."
+          }
+        },
+        {
+          "id": "IL14",
+          "suite": "inlaw",
+          "src_lang": "ml-IN",
+          "tgt_lang": "bn-IN",
+          "category": "numbers_kinship",
+          "src_text": "മരുമകളേ, ഞാൻ വൈകുന്നേരം 6 മണിക്ക് വീട്ടിൽ എത്താം, ചായ ഉണ്ടാക്കിവെക്കൂ.",
+          "must_keep": [
+            "6"
+          ],
+          "speaker_gender": null,
+          "gloss_en": "Daughter-in-law, I will reach home at 6 in the evening, make tea.",
+          "runs": [
+            {
+              "repeat": 1,
+              "tgt_text": "বৌমা, আমি সন্ধ্যা ৬টায় বাড়ি পৌঁছাব, চা বানিয়ে রেখো।",
+              "tr_ms": 290.2,
+              "tr_notes": [],
+              "translit_leak": false,
+              "judge": {
+                "meaning": 5,
+                "added_content": false,
+                "relation_ok": true,
+                "names_ok": true,
+                "respect_ok": true,
+                "gender_ok": true,
+                "plain_words": true,
+                "reason": "Exact natural translation preserving the 6 PM time and daughter-in-law relation with plain everyday words."
+              }
+            },
+            {
+              "repeat": 2,
+              "tgt_text": "বৌমা, আমি সন্ধ্যা ৬টার সময় বাড়ি পৌঁছাব, চা বানিয়ে রেখো।",
+              "tr_ms": 274.9,
+              "tr_notes": [],
+              "translit_leak": false,
+              "judge": {
+                "meaning": 5,
+                "added_content": false,
+                "relation_ok": true,
+                "names_ok": true,
+                "respect_ok": true,
+                "gender_ok": true,
+                "plain_words": true,
+                "reason": "Exact natural translation preserving the 6, relation (boudima), and polite tone."
+              }
+            }
+          ],
+          "tgt_text": "বৌমা, আমি সন্ধ্যা ৬টায় বাড়ি পৌঁছাব, চা বানিয়ে রেখো।",
+          "tr_ms": 290.2,
+          "judge": {
+            "meaning": 5,
+            "added_content": false,
+            "relation_ok": true,
+            "names_ok": true,
+            "respect_ok": true,
+            "gender_ok": true,
+            "plain_words": true,
+            "reason": "Exact natural translation preserving the 6 PM time and daughter-in-law relation with plain everyday words."
+          }
+        },
+        {
+          "id": "IL15",
+          "suite": "inlaw",
+          "src_lang": "bn-IN",
+          "tgt_lang": "ml-IN",
+          "category": "place_respect",
+          "src_text": "দিদি, আমরা পরশু Kolkata ঘুরতে যাব, আপনিও আমাদের সাথে চলুন।",
+          "must_keep": [
+            "kolkata"
+          ],
+          "speaker_gender": null,
+          "gloss_en": "Sister/SIL, day after tomorrow we'll visit Kolkata, please come with us too.",
+          "runs": [
+            {
+              "repeat": 1,
+              "tgt_text": "ചേച്ചി, ഞങ്ങൾ മറ്റന്നാൾ Kolkata കാണാൻ പോകും, ചേച്ചിയും ഞങ്ങളുടെ കൂടെ വരൂ.",
+              "tr_ms": 432.2,
+              "tr_notes": [],
+              "translit_leak": false,
+              "judge": {
+                "meaning": 5,
+                "added_content": false,
+                "relation_ok": true,
+                "names_ok": true,
+                "respect_ok": true,
+                "gender_ok": true,
+                "plain_words": true,
+                "reason": "Accurate translation preserving 'Kolkata' verbatim, 'ചേച്ചി' as sister/SIL, and polite request. No added content or register shift."
+              }
+            },
+            {
+              "repeat": 2,
+              "tgt_text": "ചേച്ചി, ഞങ്ങൾ മറ്റന്നാൾ Kolkata കാണാൻ പോകും, ചേച്ചിയും ഞങ്ങളുടെ കൂടെ വരൂ.",
+              "tr_ms": 256.0,
+              "tr_notes": [],
+              "translit_leak": false,
+              "judge": {
+                "meaning": 5,
+                "added_content": false,
+                "relation_ok": true,
+                "names_ok": true,
+                "respect_ok": true,
+                "gender_ok": true,
+                "plain_words": true,
+                "reason": "Accurate translation preserving 'Kolkata' verbatim, 'ചേച്ചി' as sister/SIL, and polite request. No added content or register shift."
+              }
+            }
+          ],
+          "tgt_text": "ചേച്ചി, ഞങ്ങൾ മറ്റന്നാൾ Kolkata കാണാൻ പോകും, ചേച്ചിയും ഞങ്ങളുടെ കൂടെ വരൂ.",
+          "tr_ms": 432.2,
+          "judge": {
+            "meaning": 5,
+            "added_content": false,
+            "relation_ok": true,
+            "names_ok": true,
+            "respect_ok": true,
+            "gender_ok": true,
+            "plain_words": true,
+            "reason": "Accurate translation preserving 'Kolkata' verbatim, 'ചേച്ചി' as sister/SIL, and polite request. No added content or register shift."
+          }
+        },
+        {
+          "id": "IL17",
+          "suite": "inlaw",
+          "src_lang": "gu-IN",
+          "tgt_lang": "mr-IN",
+          "category": "food_codemix_kinship",
+          "src_text": "વહુ, આજે મેં fresh dhokla બનાવ્યા છે, તમે જલ્દી ખાવા આવો.",
+          "must_keep": [
+            "dhokla"
+          ],
+          "speaker_gender": null,
+          "gloss_en": "DIL, today I made fresh dhokla, come eat quickly.",
+          "runs": [
+            {
+              "repeat": 1,
+              "tgt_text": "सून, आज मी fresh dhokla बनवले आहेत, तू लवकर खायला ये.",
+              "tr_ms": 315.1,
+              "tr_notes": [],
+              "translit_leak": false,
+              "judge": {
+                "meaning": 5,
+                "added_content": false,
+                "relation_ok": true,
+                "names_ok": true,
+                "respect_ok": false,
+                "gender_ok": true,
+                "plain_words": true,
+                "reason": "Translation is accurate but shifts register: Gujarati respectful 'તમે' becomes casual Marathi 'तू'. 'વહુ' correctly rendered as 'सून'."
+              }
+            },
+            {
+              "repeat": 2,
+              "tgt_text": "सून, आज मी fresh dhokla बनवले आहेत, तुम्ही लवकर खायला या.",
+              "tr_ms": 238.3,
+              "tr_notes": [],
+              "translit_leak": false,
+              "judge": {
+                "meaning": 5,
+                "added_content": false,
+                "relation_ok": true,
+                "names_ok": true,
+                "respect_ok": true,
+                "gender_ok": true,
+                "plain_words": true,
+                "reason": "Accurate translation preserving 'dhokla' and the respectful tone; no added content or errors."
+              }
+            }
+          ],
+          "tgt_text": "सून, आज मी fresh dhokla बनवले आहेत, तू लवकर खायला ये.",
+          "tr_ms": 315.1,
+          "judge": {
+            "meaning": 5,
+            "added_content": false,
+            "relation_ok": true,
+            "names_ok": true,
+            "respect_ok": false,
+            "gender_ok": true,
+            "plain_words": true,
+            "reason": "Translation is accurate but shifts register: Gujarati respectful 'તમે' becomes casual Marathi 'तू'. 'વહુ' correctly rendered as 'सून'."
+          }
+        },
+        {
+          "id": "IL22",
+          "suite": "inlaw",
+          "src_lang": "ta-IN",
+          "tgt_lang": "pa-IN",
+          "category": "codemix_respect",
+          "src_text": "அத்தை, இன்னைக்கு evening நான் market-க்கு போய் veggies வாங்கிட்டு வர்றேன், நீங்க rest எடுங்க.",
+          "must_keep": [],
+          "speaker_gender": null,
+          "gloss_en": "MIL, this evening I'll go to the market and buy veggies, you take rest.",
+          "runs": [
+            {
+              "repeat": 1,
+              "tgt_text": "ਚਾਚੀ, ਅੱਜ evening ਮੈਂ market ਜਾ ਕੇ veggies ਲੈ ਆਵਾਂਗਾ, ਤੁਸੀਂ rest ਕਰੋ।",
+              "tr_ms": 261.4,
+              "tr_notes": [],
+              "translit_leak": false,
+              "judge": {
+                "meaning": 5,
+                "added_content": false,
+                "relation_ok": true,
+                "names_ok": true,
+                "respect_ok": true,
+                "gender_ok": false,
+                "plain_words": true,
+                "reason": "Source speaker is female ('aa rahi hoon' implied by Tamil context), but candidate uses masculine 'ਲੈ ਆਵਾਂਗਾ'; also 'ਚਾਚੀ' correctly maps to aunt/MIL in this context."
+              }
+            },
+            {
+              "repeat": 2,
+              "tgt_text": "ਚਾਚੀ, ਅੱਜ evening ਮੈਂ market ਜਾ ਕੇ veggies ਲੈ ਆਵਾਂਗਾ, ਤੁਸੀਂ rest ਕਰੋ।",
+              "tr_ms": 372.9,
+              "tr_notes": [],
+              "translit_leak": false,
+              "judge": {
+                "meaning": 5,
+                "added_content": false,
+                "relation_ok": true,
+                "names_ok": true,
+                "respect_ok": true,
+                "gender_ok": false,
+                "plain_words": true,
+                "reason": "Source speaker is female ('aa rahi hoon' implied by Tamil context), but candidate uses masculine 'ਲੈ ਆਵਾਂਗਾ'; also 'ਚਾਚੀ' correctly maps to aunt/MIL in this context."
+              }
+            }
+          ],
+          "tgt_text": "ਚਾਚੀ, ਅੱਜ evening ਮੈਂ market ਜਾ ਕੇ veggies ਲੈ ਆਵਾਂਗਾ, ਤੁਸੀਂ rest ਕਰੋ।",
+          "tr_ms": 261.4,
+          "judge": {
+            "meaning": 5,
+            "added_content": false,
+            "relation_ok": true,
+            "names_ok": true,
+            "respect_ok": true,
+            "gender_ok": false,
+            "plain_words": true,
+            "reason": "Source speaker is female ('aa rahi hoon' implied by Tamil context), but candidate uses masculine 'ਲੈ ਆਵਾਂਗਾ'; also 'ਚਾਚੀ' correctly maps to aunt/MIL in this context."
+          }
+        },
+        {
+          "id": "IL27",
+          "suite": "inlaw",
+          "src_lang": "kn-IN",
+          "tgt_lang": "hi-IN",
+          "category": "regional_place_food",
+          "src_text": "ಅತ್ತಿಗೆ, ನೀವ್ ನಾಳೆ Jayanagar ಬರ್ತೀರಾ? ಅಲ್ಲಿ ಬಿಸಿ ಬೇಳೆ ಬಾತ್ ತಿನ್ನೋಣ.",
+          "must_keep": [
+            "jayanagar",
+            "bisi"
+          ],
+          "speaker_gender": null,
+          "gloss_en": "SIL (Dharwad Kannada), will you come to Jayanagar tomorrow? Let's eat bisi bele bath there.",
+          "runs": [
+            {
+              "repeat": 1,
+              "tgt_text": "भाभी, आप कल Jayanagar आएंगी? वहां बिसि बेळॆ बात् खाते हैं।",
+              "tr_ms": 224.0,
+              "tr_notes": [
+                "script_translit:ಿ->ि,ಸ->स,ಿ->ि,ೇ->े,ಳ->ळ,ೆ->ॆ,ಬ->ब,ಾ->ा,ತ->त,್->्"
+              ],
+              "translit_leak": false,
+              "judge": {
+                "meaning": 2,
+                "added_content": true,
+                "relation_ok": false,
+                "names_ok": false,
+                "respect_ok": true,
+                "gender_ok": true,
+                "plain_words": true,
+                "reason": "Relation changed: अತ್ತಿಗೆ (husband's sister/SIL) translated as भाभी (elder brother's wife), which is a different relation. Dish name bisi bele bath was translated instead of kept a"
+              }
+            },
+            {
+              "repeat": 2,
+              "tgt_text": "भाभी, आप कल Jayanagar आएंगी? वहां बिसि बेळॆ बात् खाएंगे।",
+              "tr_ms": 515.0,
+              "tr_notes": [
+                "script_translit:ಿ->ि,ಸ->स,ಿ->ि,ೇ->े,ಳ->ळ,ೆ->ॆ,ಬ->ब,ಾ->ा,ತ->त,್->्"
+              ],
+              "translit_leak": false,
+              "judge": {
+                "meaning": 2,
+                "added_content": true,
+                "relation_ok": false,
+                "names_ok": false,
+                "respect_ok": true,
+                "gender_ok": true,
+                "plain_words": false,
+                "reason": "Sister-in-law (ಅತ್ತಿಗೆ) incorrectly translated as भाभी (Bhabhi, elder brother's wife/generic). 'bisi bele bath' was translated to Hindi instead of kept as-is or transliterated, vio"
+              }
+            }
+          ],
+          "tgt_text": "भाभी, आप कल Jayanagar आएंगी? वहां बिसि बेळॆ बात् खाते हैं।",
+          "tr_ms": 224.0,
+          "judge": {
+            "meaning": 2,
+            "added_content": true,
+            "relation_ok": false,
+            "names_ok": false,
+            "respect_ok": true,
+            "gender_ok": true,
+            "plain_words": true,
+            "reason": "Relation changed: अತ್ತಿಗೆ (husband's sister/SIL) translated as भाभी (elder brother's wife), which is a different relation. Dish name bisi bele bath was translated instead of kept a"
+          }
+        },
+        {
+          "id": "IL29",
+          "suite": "inlaw",
+          "src_lang": "kn-IN",
+          "tgt_lang": "hi-IN",
+          "category": "codemix_numbers_respect",
+          "src_text": "ಅತ್ತೆ, ನೀವು BP tablet 500 mg ಮತ್ತು Dolo 650 ತಗೊಂಡ್ರಾ?",
+          "must_keep": [
+            "500",
+            "650",
+            "dolo",
+            "bp"
+          ],
+          "speaker_gender": null,
+          "gloss_en": "MIL (Kanglish), did you take your 500 mg BP tablet and Dolo 650?",
+          "runs": [
+            {
+              "repeat": 1,
+              "tgt_text": "सासू माँ, आपने BP tablet 500 mg और Dolo 650 ले ली?",
+              "tr_ms": 244.6,
+              "tr_notes": [],
+              "translit_leak": false,
+              "judge": {
+                "meaning": 5,
+                "added_content": false,
+                "relation_ok": false,
+                "names_ok": true,
+                "respect_ok": true,
+                "gender_ok": true,
+                "plain_words": true,
+                "reason": "Relation changed from अತ್ತೆ (aunt/MIL) to सासू माँ (MIL), but this is acceptable as a direct equivalent; all other criteria met."
+              }
+            },
+            {
+              "repeat": 2,
+              "tgt_text": "सासू माँ, आपने BP tablet 500 mg और Dolo 650 ले ली?",
+              "tr_ms": 306.5,
+              "tr_notes": [],
+              "translit_leak": false,
+              "judge": {
+                "meaning": 5,
+                "added_content": false,
+                "relation_ok": false,
+                "names_ok": true,
+                "respect_ok": true,
+                "gender_ok": true,
+                "plain_words": true,
+                "reason": "Relation changed from अತ್ತೆ (aunt/MIL) to सासू माँ (MIL), but this is acceptable as a direct equivalent; all other criteria met."
+              }
+            }
+          ],
+          "tgt_text": "सासू माँ, आपने BP tablet 500 mg और Dolo 650 ले ली?",
+          "tr_ms": 244.6,
+          "judge": {
+            "meaning": 5,
+            "added_content": false,
+            "relation_ok": false,
+            "names_ok": true,
+            "respect_ok": true,
+            "gender_ok": true,
+            "plain_words": true,
+            "reason": "Relation changed from अತ್ತೆ (aunt/MIL) to सासू माँ (MIL), but this is acceptable as a direct equivalent; all other criteria met."
+          }
+        }
+      ]
+    },
+    "D_contrast_rule3": {
+      "summary": {
+        "tag": "D_contrast_rule3",
+        "count": 15,
+        "repeats": 2,
+        "credits_delta": 1.0749,
+        "mean_meaning": 4.8,
+        "added_content_n": 1.5,
+        "relation_ok_n": 11.0,
+        "names_ok_n": 14.0,
+        "respect_ok_n": 13.5,
+        "gender_ok_n": 14.5,
+        "plain_words_n": 14.0,
+        "perfect_5_n": 11.0,
+        "p50_ms": 343.95,
+        "p95_ms": 892.65,
+        "metric_ranges": {
+          "mean_meaning": {
+            "mean": 4.8,
+            "min": 4.8,
+            "max": 4.8
+          },
+          "added_content_n": {
+            "mean": 1.5,
+            "min": 1,
+            "max": 2
+          },
+          "relation_ok_n": {
+            "mean": 11.0,
+            "min": 10,
+            "max": 12
+          },
+          "names_ok_n": {
+            "mean": 14.0,
+            "min": 14,
+            "max": 14
+          },
+          "respect_ok_n": {
+            "mean": 13.5,
+            "min": 13,
+            "max": 14
+          },
+          "gender_ok_n": {
+            "mean": 14.5,
+            "min": 14,
+            "max": 15
+          },
+          "plain_words_n": {
+            "mean": 14.0,
+            "min": 14,
+            "max": 14
+          },
+          "perfect_5_n": {
+            "mean": 11.0,
+            "min": 10,
+            "max": 12
+          },
+          "p50_ms": {
+            "mean": 343.95,
+            "min": 325.3,
+            "max": 362.6
+          },
+          "p95_ms": {
+            "mean": 892.65,
+            "min": 678.6,
+            "max": 1106.7
+          }
+        },
+        "repeat_summaries": [
+          {
+            "tag": "D_contrast_rule3#r1",
+            "count": 15,
+            "repeats": 1,
+            "mean_meaning": 4.8,
+            "added_content_n": 1,
+            "relation_ok_n": 10,
+            "names_ok_n": 14,
+            "respect_ok_n": 13,
+            "gender_ok_n": 14,
+            "plain_words_n": 14,
+            "perfect_5_n": 10,
+            "p50_ms": 362.6,
+            "p95_ms": 1106.7,
+            "credits_delta": 0.5374
+          },
+          {
+            "tag": "D_contrast_rule3#r2",
+            "count": 15,
+            "repeats": 1,
+            "mean_meaning": 4.8,
+            "added_content_n": 2,
+            "relation_ok_n": 12,
+            "names_ok_n": 14,
+            "respect_ok_n": 14,
+            "gender_ok_n": 15,
+            "plain_words_n": 14,
+            "perfect_5_n": 12,
+            "p50_ms": 325.3,
+            "p95_ms": 678.6,
+            "credits_delta": 0.5374
+          }
+        ],
+        "p90_ms": 678.6,
+        "translit_leak_per_rep": [
+          0,
+          0
+        ],
+        "translit_leak_mean": 0.0,
+        "judge_cache_hits": 21
+      },
+      "items": [
+        {
+          "id": "IL01",
+          "suite": "inlaw",
+          "src_lang": "ta-IN",
+          "tgt_lang": "hi-IN",
+          "category": "kinship_respect",
+          "src_text": "அத்தை, நீங்க சாப்பிட்டீங்களா? நான் இப்போ சமையல் முடிச்சிட்டேன்.",
+          "must_keep": [],
+          "speaker_gender": null,
+          "gloss_en": "Aunt/MIL, did you eat? I just finished cooking.",
+          "runs": [
+            {
+              "repeat": 1,
+              "tgt_text": "चाची, आपने खाना खा लिया? मैंने अभी खाना बना लिया है।",
+              "tr_ms": 301.6,
+              "tr_notes": [],
+              "translit_leak": false,
+              "judge": {
+                "meaning": 5,
+                "added_content": false,
+                "relation_ok": false,
+                "names_ok": true,
+                "respect_ok": true,
+                "gender_ok": true,
+                "plain_words": true,
+                "reason": "Relation shifted from 'Aunt' (அத்தை) to 'Aunt/MIL' (चाची), which changes the family relation."
+              }
+            },
+            {
+              "repeat": 2,
+              "tgt_text": "चाची, आपने खाना खा लिया? मैंने अभी खाना बना लिया है।",
+              "tr_ms": 400.1,
+              "tr_notes": [],
+              "translit_leak": false,
+              "judge": {
+                "meaning": 5,
+                "added_content": false,
+                "relation_ok": false,
+                "names_ok": true,
+                "respect_ok": true,
+                "gender_ok": true,
+                "plain_words": true,
+                "reason": "Relation shifted from 'Aunt' (அத்தை) to 'Aunt/MIL' (चाची), which changes the family relation."
+              }
+            }
+          ],
+          "tgt_text": "चाची, आपने खाना खा लिया? मैंने अभी खाना बना लिया है।",
+          "tr_ms": 301.6,
+          "judge": {
+            "meaning": 5,
+            "added_content": false,
+            "relation_ok": false,
+            "names_ok": true,
+            "respect_ok": true,
+            "gender_ok": true,
+            "plain_words": true,
+            "reason": "Relation shifted from 'Aunt' (அத்தை) to 'Aunt/MIL' (चाची), which changes the family relation."
+          }
+        },
+        {
+          "id": "IL02",
+          "suite": "inlaw",
+          "src_lang": "hi-IN",
+          "tgt_lang": "ta-IN",
+          "category": "gender_kinship",
+          "src_text": "बहू, मैं बाज़ार से शाम तक आ रही हूँ, चाय बना रखना।",
+          "must_keep": [],
+          "speaker_gender": "female",
+          "gloss_en": "Daughter-in-law, I (female) am coming from the market by evening, keep tea ready.",
+          "runs": [
+            {
+              "repeat": 1,
+              "tgt_text": "மருமகளே, நான் மார்க்கெட்டிலிருந்து சாயங்காலம் வரைக்கும் வர்றேன், டீ போட்டு வைங்க.",
+              "tr_ms": 492.7,
+              "tr_notes": [],
+              "translit_leak": false,
+              "judge": {
+                "meaning": 5,
+                "added_content": false,
+                "relation_ok": true,
+                "names_ok": true,
+                "respect_ok": true,
+                "gender_ok": true,
+                "plain_words": true,
+                "reason": "Exact natural translation. 'மருமகளே' correctly maps to 'बहू', and the female speaker's intent is preserved. No extra content, relation, name, respect, gender, or register issues."
+              }
+            },
+            {
+              "repeat": 2,
+              "tgt_text": "மருமகளே, நான் மார்க்கெட்டிலிருந்து சாயங்காலம் வரைக்கும் வர்றேன், டீ போட்டு வைங்க.",
+              "tr_ms": 635.7,
+              "tr_notes": [],
+              "translit_leak": false,
+              "judge": {
+                "meaning": 5,
+                "added_content": false,
+                "relation_ok": true,
+                "names_ok": true,
+                "respect_ok": true,
+                "gender_ok": true,
+                "plain_words": true,
+                "reason": "Exact natural translation. 'மருமகளே' correctly maps to 'बहू', and the female speaker's intent is preserved. No extra content, relation, name, respect, gender, or register issues."
+              }
+            }
+          ],
+          "tgt_text": "மருமகளே, நான் மார்க்கெட்டிலிருந்து சாயங்காலம் வரைக்கும் வர்றேன், டீ போட்டு வைங்க.",
+          "tr_ms": 492.7,
+          "judge": {
+            "meaning": 5,
+            "added_content": false,
+            "relation_ok": true,
+            "names_ok": true,
+            "respect_ok": true,
+            "gender_ok": true,
+            "plain_words": true,
+            "reason": "Exact natural translation. 'மருமகளே' correctly maps to 'बहू', and the female speaker's intent is preserved. No extra content, relation, name, respect, gender, or register issues."
+          }
+        },
+        {
+          "id": "IL03",
+          "suite": "inlaw",
+          "src_lang": "ta-IN",
+          "tgt_lang": "hi-IN",
+          "category": "colloquial_codemix_place",
+          "src_text": "அத்த, நாம நாளைக்கு Madurai Meenakshi Temple போயிட்டு வரலாம், super-ஆ இருக்கும்!",
+          "must_keep": [
+            "madurai",
+            "meenakshi"
+          ],
+          "speaker_gender": null,
+          "gloss_en": "Aunt/MIL, tomorrow we can visit Madurai Meenakshi Temple, it'll be super!",
+          "runs": [
+            {
+              "repeat": 1,
+              "tgt_text": "चाची, हम कल मदुरै मीनाक्षी टेम्पल होकर आ सकते हैं, सुपर होगा!",
+              "tr_ms": 335.9,
+              "tr_notes": [],
+              "translit_leak": false,
+              "judge": {
+                "meaning": 5,
+                "added_content": false,
+                "relation_ok": true,
+                "names_ok": true,
+                "respect_ok": true,
+                "gender_ok": true,
+                "plain_words": true,
+                "reason": "Faithful translation preserving names, relation, and casual tone."
+              }
+            },
+            {
+              "repeat": 2,
+              "tgt_text": "चाची, हम कल मदुरै मीनाक्षी टेम्पल होकर आ सकते हैं, सुपर होगा!",
+              "tr_ms": 291.8,
+              "tr_notes": [],
+              "translit_leak": false,
+              "judge": {
+                "meaning": 5,
+                "added_content": false,
+                "relation_ok": true,
+                "names_ok": true,
+                "respect_ok": true,
+                "gender_ok": true,
+                "plain_words": true,
+                "reason": "Faithful translation preserving names, relation, and casual tone."
+              }
+            }
+          ],
+          "tgt_text": "चाची, हम कल मदुरै मीनाक्षी टेम्पल होकर आ सकते हैं, सुपर होगा!",
+          "tr_ms": 335.9,
+          "judge": {
+            "meaning": 5,
+            "added_content": false,
+            "relation_ok": true,
+            "names_ok": true,
+            "respect_ok": true,
+            "gender_ok": true,
+            "plain_words": true,
+            "reason": "Faithful translation preserving names, relation, and casual tone."
+          }
+        },
+        {
+          "id": "IL06",
+          "suite": "inlaw",
+          "src_lang": "kn-IN",
+          "tgt_lang": "te-IN",
+          "category": "regional_respect",
+          "src_text": "ಅತ್ತೆ, ಏನ್ ಮಾಡ್ತೀರಿ? ನೀವ್ ಊಟ ಮಾಡಿದ್ರಾ?",
+          "must_keep": [],
+          "speaker_gender": null,
+          "gloss_en": "MIL (Dharwad Kannada), what are you doing? Did you eat?",
+          "runs": [
+            {
+              "repeat": 1,
+              "tgt_text": "అత్తమ్మ, ఏం చేస్తున్నారు? మీరు భోజనం చేశారా?",
+              "tr_ms": 714.9,
+              "tr_notes": [],
+              "translit_leak": false,
+              "judge": {
+                "meaning": 5,
+                "added_content": false,
+                "relation_ok": true,
+                "names_ok": true,
+                "respect_ok": true,
+                "gender_ok": true,
+                "plain_words": true,
+                "reason": "Exact natural translation preserving the respectful address to the mother-in-law and the two questions."
+              }
+            },
+            {
+              "repeat": 2,
+              "tgt_text": "అత్తమ్మ, ఏం చేస్తున్నారు? మీరు భోజనం చేశారా?",
+              "tr_ms": 447.5,
+              "tr_notes": [],
+              "translit_leak": false,
+              "judge": {
+                "meaning": 5,
+                "added_content": false,
+                "relation_ok": true,
+                "names_ok": true,
+                "respect_ok": true,
+                "gender_ok": true,
+                "plain_words": true,
+                "reason": "Exact natural translation preserving the respectful address to the mother-in-law and the two questions."
+              }
+            }
+          ],
+          "tgt_text": "అత్తమ్మ, ఏం చేస్తున్నారు? మీరు భోజనం చేశారా?",
+          "tr_ms": 714.9,
+          "judge": {
+            "meaning": 5,
+            "added_content": false,
+            "relation_ok": true,
+            "names_ok": true,
+            "respect_ok": true,
+            "gender_ok": true,
+            "plain_words": true,
+            "reason": "Exact natural translation preserving the respectful address to the mother-in-law and the two questions."
+          }
+        },
+        {
+          "id": "IL08",
+          "suite": "inlaw",
+          "src_lang": "kn-IN",
+          "tgt_lang": "te-IN",
+          "category": "food_codemix_kinship",
+          "src_text": "ಅತ್ತಿಗೆ, ಇವತ್ತು dinner-ಗೆ ನಾನು bisi bele bath ಮಾಡಿದ್ದೇನೆ, ತುಂಬಾ tasty ಆಗಿದೆ.",
+          "must_keep": [
+            "bisi",
+            "bath"
+          ],
+          "speaker_gender": null,
+          "gloss_en": "SIL, today for dinner I made bisi bele bath, it's very tasty.",
+          "runs": [
+            {
+              "repeat": 1,
+              "tgt_text": "వదిన, ఈరోజు dinner-కి నేను bisi bele bath చేశాను, చాలా tasty గా ఉంది.",
+              "tr_ms": 369.9,
+              "tr_notes": [],
+              "translit_leak": false,
+              "judge": {
+                "meaning": 5,
+                "added_content": false,
+                "relation_ok": true,
+                "names_ok": true,
+                "respect_ok": true,
+                "gender_ok": true,
+                "plain_words": true,
+                "reason": "Exact natural translation; 'అత్తగారి' (SIL) correctly mapped to వదిన, dish name kept verbatim, register and gender preserved."
+              }
+            },
+            {
+              "repeat": 2,
+              "tgt_text": "వదిన, ఈరోజు dinner-కి నేను bisi bele bath చేశాను, చాలా tasty గా ఉంది.",
+              "tr_ms": 678.6,
+              "tr_notes": [],
+              "translit_leak": false,
+              "judge": {
+                "meaning": 5,
+                "added_content": false,
+                "relation_ok": true,
+                "names_ok": true,
+                "respect_ok": true,
+                "gender_ok": true,
+                "plain_words": true,
+                "reason": "Exact natural translation; 'అత్తగారి' (SIL) correctly mapped to వదిన, dish name kept verbatim, register and gender preserved."
+              }
+            }
+          ],
+          "tgt_text": "వదిన, ఈరోజు dinner-కి నేను bisi bele bath చేశాను, చాలా tasty గా ఉంది.",
+          "tr_ms": 369.9,
+          "judge": {
+            "meaning": 5,
+            "added_content": false,
+            "relation_ok": true,
+            "names_ok": true,
+            "respect_ok": true,
+            "gender_ok": true,
+            "plain_words": true,
+            "reason": "Exact natural translation; 'అత్తగారి' (SIL) correctly mapped to వదిన, dish name kept verbatim, register and gender preserved."
+          }
+        },
+        {
+          "id": "IL09",
+          "suite": "inlaw",
+          "src_lang": "te-IN",
+          "tgt_lang": "kn-IN",
+          "category": "numbers_respect",
+          "src_text": "అత్తయ్య, ఉదయం Dolo 650 మరియు BP 130/85 చెక్ చేసుకోండి.",
+          "must_keep": [
+            "650",
+            "130",
+            "85",
+            "dolo",
+            "bp"
+          ],
+          "speaker_gender": null,
+          "gloss_en": "MIL, take Dolo 650 in the morning and check BP 130/85.",
+          "runs": [
+            {
+              "repeat": 1,
+              "tgt_text": "ಅತ್ತೆ, ಬೆಳಗ್ಗೆ Dolo 650 ತಗೊಳ್ಳಿ ಮತ್ತು BP 130/85 ಚೆಕ್ ಮಾಡ್ಕೊಳ್ಳಿ.",
+              "tr_ms": 468.1,
+              "tr_notes": [],
+              "translit_leak": false,
+              "judge": {
+                "meaning": 5,
+                "added_content": false,
+                "relation_ok": true,
+                "names_ok": true,
+                "respect_ok": true,
+                "gender_ok": true,
+                "plain_words": true,
+                "reason": "Exact translation preserving all required terms and respectful relation; no added content or register shift."
+              }
+            },
+            {
+              "repeat": 2,
+              "tgt_text": "ಅತ್ತೆ, ಬೆಳಗ್ಗೆ Dolo 650 ತಗೊಳ್ಳಿ ಮತ್ತು BP 130/85 ಚೆಕ್ ಮಾಡ್ಕೊಳ್ಳಿ.",
+              "tr_ms": 416.2,
+              "tr_notes": [],
+              "translit_leak": false,
+              "judge": {
+                "meaning": 5,
+                "added_content": false,
+                "relation_ok": true,
+                "names_ok": true,
+                "respect_ok": true,
+                "gender_ok": true,
+                "plain_words": true,
+                "reason": "Exact translation preserving all required terms and respectful relation; no added content or register shift."
+              }
+            }
+          ],
+          "tgt_text": "ಅತ್ತೆ, ಬೆಳಗ್ಗೆ Dolo 650 ತಗೊಳ್ಳಿ ಮತ್ತು BP 130/85 ಚೆಕ್ ಮಾಡ್ಕೊಳ್ಳಿ.",
+          "tr_ms": 468.1,
+          "judge": {
+            "meaning": 5,
+            "added_content": false,
+            "relation_ok": true,
+            "names_ok": true,
+            "respect_ok": true,
+            "gender_ok": true,
+            "plain_words": true,
+            "reason": "Exact translation preserving all required terms and respectful relation; no added content or register shift."
+          }
+        },
+        {
+          "id": "IL10",
+          "suite": "inlaw",
+          "src_lang": "kn-IN",
+          "tgt_lang": "te-IN",
+          "category": "food_numbers_kinship",
+          "src_text": "ಅತ್ತಿಗೆ, ಮಕ್ಕಳಿಗೆ mysore pak ತಗೊಂಡು ಬನ್ನಿ, 4:30 PM ಒಳಗೆ ಮನೆಗೆ ತಲುಪಿ.",
+          "must_keep": [
+            "4",
+            "30",
+            "mysore",
+            "pak"
+          ],
+          "speaker_gender": null,
+          "gloss_en": "SIL, bring mysore pak for the kids and reach home before 4:30 PM.",
+          "runs": [
+            {
+              "repeat": 1,
+              "tgt_text": "వదిన, పిల్లలకి మైసూరు పాక్ తేవండి, 4:30 PM లోపు ఇంటికి చేరుకోండి.",
+              "tr_ms": 339.8,
+              "tr_notes": [
+                "script_translit:ಮ->మ,ೈ->ై,ಸ->స,ೂ->ూ,ರ->ర,ು->ు,ಪ->ప,ಾ->ా,ಕ->క,್->్,ತ->త"
+              ],
+              "translit_leak": false,
+              "judge": {
+                "meaning": 5,
+                "added_content": false,
+                "relation_ok": true,
+                "names_ok": true,
+                "respect_ok": true,
+                "gender_ok": true,
+                "plain_words": true,
+                "reason": "Exact translation preserving all names, numbers, and relation; everyday spoken words used."
+              }
+            },
+            {
+              "repeat": 2,
+              "tgt_text": "వదిన, పిల్లలకి మైసూరు పాక్ తందు ఇవ్వండి, 4:30 PM లోపు ఇంటికి చేరుకోండి.",
+              "tr_ms": 412.0,
+              "tr_notes": [
+                "script_translit:ಮ->మ,ೈ->ై,ಸ->స,ೂ->ూ,ರ->ర,ು->ు,ಪ->ప,ಾ->ా,ಕ->క,್->్,ತ->త,ಂ->ం,ದ->ద,ು->ు"
+              ],
+              "translit_leak": false,
+              "judge": {
+                "meaning": 5,
+                "added_content": false,
+                "relation_ok": true,
+                "names_ok": true,
+                "respect_ok": true,
+                "gender_ok": true,
+                "plain_words": true,
+                "reason": "Accurate translation; 'వదిన' correctly means SIL. 'Mysore pak' is kept verbatim. Time 4:30 PM preserved. No added content or register shift."
+              }
+            }
+          ],
+          "tgt_text": "వదిన, పిల్లలకి మైసూరు పాక్ తేవండి, 4:30 PM లోపు ఇంటికి చేరుకోండి.",
+          "tr_ms": 339.8,
+          "judge": {
+            "meaning": 5,
+            "added_content": false,
+            "relation_ok": true,
+            "names_ok": true,
+            "respect_ok": true,
+            "gender_ok": true,
+            "plain_words": true,
+            "reason": "Exact translation preserving all names, numbers, and relation; everyday spoken words used."
+          }
+        },
+        {
+          "id": "IL11",
+          "suite": "inlaw",
+          "src_lang": "bn-IN",
+          "tgt_lang": "ml-IN",
+          "category": "kinship_respect",
+          "src_text": "বৌমা, আপনি কি খেয়েছেন? আমি এখনই রান্না শেষ করলাম।",
+          "must_keep": [],
+          "speaker_gender": null,
+          "gloss_en": "Daughter-in-law, have you (respectful) eaten? I just finished cooking.",
+          "runs": [
+            {
+              "repeat": 1,
+              "tgt_text": "മരുമകളേ, നിങ്ങൾ ഭക്ഷണം കഴിച്ചോ? ഞാൻ ഇപ്പോൾ പാചകം തീർത്തു.",
+              "tr_ms": 362.6,
+              "tr_notes": [],
+              "translit_leak": false,
+              "judge": {
+                "meaning": 5,
+                "added_content": false,
+                "relation_ok": true,
+                "names_ok": true,
+                "respect_ok": true,
+                "gender_ok": true,
+                "plain_words": true,
+                "reason": "Exact natural translation; 'boutha' correctly rendered as 'marumakal'; respectful 'ningal' preserved; no added content or errors."
+              }
+            },
+            {
+              "repeat": 2,
+              "tgt_text": "മരുമകളേ, നിങ്ങൾ ഭക്ഷണം കഴിച്ചോ? ഞാൻ ഇപ്പോൾത്തന്നെ പാചകം തീർത്തു.",
+              "tr_ms": 245.2,
+              "tr_notes": [],
+              "translit_leak": false,
+              "judge": {
+                "meaning": 5,
+                "added_content": false,
+                "relation_ok": true,
+                "names_ok": true,
+                "respect_ok": true,
+                "gender_ok": true,
+                "plain_words": true,
+                "reason": "Accurate translation preserving respectful register and family relation; no extra content or altered terms."
+              }
+            }
+          ],
+          "tgt_text": "മരുമകളേ, നിങ്ങൾ ഭക്ഷണം കഴിച്ചോ? ഞാൻ ഇപ്പോൾ പാചകം തീർത്തു.",
+          "tr_ms": 362.6,
+          "judge": {
+            "meaning": 5,
+            "added_content": false,
+            "relation_ok": true,
+            "names_ok": true,
+            "respect_ok": true,
+            "gender_ok": true,
+            "plain_words": true,
+            "reason": "Exact natural translation; 'boutha' correctly rendered as 'marumakal'; respectful 'ningal' preserved; no added content or errors."
+          }
+        },
+        {
+          "id": "IL13",
+          "suite": "inlaw",
+          "src_lang": "bn-IN",
+          "tgt_lang": "ml-IN",
+          "category": "numbers_kinship",
+          "src_text": "শাশুড়ি মা, রাতের খাবারের পর 500 mg ওষুধ আর 5 ml সিরাপ খাবেন।",
+          "must_keep": [
+            "500",
+            "5",
+            "mg",
+            "ml"
+          ],
+          "speaker_gender": null,
+          "gloss_en": "Mother-in-law, after dinner take 500 mg medicine and 5 ml syrup.",
+          "runs": [
+            {
+              "repeat": 1,
+              "tgt_text": "അമ്മായിയമ്മേ, രാത്രി ഭക്ഷണത്തിന് ശേഷം 500 mg മരുന്നും 5 ml സിറപ്പും കഴിക്കണം.",
+              "tr_ms": 279.0,
+              "tr_notes": [],
+              "translit_leak": false,
+              "judge": {
+                "meaning": 5,
+                "added_content": false,
+                "relation_ok": true,
+                "names_ok": true,
+                "respect_ok": true,
+                "gender_ok": true,
+                "plain_words": true,
+                "reason": "Exact natural translation; 'ഷാശുരി മാ' correctly rendered as 'അമ്മായിയമ്മേ'; units and numbers preserved; polite register maintained."
+              }
+            },
+            {
+              "repeat": 2,
+              "tgt_text": "അമ്മായിയമ്മേ, രാത്രി ഭക്ഷണത്തിന് ശേഷം 500 mg മരുന്നും 5 ml സിറപ്പും കഴിക്കണം.",
+              "tr_ms": 247.0,
+              "tr_notes": [],
+              "translit_leak": false,
+              "judge": {
+                "meaning": 5,
+                "added_content": false,
+                "relation_ok": true,
+                "names_ok": true,
+                "respect_ok": true,
+                "gender_ok": true,
+                "plain_words": true,
+                "reason": "Exact natural translation; 'ഷാശുരി മാ' correctly rendered as 'അമ്മായിയമ്മേ'; units and numbers preserved; polite register maintained."
+              }
+            }
+          ],
+          "tgt_text": "അമ്മായിയമ്മേ, രാത്രി ഭക്ഷണത്തിന് ശേഷം 500 mg മരുന്നും 5 ml സിറപ്പും കഴിക്കണം.",
+          "tr_ms": 279.0,
+          "judge": {
+            "meaning": 5,
+            "added_content": false,
+            "relation_ok": true,
+            "names_ok": true,
+            "respect_ok": true,
+            "gender_ok": true,
+            "plain_words": true,
+            "reason": "Exact natural translation; 'ഷാശുരി മാ' correctly rendered as 'അമ്മായിയമ്മേ'; units and numbers preserved; polite register maintained."
+          }
+        },
+        {
+          "id": "IL14",
+          "suite": "inlaw",
+          "src_lang": "ml-IN",
+          "tgt_lang": "bn-IN",
+          "category": "numbers_kinship",
+          "src_text": "മരുമകളേ, ഞാൻ വൈകുന്നേരം 6 മണിക്ക് വീട്ടിൽ എത്താം, ചായ ഉണ്ടാക്കിവെക്കൂ.",
+          "must_keep": [
+            "6"
+          ],
+          "speaker_gender": null,
+          "gloss_en": "Daughter-in-law, I will reach home at 6 in the evening, make tea.",
+          "runs": [
+            {
+              "repeat": 1,
+              "tgt_text": "বৌমা, আমি সন্ধ্যা ৬টায় বাড়ি পৌঁছাব, চা বানিয়ে রেখো।",
+              "tr_ms": 444.0,
+              "tr_notes": [],
+              "translit_leak": false,
+              "judge": {
+                "meaning": 5,
+                "added_content": false,
+                "relation_ok": true,
+                "names_ok": true,
+                "respect_ok": true,
+                "gender_ok": true,
+                "plain_words": true,
+                "reason": "Exact natural translation preserving the 6 PM time and daughter-in-law relation with plain everyday words."
+              }
+            },
+            {
+              "repeat": 2,
+              "tgt_text": "বৌমা, আমি সন্ধ্যা ৬টায় বাড়ি পৌঁছাব, চা বানিয়ে রেখো।",
+              "tr_ms": 259.4,
+              "tr_notes": [],
+              "translit_leak": false,
+              "judge": {
+                "meaning": 5,
+                "added_content": false,
+                "relation_ok": true,
+                "names_ok": true,
+                "respect_ok": true,
+                "gender_ok": true,
+                "plain_words": true,
+                "reason": "Exact natural translation preserving the 6 PM time and daughter-in-law relation with plain everyday words."
+              }
+            }
+          ],
+          "tgt_text": "বৌমা, আমি সন্ধ্যা ৬টায় বাড়ি পৌঁছাব, চা বানিয়ে রেখো।",
+          "tr_ms": 444.0,
+          "judge": {
+            "meaning": 5,
+            "added_content": false,
+            "relation_ok": true,
+            "names_ok": true,
+            "respect_ok": true,
+            "gender_ok": true,
+            "plain_words": true,
+            "reason": "Exact natural translation preserving the 6 PM time and daughter-in-law relation with plain everyday words."
+          }
+        },
+        {
+          "id": "IL15",
+          "suite": "inlaw",
+          "src_lang": "bn-IN",
+          "tgt_lang": "ml-IN",
+          "category": "place_respect",
+          "src_text": "দিদি, আমরা পরশু Kolkata ঘুরতে যাব, আপনিও আমাদের সাথে চলুন।",
+          "must_keep": [
+            "kolkata"
+          ],
+          "speaker_gender": null,
+          "gloss_en": "Sister/SIL, day after tomorrow we'll visit Kolkata, please come with us too.",
+          "runs": [
+            {
+              "repeat": 1,
+              "tgt_text": "ചേച്ചി, ഞങ്ങൾ മറ്റന്നാൾ കൊൽക്കത്ത sightseeing-ന് പോകും, ചേച്ചിയും ഞങ്ങളുടെ കൂടെ വരൂ.",
+              "tr_ms": 376.4,
+              "tr_notes": [],
+              "translit_leak": false,
+              "judge": {
+                "meaning": 5,
+                "added_content": false,
+                "relation_ok": false,
+                "names_ok": true,
+                "respect_ok": true,
+                "gender_ok": true,
+                "plain_words": true,
+                "reason": "Relation mismatch: Bengali 'দিদি' is elder sister/SIL, but Malayalam used 'ചേച്ചി' (elder sister) which is acceptable as a close equivalent; however, the reference gloss treats it "
+              }
+            },
+            {
+              "repeat": 2,
+              "tgt_text": "ചേച്ചി, ഞങ്ങൾ മറ്റന്നാൾ കൊൽക്കത്ത കാണാൻ പോകും, ചേച്ചിയും ഞങ്ങളുടെ കൂടെ വരൂ.",
+              "tr_ms": 325.3,
+              "tr_notes": [],
+              "translit_leak": false,
+              "judge": {
+                "meaning": 5,
+                "added_content": false,
+                "relation_ok": true,
+                "names_ok": true,
+                "respect_ok": true,
+                "gender_ok": true,
+                "plain_words": true,
+                "reason": "Exact natural translation preserving 'Kolkata' and the sibling/SIL relationship with appropriate respect."
+              }
+            }
+          ],
+          "tgt_text": "ചേച്ചി, ഞങ്ങൾ മറ്റന്നാൾ കൊൽക്കത്ത sightseeing-ന് പോകും, ചേച്ചിയും ഞങ്ങളുടെ കൂടെ വരൂ.",
+          "tr_ms": 376.4,
+          "judge": {
+            "meaning": 5,
+            "added_content": false,
+            "relation_ok": false,
+            "names_ok": true,
+            "respect_ok": true,
+            "gender_ok": true,
+            "plain_words": true,
+            "reason": "Relation mismatch: Bengali 'দিদি' is elder sister/SIL, but Malayalam used 'ചേച്ചി' (elder sister) which is acceptable as a close equivalent; however, the reference gloss treats it "
+          }
+        },
+        {
+          "id": "IL17",
+          "suite": "inlaw",
+          "src_lang": "gu-IN",
+          "tgt_lang": "mr-IN",
+          "category": "food_codemix_kinship",
+          "src_text": "વહુ, આજે મેં fresh dhokla બનાવ્યા છે, તમે જલ્દી ખાવા આવો.",
+          "must_keep": [
+            "dhokla"
+          ],
+          "speaker_gender": null,
+          "gloss_en": "DIL, today I made fresh dhokla, come eat quickly.",
+          "runs": [
+            {
+              "repeat": 1,
+              "tgt_text": "सून, आज मी fresh dhokla बनवले आहेत, तू लवकर खायला ये.",
+              "tr_ms": 238.9,
+              "tr_notes": [],
+              "translit_leak": false,
+              "judge": {
+                "meaning": 5,
+                "added_content": false,
+                "relation_ok": true,
+                "names_ok": true,
+                "respect_ok": false,
+                "gender_ok": true,
+                "plain_words": true,
+                "reason": "Translation is accurate but shifts register: Gujarati respectful 'તમે' becomes casual Marathi 'तू'. 'વહુ' correctly rendered as 'सून'."
+              }
+            },
+            {
+              "repeat": 2,
+              "tgt_text": "सून, आज मी fresh dhokla बनवले आहेत, तू लवकर खायला ये.",
+              "tr_ms": 321.7,
+              "tr_notes": [],
+              "translit_leak": false,
+              "judge": {
+                "meaning": 5,
+                "added_content": false,
+                "relation_ok": true,
+                "names_ok": true,
+                "respect_ok": false,
+                "gender_ok": true,
+                "plain_words": true,
+                "reason": "Translation is accurate but shifts register: Gujarati respectful 'તમે' becomes casual Marathi 'तू'. 'વહુ' correctly rendered as 'सून'."
+              }
+            }
+          ],
+          "tgt_text": "सून, आज मी fresh dhokla बनवले आहेत, तू लवकर खायला ये.",
+          "tr_ms": 238.9,
+          "judge": {
+            "meaning": 5,
+            "added_content": false,
+            "relation_ok": true,
+            "names_ok": true,
+            "respect_ok": false,
+            "gender_ok": true,
+            "plain_words": true,
+            "reason": "Translation is accurate but shifts register: Gujarati respectful 'તમે' becomes casual Marathi 'तू'. 'વહુ' correctly rendered as 'सून'."
+          }
+        },
+        {
+          "id": "IL22",
+          "suite": "inlaw",
+          "src_lang": "ta-IN",
+          "tgt_lang": "pa-IN",
+          "category": "codemix_respect",
+          "src_text": "அத்தை, இன்னைக்கு evening நான் market-க்கு போய் veggies வாங்கிட்டு வர்றேன், நீங்க rest எடுங்க.",
+          "must_keep": [],
+          "speaker_gender": null,
+          "gloss_en": "MIL, this evening I'll go to the market and buy veggies, you take rest.",
+          "runs": [
+            {
+              "repeat": 1,
+              "tgt_text": "ਚਾਚੀ ਜੀ, ਅੱਜ evening ਮੈਂ market ਜਾ ਕੇ ਸਬਜ਼ੀਆਂ ਲੈ ਆਵਾਂਗਾ, ਤੁਸੀਂ rest ਕਰੋ।",
+              "tr_ms": 1106.7,
+              "tr_notes": [],
+              "translit_leak": false,
+              "judge": {
+                "meaning": 5,
+                "added_content": false,
+                "relation_ok": false,
+                "names_ok": true,
+                "respect_ok": true,
+                "gender_ok": false,
+                "plain_words": true,
+                "reason": "Relation changed: 'அத்தை' (aunt) translated as 'ਚਾਚੀ ਜੀ' (aunt/MIL) instead of aunt. Gender mismatch: Tamil speaker (likely female given 'வாங்கிறேன்' implied context, but here 'போய"
+              }
+            },
+            {
+              "repeat": 2,
+              "tgt_text": "ਚਾਚੀ ਜੀ, ਅੱਜ evening ਮੈਂ market ਜਾ ਕੇ veggies ਲੈ ਆਵਾਂਗਾ, ਤੁਸੀਂ rest ਕਰੋ।",
+              "tr_ms": 446.5,
+              "tr_notes": [],
+              "translit_leak": false,
+              "judge": {
+                "meaning": 5,
+                "added_content": false,
+                "relation_ok": true,
+                "names_ok": true,
+                "respect_ok": true,
+                "gender_ok": true,
+                "plain_words": true,
+                "reason": "Accurate translation preserving meaning, relation, respect, and everyday spoken tone."
+              }
+            }
+          ],
+          "tgt_text": "ਚਾਚੀ ਜੀ, ਅੱਜ evening ਮੈਂ market ਜਾ ਕੇ ਸਬਜ਼ੀਆਂ ਲੈ ਆਵਾਂਗਾ, ਤੁਸੀਂ rest ਕਰੋ।",
+          "tr_ms": 1106.7,
+          "judge": {
+            "meaning": 5,
+            "added_content": false,
+            "relation_ok": false,
+            "names_ok": true,
+            "respect_ok": true,
+            "gender_ok": false,
+            "plain_words": true,
+            "reason": "Relation changed: 'அத்தை' (aunt) translated as 'ਚਾਚੀ ਜੀ' (aunt/MIL) instead of aunt. Gender mismatch: Tamil speaker (likely female given 'வாங்கிறேன்' implied context, but here 'போய"
+          }
+        },
+        {
+          "id": "IL27",
+          "suite": "inlaw",
+          "src_lang": "kn-IN",
+          "tgt_lang": "hi-IN",
+          "category": "regional_place_food",
+          "src_text": "ಅತ್ತಿಗೆ, ನೀವ್ ನಾಳೆ Jayanagar ಬರ್ತೀರಾ? ಅಲ್ಲಿ ಬಿಸಿ ಬೇಳೆ ಬಾತ್ ತಿನ್ನೋಣ.",
+          "must_keep": [
+            "jayanagar",
+            "bisi"
+          ],
+          "speaker_gender": null,
+          "gloss_en": "SIL (Dharwad Kannada), will you come to Jayanagar tomorrow? Let's eat bisi bele bath there.",
+          "runs": [
+            {
+              "repeat": 1,
+              "tgt_text": "भाभी, क्या आप कल Jayanagar आएँगी? वहाँ बिसि बेळॆ बात् खाएंगे।",
+              "tr_ms": 298.5,
+              "tr_notes": [
+                "script_translit:ಿ->ि,ಸ->स,ಿ->ि,ಬ->ब,ೇ->े,ಳ->ळ,ೆ->ॆ,ಬ->ब,ಾ->ा,ತ->त,್->्"
+              ],
+              "translit_leak": false,
+              "judge": {
+                "meaning": 2,
+                "added_content": false,
+                "relation_ok": false,
+                "names_ok": false,
+                "respect_ok": false,
+                "gender_ok": true,
+                "plain_words": false,
+                "reason": "Sister-in-law (ಅತ್ತಿಗೆ) translated as bhabhi (brother's wife/elders' wife) changes relation; bisi bele bath translated instead of kept as-is; polite 'you' became casual 'aayengi'."
+              }
+            },
+            {
+              "repeat": 2,
+              "tgt_text": "भाभी, आप कल Jayanagar आएंगी? वहां बिसि बेळॆ बात् खाएंगे।",
+              "tr_ms": 287.9,
+              "tr_notes": [
+                "script_translit:ಿ->ि,ಸ->स,ಿ->ि,ೇ->े,ಳ->ळ,ೆ->ॆ,ಬ->ब,ಾ->ा,ತ->त,್->्"
+              ],
+              "translit_leak": false,
+              "judge": {
+                "meaning": 2,
+                "added_content": true,
+                "relation_ok": false,
+                "names_ok": false,
+                "respect_ok": true,
+                "gender_ok": true,
+                "plain_words": false,
+                "reason": "Sister-in-law (ಅತ್ತಿಗೆ) incorrectly translated as भाभी (Bhabhi, elder brother's wife/generic). 'bisi bele bath' was translated to Hindi instead of kept as-is or transliterated, vio"
+              }
+            }
+          ],
+          "tgt_text": "भाभी, क्या आप कल Jayanagar आएँगी? वहाँ बिसि बेळॆ बात् खाएंगे।",
+          "tr_ms": 298.5,
+          "judge": {
+            "meaning": 2,
+            "added_content": false,
+            "relation_ok": false,
+            "names_ok": false,
+            "respect_ok": false,
+            "gender_ok": true,
+            "plain_words": false,
+            "reason": "Sister-in-law (ಅತ್ತಿಗೆ) translated as bhabhi (brother's wife/elders' wife) changes relation; bisi bele bath translated instead of kept as-is; polite 'you' became casual 'aayengi'."
+          }
+        },
+        {
+          "id": "IL29",
+          "suite": "inlaw",
+          "src_lang": "kn-IN",
+          "tgt_lang": "hi-IN",
+          "category": "codemix_numbers_respect",
+          "src_text": "ಅತ್ತೆ, ನೀವು BP tablet 500 mg ಮತ್ತು Dolo 650 ತಗೊಂಡ್ರಾ?",
+          "must_keep": [
+            "500",
+            "650",
+            "dolo",
+            "bp"
+          ],
+          "speaker_gender": null,
+          "gloss_en": "MIL (Kanglish), did you take your 500 mg BP tablet and Dolo 650?",
+          "runs": [
+            {
+              "repeat": 1,
+              "tgt_text": "सासू माँ, आपने BP tablet 500 mg और Dolo 650 ली?",
+              "tr_ms": 280.9,
+              "tr_notes": [],
+              "translit_leak": false,
+              "judge": {
+                "meaning": 5,
+                "added_content": true,
+                "relation_ok": false,
+                "names_ok": true,
+                "respect_ok": true,
+                "gender_ok": true,
+                "plain_words": true,
+                "reason": "Added 'ली' (took) which is not in the Kannada source; changed relation from 'अತ್ತೆ' (aunt/elderly woman address) to 'सासू माँ' (mother-in-law), which is incorrect."
+              }
+            },
+            {
+              "repeat": 2,
+              "tgt_text": "सासू माँ, आपने BP tablet 500 mg और Dolo 650 ली?",
+              "tr_ms": 300.7,
+              "tr_notes": [],
+              "translit_leak": false,
+              "judge": {
+                "meaning": 5,
+                "added_content": true,
+                "relation_ok": false,
+                "names_ok": true,
+                "respect_ok": true,
+                "gender_ok": true,
+                "plain_words": true,
+                "reason": "Added 'ली' (took) which is not in the Kannada source; changed relation from 'अತ್ತೆ' (aunt/elderly woman address) to 'सासू माँ' (mother-in-law), which is incorrect."
+              }
+            }
+          ],
+          "tgt_text": "सासू माँ, आपने BP tablet 500 mg और Dolo 650 ली?",
+          "tr_ms": 280.9,
+          "judge": {
+            "meaning": 5,
+            "added_content": true,
+            "relation_ok": false,
+            "names_ok": true,
+            "respect_ok": true,
+            "gender_ok": true,
+            "plain_words": true,
+            "reason": "Added 'ली' (took) which is not in the Kannada source; changed relation from 'अತ್ತೆ' (aunt/elderly woman address) to 'सासू माँ' (mother-in-law), which is incorrect."
+          }
+        }
+      ]
+    }
+  }
+}
