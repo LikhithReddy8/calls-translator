@@ -13,7 +13,18 @@ def test_basic_numbers():
 def test_650_keeps_the_fifty():
     # Live bug: the voice read "650" as "ಆರ್ ನು", dropping the fifty.
     assert w(650) == "ಆರುನೂರ ಐವತ್ತು"
-    assert v("ಊಟ ಆದ್ಮೇಲೆ Dolo 650 ತಗೊಂಡ್ರಾ?", "kn-IN") == "ಊಟ ಆದ್ಮೇಲೆ Dolo ಆರುನೂರ ಐವತ್ತು ತಗೊಂಡ್ರಾ?"
+
+
+def test_tablet_names_stay_english():
+    # "Dolo 650" is a product name: say it the way people do, "Dolo six fifty".
+    assert v("ಊಟ ಆದ್ಮೇಲೆ Dolo 650 ತಗೊಂಡ್ರಾ?", "kn-IN") == "ಊಟ ಆದ್ಮೇಲೆ Dolo six fifty ತಗೊಂಡ್ರಾ?"
+    assert v("Telma 40 ಟ್ಯಾಬ್ಲೆಟ್", "kn-IN") == "Telma forty ಟ್ಯಾಬ್ಲೆಟ್"
+    assert v("Crocin 500 tablet", "kn-IN") == "Crocin five hundred tablet"
+
+
+def test_doses_and_vitals_become_kannada():
+    assert v("Metformin 500 mg", "kn-IN") == "Metformin ಐನೂರು mg"
+    assert v("BP 140 by 90", "kn-IN") == "BP ನೂರ ನಲವತ್ತು by ತೊಂಬತ್ತು"
 
 
 def test_thousands_and_lakhs():
@@ -28,5 +39,5 @@ def test_phone_numbers_and_decimals():
 
 
 def test_other_languages_untouched():
-    assert v("Dolo 650", "en-IN") == "Dolo 650"
+    assert v("Dolo 650", "en-IN") == "Dolo 650"  # English voice already says it right
     assert v("Dolo 650", "hi-IN") == "Dolo 650"
