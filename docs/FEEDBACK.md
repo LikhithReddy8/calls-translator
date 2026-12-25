@@ -44,6 +44,6 @@ Kinship terms carry the emotion in a family call, and they're the most fragile p
 - `saaras:v4` emits `vad.speech_start` / `vad.speech_end`; the event names aren't listed in the WS reference.
 - Opening several WebSockets in a burst returns close code `1003` well below the documented per-minute limits. Please
   document the burst threshold.
-- `bulbul:v4-pro` returns a clear 422 ("currently in beta"). A line on how Beta-track participants get access would help.
+- The beta TTS model returned a clear 422 ("currently in beta") before access was granted. A line in the FAQ on how Beta-track participants get access would have saved trial and error.
 
 Happy to share minimal repro scripts.
