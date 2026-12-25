@@ -1,5 +1,9 @@
 # Morning summary (Claude, overnight log; newest first)
 
+## 08:06 IST: M17 noisy-home robustness eval (by Antigravity, committed locally — awaiting Claude review/push)
+- **Tested 4 Indian home noises × 15/10/5 dB SNR (`62/80` calls, `docs/NOISE_EVAL.md`):** `saaras:v4` scored **5.00/5 at 15 dB** (100% digits), **4.65/5 at 10 dB** (100% semantic #), and **4.58/5 at 5 dB** (`84–97 ms` `vad→final`).
+- **5 dB TV-babble catch + fix:** lone real dosage error (`te_med`: `5 ml` → `5000 liters`) was rescued by a 120 Hz HPF + 2.25–2.9 kHz whistle notch (`3→5`, `5 ml` exact). Credits: 17.04 used today, 1,082.96 left.
+
 ## 07:59 IST: M16 600 ms pre-roll buffer eliminates first-word clipping (by Antigravity, committed locally — awaiting Claude review/push)
 - **Fix (`pipeline.py`, `room.py`):** rolling 600 ms `PreRollBuffer` with RMS + stride-4 TTS echo correlation flushes genuine early speech (never echo) on hangover onset/gate open/barge-in and logs `gated_ms` / `flushed_preroll_ms` / `echo_suppressed_frames`.
 - **Retention proof (3× live `test_browser_e2e.py`, `21/30` calls, `1.01` cr):** `"ಹೌದು ಮಗು"` / `"Yes child"` went from **M15 `1/3` → M16 `3/3 (100%)`** (rescued `300 ms` in Run 1 at `199 ms`, `320 ms` in Run 2 at `193 ms`, Run 3 `182 ms`). `75/75` tests pass. Credits: 14.23 used today, 1,085.77 left.
