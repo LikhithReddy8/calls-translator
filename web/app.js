@@ -1,6 +1,8 @@
 (() => {
   const TARGET_RATE = 16000;
   const FRAME_SAMPLES = 320; // 20 ms at 16 kHz
+  const AudioCtx = window.AudioContext || window.webkitAudioContext;
+  const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   const params = new URLSearchParams(location.search);
   const parts = location.pathname.split('/').filter(Boolean);
   const roomId = parts[1] || '';
@@ -15,6 +17,8 @@
   let processor = null;
   let source = null;
   let playCtx = null;
+  let wakeLock = null;
+  let callActive = false;
   let nextPlayTime = 0;
   let activeSources = [];
   let muted = false;
@@ -48,6 +52,9 @@
 
   if (role === 'callee') {
     document.body.classList.add('callee-a11y');
+  }
+  if (isIOS && $('iosSilentHint')) {
+    $('iosSilentHint').classList.remove('hidden');
   }
 
   $('peerName').textContent = peerDisplayName;
@@ -132,8 +139,57 @@
   }
 
   function ensurePlayCtx() {
-    if (!playCtx) playCtx = new AudioContext({ sampleRate: TARGET_RATE });
+    if (!AudioCtx) return;
+    if (!playCtx) {
+      try {
+        playCtx = new AudioCtx({ sampleRate: TARGET_RATE });
+      } catch (_) {
+        // Older iOS Safari versions ignore/reject forced sample rates; Web Audio resamples buffers cleanly.
+        playCtx = new AudioCtx();
+      }
+    }
     if (playCtx.state === 'suspended') playCtx.resume().catch(() => {});
+  }
+
+  function unlockAudioOnGesture() {
+    // Must execute synchronously inside a user tap handler so iOS Safari unlocks playback.
+    ensurePlayCtx();
+    if (!playCtx) return;
+    try {
+      const silent = playCtx.createBuffer(1, 1, playCtx.sampleRate || TARGET_RATE);
+      const node = playCtx.createBufferSource();
+      node.buffer = silent;
+      node.connect(playCtx.destination);
+      node.start(0);
+    } catch (_) {}
+  }
+
+  async function requestWakeLock() {
+    if (!('wakeLock' in navigator) || !navigator.wakeLock || wakeLock) return;
+    try {
+      wakeLock = await navigator.wakeLock.request('screen');
+      if (wakeLock && wakeLock.addEventListener) {
+        wakeLock.addEventListener('release', () => { wakeLock = null; });
+      }
+    } catch (_) {
+      wakeLock = null;
+    }
+  }
+
+  function releaseWakeLock() {
+    if (!wakeLock) return;
+    const wl = wakeLock;
+    wakeLock = null;
+    wl.release().catch(() => {});
+  }
+
+  function showMicBlockedHelp(err) {
+    const card = $('micHelpCard');
+    if (card) card.classList.remove('hidden');
+    const detail = err && err.name === 'NotAllowedError'
+      ? 'Microphone permission was blocked.'
+      : 'Microphone access is unavailable on this browser or link (HTTPS required).';
+    showToast(detail);
   }
 
   function enqueuePcm16(arrayBuffer) {
@@ -274,8 +330,9 @@
           ws.send(JSON.stringify({ type: 'ping' }));
         }
       }, 20000);
-      if (!capCtx && stream) {
-        capCtx = new AudioContext();
+      if (!capCtx && stream && AudioCtx) {
+        capCtx = new AudioCtx();
+        if (capCtx.state === 'suspended') capCtx.resume().catch(() => {});
         source = capCtx.createMediaStreamSource(stream);
         processor = capCtx.createScriptProcessor(2048, 1, 1);
         processor.onaudioprocess = (e) => {
@@ -306,21 +363,32 @@
     intentionalClose = false;
     reconnectAttempts = 0;
     $('joinBtn').disabled = true;
-    ensurePlayCtx();
-    try {
-      stream = await navigator.mediaDevices.getUserMedia({
-        audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
-      });
-    } catch (_) {
-      showToast('Microphone permission denied. Use HTTPS on mobile devices.');
+    if ($('micHelpCard')) $('micHelpCard').classList.add('hidden');
+    if ($('toast')) $('toast').classList.add('hidden');
+    unlockAudioOnGesture();
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      showMicBlockedHelp({ name: 'NotSupportedError' });
       $('joinBtn').disabled = false;
       return;
     }
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({
+        audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 },
+      });
+    } catch (err) {
+      showMicBlockedHelp(err);
+      $('joinBtn').disabled = false;
+      return;
+    }
+    callActive = true;
+    requestWakeLock();
     openSocket();
   }
 
   function endCall() {
     intentionalClose = true;
+    callActive = false;
+    releaseWakeLock();
     if (reconnectTimer) { clearTimeout(reconnectTimer); reconnectTimer = null; }
     if (pingId) { clearInterval(pingId); pingId = null; }
     stopTimer();
@@ -347,7 +415,19 @@
     }
   }
 
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState !== 'visible' || !callActive || intentionalClose) return;
+    if (playCtx && playCtx.state === 'suspended') playCtx.resume().catch(() => {});
+    if (capCtx && capCtx.state === 'suspended') capCtx.resume().catch(() => {});
+    requestWakeLock();
+    if ((!ws || ws.readyState === WebSocket.CLOSED) && stream && reconnectAttempts < 5) {
+      reconnectAttempts += 1;
+      openSocket();
+    }
+  });
+
   $('joinBtn').onclick = startCall;
+  if ($('retryMicBtn')) $('retryMicBtn').onclick = startCall;
   $('hangupBtn').onclick = endCall;
   $('muteBtn').onclick = () => {
     muted = !muted;

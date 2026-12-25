@@ -1,5 +1,10 @@
 # Morning summary (Claude, overnight log; newest first)
 
+## 07:48 IST: M14 real-phone audio hardening + 10-slide HTML pitch deck (by Antigravity, committed locally — awaiting Claude review/push)
+- **Mobile hardening (`web/app.js`, `web/call.html`):** iOS `AudioContext` gesture unlock + `webkitAudioContext` fallback + 48→16 kHz resample + silent-switch hint; Android Wake Lock + `visibilitychange` resume; Bluetooth/earpiece routing note; `#micHelpCard` blocked-mic help state.
+- **Memory contrast fix (`web/memory.html`):** streak values now dark ink on white cards.
+- **Pitch deck (`docs/deck/index.html`):** 10-slide arrow-key HTML deck printable to PDF, real screenshots + verified numbers (beta TTS model never named). 69/69 tests pass (incl. new Playwright mobile-emulation test, 0 live calls).
+
 ## 07:42 IST: M13b one-laptop `/try` judge mode + demo video v2 + Day-2 post (by Antigravity, committed locally — awaiting Claude review/push)
 - **`/try` split judge mode (`web/try.html`):** Caller left / Callee right, two live WS legs, shared mic toggle, "Play sample line" buttons (allowlisted `/api/demo/assets/{clip_id}`, no mic needed), ⚡ ms chips on both sides, linked from home.
 - **Demo video v2 (`docs/video/demo_draft.mp4`):** **52.8 s** (902 KB, `4/4` turns, `⚡ 89 ms`), now ends with the Call Memory card + 5 reminders + voice recap (`20/30` live calls). Caught white-on-light streak contrast bug in `web/memory.html`.

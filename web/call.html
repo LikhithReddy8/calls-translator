@@ -48,6 +48,18 @@
 
     <div id="hearingBar" class="hearing hidden"></div>
     <div id="toast" class="alert hidden"></div>
+    <section id="micHelpCard" class="card hidden" role="alert" style="border-color:#fecaca;background:#fef2f2;padding:.95rem">
+      <h2 style="color:#991b1b;margin:0 0 .45rem;font-size:1rem">Microphone is blocked</h2>
+      <p class="tiny" style="color:#7f1d1d;margin:0 0 .45rem;line-height:1.45">
+        Allow mic access so the other person can hear your translation:
+      </p>
+      <ul class="tiny" style="color:#7f1d1d;margin:0 0 .65rem;padding-left:1.15rem;line-height:1.45">
+        <li><strong>iPhone Safari:</strong> tap <strong>aA</strong> in the address bar → <em>Website Settings → Microphone → Allow</em>, then reload.</li>
+        <li><strong>Android Chrome:</strong> tap the tune/lock icon → <em>Permissions → Microphone → Allow</em>.</li>
+        <li><strong>Note:</strong> mobile browsers require an <strong>HTTPS</strong> link for microphone access.</li>
+      </ul>
+      <button id="retryMicBtn" type="button" class="btn primary" style="width:100%">Try microphone again</button>
+    </section>
 
     <section id="captions" class="captions" aria-live="polite">
       <p class="empty-hint">Tap <strong>Start speaking</strong> below to connect your live translated call.</p>
@@ -66,6 +78,12 @@
         </div>
       </div>
       <a id="memoryBtn" class="btn ghost hidden" href="/memories">Save memory &amp; view reminders →</a>
+      <p id="iosSilentHint" class="tiny hidden" style="text-align:center;margin:.1rem 0 0;color:#92400e">
+        iPhone tip: flip the side silent switch off (or use headphones) to hear translated audio.
+      </p>
+      <p id="audioRouteHint" class="tiny" style="text-align:center;margin:.1rem 0 0">
+        Audio follows your phone output (Bluetooth / earpiece / speaker). Headphones prevent echo best.
+      </p>
     </footer>
   </main>
 

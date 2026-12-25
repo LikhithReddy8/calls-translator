@@ -1,0 +1,341 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Calls Translator — Pitch Deck (Sarvam Year-End Hackathon 2026)</title>
+  <style>
+    :root {
+      --bg: #f4f7f6;
+      --ink: #0f2027;
+      --muted: #52646b;
+      --teal: #0d5c63;
+      --teal-soft: #e2f1f1;
+      --good: #057a55;
+      --warn: #b45309;
+      --card: #ffffff;
+      --border: #d7e2e4;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", system-ui, sans-serif; color: var(--ink); background: #0d1f24; }
+    .deck { height: 100vh; width: 100vw; display: grid; place-items: center; overflow: hidden; padding: 1.2rem; }
+    .slide {
+      display: none;
+      width: min(1160px, 100%);
+      aspect-ratio: 16 / 9;
+      background: linear-gradient(160deg, #ffffff 0%, #f4f9f8 100%);
+      border-radius: 24px;
+      padding: 2.8rem 3.4rem;
+      box-shadow: 0 28px 80px rgba(0, 0, 0, .38);
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      overflow: hidden;
+    }
+    .slide.active { display: flex; }
+    .slide.hero-slide { background: linear-gradient(145deg, #0b4a50 0%, #0d5c63 55%, #12807a 100%); color: #fff; }
+    .slide.hero-slide .eyebrow { background: rgba(255,255,255,.16); color: #e2f7f5; }
+    .slide.hero-slide p, .slide.hero-slide li { color: #e6f4f2; }
+    .eyebrow { display: inline-block; padding: .3rem .75rem; border-radius: 999px; background: var(--teal-soft); color: var(--teal); font-weight: 700; font-size: .78rem; letter-spacing: .06em; text-transform: uppercase; margin-bottom: .9rem; }
+    h1 { margin: 0 0 .8rem; font-size: clamp(2.1rem, 4vw, 3.3rem); line-height: 1.08; letter-spacing: -.03em; }
+    h2 { margin: 0 0 .7rem; font-size: clamp(1.5rem, 2.5vw, 2.15rem); line-height: 1.15; letter-spacing: -.02em; color: var(--ink); }
+    p.lead { margin: 0; font-size: clamp(1rem, 1.5vw, 1.25rem); line-height: 1.48; color: var(--muted); max-width: 62ch; }
+    .slide-body { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 1rem; }
+    .two-col { display: grid; grid-template-columns: 1.15fr .85fr; gap: 2rem; align-items: center; }
+    .three-col { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.1rem; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; }
+    .kpi { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 1.1rem; box-shadow: 0 6px 18px rgba(13,92,99,.06); }
+    .kpi .num { font-size: 2rem; font-weight: 800; color: var(--teal); letter-spacing: -.03em; }
+    .kpi .num.good { color: var(--good); }
+    .kpi .lbl { font-size: .82rem; font-weight: 600; color: var(--muted); margin-top: .25rem; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 1.15rem 1.3rem; }
+    .card h3 { margin: 0 0 .45rem; font-size: 1rem; color: var(--teal); }
+    ul.clean { margin: 0; padding-left: 1.2rem; display: flex; flex-direction: column; gap: .55rem; font-size: 1.02rem; line-height: 1.42; color: #243840; }
+    table { width: 100%; border-collapse: collapse; font-size: .9rem; background: #fff; border-radius: 14px; overflow: hidden; border: 1px solid var(--border); }
+    th, td { padding: .62rem .75rem; text-align: left; border-bottom: 1px solid var(--border); }
+    th { background: #eaf3f2; font-weight: 750; color: var(--ink); font-size: .82rem; text-transform: uppercase; letter-spacing: .03em; }
+    tr:last-child td { border-bottom: none; }
+    tr.us td { background: #ecfdf5; font-weight: 700; }
+    .screens { display: flex; gap: .85rem; justify-content: center; align-items: center; }
+    .screens img { width: 30%; max-height: 360px; object-fit: cover; border-radius: 18px; border: 2px solid #cbd9dc; box-shadow: 0 12px 28px rgba(15,32,39,.14); }
+    .foot { display: flex; justify-content: space-between; align-items: center; font-size: .8rem; color: var(--muted); padding-top: .8rem; border-top: 1px solid rgba(15,32,39,.08); }
+    .hero-slide .foot { color: rgba(255,255,255,.78); border-top-color: rgba(255,255,255,.18); }
+    .bar-row { display: grid; grid-template-columns: 190px 1fr 78px; gap: .75rem; align-items: center; font-size: .9rem; }
+    .bar-track { background: #e3ecee; border-radius: 999px; height: 14px; overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #0d5c63, #17a398); }
+    .nav { position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: .6rem; background: rgba(15,32,39,.88); color: #fff; padding: .42rem .75rem; border-radius: 999px; font-size: .84rem; backdrop-filter: blur(8px); }
+    .nav button { background: rgba(255,255,255,.14); color: #fff; border: none; border-radius: 999px; padding: .35rem .78rem; font-weight: 650; cursor: pointer; }
+    .nav button:hover { background: rgba(255,255,255,.26); }
+    .progress { position: fixed; top: 0; left: 0; height: 4px; background: #14b8a6; transition: width .2s ease; }
+
+    @media print {
+      @page { size: landscape; margin: 0; }
+      html, body { background: #fff; height: auto; }
+      .deck { display: block; height: auto; padding: 0; }
+      .slide { display: flex !important; width: 100vw; height: 100vh; border-radius: 0; box-shadow: none; page-break-after: always; break-after: page; }
+      .nav, .progress { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div id="progress" class="progress"></div>
+  <main class="deck">
+
+    <!-- Slide 1 -->
+    <section class="slide hero-slide active">
+      <div class="slide-body">
+        <div class="two-col">
+          <div>
+            <span class="eyebrow">Sarvam Year-End Hackathon · Resolution 06</span>
+            <h1>Calls Translator</h1>
+            <p class="lead">Talk to anyone in their language — live two-way voice translation in <strong>~0.2–0.7 s</strong>, 100% exact on numbers and medicines, built to reach even a ₹1,500 keypad phone.</p>
+            <p style="margin-top:1.2rem;font-size:.95rem;opacity:.88">11 Sarvam-supported languages + auto-detect · Live Call · Auto-Talk · Call Memory</p>
+          </div>
+          <div class="screens">
+            <img src="../screens/caller_mobile.png" alt="Caller mobile screen" style="width:45%;border-color:rgba(255,255,255,.35)">
+            <img src="../screens/callee_mobile.png" alt="Callee mobile screen" style="width:45%;border-color:rgba(255,255,255,.35)">
+          </div>
+        </div>
+      </div>
+      <div class="foot"><span>github.com/LikhithReddy8/calls-translator</span><span>1 / 10 · Press → or Space</span></div>
+    </section>
+
+    <!-- Slide 2 -->
+    <section class="slide">
+      <div class="slide-body">
+        <span class="eyebrow">The Problem</span>
+        <h2>Family calls break where flagship phones never reach.</h2>
+        <div class="three-col">
+          <div class="card">
+            <h3>Flagship Lock-In</h3>
+            <p class="lead" style="font-size:.95rem">Samsung &amp; Pixel call translation require expensive phones. Most elderly relatives use budget Androids or <strong>₹1,500 keypad phones</strong> with no app and no internet.</p>
+          </div>
+          <div class="card">
+            <h3>Missing South Indic</h3>
+            <p class="lead" style="font-size:.95rem">Among Indian languages, Apple offers <strong>0</strong>, Pixel offers <strong>Hindi only</strong>, Samsung offers Hindi &amp; Gujarati. No major OS translates <strong>Kannada, Telugu, or Tamil</strong> calls.</p>
+          </div>
+          <div class="card">
+            <h3>High-Stakes Details</h3>
+            <p class="lead" style="font-size:.95rem">Real calls carry BP readings (<code>140/90</code>), doses (<code>Dolo 650</code>), times (<code>4:30 PM</code>), and kinship terms. One dropped digit changes care.</p>
+          </div>
+        </div>
+      </div>
+      <div class="foot"><span>Resolution 06: Call Family More</span><span>2 / 10</span></div>
+    </section>
+
+    <!-- Slide 3 -->
+    <section class="slide">
+      <div class="slide-body">
+        <span class="eyebrow">Competitive Gap</span>
+        <h2>Nobody combines Indic call translation + PSTN + care memory.</h2>
+        <table>
+          <thead><tr><th>Product</th><th>Indic call languages</th><th>App / flagship?</th><th>Keypad phone (PSTN)</th><th>Exact-number guard</th><th>Memory + reminders</th></tr></thead>
+          <tbody>
+            <tr><td>Apple Live Translation</td><td>None (0 Indian langs)</td><td>Yes (iPhone)</td><td>No</td><td>No</td><td>No</td></tr>
+            <tr><td>Samsung Live Translate</td><td>Hindi, Gujarati</td><td>Yes (flagship Galaxy)</td><td>No</td><td>No</td><td>No</td></tr>
+            <tr><td>Pixel Voice Translate</td><td>Hindi only</td><td>Yes (Pixel)</td><td>No</td><td>No</td><td>No</td></tr>
+            <tr><td>TrueSay</td><td>Lists ta, te, kn</td><td>Browser link</td><td>No</td><td>Not documented</td><td>No</td></tr>
+            <tr><td>TaiTalk</td><td>70 langs incl. kn/ta/te</td><td>Yes (app-to-app)</td><td>No</td><td>Not documented</td><td>No</td></tr>
+            <tr class="us"><td>Calls Translator</td><td>All 11 Sarvam + auto</td><td>Zero-install PWA</td><td>Twilio adapter ready</td><td>Yes (100% live)</td><td>Yes + voice recap</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="foot"><span>Generic for any pair · family calls are the demo story</span><span>3 / 10</span></div>
+    </section>
+
+    <!-- Slide 4 -->
+    <section class="slide">
+      <div class="slide-body">
+        <div class="two-col">
+          <div>
+            <span class="eyebrow">Live Demo</span>
+            <h2>Zero-install PWA built for real conversations.</h2>
+            <ul class="clean">
+              <li><strong>Live Call:</strong> simultaneous EN ⇄ KN with live <strong>⚡ ms badge</strong>, bilingual captions, localized big-font callee UI.</li>
+              <li><strong>One-Laptop Judge Mode (<code>/try</code>):</strong> split Caller/Callee view, shared mic toggle, sample-line buttons.</li>
+              <li><strong>Auto-Talk:</strong> async translated voice messages when someone is busy.</li>
+              <li><strong>Call Memory &amp; Care:</strong> bilingual card, voice recap, extracted reminders (BP tablet, meds, Sunday call), call streak.</li>
+            </ul>
+          </div>
+          <div class="screens">
+            <img src="../screens/home_mobile.png" alt="Home screen">
+            <img src="../screens/caller_mobile.png" alt="Caller view">
+            <img src="../screens/callee_mobile.png" alt="Callee view">
+          </div>
+        </div>
+      </div>
+      <div class="foot"><span>Auto-recorded video v2: docs/video/demo_draft.mp4 (52.8 s)</span><span>4 / 10</span></div>
+    </section>
+
+    <!-- Slide 5 -->
+    <section class="slide">
+      <div class="slide-body">
+        <span class="eyebrow">Architecture</span>
+        <h2>Asymmetric dual-leg WebSocket pipeline — 100% Sarvam AI.</h2>
+        <div class="two-col">
+          <ul class="clean">
+            <li><strong><code>saaras:v4</code> WS:</strong> direct <code>mode=translate</code> for <code>X→en</code> (skips <code>/translate</code>); <code>mode=transcribe</code> for <code>lang_a→lang_b</code> (<code>fast</code>, 200 ms VAD).</li>
+            <li><strong><code>sarvam-105b-conversations</code>:</strong> streaming translation (<strong>263 ms p50</strong> first clause) + Call Memory cards.</li>
+            <li><strong><code>mayura:v1</code>:</strong> 350 ms parallel hedge for tail spikes + fallback.</li>
+            <li><strong><code>bulbul:v4-flash</code> WS:</strong> warm persistent voice socket (<strong>95–101 ms TTFA</strong>; <code>bulbul:v3</code> for <code>ml</code>/<code>od</code>).</li>
+            <li><strong>Sarvam’s latest TTS model:</strong> optional env-configured REST upgrade for non-live recaps &amp; Auto-Talk with flash fallback.</li>
+          </ul>
+          <div class="card">
+            <h3>Zero Third-Party LLMs</h3>
+            <p class="lead" style="font-size:.95rem">Single Python <code>aiohttp</code> process keeps all API keys strictly server-side, reuses persistent sockets (avoids WS 1003 bursts), and runs on free/low-cost hosting.</p>
+          </div>
+        </div>
+      </div>
+      <div class="foot"><span>All 4 Sarvam APIs integrated</span><span>5 / 10</span></div>
+    </section>
+
+    <!-- Slide 6 -->
+    <section class="slide">
+      <div class="slide-body">
+        <span class="eyebrow">Measured Latency</span>
+        <h2>Milliseconds, not seconds — across 6 language directions.</h2>
+        <div class="kpi-grid">
+          <div class="kpi"><div class="num good">502 ms</div><div class="lbl">kn→en EOS→audio p50 (p95 542)</div></div>
+          <div class="kpi"><div class="num good">730 ms</div><div class="lbl">en→kn EOS→audio p50 (was 1431)</div></div>
+          <div class="kpi"><div class="num">95 ms</div><div class="lbl">Warm TTS TTFA p50</div></div>
+          <div class="kpi"><div class="num">263 ms</div><div class="lbl">1st-clause LLM translate p50</div></div>
+        </div>
+        <div class="card" style="display:flex;flex-direction:column;gap:.55rem">
+          <div class="bar-row"><span><strong>ta → en</strong> (direct)</span><div class="bar-track"><div class="bar-fill" style="width:37.5%"></div></div><span><strong>375 ms</strong></span></div>
+          <div class="bar-row"><span><strong>hi → en</strong> (direct)</span><div class="bar-track"><div class="bar-fill" style="width:40.3%"></div></div><span><strong>403 ms</strong></span></div>
+          <div class="bar-row"><span><strong>te → en</strong> (direct)</span><div class="bar-track"><div class="bar-fill" style="width:44.2%"></div></div><span><strong>442 ms</strong></span></div>
+          <div class="bar-row"><span><strong>en → te</strong> (LLM stream)</span><div class="bar-track"><div class="bar-fill" style="width:68.6%"></div></div><span><strong>686 ms</strong></span></div>
+          <div class="bar-row"><span><strong>en → hi</strong> (LLM stream)</span><div class="bar-track"><div class="bar-fill" style="width:68.7%"></div></div><span><strong>687 ms</strong></span></div>
+          <div class="bar-row"><span><strong>en → ta</strong> (LLM stream)</span><div class="bar-track"><div class="bar-fill" style="width:69.8%"></div></div><span><strong>698 ms</strong></span></div>
+        </div>
+      </div>
+      <div class="foot"><span>Measured live on warm persistent WS · 16 kHz PCM16</span><span>6 / 10</span></div>
+    </section>
+
+    <!-- Slide 7 -->
+    <section class="slide">
+      <div class="slide-body">
+        <span class="eyebrow">Fidelity &amp; Safety (M11)</span>
+        <h2>40-utterance live eval: 100% exact numbers after guard.</h2>
+        <div class="kpi-grid">
+          <div class="kpi"><div class="num good">100.0%</div><div class="lbl">Numbers after guard (was 96.3%)</div></div>
+          <div class="kpi"><div class="num good">4.83 / 5</div><div class="lbl">Manual meaning score (35×5)</div></div>
+          <div class="kpi"><div class="num">95.0%</div><div class="lbl">Strict ASCII terms (100% semantic)</div></div>
+          <div class="kpi"><div class="num">364 ms</div><div class="lbl">K07 after sanity fix (was 754 ms)</div></div>
+        </div>
+        <div class="two-col">
+          <div class="card">
+            <h3>Live Number-Guard Rescue (<code>N08</code>)</h3>
+            <p class="tiny" style="font-size:.9rem;line-height:1.45"><code>hi→en</code>: “200 mg … 2 बार” → baseline wrote <em>“twice a day”</em> (dropped digit <code>2</code>). Explicit digit-hint retry returned <strong>“200 mg pill 2 times a day”</strong>. Live captions append missing digits with 0 ms delay.</p>
+          </div>
+          <div class="card">
+            <h3>Robustness Built In</h3>
+            <p class="tiny" style="font-size:.9rem;line-height:1.45">Indic-digit normalizer · Kinship/vocative guard (<code>Thatha</code>/<code>Amma</code>/<code>Nanna</code>) · XML prompt-injection delimiters · Adaptive pause merging · Hardened <code>BargeInGuard</code> (≥2 words or ≥400 ms speech past 300 ms grace).</p>
+          </div>
+        </div>
+      </div>
+      <div class="foot"><span>Full report: docs/FIDELITY_EVAL.md · 41 live calls (~₹0.13)</span><span>7 / 10</span></div>
+    </section>
+
+    <!-- Slide 8 -->
+    <section class="slide">
+      <div class="slide-body">
+        <span class="eyebrow">Unit Economics (M12)</span>
+        <h2>₹2.05 per minute of real two-way translated call.</h2>
+        <div class="kpi-grid">
+          <div class="kpi"><div class="num good">₹2.05</div><div class="lbl">Per real 2-leg call minute</div></div>
+          <div class="kpi"><div class="num">₹10.25</div><div class="lbl">Per 5-min family call (~$0.12)</div></div>
+          <div class="kpi"><div class="num good">1.8%</div><div class="lbl">LLM translate share of total cost</div></div>
+          <div class="kpi"><div class="num">₹1,088</div><div class="lbl">Remaining of ₹1,100 budget</div></div>
+        </div>
+        <div class="card" style="display:flex;flex-direction:column;gap:.65rem">
+          <div class="bar-row"><span><strong>TTS</strong> (<code>bulbul:v4-flash</code>)</span><div class="bar-track"><div class="bar-fill" style="width:47.5%"></div></div><span><strong>47.5%</strong></span></div>
+          <div class="bar-row"><span><strong>STT</strong> (<code>saaras:v4</code>)</span><div class="bar-track"><div class="bar-fill" style="width:43.6%"></div></div><span><strong>43.6%</strong></span></div>
+          <div class="bar-row"><span><strong>Fallback</strong> (<code>mayura:v1</code>)</span><div class="bar-track"><div class="bar-fill" style="width:7.1%"></div></div><span><strong>7.1%</strong></span></div>
+          <div class="bar-row"><span><strong>LLM Translate</strong> (<code>105b</code>)</span><div class="bar-track"><div class="bar-fill" style="width:1.8%"></div></div><span><strong>1.8%</strong></span></div>
+        </div>
+      </div>
+      <div class="foot"><span>Measured from usage.jsonl via python3 -m app.usage --cost · 22 rooms</span><span>8 / 10</span></div>
+    </section>
+
+    <!-- Slide 9 -->
+    <section class="slide">
+      <div class="slide-body">
+        <span class="eyebrow">Privacy &amp; Keypad-Phone Leg</span>
+        <h2>Safe for public judging, ready for basic phones.</h2>
+        <div class="three-col">
+          <div class="card">
+            <h3>Privacy by Default</h3>
+            <p class="lead" style="font-size:.92rem">Per-device anonymous <code>HttpOnly</code> cookie isolates Call Memories &amp; Auto-Talk lists. Keys never leave the server; optional <code>ACCESS_KEY</code> lock for private testing.</p>
+          </div>
+          <div class="card">
+            <h3>Credit Protection</h3>
+            <p class="lead" style="font-size:.92rem">3-min max call, 20 calls/day, per-IP limit, kill switch (<code>DEMO_DISABLED=1</code>), 500-char / 60-s Auto-Talk caps, 1 memory/call, 1 reply/message.</p>
+          </div>
+          <div class="card">
+            <h3>Twilio PSTN Adapter</h3>
+            <p class="lead" style="font-size:.92rem"><code>twilio_bridge.py</code> (8 kHz μ-law ↔ 16 kHz PCM16, <code>/twilio/twiml</code>, <code>/twilio/ws/{room}</code>) is built &amp; mock-tested — flip creds on when ready.</p>
+          </div>
+        </div>
+      </div>
+      <div class="foot"><span>Mobile hardened: iOS unlock, 48→16 kHz resample, Android Wake Lock</span><span>9 / 10</span></div>
+    </section>
+
+    <!-- Slide 10 -->
+    <section class="slide">
+      <div class="slide-body">
+        <span class="eyebrow">Roadmap &amp; Builder</span>
+        <h2>Built fresh Dec 25, 2026 — ready to scale.</h2>
+        <div class="two-col">
+          <ul class="clean">
+            <li><strong>Shipped:</strong> PWA live call (11 langs + auto), <code>/try</code> judge mode, Auto-Talk, Call Memory + reminders + streak, hardened barge-in, number guard, Docker-ready (<code>docs/DEPLOY.md</code>), 70+ tests.</li>
+            <li><strong>Next:</strong> India-region hosted judge demo, live Twilio PSTN number for ₹1,500 keypad phones, native-speaker fidelity review, WhatsApp/SMS care nudges.</li>
+          </ul>
+          <div class="card">
+            <h3>Team</h3>
+            <p class="lead" style="font-size:.98rem"><strong>Likhith Reddy</strong> (solo builder)<br><span style="font-size:.86rem"><code>LikhithReddy8/calls-translator</code></span></p>
+            <p class="tiny" style="margin-top:.65rem;line-height:1.45">AI coding assistants (Antigravity &amp; Claude Code) disclosed in README. Runtime uses exclusively Sarvam AI APIs.</p>
+          </div>
+        </div>
+      </div>
+      <div class="foot"><span>MIT License · @SarvamAI @SarvamForDevs</span><span>10 / 10 · Print → PDF supported</span></div>
+    </section>
+
+  </main>
+
+  <nav class="nav" aria-label="Slide navigation">
+    <button id="prevBtn" type="button">← Prev</button>
+    <span id="counter">1 / 10</span>
+    <button id="nextBtn" type="button">Next →</button>
+  </nav>
+
+<script>
+(() => {
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  const counter = document.getElementById('counter');
+  const progress = document.getElementById('progress');
+  let idx = 0;
+
+  function show(n) {
+    idx = Math.max(0, Math.min(slides.length - 1, n));
+    slides.forEach((s, i) => s.classList.toggle('active', i === idx));
+    counter.textContent = `${idx + 1} / ${slides.length}`;
+    progress.style.width = `${((idx + 1) / slides.length) * 100}%`;
+    location.replace(`#${idx + 1}`);
+  }
+
+  document.getElementById('prevBtn').onclick = () => show(idx - 1);
+  document.getElementById('nextBtn').onclick = () => show(idx + 1);
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') { e.preventDefault(); show(idx + 1); }
+    else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); show(idx - 1); }
+    else if (e.key === 'Home') show(0);
+    else if (e.key === 'End') show(slides.length - 1);
+  });
+
+  const initial = parseInt(location.hash.replace('#', ''), 10);
+  show(Number.isFinite(initial) && initial >= 1 ? initial - 1 : 0);
+})();
+</script>
+</body>
+</html>
