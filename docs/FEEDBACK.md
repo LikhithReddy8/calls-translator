@@ -85,3 +85,9 @@ Happy to share minimal repro scripts from [`tests/`](../tests/) for every item a
 ## 17. Saaras realtime partials are too sparse to translate ahead of time
 - **What:** on a 1.17 s English clip, partials arrived at +1051 ms ("Did you eat") and +1402 ms ("Did you eat lu"). Speech ended at +1588 ms; the final ("Did you eat lunch, Rajji?") came at +1672 ms. The last partial before end of speech is a cut-off word, so translating it early never matches the final, and that early translation is wasted spend on every short English turn.
 - **Ask:** a partial at end of speech (or a faster, more frequent partial cadence, ~100–150 ms) so apps can start translating before the final arrives. That would save ~80–100 ms per turn.
+
+## 18. Saaras realtime `keyterms` had no visible effect on listed drug names
+On 10 medicine clips in 6 languages (clean and 10 dB noise), passing the drug names and doses as `keyterms`
+changed none of the listed terms, and `prompt` made noisy clips slightly worse ("Take Pan 40" → "Cake pan 40"
+stayed). A short doc example showing when `keyterms` helps (and whether native-script output counts) would
+help builders decide. Data: `evals/M46_STT_BIAS.md`.

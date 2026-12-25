@@ -1,0 +1,791 @@
+{
+  "doc_url": "https://docs.sarvam.ai/api/speech-to-text-realtime/transcribe",
+  "conditions": {
+    "clean": {
+      "none": {
+        "hits": 16,
+        "total": 22,
+        "items": [
+          {
+            "id": "en_dolo",
+            "lang": "en-IN",
+            "terms": [
+              "dolo",
+              "650"
+            ],
+            "hits": 2,
+            "missed": [],
+            "text": "Did you take your Dolo 650 after lunch?",
+            "err": ""
+          },
+          {
+            "id": "en_metformin",
+            "lang": "en-IN",
+            "terms": [
+              "metformin"
+            ],
+            "hits": 1,
+            "missed": [],
+            "text": "Tha tha, Amma said she will bring metformin tomorrow morning.",
+            "err": ""
+          },
+          {
+            "id": "en_pan40",
+            "lang": "en-IN",
+            "terms": [
+              "pan",
+              "40"
+            ],
+            "hits": 2,
+            "missed": [],
+            "text": "Take Pan 40 before breakfast every morning.",
+            "err": ""
+          },
+          {
+            "id": "en_thyronorm50",
+            "lang": "en-IN",
+            "terms": [
+              "thyronorm",
+              "50"
+            ],
+            "hits": 2,
+            "missed": [],
+            "text": "Did you take your Thyronorm 50 tablet today?",
+            "err": ""
+          },
+          {
+            "id": "kn_metformin",
+            "lang": "kn-IN",
+            "terms": [
+              "metformin",
+              "500"
+            ],
+            "hits": 1,
+            "missed": [
+              "metformin"
+            ],
+            "text": "ಮೆಟ್ಫಾರ್ಮಿನ್ 500 ಮಿಲಿಗ್ರಾಂ ತಗೊಂಡ್ರಾ?",
+            "err": ""
+          },
+          {
+            "id": "hi_dolo",
+            "lang": "hi-IN",
+            "terms": [
+              "dolo",
+              "650"
+            ],
+            "hits": 1,
+            "missed": [
+              "dolo"
+            ],
+            "text": "रात को एक गोली डोलो 650 ले लेना।",
+            "err": ""
+          },
+          {
+            "id": "ta_ecosprin",
+            "lang": "ta-IN",
+            "terms": [
+              "ecosprin",
+              "75"
+            ],
+            "hits": 1,
+            "missed": [
+              "ecosprin"
+            ],
+            "text": "கண்ணா, ஈகோஸ்ப்ரின் 75 மில்லிகிராம் சாப்பிட்டீங்களா?",
+            "err": ""
+          },
+          {
+            "id": "te_dolo_bp",
+            "lang": "te-IN",
+            "terms": [
+              "dolo",
+              "650",
+              "130"
+            ],
+            "hits": 2,
+            "missed": [
+              "dolo"
+            ],
+            "text": "అత్తయ్య, ఉదయం డోలో 650 మరియు బీపీ 130/85 చెక్ చేసుకోండి.",
+            "err": ""
+          },
+          {
+            "id": "mr_dolo_bp",
+            "lang": "mr-IN",
+            "terms": [
+              "dolo",
+              "650",
+              "500"
+            ],
+            "hits": 2,
+            "missed": [
+              "dolo"
+            ],
+            "text": "तुम्ही सकाळी. डोलो 650 आणि 500 मिलीग्राम गोळी घ्या. बीपी 120. बाय. 80 आहे।",
+            "err": ""
+          },
+          {
+            "id": "kn_bp_dolo",
+            "lang": "kn-IN",
+            "terms": [
+              "500",
+              "dolo",
+              "650"
+            ],
+            "hits": 2,
+            "missed": [
+              "dolo"
+            ],
+            "text": "ಅತ್ತೆ, ನೀವು ಬಿಪಿ ಟ್ಯಾಬ್ಲೆಟ್ 500 ಮಿಜಿ ಮತ್ತು ಡೆಲೋ 650 ತಗೊಂಡ್ರಾ?",
+            "err": ""
+          }
+        ]
+      },
+      "keyterms": {
+        "hits": 16,
+        "total": 22,
+        "items": [
+          {
+            "id": "en_dolo",
+            "lang": "en-IN",
+            "terms": [
+              "dolo",
+              "650"
+            ],
+            "hits": 2,
+            "missed": [],
+            "text": "Did you take your Dolo 650 after lunch?",
+            "err": ""
+          },
+          {
+            "id": "en_metformin",
+            "lang": "en-IN",
+            "terms": [
+              "metformin"
+            ],
+            "hits": 1,
+            "missed": [],
+            "text": "Tha tha, Amma said she will bring Metformin tomorrow morning.",
+            "err": ""
+          },
+          {
+            "id": "en_pan40",
+            "lang": "en-IN",
+            "terms": [
+              "pan",
+              "40"
+            ],
+            "hits": 2,
+            "missed": [],
+            "text": "Take Pan 40 before breakfast every morning.",
+            "err": ""
+          },
+          {
+            "id": "en_thyronorm50",
+            "lang": "en-IN",
+            "terms": [
+              "thyronorm",
+              "50"
+            ],
+            "hits": 2,
+            "missed": [],
+            "text": "Did you take your Thyronorm 50 tablet today?",
+            "err": ""
+          },
+          {
+            "id": "kn_metformin",
+            "lang": "kn-IN",
+            "terms": [
+              "metformin",
+              "500"
+            ],
+            "hits": 1,
+            "missed": [
+              "metformin"
+            ],
+            "text": "ಮೆಟ್ಫಾರ್ಮಿನ್ 500 ಮಿಲಿಗ್ರಾಂ ತಗೊಂಡ್ರಾ?",
+            "err": ""
+          },
+          {
+            "id": "hi_dolo",
+            "lang": "hi-IN",
+            "terms": [
+              "dolo",
+              "650"
+            ],
+            "hits": 1,
+            "missed": [
+              "dolo"
+            ],
+            "text": "रात को 1 गोली डोलो 650 ले लेना।",
+            "err": ""
+          },
+          {
+            "id": "ta_ecosprin",
+            "lang": "ta-IN",
+            "terms": [
+              "ecosprin",
+              "75"
+            ],
+            "hits": 1,
+            "missed": [
+              "ecosprin"
+            ],
+            "text": "கண்ணா, ஈகோஸ்ப்ரின் 75 மில்லிகிராம் சாப்பிட்டீங்களா?",
+            "err": ""
+          },
+          {
+            "id": "te_dolo_bp",
+            "lang": "te-IN",
+            "terms": [
+              "dolo",
+              "650",
+              "130"
+            ],
+            "hits": 2,
+            "missed": [
+              "dolo"
+            ],
+            "text": "అత్తయ్య, ఉదయం డోలో 650 మరియు బీపీ 130/85 చెక్ చేసుకోండి.",
+            "err": ""
+          },
+          {
+            "id": "mr_dolo_bp",
+            "lang": "mr-IN",
+            "terms": [
+              "dolo",
+              "650",
+              "500"
+            ],
+            "hits": 2,
+            "missed": [
+              "dolo"
+            ],
+            "text": "तुम्ही सकाळी। डोलो 650 आणि 500 मिलीग्राम गोळी घ्या. बीपी 120. बाय. 80 आहे।",
+            "err": ""
+          },
+          {
+            "id": "kn_bp_dolo",
+            "lang": "kn-IN",
+            "terms": [
+              "500",
+              "dolo",
+              "650"
+            ],
+            "hits": 2,
+            "missed": [
+              "dolo"
+            ],
+            "text": "ಅತ್ತೆ, ನೀವು ಬಿಪಿ ಟ್ಯಾಬ್ಲೆಟ್ 500 ಮಿಜಿ ಮತ್ತು ಡಲೋ 650 ತಗೊಂಡ್ರಾ?",
+            "err": ""
+          }
+        ]
+      },
+      "prompt": {
+        "hits": 16,
+        "total": 22,
+        "items": [
+          {
+            "id": "en_dolo",
+            "lang": "en-IN",
+            "terms": [
+              "dolo",
+              "650"
+            ],
+            "hits": 2,
+            "missed": [],
+            "text": "Did you take your Dolo 650 after lunch?",
+            "err": ""
+          },
+          {
+            "id": "en_metformin",
+            "lang": "en-IN",
+            "terms": [
+              "metformin"
+            ],
+            "hits": 1,
+            "missed": [],
+            "text": "Tha tha, Amma said she will bring metformin tomorrow morning.",
+            "err": ""
+          },
+          {
+            "id": "en_pan40",
+            "lang": "en-IN",
+            "terms": [
+              "pan",
+              "40"
+            ],
+            "hits": 2,
+            "missed": [],
+            "text": "Take Pan 40 before breakfast every morning.",
+            "err": ""
+          },
+          {
+            "id": "en_thyronorm50",
+            "lang": "en-IN",
+            "terms": [
+              "thyronorm",
+              "50"
+            ],
+            "hits": 2,
+            "missed": [],
+            "text": "Did you take your Thyronorm 50 tablet today?",
+            "err": ""
+          },
+          {
+            "id": "kn_metformin",
+            "lang": "kn-IN",
+            "terms": [
+              "metformin",
+              "500"
+            ],
+            "hits": 1,
+            "missed": [
+              "metformin"
+            ],
+            "text": "ಮೆಟ್ಫಾರ್ಮಿನ್ 500 ಮಿಲಿಗ್ರಾಂ ತಗೊಂಡ್ರಾ?",
+            "err": ""
+          },
+          {
+            "id": "hi_dolo",
+            "lang": "hi-IN",
+            "terms": [
+              "dolo",
+              "650"
+            ],
+            "hits": 1,
+            "missed": [
+              "dolo"
+            ],
+            "text": "रात को एक गोली डोलो 650 ले लेना।",
+            "err": ""
+          },
+          {
+            "id": "ta_ecosprin",
+            "lang": "ta-IN",
+            "terms": [
+              "ecosprin",
+              "75"
+            ],
+            "hits": 1,
+            "missed": [
+              "ecosprin"
+            ],
+            "text": "கண்ணா, ஈகோஸ்ப்ரின் 75 மில்லிகிராம் சாப்பிட்டீங்களா?",
+            "err": ""
+          },
+          {
+            "id": "te_dolo_bp",
+            "lang": "te-IN",
+            "terms": [
+              "dolo",
+              "650",
+              "130"
+            ],
+            "hits": 2,
+            "missed": [
+              "dolo"
+            ],
+            "text": "అత్తయ్య, ఉదయం డోలో 650 మరియు బీపీ 130/85 చెక్ చేసుకోండి.",
+            "err": ""
+          },
+          {
+            "id": "mr_dolo_bp",
+            "lang": "mr-IN",
+            "terms": [
+              "dolo",
+              "650",
+              "500"
+            ],
+            "hits": 2,
+            "missed": [
+              "dolo"
+            ],
+            "text": "तुम्ही सकाळी. डोलो 650 आणि 500 मिलीग्राम गोळी घ्या. बीपी 120. बाय. 80 आहे।",
+            "err": ""
+          },
+          {
+            "id": "kn_bp_dolo",
+            "lang": "kn-IN",
+            "terms": [
+              "500",
+              "dolo",
+              "650"
+            ],
+            "hits": 2,
+            "missed": [
+              "dolo"
+            ],
+            "text": "ಅತ್ತೆ, ನೀವು ಬಿಪಿ ಟ್ಯಾಬ್ಲೆಟ್ 500 ಮಿಜಿ ಮತ್ತು ಡೆಲೋ 650 ತಗೊಂಡ್ರಾ?",
+            "err": ""
+          }
+        ]
+      }
+    },
+    "noisy_10db": {
+      "none": {
+        "hits": 14,
+        "total": 22,
+        "items": [
+          {
+            "id": "en_dolo",
+            "lang": "en-IN",
+            "terms": [
+              "dolo",
+              "650"
+            ],
+            "hits": 2,
+            "missed": [],
+            "text": "Did you take your Dolo 650 after lunch?",
+            "err": ""
+          },
+          {
+            "id": "en_metformin",
+            "lang": "en-IN",
+            "terms": [
+              "metformin"
+            ],
+            "hits": 1,
+            "missed": [],
+            "text": "Yes, yes, Amma said she will bring Metformin tomorrow morning.",
+            "err": ""
+          },
+          {
+            "id": "en_pan40",
+            "lang": "en-IN",
+            "terms": [
+              "pan",
+              "40"
+            ],
+            "hits": 2,
+            "missed": [],
+            "text": "Cake pan 40 before breakfast every morning.",
+            "err": ""
+          },
+          {
+            "id": "en_thyronorm50",
+            "lang": "en-IN",
+            "terms": [
+              "thyronorm",
+              "50"
+            ],
+            "hits": 2,
+            "missed": [],
+            "text": "Did you take your Thyronorm 50 tablet today?",
+            "err": ""
+          },
+          {
+            "id": "kn_metformin",
+            "lang": "kn-IN",
+            "terms": [
+              "metformin",
+              "500"
+            ],
+            "hits": 1,
+            "missed": [
+              "metformin"
+            ],
+            "text": "ಮೆಟ್ಫಾರ್ಮಿನ್ 500 ಮಿಲಿಗ್ರಾಂ ತಗೊಂಡ್ರಾ?",
+            "err": ""
+          },
+          {
+            "id": "hi_dolo",
+            "lang": "hi-IN",
+            "terms": [
+              "dolo",
+              "650"
+            ],
+            "hits": 1,
+            "missed": [
+              "dolo"
+            ],
+            "text": "रात को 1 गोली डोलो 650 ले लेना।",
+            "err": ""
+          },
+          {
+            "id": "ta_ecosprin",
+            "lang": "ta-IN",
+            "terms": [
+              "ecosprin",
+              "75"
+            ],
+            "hits": 1,
+            "missed": [
+              "ecosprin"
+            ],
+            "text": "கண்ணா, ஈகோ ஸ்ப்ரிங் 75 மில்லிகிராம் சாப்பிட்டீங்களா?",
+            "err": ""
+          },
+          {
+            "id": "te_dolo_bp",
+            "lang": "te-IN",
+            "terms": [
+              "dolo",
+              "650",
+              "130"
+            ],
+            "hits": 2,
+            "missed": [
+              "dolo"
+            ],
+            "text": "అత్తయ్య, ఉదయం డోలో 650 మరియు బీపీ 130/85 చెక్ చేసుకోండి.",
+            "err": ""
+          },
+          {
+            "id": "mr_dolo_bp",
+            "lang": "mr-IN",
+            "terms": [
+              "dolo",
+              "650",
+              "500"
+            ],
+            "hits": 2,
+            "missed": [
+              "dolo"
+            ],
+            "text": "तुम्ही सकाळी डोलो 650 आणि 500 मिलीग्राम गोळी घ्या. बीपी 120 बाय 80 आहे.",
+            "err": ""
+          }
+        ]
+      },
+      "keyterms": {
+        "hits": 14,
+        "total": 22,
+        "items": [
+          {
+            "id": "en_dolo",
+            "lang": "en-IN",
+            "terms": [
+              "dolo",
+              "650"
+            ],
+            "hits": 2,
+            "missed": [],
+            "text": "Did you take your Dolo 650 after lunch?",
+            "err": ""
+          },
+          {
+            "id": "en_metformin",
+            "lang": "en-IN",
+            "terms": [
+              "metformin"
+            ],
+            "hits": 1,
+            "missed": [],
+            "text": "Haan tha, Amma said she will bring Metformin tomorrow morning.",
+            "err": ""
+          },
+          {
+            "id": "en_pan40",
+            "lang": "en-IN",
+            "terms": [
+              "pan",
+              "40"
+            ],
+            "hits": 2,
+            "missed": [],
+            "text": "Cake Pan 40 before breakfast every morning.",
+            "err": ""
+          },
+          {
+            "id": "en_thyronorm50",
+            "lang": "en-IN",
+            "terms": [
+              "thyronorm",
+              "50"
+            ],
+            "hits": 2,
+            "missed": [],
+            "text": "Did you take your Thyronorm 50 tablet today?",
+            "err": ""
+          },
+          {
+            "id": "kn_metformin",
+            "lang": "kn-IN",
+            "terms": [
+              "metformin",
+              "500"
+            ],
+            "hits": 1,
+            "missed": [
+              "metformin"
+            ],
+            "text": "ಮೆಟ್ಫಾರ್ಮಿನ್ 500 ಮಿಲಿಗ್ರಾಂ ತಗೊಂಡ್ರಾ?",
+            "err": ""
+          },
+          {
+            "id": "hi_dolo",
+            "lang": "hi-IN",
+            "terms": [
+              "dolo",
+              "650"
+            ],
+            "hits": 1,
+            "missed": [
+              "dolo"
+            ],
+            "text": "रात को 1 गोली डोलो 650 ले लेना।",
+            "err": ""
+          },
+          {
+            "id": "ta_ecosprin",
+            "lang": "ta-IN",
+            "terms": [
+              "ecosprin",
+              "75"
+            ],
+            "hits": 1,
+            "missed": [
+              "ecosprin"
+            ],
+            "text": "கண்ணா, ஈகோஸ்ப்ரின் 75 மில்லிகிராம் சாப்பிட்டீங்களா?",
+            "err": ""
+          },
+          {
+            "id": "te_dolo_bp",
+            "lang": "te-IN",
+            "terms": [
+              "dolo",
+              "650",
+              "130"
+            ],
+            "hits": 2,
+            "missed": [
+              "dolo"
+            ],
+            "text": "అత్తయ్య, ఉదయం డోలో 650 మరియు బీపీ 130/85 చెక్ చేసుకోండి.",
+            "err": ""
+          },
+          {
+            "id": "mr_dolo_bp",
+            "lang": "mr-IN",
+            "terms": [
+              "dolo",
+              "650",
+              "500"
+            ],
+            "hits": 2,
+            "missed": [
+              "dolo"
+            ],
+            "text": "तुम्ही सकाळी डोलो 650 आणि 500 मिलीग्राम गोळी घ्या. बीपी 120 बाय 80 आहे.",
+            "err": ""
+          }
+        ]
+      },
+      "prompt": {
+        "hits": 12,
+        "total": 22,
+        "items": [
+          {
+            "id": "en_dolo",
+            "lang": "en-IN",
+            "terms": [
+              "dolo",
+              "650"
+            ],
+            "hits": 2,
+            "missed": [],
+            "text": "Did you take your Dolo 650 after lunch?",
+            "err": ""
+          },
+          {
+            "id": "en_metformin",
+            "lang": "en-IN",
+            "terms": [
+              "metformin"
+            ],
+            "hits": 1,
+            "missed": [],
+            "text": "Yes, yes, Amma said she will bring Metformin tomorrow morning.",
+            "err": ""
+          },
+          {
+            "id": "en_pan40",
+            "lang": "en-IN",
+            "terms": [
+              "pan",
+              "40"
+            ],
+            "hits": 2,
+            "missed": [],
+            "text": "Cake pan 40 before breakfast every morning.",
+            "err": ""
+          },
+          {
+            "id": "en_thyronorm50",
+            "lang": "en-IN",
+            "terms": [
+              "thyronorm",
+              "50"
+            ],
+            "hits": 2,
+            "missed": [],
+            "text": "Did you take your Thyronorm 50 tablet today?",
+            "err": ""
+          },
+          {
+            "id": "kn_metformin",
+            "lang": "kn-IN",
+            "terms": [
+              "metformin",
+              "500"
+            ],
+            "hits": 1,
+            "missed": [
+              "metformin"
+            ],
+            "text": "ಮೆಟ್ಫಾರ್ಮಿನ್ 500 ಮಿಲಿಗ್ರಾಂ ತಗೊಂಡ್ರಾ?",
+            "err": ""
+          },
+          {
+            "id": "hi_dolo",
+            "lang": "hi-IN",
+            "terms": [
+              "dolo",
+              "650"
+            ],
+            "hits": 1,
+            "missed": [
+              "dolo"
+            ],
+            "text": "रात को 1 गोली डोलो 650 ले लेना।",
+            "err": ""
+          },
+          {
+            "id": "ta_ecosprin",
+            "lang": "ta-IN",
+            "terms": [
+              "ecosprin",
+              "75"
+            ],
+            "hits": 1,
+            "missed": [
+              "ecosprin"
+            ],
+            "text": "கண்ணா, ஈகோ ஸ்ப்ரிங் 75 மில்லிகிராம் சாப்பிட்டீங்களா?",
+            "err": ""
+          },
+          {
+            "id": "te_dolo_bp",
+            "lang": "te-IN",
+            "terms": [
+              "dolo",
+              "650",
+              "130"
+            ],
+            "hits": 2,
+            "missed": [
+              "dolo"
+            ],
+            "text": "అత్తయ్య, ఉదయం డోలో 650 మరియు బీపీ 130/85 చెక్ చేసుకోండి.",
+            "err": ""
+          }
+        ]
+      }
+    }
+  },
+  "credits_delta": 2.6734,
+  "usage_line": "usage (2026-12-25): today=83.1479/120 (4378 calls) | total=83.1479 | remaining=1016.8521/1100"
+}
