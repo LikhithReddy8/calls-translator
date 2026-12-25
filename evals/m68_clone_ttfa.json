@@ -1,0 +1,86 @@
+{
+  "credits_delta": 0.608,
+  "usage_line": "usage (2026-12-26): today=5.3326/120 (115 calls) | total=89.5252 | remaining=1010.4748/1100",
+  "clone": {
+    "p50_ms": 379.3,
+    "p95_ms": 501.2,
+    "rows": [
+      {
+        "id": "kn_1",
+        "lang": "kn-IN",
+        "model": "voice-clone",
+        "ttfa_ms": 500.9,
+        "audio_bytes": 103282
+      },
+      {
+        "id": "kn_2",
+        "lang": "kn-IN",
+        "model": "voice-clone",
+        "ttfa_ms": 313.4,
+        "audio_bytes": 90650
+      },
+      {
+        "id": "hi_1",
+        "lang": "hi-IN",
+        "model": "voice-clone",
+        "ttfa_ms": 379.3,
+        "audio_bytes": 65016
+      },
+      {
+        "id": "hi_2",
+        "lang": "hi-IN",
+        "model": "voice-clone",
+        "ttfa_ms": 344.9,
+        "audio_bytes": 105882
+      },
+      {
+        "id": "ta_1",
+        "lang": "ta-IN",
+        "model": "voice-clone",
+        "ttfa_ms": 501.2,
+        "audio_bytes": 126316
+      }
+    ]
+  },
+  "flash": {
+    "p50_ms": 98.5,
+    "p95_ms": 110.1,
+    "rows": [
+      {
+        "id": "kn_1",
+        "lang": "kn-IN",
+        "model": "bulbul:v4-flash",
+        "ttfa_ms": 110.1,
+        "audio_bytes": 101200
+      },
+      {
+        "id": "kn_2",
+        "lang": "kn-IN",
+        "model": "bulbul:v4-flash",
+        "ttfa_ms": 97.4,
+        "audio_bytes": 103400
+      },
+      {
+        "id": "hi_1",
+        "lang": "hi-IN",
+        "model": "bulbul:v4-flash",
+        "ttfa_ms": 84.0,
+        "audio_bytes": 50600
+      },
+      {
+        "id": "hi_2",
+        "lang": "hi-IN",
+        "model": "bulbul:v4-flash",
+        "ttfa_ms": 100.6,
+        "audio_bytes": 110000
+      },
+      {
+        "id": "ta_1",
+        "lang": "ta-IN",
+        "model": "bulbul:v4-flash",
+        "ttfa_ms": 98.5,
+        "audio_bytes": 63800
+      }
+    ]
+  }
+}

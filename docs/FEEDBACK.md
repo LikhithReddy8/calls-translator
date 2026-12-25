@@ -95,3 +95,6 @@ help builders decide. Data: `evals/M46_STT_BIAS.md`.
 ## 19. Transliterate (kn-IN → Latin) changed a consonant in a common verb
 In a live call, "ಊಟ ಮಾಡಿದ್ಯಾ ರಾಜಿ?" came back as "Oota kadiyya raji?" (ಮಾ = "maa", not "ka"). Reading-aid
 captions for elderly users need the sound kept; a wrong consonant changes the word. Data: `evals/M48_SMOKE.md`.
+
+## 20. Own-voice clone WS TTFA is ~3.3× slower than `bulbul:v4-flash` even when pre-warmed
+Even with `connect()` + `ref_audio` config sent before timing, `CloneTTSStream` took **379.3 / 501.2 ms** p50/p95 across 5 turns in `kn/hi/ta` (**313–345 ms** steady-state on warm 2nd turns) vs **98.5 / 110.1 ms** on warm `bulbul:v4-flash` (`+230 ms` steady-state, `+281 ms` overall). Caching the speaker embedding server-side (or returning a reusable `speaker_id`) would bring clone calls closer to flash latency. Data: `evals/M68_CLONE_TTFA.md`.
