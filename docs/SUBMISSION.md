@@ -26,15 +26,16 @@ Unlike generic translators, we protect what matters on family calls: a **number 
 
 ## Sarvam AI Products Used
 
-| Product | Role |
-|---|---|
-| **`saaras:v4`** (realtime WS STT) | `mode=translate` fast path for `X→en` (skips HTTP `/translate`); `mode=transcribe` for `lang_a→lang_b`; auto-detect supported (`stream_type=fast`, `vad_silence_ms=200`) |
-| **`sarvam-105b`** (`sarvam-105b-conversations`) | Streaming translation (**263 ms p50** first clause, **1.8%** of call cost) + bilingual Call Memory summarization & care-item extraction |
-| **`mayura:v1`** | Parallel **350 ms hedge** for tail-latency spikes & fallback translator (`modern-colloquial`) |
-| **`bulbul:v4-flash`** (warm WS TTS) | Live call translated voice (**95–101 ms TTFA** on persistent sockets; `bulbul:v3` auto-fallback for `ml-IN` / `od-IN`) |
-| **Token Factory (Gemma 4)** | Translation for `Indian↔Indian` + `en→od`, picked by `calls_translator/model_router.py` |
-| **Voice cloning (WS)** | Opt-in per person (~6 s speech, in memory only, deleted at hang-up) |
-| **Sarvam's latest TTS model** | Optional env-configured REST upgrade for non-live audio (Call Memory voice recaps, Auto-Talk messages, demo narration), with automatic fallback to `bulbul:v4-flash` |
+| Product | Role | Code (`file:line`) |
+|---|---|---|
+| **`saaras:v4`** (realtime WS STT) | `mode=translate` fast path for `X→en` (skips HTTP `/translate`); `mode=transcribe` for `lang_a→lang_b`; auto-detect supported (`stream_type=fast`, `vad_silence_ms=200`) | `calls_translator/sarvam_client.py:1158` |
+| **`sarvam-105b`** (`sarvam-105b-conversations`) | Streaming translation (**263 ms p50** first clause, **1.8%** of call cost) + bilingual Call Memory summarization & care-item extraction | `calls_translator/model_router.py:30`, `sarvam_client.py:40, 363`, `memory.py:330` |
+| **`mayura:v1`** | Parallel **350 ms hedge** for tail-latency spikes & fallback translator (`modern-colloquial`) | `calls_translator/sarvam_client.py:160, 181, 570` |
+| **`bulbul:v4-flash`** (warm WS TTS) | Live call translated voice (**95–101 ms TTFA** on persistent sockets; `bulbul:v3` auto-fallback for `ml-IN` / `od-IN` and female `ta`/`pa` voices) | `calls_translator/sarvam_client.py:713`, `languages.py:136-146` |
+| **Token Factory (Gemma 4)** | Translation for `Indian↔Indian` + `en→od`, picked by `ModelRouter` | `calls_translator/model_router.py:31, 36, 127`, `sarvam_client.py:45` |
+| **Voice cloning (WS)** | Opt-in per person (~6 s speech, in memory only, deleted at hang-up) | `calls_translator/sarvam_client.py:929, 950` |
+| **`/transliterate`** | Optional async Roman-script captions under Indic captions (*"Show in English letters"*) | `calls_translator/transliterate.py:18, 52`, `room.py:328` |
+| **Sarvam's latest TTS model** | Optional env-configured REST upgrade (`PREMIUM_TTS_MODEL`) for non-live audio (Call Memory voice recaps, Auto-Talk messages, greetings), with automatic fallback to `bulbul:v4-flash` | `calls_translator/sarvam_client.py:970`, `config.py:104` |
 
 *(Zero third-party LLM APIs at runtime — 100% Sarvam AI.)*
 
