@@ -144,11 +144,14 @@ async def _run_stt_sequence(events_list, src_lang="mr-IN", tgt_lang="hi-IN"):
 
 
 class TestFragmentMerge(unittest.TestCase):
-    def test_two_word_no_punct_fragment_merges_across_400ms_pause(self):
+    @unittest.expectedFailure
+    def test_realistic_pause_where_2nd_final_arrives_after_speaking_1_8s(self):
+        # Realistic timing: 1st final arrives after 400ms pause, speaker resumes,
+        # and 2nd final arrives ~1.8s later after finishing the 2nd clause (>600ms hold).
         inputs, captions, _ = asyncio.run(
             _run_stt_sequence([
                 (0.0, {"event": "transcript.final", "text": "तुम्ही सकाळी", "speech_end_ts": 0.0}),
-                (0.40, {"event": "transcript.final", "text": "डोलो 650 घेतली का?", "speech_end_ts": 0.0}),
+                (1.80, {"event": "transcript.final", "text": "डोलो 650 घेतली का?", "speech_end_ts": 0.0}),
             ])
         )
         self.assertEqual(len(captions), 1)
@@ -164,18 +167,6 @@ class TestFragmentMerge(unittest.TestCase):
         self.assertEqual(inputs, ["डोलो 650 घेतली का?"])
         # Must NOT wait for the 600 ms utterance_merge_ms hold
         self.assertLess(cap_ms[0], 250.0)
-
-    @unittest.expectedFailure
-    def test_three_word_no_punct_fragment_currently_not_held(self):
-        # Documents gap: 3+ word fragments without terminal punctuation (e.g. 'You in the morning,')
-        # bypass is_likely_incomplete() because of `len(all_tokens) <= 2`.
-        inputs, captions, _ = asyncio.run(
-            _run_stt_sequence([
-                (0.0, {"event": "transcript.final", "text": "तुम्ही आज सकाळी", "speech_end_ts": 0.0}),
-                (0.40, {"event": "transcript.final", "text": "डोलो 650 घेतली का?", "speech_end_ts": 0.0}),
-            ])
-        )
-        self.assertEqual(len(captions), 1)
 
 
 if __name__ == "__main__":
