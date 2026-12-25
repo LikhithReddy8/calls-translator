@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
+from array import array
 from collections import deque
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta, timezone
+import math
 import re
 import time
 from typing import Deque, Dict, List, Optional, Tuple
@@ -18,17 +20,28 @@ class EchoGate:
     def __init__(self, hangover_ms: int = 250) -> None:
         self.hangover_s = max(0, hangover_ms) / 1000.0
         self.muted = False
+        self.playback_until = 0.0
         self.gate_until = 0.0
         self.forwarded_frames = 0
         self.dropped_frames = 0
 
     def trigger_playback(self, duration_s: float, now: float | None = None) -> None:
         ts = time.monotonic() if now is None else now
-        self.gate_until = max(self.gate_until, ts + max(0.0, duration_s) + self.hangover_s)
+        dur = max(0.0, duration_s)
+        self.playback_until = max(self.playback_until, ts + dur)
+        self.gate_until = max(self.gate_until, ts + dur + self.hangover_s)
 
     def clear_playback_gate(self) -> None:
         """Drop playback hangover immediately (e.g. on listener barge-in) without unmuting."""
+        self.playback_until = 0.0
         self.gate_until = 0.0
+
+    def is_in_hangover(self, now: float | None = None) -> bool:
+        """True during the post-playback hangover window (when early replies often start)."""
+        if self.muted:
+            return False
+        ts = time.monotonic() if now is None else now
+        return self.playback_until <= ts < self.gate_until
 
     def is_gated(self, now: float | None = None) -> bool:
         ts = time.monotonic() if now is None else now
@@ -120,6 +133,147 @@ class BargeInGuard:
         if not (text or "").strip():
             return False
         return _count_meaningful_words(text) >= self.min_partial_words or self._speech_long_enough(ts)
+
+
+def frame_rms(pcm16: bytes) -> float:
+    """Compute RMS amplitude (0..32768) of mono 16-bit little-endian PCM bytes."""
+    n_bytes = len(pcm16) - (len(pcm16) % 2)
+    if n_bytes < 2:
+        return 0.0
+    samples = array("h")
+    samples.frombytes(pcm16[:n_bytes])
+    if not samples:
+        return 0.0
+    mean_sq = sum(s * s for s in samples) / float(len(samples))
+    return math.sqrt(mean_sq)
+
+
+def frame_abs_correlation(a: bytes, b: bytes, *, stride: int = 4) -> float:
+    """Fast normalized |Pearson/cosine| correlation between two PCM16 frames."""
+    n = min(len(a), len(b))
+    n -= n % 2
+    if n < 8:
+        return 0.0
+    sa = array("h")
+    sb = array("h")
+    sa.frombytes(a[:n])
+    sb.frombytes(b[:n])
+    dot = 0.0
+    na = 0.0
+    nb = 0.0
+    for i in range(0, len(sa), max(1, stride)):
+        xa = float(sa[i])
+        xb = float(sb[i])
+        dot += xa * xb
+        na += xa * xa
+        nb += xb * xb
+    denom = math.sqrt(na * nb)
+    if denom <= 1e-6:
+        return 0.0
+    return abs(dot) / denom
+
+
+class PreRollBuffer:
+    """Rolling 600 ms gated mic buffer to prevent first-word clipping after TTS.
+
+    Stores non-echo mic frames arriving during playback/hangover. Any frame that
+    correlates strongly with recently played TTS audio is dropped immediately so
+    acoustic speakerphone echo is never flushed into STT.
+    """
+
+    def __init__(
+        self,
+        *,
+        max_ms: int = 600,
+        frame_ms: int = 20,
+        speech_rms: float = 500.0,
+        echo_corr_threshold: float = 0.55,
+        min_hangover_speech_frames: int = 2,
+        tts_history_frames: int = 10,
+        frame_bytes: int = 640,
+    ) -> None:
+        self.frame_ms = max(1, frame_ms)
+        self.max_frames = max(1, max_ms // self.frame_ms)
+        self.speech_rms = speech_rms
+        self.echo_corr_threshold = echo_corr_threshold
+        self.min_hangover_speech_frames = max(1, min_hangover_speech_frames)
+        self.frame_bytes = frame_bytes
+
+        self._frames: Deque[Tuple[bytes, bool]] = deque(maxlen=self.max_frames)
+        self._played_tts: Deque[bytes] = deque(maxlen=max(1, tts_history_frames))
+        self.gated_ms_total: int = 0
+        self.flushed_preroll_frames: int = 0
+        self.flushed_preroll_ms_total: int = 0
+        self.echo_suppressed_frames: int = 0
+        self._recent_speech_run: int = 0
+
+    def record_played_tts(self, pcm_chunk: bytes) -> None:
+        """Record recently sent TTS audio frames on this listener's leg for echo checks."""
+        usable = len(pcm_chunk) - (len(pcm_chunk) % 2)
+        if usable < 2:
+            return
+        for off in range(0, usable, self.frame_bytes):
+            seg = pcm_chunk[off : off + self.frame_bytes]
+            if len(seg) >= 64:
+                self._played_tts.append(seg)
+
+    def _looks_like_echo(self, pcm_frame: bytes, mic_rms: float) -> bool:
+        if not self._played_tts or mic_rms < self.speech_rms * 0.45:
+            return False
+        for ref in self._played_tts:
+            if frame_rms(ref) < 250.0:
+                continue
+            if frame_abs_correlation(pcm_frame, ref) >= self.echo_corr_threshold:
+                return True
+        return False
+
+    def push_gated_frame(self, pcm_frame: bytes, *, in_hangover: bool = False) -> bool:
+        """Buffer a gated mic frame (unless echo). Returns True to flush early in hangover."""
+        self.gated_ms_total += self.frame_ms
+        rms = frame_rms(pcm_frame)
+        if self._looks_like_echo(pcm_frame, rms):
+            self.echo_suppressed_frames += 1
+            self._recent_speech_run = 0
+            return False
+        is_speech = rms >= self.speech_rms
+        self._frames.append((pcm_frame, is_speech))
+        if is_speech:
+            self._recent_speech_run += 1
+        else:
+            self._recent_speech_run = 0
+        return in_hangover and (self._recent_speech_run >= self.min_hangover_speech_frames)
+
+    def has_speech(self) -> bool:
+        return any(is_speech for _pcm, is_speech in self._frames)
+
+    def drain_for_flush(self) -> List[bytes]:
+        """Return buffered non-echo frames starting 1 frame before the first speech onset."""
+        if not self._frames:
+            return []
+        items = list(self._frames)
+        self._frames.clear()
+        self._recent_speech_run = 0
+        first_idx = next((i for i, (_pcm, is_sp) in enumerate(items) if is_sp), None)
+        if first_idx is None:
+            return []
+        start = max(0, first_idx - 1)  # keep 20ms lead-in for soft consonant onsets
+        out = [pcm for pcm, _is_sp in items[start:]]
+        self.flushed_preroll_frames += len(out)
+        self.flushed_preroll_ms_total += len(out) * self.frame_ms
+        return out
+
+    def clear(self) -> None:
+        self._frames.clear()
+        self._recent_speech_run = 0
+
+    def snapshot(self) -> dict:
+        return {
+            "gated_ms": self.gated_ms_total,
+            "flushed_preroll_ms": self.flushed_preroll_ms_total,
+            "flushed_preroll_frames": self.flushed_preroll_frames,
+            "echo_suppressed_frames": self.echo_suppressed_frames,
+            "buffered_frames": len(self._frames),
+        }
 
 
 # Clause-level boundaries suitable for streaming translated text into Bulbul WS early

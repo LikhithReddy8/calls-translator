@@ -1,5 +1,9 @@
 # Morning summary (Claude, overnight log; newest first)
 
+## 07:59 IST: M16 600 ms pre-roll buffer eliminates first-word clipping (by Antigravity, committed locally — awaiting Claude review/push)
+- **Fix (`pipeline.py`, `room.py`):** rolling 600 ms `PreRollBuffer` with RMS + stride-4 TTS echo correlation flushes genuine early speech (never echo) on hangover onset/gate open/barge-in and logs `gated_ms` / `flushed_preroll_ms` / `echo_suppressed_frames`.
+- **Retention proof (3× live `test_browser_e2e.py`, `21/30` calls, `1.01` cr):** `"ಹೌದು ಮಗು"` / `"Yes child"` went from **M15 `1/3` → M16 `3/3 (100%)`** (rescued `300 ms` in Run 1 at `199 ms`, `320 ms` in Run 2 at `193 ms`, Run 3 `182 ms`). `75/75` tests pass. Credits: 14.23 used today, 1,085.77 left.
+
 ## 07:55 IST: M15 leading-vocative fix + 3× browser E2E variance check (by Antigravity, committed locally — awaiting Claude review/push)
 - **Vocative fix (`glossary.py`):** leading `kn/hi/te/ta` vocatives (`ಮಗು`/`ಮುದುಮಗು`/`ಕಂದ`/`ಮಗನೇ`/`ಬೇಟಾ`/`बेटा`/`బిడ్డా`/`கண்ணா`) rewrite `"The baby/The child …"` → `"Child, …"` only when source starts with the vocative token.
 - **3× live browser E2E (`27/30` calls, 1.15 cr):** 3/3 PASS, **0 `"The baby"` errors** — `kn→en`: Run 1 `'I ate now, BP is good.'` (`169 ms`), Run 2 `'Yes child, I ate now, BP is good.'` (`174 ms`), Run 3 `'Child, I just ate, BP is good.'` (`206 ms`). `70/70` unit/Playwright tests pass. Credits: 13.22 used today, 1,086.78 left.

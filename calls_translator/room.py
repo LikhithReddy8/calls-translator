@@ -20,6 +20,7 @@ from .pipeline import (
     EchoGate,
     JudgeLimiter,
     LatencyTracker,
+    PreRollBuffer,
     SpeculativeTracker,
     TurnMetric,
     UtteranceBuffer,
@@ -88,6 +89,11 @@ class CallRoom:
             "caller": BargeInGuard(grace_ms=300, min_speech_ms=400, min_partial_words=2),
             "callee": BargeInGuard(grace_ms=300, min_speech_ms=400, min_partial_words=2),
         }
+        # Rolling 600ms pre-roll buffer per listener so replies starting in hangover never clip.
+        self.preroll_buffers: Dict[str, PreRollBuffer] = {
+            "caller": PreRollBuffer(max_ms=600, frame_ms=settings.frame_ms),
+            "callee": PreRollBuffer(max_ms=600, frame_ms=settings.frame_ms),
+        }
         self.barge_in_count: int = 0
         self.transcript_log: List[TranscriptEntry] = []
         self.latency = LatencyTracker()
@@ -111,6 +117,7 @@ class CallRoom:
             "participants": sorted(self.sockets.keys()),
             "transcript_count": len(self.transcript_log),
             "barge_in_count": self.barge_in_count,
+            "preroll": {r: buf.snapshot() for r, buf in self.preroll_buffers.items()},
             "max_call_seconds": self.settings.max_call_seconds,
             "latency": self.latency.snapshot(),
             "ended": self.ended,
@@ -129,6 +136,9 @@ class CallRoom:
             await self.send_json(role, payload)
 
     async def send_audio(self, role: str, pcm_bytes: bytes) -> None:
+        buf = self.preroll_buffers.get(role)
+        if buf is not None:
+            buf.record_played_tts(pcm_bytes)
         ws = self.sockets.get(role)
         if ws is not None and not ws.closed:
             try:
@@ -639,12 +649,28 @@ class CallRoom:
 
                 if ws_msg.type == web.WSMsgType.BINARY:
                     gate = self.echo_gates[role]
+                    preroll = self.preroll_buffers[role]
                     if self.gate_mode == "aec+gate" and not gate.allow():
-                        await self.send_json(role, {"type": "gate", **gate.snapshot()})
+                        if gate.muted:
+                            preroll.clear()
+                        else:
+                            flush_early = preroll.push_gated_frame(
+                                ws_msg.data,
+                                in_hangover=gate.is_in_hangover(),
+                            )
+                            if flush_early:
+                                gate.clear_playback_gate()
+                                if stt_task is None:
+                                    await stt.connect()
+                                    stt_task = asyncio.create_task(pump_stt())
+                                for pre_frame in preroll.drain_for_flush():
+                                    await stt.send_audio(pre_frame)
+                        await self.send_json(role, {"type": "gate", **gate.snapshot(), **preroll.snapshot()})
                         continue
                     if self.gate_mode != "aec+gate" and gate.muted:
                         gate.dropped_frames += 1
-                        await self.send_json(role, {"type": "gate", **gate.snapshot()})
+                        preroll.clear()
+                        await self.send_json(role, {"type": "gate", **gate.snapshot(), **preroll.snapshot()})
                         continue
                     last_audio_at = time.perf_counter()
                     if role in self.active_tts_tasks and self.barge_in_guards[role].should_barge_in_on_audio():
@@ -652,6 +678,11 @@ class CallRoom:
                     if stt_task is None:
                         await stt.connect()
                         stt_task = asyncio.create_task(pump_stt())
+                    if preroll.has_speech():
+                        for pre_frame in preroll.drain_for_flush():
+                            await stt.send_audio(pre_frame)
+                    else:
+                        preroll.clear()
                     await stt.send_audio(ws_msg.data)
                 elif ws_msg.type == web.WSMsgType.TEXT:
                     ctrl = json.loads(ws_msg.data)
@@ -659,14 +690,23 @@ class CallRoom:
                     if ctype == "mute":
                         gate = self.echo_gates[role]
                         gate.muted = bool(ctrl.get("value", True))
-                        await self.send_json(role, {"type": "gate", **gate.snapshot()})
+                        if gate.muted:
+                            self.preroll_buffers[role].clear()
+                        await self.send_json(role, {"type": "gate", **gate.snapshot(), **self.preroll_buffers[role].snapshot()})
                     elif ctype == "gate_mode":
                         mode = str(ctrl.get("mode", "aec+gate"))
                         if mode in ("aec+gate", "aec_only"):
                             self.gate_mode = mode
                             await self.broadcast_json({"type": "gate_mode", "mode": mode})
                     elif ctype == "barge_in":
-                        await self.barge_in(role, force=True)
+                        if await self.barge_in(role, force=True):
+                            preroll = self.preroll_buffers[role]
+                            if preroll.has_speech():
+                                if stt_task is None:
+                                    await stt.connect()
+                                    stt_task = asyncio.create_task(pump_stt())
+                                for pre_frame in preroll.drain_for_flush():
+                                    await stt.send_audio(pre_frame)
                     elif ctype == "hangup":
                         await stt.finish()
                         break

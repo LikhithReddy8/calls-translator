@@ -91,8 +91,8 @@ async def main() -> int:
         base_url = f"http://127.0.0.1:{port}"
         print(f"Serving real UI on {base_url}")
 
-        caller_stats = {"binary_frames": 0, "binary_bytes": 0, "errors": []}
-        callee_stats = {"binary_frames": 0, "binary_bytes": 0, "errors": []}
+        caller_stats = {"binary_frames": 0, "binary_bytes": 0, "errors": [], "gate": {}}
+        callee_stats = {"binary_frames": 0, "binary_bytes": 0, "errors": [], "gate": {}}
 
         def attach_monitors(page, stats):
             page.on("pageerror", lambda e: stats["errors"].append(str(e)))
@@ -102,6 +102,12 @@ async def main() -> int:
                     if isinstance(payload, (bytes, bytearray)):
                         stats["binary_frames"] += 1
                         stats["binary_bytes"] += len(payload)
+                    elif isinstance(payload, str) and '"type": "gate"' in payload or (isinstance(payload, str) and '"type":"gate"' in payload):
+                        import json
+                        try:
+                            stats["gate"] = json.loads(payload)
+                        except Exception:
+                            pass
 
                 ws.on("framereceived", on_frame)
 
@@ -195,6 +201,7 @@ async def main() -> int:
         finally:
             await runner.cleanup()
 
+    print(f"Gate telemetry caller={caller_stats['gate']} callee={callee_stats['gate']}")
     print(f"Saved screenshots -> {SCREENS_DIR}")
     print("[USAGE]", usage.summarize_usage(cfg.usage_path).format_line())
     print("BROWSER_E2E PASS")
