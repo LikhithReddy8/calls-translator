@@ -12,7 +12,7 @@
   <main class="shell call-shell">
     <header class="call-header">
       <a id="homeLink" href="/" class="chip-link" aria-label="Back to home">← Home</a>
-      <span id="latencyChip" class="latency-chip" aria-label="Translation latency">⚡ —</span>
+      <span id="latencyChip" class="latency-chip" role="status" aria-label="Translation latency">⚡ —</span>
       <button id="devStatsToggle" type="button" class="dev-btn" aria-expanded="false" aria-controls="devDrawer">Dev stats</button>
     </header>
 
@@ -54,7 +54,7 @@
           <span id="peerLang">Translated call</span>
         </div>
       </div>
-      <div id="callTimer" class="timer" aria-label="Call duration">00:00</div>
+      <div id="callTimer" class="timer" role="timer" aria-label="Call duration">00:00</div>
     </section>
 
     <section id="devDrawer" class="dev-drawer hidden" aria-label="Developer statistics">
@@ -102,12 +102,12 @@
           <span id="endLabel">End</span>
         </div>
       </div>
-      <div id="ownVoiceAsk" class="own-voice-note hidden" role="dialog" aria-labelledby="ownVoiceAskText">
+      <div id="ownVoiceAsk" class="own-voice-note hidden" role="dialog" aria-live="polite" aria-labelledby="ownVoiceAskText">
         <p id="ownVoiceAskText">Speak your translation in your own voice? After a few seconds of you talking, a short clip of your voice is sent to Sarvam to make an AI copy for this call only. It is deleted when the call ends.</p>
         <button id="ownVoiceYes" type="button" class="btn primary">Yes, use my voice</button>
         <button id="ownVoiceNo" type="button" class="btn ghost">No, use a standard voice</button>
       </div>
-      <div id="ownVoiceNote" class="tiny own-voice-note hidden" role="status">
+      <div id="ownVoiceNote" class="tiny own-voice-note hidden" role="status" aria-live="polite">
         <span id="ownVoiceText"></span>
         <button id="ownVoiceOff" type="button" class="link-btn">Don't use my voice</button>
       </div>

@@ -56,7 +56,10 @@
         </div>
         <hr style="border:none;border-top:1px solid var(--border);width:100%">
         <h3 style="margin:0;font-size:1rem">Talk back (Callee reply)</h3>
-        <input id="replyText" type="text" placeholder="Type reply in callee language (or record below)" style="padding:.75rem;border-radius:10px;border:1px solid var(--border);font-size:1rem">
+        <label for="replyText">
+          <span>Your reply (or record voice below)</span>
+          <input id="replyText" type="text" placeholder="Type reply in callee language (or record below)" style="padding:.75rem;border-radius:10px;border:1px solid var(--border);font-size:1rem">
+        </label>
         <div class="control-row">
           <button id="recReplyBtn" class="btn secondary big" type="button">Record Reply</button>
           <button id="sendReplyBtn" class="btn primary big" type="button">Send Reply</button>
