@@ -15,12 +15,18 @@
 
 Built fresh during the **Sarvam Year-End Hackathon (Dec 25–29, 2026)**. Demo story for **Resolution 06: "Call Family More"**.
 
+### Three things that make a family call feel real
+
+1. **You sound like you.** Each person can choose to be heard in *their own voice*, just in the other language (Sarvam cross-lingual voice cloning). Each person says yes on their own screen, can switch it off mid-call, and the voice sample is deleted when the call ends. Without it, everyone gets a voice that matches them (a grandson is heard as a man, a grandmother as a woman; every voice was pitch-checked).
+2. **Family words stay family words, even between two Indian languages.** A Tamil mother-in-law and a Hindi daughter-in-law talk with no English in between. A live model router sends each language direction to the model our test harness measured best. Between Indian languages that's Gemma 4 on Sarvam Token Factory (family words right 28/30 vs 18/30). If a model errors, the same sentence moves to the next model; a model that turns slow sits out for a minute.
+3. **Nothing added, nothing lost.** The translator follows general rules instead of word lists: say exactly what was said, keep the relation, keep names, dishes and medicine names, keep the politeness. "Dolo 650" stays "Dolo 650" and is spoken "Dolo six fifty", not "Dolo 600". Every change is measured on a 70-sentence harness with an LLM judge before it ships (latest: meaning 4.93/5, 63/70 perfect, 2/70 with added words).
+
 ---
 
 > **⏱ How to judge in 2 minutes**
 > 1. **One laptop (no mic needed):** Start the server (`python3 -m calls_translator.server`), open **`/try`**, click **Start session**, then click **▶ Play sample line** on Caller and Callee — see live captions, translated audio, and **⚡ ms** badges on both sides.
 > 2. **Two phones:** Open **`/`**, pick languages, tap **Start call**, open the invite link on phone #2 (HTTPS required for mobile mic).
-> 3. **Zero-credit verification:** Run the **92** unit/mock/Playwright tests below, or watch the **66 s** auto-recorded call + Call Memory recap video (with burnt-in English subtitles).
+> 3. **Zero-credit verification:** Run the **122** unit/mock tests below (plus a live two-Chrome Playwright e2e), or watch the **66 s** auto-recorded call + Call Memory recap video (with burnt-in English subtitles).
 > 4. **Honest status:** Live PWA calls (11 langs + auto-detect), Auto-Talk, Call Memory, number/unit guards, live noise filter, and `/try` are **live & verified**; the **Twilio keypad-phone (PSTN) adapter** is **built + mock-tested** (awaits live +91 Twilio creds).
 
 ---
@@ -65,7 +71,7 @@ flowchart LR
     subgraph SRV["Python Async Bridge Server (aiohttp)"]
         GATE["Echo Gate (mute + 250ms hangover)"]
         PAUSE["AdaptivePauseModel + Speculative Dispatch"]
-        GLOSS["Kinship / Domain Glossary"]
+        ROUTER["Model router (measured best per direction + live failover)"]
         MEM["Call Memory + Care Reminders + Streak"]
     end
 
@@ -73,6 +79,8 @@ flowchart LR
         STT_B["saaras:v4 WS (mode=translate, fast, 200ms VAD)"]
         STT_A["saaras:v4 WS (mode=transcribe, fast, 200ms VAD)"]
         LLM["sarvam-105b-conversations (stream + 350ms hedge)"]
+        GEMMA["Gemma 4 on Token Factory (Indian↔Indian)"]
+        CLONE["Voice cloning WS (own voice, opt-in per person)"]
         MAY["mayura:v1 (/translate fallback & hedge)"]
         TTS["bulbul:v4-flash WS (warm, 20s ping)"]
     end
@@ -83,7 +91,9 @@ flowchart LR
     end
 
     B_MIC --> GATE --> STT_B --> TTS --> A_UI
-    A_MIC --> GATE --> STT_A --> PAUSE --> GLOSS --> LLM --> TTS --> B_UI
+    A_MIC --> GATE --> STT_A --> PAUSE --> ROUTER --> LLM --> TTS --> B_UI
+    ROUTER --> GEMMA --> TTS
+    ROUTER -.->|own voice, if that person said yes| CLONE --> B_UI
     LLM -.->|hedge @ 350ms / sanity fb| MAY
     STT_B -.-> MEM
     LLM -.-> MEM
@@ -143,14 +153,16 @@ Pitch deck outline: **[`docs/PITCH.md`](docs/PITCH.md)** (10 slides) · Load tes
 
 ---
 
-## Sarvam AI Products Used (All 4)
+## Sarvam AI Products Used
 
 | Product | Role |
 |---|---|
 | **`saaras:v4`** | Realtime streaming STT (`mode=translate` fast path for `X→en`, `mode=transcribe` for `lang_a→lang_b`, auto-detect supported) |
 | **`sarvam-105b`** (`sarvam-105b-conversations`) | Streaming translation (**263 ms p50** first clause, **1.8%** of call cost) + bilingual Call Memory summarization |
 | **`mayura:v1`** | Parallel **350 ms hedge** for tail-latency spikes & deterministic fallback translator (`modern-colloquial`) |
-| **`bulbul:v4-flash`** | Warm persistent WS voice synthesis for live calls (**95–101 ms TTFA**; `bulbul:v3` auto-fallback for `ml-IN`/`od-IN`) |
+| **`bulbul:v4-flash`** | Warm persistent WS voice synthesis for live calls (**95–101 ms TTFA**), with a man's or woman's voice matched to each speaker; `bulbul:v3` for `ml`/`od` and the female Tamil/Punjabi voices |
+| **Token Factory (Gemma 4)** | Translation between two Indian languages, picked by the model router (`calls_translator/model_router.py`) |
+| **Voice cloning (WS)** | "Speak in your own voice": cross-lingual clone from ~6 s of a person's own clear speech, in memory only, deleted at hang-up |
 | **Sarvam's latest TTS model** | Optional env-configured REST upgrade for non-live audio (Call Memory recaps, Auto-Talk messages, demo narration), with automatic fallback to `bulbul:v4-flash` |
 
 ---
@@ -165,9 +177,14 @@ python3 -m calls_translator.server
 
 Open `http://localhost:8000` (or run **`./scripts/tunnel.sh`** for a `cloudflared` HTTPS link so two phones can join with mobile microphone permissions).
 
-**Zero-credit unit & Playwright tests (92 tests):**
+**Zero-credit unit & mock tests (122 tests):**
 ```bash
-python3 -m unittest discover -s tests -p 'test_*.py' -v
+python3 -m pytest -q
+```
+
+**Translation harness (70 sentences, LLM judge, ~0.8 credits):**
+```bash
+python3 scripts/mt_harness.py --tag mine --no-placeholders --baseline evals/mt_harness_ph_off.json
 ```
 
 **Demo Mode (uses committed WAVs in `demo_assets/`, zero TTS re-synthesis):**
