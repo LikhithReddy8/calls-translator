@@ -52,6 +52,7 @@
         </div>
         <div class="link-group">
           <button id="copyShare" class="btn ghost" type="button">Copy Callee Link</button>
+          <button id="deleteMsgBtn" class="btn ghost" type="button" style="min-height:48px;min-width:48px">Delete</button>
         </div>
         <hr style="border:none;border-top:1px solid var(--border);width:100%">
         <h3 style="margin:0;font-size:1rem">Talk back (Callee reply)</h3>
@@ -141,6 +142,17 @@ function renderDetail(m) {
     $('copyShare').textContent = 'Copied!';
     setTimeout(() => ($('copyShare').textContent = 'Copy Callee Link'), 1400);
   };
+  if ($('deleteMsgBtn')) {
+    $('deleteMsgBtn').onclick = async () => {
+      if (!confirm('Delete this Auto-Talk message and its audio?')) return;
+      const r = await fetch(`/api/autotalk/${encodeURIComponent(m.msg_id)}`, { method: 'DELETE' });
+      if (r.ok) {
+        location.href = '/autotalk';
+      } else {
+        showErr('Could not delete message.');
+      }
+    };
+  }
   if (m.status === 'replied') {
     $('replyResult').classList.remove('hidden');
     $('replyOutText').textContent = m.reply_text;
@@ -158,12 +170,36 @@ async function loadInbox() {
   }
   box.innerHTML = '';
   for (const m of data.messages) {
+    const row = document.createElement('div');
+    row.style.display = 'flex';
+    row.style.gap = '.5rem';
+    row.style.alignItems = 'center';
     const a = document.createElement('a');
     a.href = m.share_url;
     a.className = 'btn ghost';
+    a.style.flex = '1';
+    a.style.minHeight = '48px';
     a.style.justifyContent = 'space-between';
     a.textContent = `${m.lang_a}→${m.lang_b}: ${m.outgoing_text.slice(0, 40)} (${m.status})`;
-    box.appendChild(a);
+    const del = document.createElement('button');
+    del.type = 'button';
+    del.className = 'btn ghost';
+    del.textContent = 'Delete';
+    del.style.minHeight = '48px';
+    del.style.minWidth = '48px';
+    del.setAttribute('aria-label', 'Delete this Auto-Talk message');
+    del.onclick = async () => {
+      if (!confirm('Delete this Auto-Talk message and its audio?')) return;
+      const r = await fetch(`/api/autotalk/${encodeURIComponent(m.msg_id)}`, { method: 'DELETE' });
+      if (r.ok) {
+        if (activeMsgId === m.msg_id) $('detailCard').classList.add('hidden');
+        loadInbox();
+      } else {
+        showErr('Could not delete message.');
+      }
+    };
+    row.append(a, del);
+    box.appendChild(row);
   }
 }
 

@@ -103,6 +103,24 @@ async function loadAll() {
         audio.src = m.recap_audio_url;
         card.appendChild(audio);
       }
+      const actions = document.createElement('div');
+      actions.style.display = 'flex';
+      actions.style.justifyContent = 'flex-end';
+      actions.style.marginTop = '.5rem';
+      const delBtn = document.createElement('button');
+      delBtn.type = 'button';
+      delBtn.className = 'btn ghost';
+      delBtn.textContent = 'Delete';
+      delBtn.style.minHeight = '48px';
+      delBtn.style.minWidth = '48px';
+      delBtn.setAttribute('aria-label', 'Delete this memory');
+      delBtn.onclick = async () => {
+        if (!confirm('Delete this call memory, its reminders, and its recap audio?')) return;
+        const r = await fetch(`/api/memories/${encodeURIComponent(m.memory_id)}`, { method: 'DELETE' });
+        if (r.ok) loadAll();
+      };
+      actions.appendChild(delBtn);
+      card.appendChild(actions);
       memBox.appendChild(card);
     }
   }

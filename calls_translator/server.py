@@ -306,6 +306,12 @@ def create_app(settings: Settings | None = None) -> web.Application:
             return web.json_response({"error": "Message not found."}, status=404)
         return web.json_response(msg.to_dict())
 
+    async def api_autotalk_delete(request: web.Request) -> web.Response:
+        msg_id = request.match_info["msg_id"]
+        if not autotalk_store.delete(msg_id, owner=_owner(request)):
+            return web.json_response({"error": "Message not found."}, status=404)
+        return web.json_response({"deleted": True, "msg_id": msg_id})
+
     async def api_autotalk_audio(request: web.Request) -> web.Response:
         msg_id = request.match_info["msg_id"]
         kind = request.match_info["kind"]
@@ -412,6 +418,15 @@ def create_app(settings: Settings | None = None) -> web.Application:
             return web.json_response({"error": "Memory not found."}, status=404)
         return web.json_response(mem.to_dict())
 
+    async def api_memory_delete(request: web.Request) -> web.Response:
+        memory_id = request.match_info["memory_id"]
+        owner = _owner(request)
+        if not memory_store.delete_memory(memory_id, owner=owner):
+            return web.json_response({"error": "Memory not found."}, status=404)
+        for k in [k for k, mid in saved_room_memories.items() if mid == memory_id and k[1] == owner]:
+            saved_room_memories.pop(k, None)
+        return web.json_response({"deleted": True, "memory_id": memory_id})
+
     async def api_memory_recap(request: web.Request) -> web.Response:
         wav = memory_store.read_recap(request.match_info["memory_id"])
         if wav is None:
@@ -496,11 +511,13 @@ def create_app(settings: Settings | None = None) -> web.Application:
     app.router.add_get("/api/autotalk", api_autotalk_list)
     app.router.add_post("/api/autotalk", api_autotalk_create)
     app.router.add_get("/api/autotalk/{msg_id}", api_autotalk_get)
+    app.router.add_delete("/api/autotalk/{msg_id}", api_autotalk_delete)
     app.router.add_get("/api/autotalk/{msg_id}/audio/{kind}", api_autotalk_audio)
     app.router.add_post("/api/autotalk/{msg_id}/reply", api_autotalk_reply)
     app.router.add_get("/api/memories", api_memories_list)
     app.router.add_post("/api/memories", api_memories_create)
     app.router.add_get("/api/memories/{memory_id}", api_memory_get)
+    app.router.add_delete("/api/memories/{memory_id}", api_memory_delete)
     app.router.add_get("/api/memories/{memory_id}/recap", api_memory_recap)
     app.router.add_post("/api/reminders/{reminder_id}/toggle", api_reminder_toggle)
     app.router.add_get("/api/demo/script", api_demo_script)

@@ -49,8 +49,10 @@
       <h2>How to delete data</h2>
       <ul>
         <li><strong>Own-voice sample (during a call):</strong> tap <em>Don't use my voice</em> to clear your sample buffer and stop voice cloning right away, or hang up to clear it when the call closes.</li>
-        <li><strong>Browser cookies:</strong> clear site cookies in your browser settings to reset <code>ct_owner</code> / <code>ct_access</code>. (Note: clearing <code>ct_owner</code> only disconnects this browser from past items; files on the server stay on disk.)</li>
-        <li><strong>Saved memories, reminders, and Auto-Talk messages/audio:</strong> <strong>there is no delete button or delete API endpoint yet.</strong> To remove them from the server, the person running this server must delete the matching entries and WAV files in <code>caches/memories/</code> or <code>caches/autotalk/</code>.</li>
+        <li><strong>Saved memories and reminders:</strong> tap <strong>Delete</strong> on a memory card (or call <code>DELETE /api/memories/{id}</code> from the owning browser). This deletes the memory, its reminders, and its cached recap WAV. Only the device with the matching <code>ct_owner</code> cookie can delete it; other devices receive <code>404</code>.</li>
+        <li><strong>Auto-Talk voice messages:</strong> tap <strong>Delete</strong> next to a message (or call <code>DELETE /api/autotalk/{id}</code> from the owning browser). This deletes the message and its cached outgoing and reply WAV files. Only the owning device can delete it; other devices receive <code>404</code>.</li>
+        <li><strong>Browser cookies:</strong> clear site cookies in your browser settings to reset <code>ct_owner</code> / <code>ct_access</code>. (Note: clearing <code>ct_owner</code> disconnects this browser from past items, so delete any saved memories or messages first if you want them removed from disk.)</li>
+        <li><strong>Usage log (<code>usage.jsonl</code>):</strong> append-only metadata log (no audio or message text) with no in-app delete endpoint; the server operator manages it directly.</li>
       </ul>
     </section>
 

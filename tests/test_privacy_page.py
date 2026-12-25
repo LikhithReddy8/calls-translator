@@ -46,7 +46,8 @@ class TestPrivacyPage(unittest.IsolatedAsyncioTestCase):
             self.assertIn("ct_owner", body)
             self.assertIn("ct_access", body)
             self.assertIn("never written to disk", body)
-            self.assertIn("no delete button or delete API endpoint yet", body)
+            self.assertIn("DELETE /api/memories/{id}", body)
+            self.assertIn("DELETE /api/autotalk/{id}", body)
 
             # Footer links exist on index.html and call.html (and outside #audioRouteHint, which i18n overwrites)
             for page_url in ("/", "/call/testroom?role=caller"):

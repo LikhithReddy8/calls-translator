@@ -132,6 +132,17 @@ class AutoTalkStore:
     def get(self, msg_id: str) -> Optional[AutoTalkMessage]:
         return self._items.get(msg_id)
 
+    def delete(self, msg_id: str, *, owner: str) -> bool:
+        """Delete an Auto-Talk message and its cached WAV files if owned by `owner`."""
+        msg = self._items.get(msg_id)
+        if msg is None or not owner or msg.owner != owner:
+            return False
+        self._items.pop(msg_id, None)
+        self._save()
+        for kind in ("outgoing", "reply"):
+            self.audio_path(msg_id, kind).unlink(missing_ok=True)
+        return True
+
     def list_all(self, limit: int = 50, *, owner: Optional[str] = None) -> List[AutoTalkMessage]:
         items = [m for m in self._items.values() if owner is None or m.owner == owner]
         return sorted(items, key=lambda x: x.created_at, reverse=True)[:limit]

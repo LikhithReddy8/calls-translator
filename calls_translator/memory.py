@@ -285,6 +285,21 @@ class MemoryStore:
     def get_memory(self, memory_id: str) -> Optional[CallMemory]:
         return self._memories.get(memory_id)
 
+    def delete_memory(self, memory_id: str, *, owner: str) -> bool:
+        """Delete a memory, its reminders, and cached recap WAV if owned by `owner`."""
+        mem = self._memories.get(memory_id)
+        if mem is None or not owner or mem.owner != owner:
+            return False
+        self._memories.pop(memory_id, None)
+        self._save_memories()
+        stale_rems = [rid for rid, r in self._reminders.items() if r.memory_id == memory_id and r.owner == owner]
+        if stale_rems:
+            for rid in stale_rems:
+                self._reminders.pop(rid, None)
+            self._save_reminders()
+        self.recap_path(memory_id).unlink(missing_ok=True)
+        return True
+
     def list_memories(self, limit: int = 50, *, owner: Optional[str] = None) -> List[CallMemory]:
         items = [m for m in self._memories.values() if owner is None or m.owner == owner]
         return sorted(items, key=lambda x: x.created_at, reverse=True)[:limit]
