@@ -1,20 +1,26 @@
 {
   "video_path": "docs/video/demo_v4.mp4",
   "sheet_path": "docs/video/demo_v4_sheet.png",
+  "source": "real_app_pages_playwright",
   "resolution": "800x968",
   "fps": 25,
-  "total_duration_s": 58.02,
-  "file_size_kb": 3133,
-  "longest_silence_s": 7.63,
+  "total_duration_s": 56.7,
+  "file_size_kb": 4264,
+  "longest_silence_s": 0.34,
   "longest_frozen_frame_s": 0.52,
+  "end_card_text": {
+    "languages": "11 languages",
+    "metrics_line1": "233 ms p50  |  4.90/5 meaning  |  100% exact numbers",
+    "metrics_line2": "3 live rooms · 0 errors  |  MT n=70 · digit n=27 (evals/*.json)"
+  },
   "f0_hz": {
     "scene1_grandson_en_src_male_hz": 82.1,
-    "scene1_grandma_hears_kn_male_hz": 139.1,
+    "scene1_grandma_hears_kn_male_hz": 164.9,
     "scene1_grandma_kn_src_female_hz": 200.0,
-    "scene1_grandson_hears_en_female_hz": 213.3,
-    "scene2_dil_hears_hi_female_hz": 254.0,
-    "scene2_mil_hears_ta_female_hz": 266.7,
-    "scene3_clone_kn_listener_hears_hz": 82.9
+    "scene1_grandson_hears_en_female_hz": 242.4,
+    "scene2_dil_hears_hi_female_hz": 301.9,
+    "scene2_mil_hears_ta_female_hz": 271.2,
+    "scene3_clone_kn_listener_hears_hz": 82.1
   },
   "f0_assertions": {
     "grandson_male_lt_165": true,
@@ -23,12 +29,70 @@
     "dil_ta_female_gt_180": true,
     "clone_matches_grandson_pitch_lt_165": true
   },
-  "translations": {
-    "s1_kn_tgt": "ಅಜ್ಜಿ, ಊಟ ಆದ್ಮೇಲೆ Dolo 650 ತಗೊಂಡ್ರಾ?",
-    "s1_en_tgt": "Yes dear, I just ate. My BP is fine.",
-    "s2_hi_tgt": "बहू, आपने खा लिया? मैंने अभी खाना बना लिया है।",
-    "s2_ta_tgt": "மாமியார், ஆமா நான் சாப்பிட்டுட்டேன். நான் சாயங்காலம் 5 மணிக்கு டீ போடுவேன்."
+  "own_voice_events_scene3": {
+    "caller": [
+      {
+        "type": "own_voice",
+        "role": "caller",
+        "status": "consented"
+      },
+      {
+        "type": "own_voice",
+        "role": "callee",
+        "status": "off"
+      },
+      {
+        "type": "own_voice",
+        "role": "caller",
+        "status": "on"
+      }
+    ],
+    "callee": [
+      {
+        "type": "own_voice",
+        "role": "caller",
+        "status": "consented"
+      },
+      {
+        "type": "own_voice",
+        "role": "callee",
+        "status": "off"
+      },
+      {
+        "type": "own_voice",
+        "role": "caller",
+        "status": "on"
+      }
+    ]
   },
-  "credits_delta": 0.0,
-  "usage_line": "usage (2026-12-25): today=65.7054/120 (3263 calls) | total=65.7054 | remaining=1034.2946/1100"
+  "real_captions": {
+    "s1_en_to_kn": {
+      "src_text": "Grandma, did you take your Dolo 650 after lunch?",
+      "tgt_text": "ಅಜ್ಜಿ, ಊಟ ಆದ್ಮೇಲೆ Dolo 650 ತಗೊಂಡ್ರಾ?",
+      "chunks": 1
+    },
+    "s1_kn_to_en": {
+      "src_text": "ಹೌದು ಮಗು ಈಗ ತಿಂದೆ ಬಿ ಪಿ ಚೆನ್ನಾಗಿದೆ",
+      "tgt_text": "Yes child, I ate now, BP is good.",
+      "chunks": 1
+    },
+    "s2_ta_to_hi": {
+      "src_text": "மருமகளே. நீங்கள் சாப்பிட்டீங்களா?",
+      "tgt_text": "बहू। क्या आपने खा लिया?",
+      "chunks": 2
+    },
+    "s2_hi_to_ta": {
+      "src_text": "सासू माँ, हाँ मैंने खा लिया। मैं शाम 5 बजे चाय बना दूँगी।",
+      "tgt_text": "மாமியார், ஆமா நான் சாப்பிட்டுட்டேன். நான் சாயங்காலம் 5 மணிக்கு டீ போடுவேன்.",
+      "chunks": 1
+    },
+    "s3_clone_en_to_kn": {
+      "src_text": "Grandma, did you take your Dolo 650 after lunch?",
+      "tgt_text": "ಅಜ್ಜಿ, ಊಟ ಆದ್ಮೇಲೆ Dolo 650 ತಗೊಂಡ್ರಾ?",
+      "chunks": 1
+    }
+  },
+  "browser_js_errors": [],
+  "credits_delta": 1.9439,
+  "usage_line": "usage (2026-12-25): today=69.4520/120 (3327 calls) | total=69.4520 | remaining=1030.5480/1100"
 }
