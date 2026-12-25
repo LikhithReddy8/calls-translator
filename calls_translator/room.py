@@ -16,6 +16,7 @@ from .glossary import fix_stt_direct_kinship, format_caption_with_number_guard, 
 from .languages import normalize_lang, uses_direct_stt_translate
 from .pipeline import (
     AdaptivePauseModel,
+    BargeInGuard,
     EchoGate,
     JudgeLimiter,
     LatencyTracker,
@@ -83,6 +84,10 @@ class CallRoom:
         self.tts_streams: Dict[str, PersistentTTSStream] = {}
         # Active peer-speaking TTS task keyed by the *listener* role receiving audio (for barge-in).
         self.active_tts_tasks: Dict[str, asyncio.Task] = {}
+        self.barge_in_guards: Dict[str, BargeInGuard] = {
+            "caller": BargeInGuard(grace_ms=300, min_speech_ms=400, min_partial_words=2),
+            "callee": BargeInGuard(grace_ms=300, min_speech_ms=400, min_partial_words=2),
+        }
         self.barge_in_count: int = 0
         self.transcript_log: List[TranscriptEntry] = []
         self.latency = LatencyTracker()
@@ -131,12 +136,19 @@ class CallRoom:
             except Exception:
                 pass
 
-    async def barge_in(self, listener_role: str) -> bool:
-        """Stop the peer's active TTS immediately when the listener starts speaking."""
-        task = self.active_tts_tasks.pop(listener_role, None)
+    async def barge_in(self, listener_role: str, *, force: bool = False, now: float | None = None) -> bool:
+        """Stop the peer's active TTS immediately when genuine listener speech is confirmed."""
+        task = self.active_tts_tasks.get(listener_role)
         if task is None or task.done():
+            self.active_tts_tasks.pop(listener_role, None)
             return False
+        guard = self.barge_in_guards.get(listener_role)
+        if not force and guard is not None and not guard.past_grace(now):
+            return False
+        self.active_tts_tasks.pop(listener_role, None)
         task.cancel()
+        if guard is not None:
+            guard.on_tts_end()
         gate = self.echo_gates.get(listener_role)
         if gate is not None:
             gate.clear_playback_gate()
@@ -261,6 +273,7 @@ class CallRoom:
             cur_task = asyncio.current_task()
             if cur_task is not None:
                 self.active_tts_tasks[peer] = cur_task
+                self.barge_in_guards[peer].on_tts_start()
             tts = await self.ensure_tts(tgt_lang)
             if self.gate_mode == "aec+gate":
                 peer_gate.trigger_playback(0.6)
@@ -336,6 +349,7 @@ class CallRoom:
             finally:
                 if cur_task is not None and self.active_tts_tasks.get(peer) is cur_task:
                     self.active_tts_tasks.pop(peer, None)
+                    self.barge_in_guards[peer].on_tts_end()
 
             if self.gate_mode == "aec+gate":
                 dur_s = total_bytes / float(self.settings.sample_rate * 2)
@@ -533,8 +547,8 @@ class CallRoom:
                         now = time.perf_counter()
                         if ev == "vad.speech_start":
                             speech_end_at = None
-                            # Barge-in: listener started speaking while peer TTS is playing.
-                            await self.barge_in(role)
+                            # Never interrupt peer TTS on raw speech_start alone; record start time.
+                            self.barge_in_guards[role].on_speech_start()
                             if pending_parts and pending_flush_task and not pending_flush_task.done():
                                 pending_flush_task.cancel()
                                 pending_flush_task = asyncio.create_task(
@@ -545,6 +559,7 @@ class CallRoom:
                             await self.broadcast_json({"type": "state", "speaker": role, "status": "listening"})
                         elif ev == "vad.speech_end":
                             speech_end_at = now
+                            self.barge_in_guards[role].on_speech_end()
                             if (not direct_mode) and self.settings.enable_speculative and last_partial_text:
                                 asyncio.create_task(prefetch_speculative(last_partial_text))
                         elif ev in ("transcript.partial", "transcript.final"):
@@ -559,6 +574,9 @@ class CallRoom:
                                 ptxt = msg.get("text", "").strip()
                                 if not ptxt:
                                     continue
+                                # Confirmed barge-in: >=2 meaningful words or >=400ms speech past 300ms TTS grace.
+                                if self.barge_in_guards[role].should_barge_in_on_partial(ptxt):
+                                    await self.barge_in(role)
                                 last_partial_text = ptxt
                                 if direct_mode:
                                     # Keep latest source-script partial so callee's own bubble shows
@@ -629,6 +647,8 @@ class CallRoom:
                         await self.send_json(role, {"type": "gate", **gate.snapshot()})
                         continue
                     last_audio_at = time.perf_counter()
+                    if role in self.active_tts_tasks and self.barge_in_guards[role].should_barge_in_on_audio():
+                        await self.barge_in(role)
                     if stt_task is None:
                         await stt.connect()
                         stt_task = asyncio.create_task(pump_stt())
@@ -646,7 +666,7 @@ class CallRoom:
                             self.gate_mode = mode
                             await self.broadcast_json({"type": "gate_mode", "mode": mode})
                     elif ctype == "barge_in":
-                        await self.barge_in(role)
+                        await self.barge_in(role, force=True)
                     elif ctype == "hangup":
                         await stt.finish()
                         break

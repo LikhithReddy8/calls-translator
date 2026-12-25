@@ -52,6 +52,76 @@ class EchoGate:
         }
 
 
+def _count_meaningful_words(text: str) -> int:
+    return sum(
+        1
+        for tok in (text or "").strip().split()
+        if any(ch.isalnum() or ("\u0900" <= ch <= "\u0DFF") for ch in tok)
+    )
+
+
+class BargeInGuard:
+    """Prevents coughs/echo from falsely interrupting peer TTS during a live call.
+
+    Rules:
+    - Never interrupt on raw `vad.speech_start` alone.
+    - Never interrupt during the first `grace_ms` (default 300 ms) of peer TTS.
+    - Interrupt only on a non-empty STT partial with >= `min_partial_words` (default 2)
+      OR sustained listener speech lasting >= `min_speech_ms` (default 400 ms).
+    """
+
+    def __init__(
+        self,
+        *,
+        grace_ms: int = 300,
+        min_speech_ms: int = 400,
+        min_partial_words: int = 2,
+    ) -> None:
+        self.grace_s = max(0, grace_ms) / 1000.0
+        self.min_speech_s = max(0, min_speech_ms) / 1000.0
+        self.min_partial_words = max(1, min_partial_words)
+        self._tts_started_at: Optional[float] = None
+        self._speech_started_at: Optional[float] = None
+
+    def on_tts_start(self, now: float | None = None) -> None:
+        self._tts_started_at = time.monotonic() if now is None else now
+        self._speech_started_at = None
+
+    def on_tts_end(self) -> None:
+        self._tts_started_at = None
+        self._speech_started_at = None
+
+    def on_speech_start(self, now: float | None = None) -> bool:
+        """Record speech start; always returns False (never barge in on raw speech_start)."""
+        if self._speech_started_at is None:
+            self._speech_started_at = time.monotonic() if now is None else now
+        return False
+
+    def on_speech_end(self) -> None:
+        self._speech_started_at = None
+
+    def past_grace(self, now: float | None = None) -> bool:
+        if self._tts_started_at is None:
+            return False
+        ts = time.monotonic() if now is None else now
+        return (ts - self._tts_started_at) >= self.grace_s
+
+    def _speech_long_enough(self, ts: float) -> bool:
+        return self._speech_started_at is not None and (ts - self._speech_started_at) >= self.min_speech_s
+
+    def should_barge_in_on_audio(self, now: float | None = None) -> bool:
+        ts = time.monotonic() if now is None else now
+        return self.past_grace(ts) and self._speech_long_enough(ts)
+
+    def should_barge_in_on_partial(self, text: str, now: float | None = None) -> bool:
+        ts = time.monotonic() if now is None else now
+        if not self.past_grace(ts):
+            return False
+        if not (text or "").strip():
+            return False
+        return _count_meaningful_words(text) >= self.min_partial_words or self._speech_long_enough(ts)
+
+
 # Clause-level boundaries suitable for streaming translated text into Bulbul WS early
 _CLAUSE_BOUNDARY_RE = re.compile(r"(?<=[,.;:!?।॥])\s+")
 

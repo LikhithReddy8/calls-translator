@@ -24,12 +24,19 @@ Built fresh during the **Sarvam Year-End Hackathon (Dec 25–29, 2026)**. Demo s
 
 ## Why This Doesn't Exist Yet
 
-- **Samsung Live Translate** and **Pixel Voice Translate** translate calls, but among Indian languages they cover only **Hindi** (plus Gujarati on Samsung) — and both require a flagship smartphone.
-- **No Kannada, Telugu, or Tamil live call translation exists today**, and no product bridges a caller to someone on a basic **₹1,500 keypad phone** with no app or internet.
-- **Calls Translator** fills that gap:
-  1. **Live Call (mobile-first PWA):** Sub-second voice translation between any two languages (`en`, `kn`, `hi`, `te`, `ta`, `ml`, `mr`, `bn`, `gu`, `pa`, `od` + auto-detect). *(Twilio PSTN keypad-phone adapter ready to wire once credentials are added.)*
+| Product | Indic call languages | App / flagship needed? | Keypad phone (PSTN) | Exact-number guard | Memory + care reminders |
+|---|---|---|---|---|---|
+| **Apple Live Translation** | None (0 Indian langs) | Yes (iPhone) | No | No | No |
+| **Samsung Live Translate** | Hindi, Gujarati | Yes (flagship Galaxy) | No | No | No |
+| **Pixel Voice Translate** | Hindi only | Yes (Pixel) | No | No | No |
+| **TrueSay** | Lists `ta`, `te`, `kn` | Browser link | No | Not documented | No |
+| **TaiTalk** | 70 langs incl. `kn`, `ta`, `te` | Yes (app-to-app) | No | Not documented | No |
+| **Calls Translator** | **All 11 Sarvam langs + auto-detect** | **Zero-install PWA** | **Twilio adapter ready** | **Yes (100% live)** | **Yes (bilingual + voice recap)** |
+
+- **Calls Translator** combines Indic call translation + feature-phone readiness + exact number/medicine fidelity + post-call family memory:
+  1. **Live Call (mobile-first PWA):** Sub-second voice translation between any two languages (`en`, `kn`, `hi`, `te`, `ta`, `ml`, `mr`, `bn`, `gu`, `pa`, `od` + auto-detect), hardened barge-in, and localized big-font callee UI. *(Twilio PSTN keypad-phone adapter built and mock-tested.)*
   2. **Auto-Talk (async voice messages):** Record a voice note in your language → recipient hears a translated natural voice message → talks back → you receive their translated voice + text reply.
-  3. **Call Memory & Care Nudges:** Every call produces a bilingual summary card, cached `bulbul:v4-flash` voice recap, extracted health/follow-up reminders (BP tablet, meds, Sunday call), and a daily call streak.
+  3. **Call Memory & Care Nudges:** Every call produces a bilingual summary card, cached voice recap, extracted health/follow-up reminders (BP tablet, meds, Sunday call), and a daily call streak.
 
 ---
 
@@ -92,14 +99,44 @@ All numbers measured on real `16 kHz linear16` audio, persistent warm WebSockets
 
 ---
 
+## Fidelity & Cost (Verified Live)
+
+### 40-Utterance Fidelity Evaluation ([`docs/FIDELITY_EVAL.md`](docs/FIDELITY_EVAL.md))
+
+Tested across `numbers/BP/doses`, `medicines`, `times/dates`, `kinship`, and `code-mix` (`en-IN` ⇄ `kn-IN`, `hi-IN`, `te-IN`, `ta-IN`; 41 live calls):
+
+| Metric | Result |
+|---|---|
+| **Exact-number preservation (baseline, 27 digit items)** | **96.3%** (26/27) |
+| **Exact-number preservation (after number-guard retry / caption guard)** | **100.0%** (27/27 — rescued `N08` live!) |
+| **Must-keep terms (strict ASCII match)** | **95.0%** (38/40; 100% semantic incl. `BP→बीपी`, `Crocin→ಕ್ರೋಸಿನ್`) |
+| **Meaning score (1–5 rubric, AI-assisted manual review)** | **4.83 / 5.00** (35×`5`, 3×`4`, 2×`3`) |
+| **First-clause translation latency** | **p50 263 ms / p95 394 ms** |
+
+### Real Call Cost per Minute ([`docs/COST_PER_MIN.md`](docs/COST_PER_MIN.md))
+
+Measured from `usage.jsonl` via `python3 -m calls_translator.usage --cost`:
+
+| Scope | Rooms | Est. 2-Way Min | ₹ / 2-Way Min | 5-Min Call |
+|---|---:|---:|---:|---:|
+| **Real 2-leg browser calls (≥30s each)** | **2** | ~1.03 | **₹2.05 / min** | **~₹10.25** |
+| **All call rooms (incl. burst tests)** | **22** | 3.56 | **₹2.29 / min** | ~₹11.45 |
+
+API cost share (22 rooms, ₹8.17 total): **TTS `47.5%`** · **STT `43.6%`** · **`mayura:v1` fallback `7.1%`** · **`sarvam-105b-conversations` translate `1.8%`**.
+
+Pitch deck outline: **[`docs/PITCH.md`](docs/PITCH.md)** (10 slides).
+
+---
+
 ## Sarvam AI Products Used (All 4)
 
 | Product | Role |
 |---|---|
 | **`saaras:v4`** | Realtime streaming STT (`mode=translate` fast path for `X→en`, `mode=transcribe` for `lang_a→lang_b`, auto-detect supported) |
-| **`sarvam-105b`** (`sarvam-105b-conversations`) | Streaming translation (**204 ms avg** vs `684 ms` `mayura:v1`, ~30× cheaper) + bilingual Call Memory summarization |
+| **`sarvam-105b`** (`sarvam-105b-conversations`) | Streaming translation (**263 ms p50** first clause, **1.8%** of call cost) + bilingual Call Memory summarization |
 | **`mayura:v1`** | Parallel **350 ms hedge** for tail-latency spikes & deterministic fallback translator (`modern-colloquial`) |
-| **`bulbul:v4-flash`** | Warm persistent WS voice synthesis (**95–101 ms TTFA**) + narration recaps (`bulbul:v3` auto-fallback for `ml-IN`/`od-IN`) |
+| **`bulbul:v4-flash`** | Warm persistent WS voice synthesis for live calls (**95–101 ms TTFA**; `bulbul:v3` auto-fallback for `ml-IN`/`od-IN`) |
+| **Sarvam's latest TTS model** | Optional env-configured REST upgrade for non-live audio (Call Memory recaps, Auto-Talk messages, demo narration), with automatic fallback to `bulbul:v4-flash` |
 
 ---
 
@@ -113,9 +150,9 @@ python3 -m calls_translator.server
 
 Open `http://localhost:8000` (or run **`./scripts/tunnel.sh`** for a `cloudflared` HTTPS link so two phones can join with mobile microphone permissions).
 
-**Zero-credit unit tests (30 tests):**
+**Zero-credit unit tests (67 tests):**
 ```bash
-python3 -m unittest tests/test_unit.py tests/test_autotalk.py tests/test_memory.py tests/test_demo.py -v
+python3 -m unittest tests/test_unit.py tests/test_autotalk.py tests/test_memory.py tests/test_demo.py tests/test_twilio_mock.py tests/test_judge_limits.py tests/test_privacy_guards.py tests/test_source_normalize.py tests/test_premium_tts.py tests/test_number_guard.py tests/test_m12_barge_cost_sanity.py -v
 ```
 
 **Demo Mode (uses committed WAVs in `demo_assets/`, zero TTS re-synthesis):**
@@ -123,9 +160,9 @@ python3 -m unittest tests/test_unit.py tests/test_autotalk.py tests/test_memory.
 python3 -m calls_translator.demo
 ```
 
-**Credit usage meter:**
+**Credit usage meter & cost/min report:**
 ```bash
-python3 -m calls_translator.usage
+python3 -m calls_translator.usage --cost
 ```
 
 ---

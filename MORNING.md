@@ -1,5 +1,10 @@
 # Morning summary (Claude, overnight log; newest first)
 
+## 07:32 IST: M12.1 barge-in hardening + M13a pitch deck & README tables (by Antigravity, committed locally — awaiting Claude review/push)
+- **M12.1:** Added `BargeInGuard` (never interrupts on raw `speech_start` alone or during first `300 ms` of peer TTS; requires `≥2` meaningful words or `≥400 ms` speech).
+- **M13a:** Added 10-slide pitch outline (`docs/PITCH.md`) and updated `README.md` with gap, fidelity (**96.3%→100%** numbers, **4.83/5** meaning), and cost/min (**₹2.05/min**) tables; beta TTS model never named.
+- **Tests:** 67/67 pass (0 live calls spent). Secret scan: 0 hits. Credits: 10.55 used today, 1,089.45 left.
+
 ## 07:30 IST: M12 cost/min + barge-in + sanity-guard fix (by Antigravity, committed locally — awaiting Claude review/push)
 - **Unit economics (`usage.py --cost`, `docs/COST_PER_MIN.md`):** real ≥30s 2-leg calls **₹2.05/min** (~₹10.25 per 5-min call; 22-room avg **₹2.29/min**; LLM translate is only **1.8%** of cost).
 - **Barge-in:** `CallRoom.barge_in()` cancels peer TTS + clears listener playback gate + sends `cancel_audio` on `vad.speech_start` or WS `barge_in`.

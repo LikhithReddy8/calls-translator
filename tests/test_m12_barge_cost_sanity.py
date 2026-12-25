@@ -53,6 +53,34 @@ class TestBargeIn(unittest.TestCase):
         gate.clear_playback_gate()
         self.assertTrue(gate.is_gated(now=10.5))  # still muted!
 
+    def test_barge_in_guard_rules(self):
+        guard = pipeline.BargeInGuard(grace_ms=300, min_speech_ms=400, min_partial_words=2)
+        guard.on_tts_start(now=10.0)
+
+        # Raw speech_start alone NEVER interrupts peer TTS
+        self.assertFalse(guard.on_speech_start(now=10.05))
+        # Within first 300ms grace -> blocked even for 3-word partial or long speech
+        self.assertFalse(guard.should_barge_in_on_partial("wait one second", now=10.25))
+        self.assertFalse(guard.should_barge_in_on_audio(now=10.29))
+
+        # Past 300ms grace: empty or 1-word partial (cough/echo) does NOT interrupt
+        self.assertFalse(guard.should_barge_in_on_partial("...", now=10.4))
+        self.assertFalse(guard.should_barge_in_on_partial("uh", now=10.4))
+        self.assertFalse(guard.should_barge_in_on_audio(now=10.4))  # only 350ms since speech_start (10.05)
+
+        # >=2 meaningful words (including Indic script) past grace -> triggers!
+        self.assertTrue(guard.should_barge_in_on_partial("wait please", now=10.4))
+        self.assertTrue(guard.should_barge_in_on_partial("ಹೌದು ಮಗೂ", now=10.4))
+
+        # Sustained speech >=400ms past grace -> triggers on audio even without partial
+        self.assertTrue(guard.should_barge_in_on_audio(now=10.46))
+
+        # Speech end resets speech timer
+        guard.on_speech_end()
+        self.assertFalse(guard.should_barge_in_on_audio(now=10.8))
+        guard.on_tts_end()
+        self.assertFalse(guard.should_barge_in_on_partial("wait please", now=11.0))
+
     def test_room_barge_in_cancels_peer_tts_and_sends_cancel_audio(self):
         async def run():
             with tempfile.TemporaryDirectory() as td:
@@ -98,9 +126,16 @@ class TestBargeIn(unittest.TestCase):
                 t = asyncio.create_task(long_peer_tts())
                 await started.wait()
                 r.active_tts_tasks["callee"] = t
+                r.barge_in_guards["callee"].on_tts_start(now=10.0)
                 r.echo_gates["callee"].trigger_playback(5.0)
 
-                self.assertTrue(await r.barge_in("callee"))
+                # Inside 300ms grace -> blocked!
+                self.assertFalse(await r.barge_in("callee", now=10.15))
+                self.assertEqual(r.barge_in_count, 0)
+                self.assertFalse(cancelled.is_set())
+
+                # Past 300ms grace -> cancels peer TTS and sends cancel_audio
+                self.assertTrue(await r.barge_in("callee", now=10.35))
                 try:
                     await t
                 except asyncio.CancelledError:
