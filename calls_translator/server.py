@@ -133,6 +133,9 @@ def create_app(settings: Settings | None = None) -> web.Application:
     async def index(_request: web.Request) -> web.FileResponse:
         return web.FileResponse(WEB_DIR / "index.html")
 
+    async def privacy_page(_request: web.Request) -> web.FileResponse:
+        return web.FileResponse(WEB_DIR / "privacy.html")
+
     async def call_page(_request: web.Request) -> web.FileResponse:
         return web.FileResponse(WEB_DIR / "call.html")
 
@@ -476,6 +479,7 @@ def create_app(settings: Settings | None = None) -> web.Application:
             return web.json_response({"error": str(exc)}, status=502)
 
     app.router.add_get("/", index)
+    app.router.add_get("/privacy", privacy_page)
     app.router.add_get("/try", try_page)
     app.router.add_get("/call/{room}", call_page)
     app.router.add_get("/autotalk", autotalk_page)

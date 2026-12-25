@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#0d5c63">
+  <link rel="manifest" href="/manifest.json">
+  <link rel="stylesheet" href="/static/style.css">
+  <title>Privacy · Calls Translator</title>
+</head>
+<body>
+  <main class="shell">
+    <header class="brand">
+      <a href="/" class="chip-link">← Home</a>
+      <h1>Privacy</h1>
+      <p class="subtitle">A plain description of what this app sends, stores, and clears — matching the current code.</p>
+    </header>
+
+    <section class="card stack">
+      <h2>What is sent to Sarvam AI</h2>
+      <p>Translation and speech synthesis run through Sarvam AI APIs. Depending on what you use:</p>
+      <ul>
+        <li><strong>Live calls:</strong> your call audio is streamed to Sarvam speech-to-text, the text is translated with Sarvam language models (with fallback translation if needed), and the translated text is spoken back with Sarvam text-to-speech.</li>
+        <li><strong>Optional own-voice cloning:</strong> only if the call creator enables the offer <em>and</em> you tap <strong>Yes, use my voice</strong> on your own screen, about 6 seconds of your clear speech is sent to Sarvam to make an AI copy of your voice for that call only.</li>
+        <li><strong>Call memories (only when you save them):</strong> tapping <em>Save memory</em> (or running the demo call) sends the call transcript to Sarvam to write a bilingual summary and extract reminders, plus short recap text to Sarvam text-to-speech.</li>
+        <li><strong>Auto-Talk voice messages (only when you send or reply):</strong> the recording or text you submit is sent to Sarvam for transcription, translation, and speech synthesis.</li>
+      </ul>
+    </section>
+
+    <section class="card stack">
+      <h2>What is stored on this server</h2>
+      <ul>
+        <li><strong>Live call audio and own-voice samples:</strong> processed in memory only and <strong>never written to disk</strong>. The ~6-second voice sample buffer is cleared immediately if you tap <em>Don't use my voice</em> or when the call ends. Live call transcripts stay in memory while the room is open.</li>
+        <li><strong>Call memories and reminders:</strong> if saved, stored on disk under <code>caches/memories/memories.json</code>, <code>caches/memories/reminders.json</code>, and cached recap WAVs in <code>caches/memories/audio/</code>. Each record is tagged with your device token (never sent back in API responses).</li>
+        <li><strong>Auto-Talk voice messages:</strong> stored on disk under <code>caches/autotalk/messages.json</code> and cached WAVs in <code>caches/autotalk/audio/</code>, scoped by device token.</li>
+        <li><strong>Usage log:</strong> <code>usage.jsonl</code> records timestamps, API name, model name, audio seconds, character/token counts, estimated credits, and short internal tags. It does not store audio or message text.</li>
+      </ul>
+    </section>
+
+    <section class="card stack">
+      <h2>Cookies</h2>
+      <ul>
+        <li><code>ct_owner</code> (<code>HttpOnly</code>, <code>SameSite=Lax</code>, <code>Secure</code> over HTTPS, up to 365 days): a random device token so your memories and voice-message lists only show items created in your browser.</li>
+        <li><code>ct_access</code> (<code>HttpOnly</code>, <code>SameSite=Lax</code>, <code>Secure</code> over HTTPS, up to 30 days): used only when the host enables the optional private access lock (<code>ACCESS_KEY</code>) and you unlock a link.</li>
+      </ul>
+    </section>
+
+    <section class="card stack">
+      <h2>How to delete data</h2>
+      <ul>
+        <li><strong>Own-voice sample (during a call):</strong> tap <em>Don't use my voice</em> to clear your sample buffer and stop voice cloning right away, or hang up to clear it when the call closes.</li>
+        <li><strong>Browser cookies:</strong> clear site cookies in your browser settings to reset <code>ct_owner</code> / <code>ct_access</code>. (Note: clearing <code>ct_owner</code> only disconnects this browser from past items; files on the server stay on disk.)</li>
+        <li><strong>Saved memories, reminders, and Auto-Talk messages/audio:</strong> <strong>there is no delete button or delete API endpoint yet.</strong> To remove them from the server, the person running this server must delete the matching entries and WAV files in <code>caches/memories/</code> or <code>caches/autotalk/</code>.</li>
+      </ul>
+    </section>
+
+    <footer class="notice">
+      <div>Questions about a hosted instance should go to whoever runs that server.</div>
+      <div><a href="/" class="chip-link">← Back to home</a></div>
+    </footer>
+  </main>
+</body>
+</html>
