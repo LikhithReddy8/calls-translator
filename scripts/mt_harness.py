@@ -339,6 +339,7 @@ async def main() -> int:
     ap.add_argument("--prompt-commit", default="", help="Monkeypatch _system_prompt from this git ref")
     ap.add_argument("--baseline", default="", help="Baseline JSON report for per-item diff")
     ap.add_argument("--limit", type=int, default=0)
+    ap.add_argument("--no-placeholders", action="store_true", help="LLM sees the raw words, no CT9xx codes")
     args = ap.parse_args()
 
     cfg = config.Settings.from_env()
@@ -352,6 +353,7 @@ async def main() -> int:
 
     fallback_tr = TranslateClient(cfg)
     llm_tr = StreamingLLMTranslator(cfg, fallback_tr)
+    llm_tr.protect_terms = not args.no_placeholders
     pacer = _RatePacer(rpm=46.0)
     sem = asyncio.Semaphore(6)
     results: Dict[str, dict] = {}

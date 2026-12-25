@@ -257,6 +257,10 @@ class StreamingLLMTranslator:
     def __init__(self, settings: Settings, fallback: TranslateClient) -> None:
         self.settings = settings
         self.fallback = fallback
+        # Off: the LLM sees the real words. Swapping them for placeholder codes (built for mayura)
+        # made it misread sentences ("அம்மா சாப்பிட்டாங்க" -> "They took Amma"). On the 70-item
+        # harness, off scored better on every metric (perfect 63 vs 60, respect 70 vs 66, p95 498 vs 570 ms).
+        self.protect_terms = False
         self._http = httpx.AsyncClient(
             timeout=httpx.Timeout(12.0, connect=5.0),
             limits=httpx.Limits(max_keepalive_connections=6, max_connections=10),
@@ -388,7 +392,8 @@ class StreamingLLMTranslator:
 
         try:
             self._check_rpm()
-            prepared = prepare_for_translate(cleaned, src_lang, tgt_lang) if use_glossary else None
+            prepared = (prepare_for_translate(cleaned, src_lang, tgt_lang)
+                        if (use_glossary and self.protect_terms) else None)
             payload_text = prepared.text if prepared else cleaned
             sys_prompt = self._system_prompt(
                 src_lang, tgt_lang, digit_hint=digit_hint, unit_hint=unit_hint,

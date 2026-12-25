@@ -106,3 +106,57 @@ def test_failing_model_fails_over_to_next_within_the_same_sentence(monkeypatch):
     out = asyncio.run(run())
     assert seen == [GEMMA4, SARVAM_105B]
     assert "மருமகளே" in out
+
+
+def test_llm_sees_real_words_not_placeholder_codes(monkeypatch):
+    from calls_translator.sarvam_client import StreamingLLMTranslator
+
+    monkeypatch.setattr(model_router, "_ROUTER", ModelRouter(table_path=Path("/nonexistent")))
+    sent = []
+
+    def handler(request):
+        sent.append(json.loads(request.content)["messages"][1]["content"])
+        chunk = json.dumps({"choices": [{"delta": {"content": "Amma ate."}}]})
+        return httpx.Response(200, text=f"data: {chunk}\n\ndata: [DONE]\n\n")
+
+    async def run():
+        with tempfile.TemporaryDirectory() as td:
+            llm = StreamingLLMTranslator(_settings(td), None)
+            await llm._http.aclose()
+            llm._http = httpx.AsyncClient(transport=httpx.MockTransport(handler))
+
+            async def on_clause(c, ms):
+                pass
+
+            out, *_ = await llm.stream_clauses("அம்மா சாப்பிட்டாங்க", "ta-IN", "en-IN", on_clause=on_clause)
+            await llm._http.aclose()
+            return out
+
+    assert asyncio.run(run()) == "Amma ate."
+    assert "அம்மா" in sent[0] and "CT9" not in sent[0]
+
+
+def test_table_switches_only_on_a_clear_win(tmp_path):
+    p = tmp_path / "rt.json"
+    p.write_text(json.dumps({"routes": {
+        # a tie decided by latency: keep the default (105B for English pairs)
+        "en-IN>kn-IN": {"order": [GEMMA4, SARVAM_105B], "scores": {
+            GEMMA4: {"meaning": 4.67, "added": 1}, SARVAM_105B: {"meaning": 4.67, "added": 1}}},
+        # a clear quality win: switch
+        "en-IN>hi-IN": {"order": [GEMMA4, SARVAM_105B], "scores": {
+            GEMMA4: {"meaning": 5.0, "added": 0, "n": 15}, SARVAM_105B: {"meaning": 4.67, "added": 0, "n": 15}}},
+        # 105B clearly better on an Indian pair: switch away from the Gemma default
+        "te-IN>ta-IN": {"order": [SARVAM_105B, GEMMA4], "scores": {
+            SARVAM_105B: {"meaning": 5.0, "added": 0, "n": 15}, GEMMA4: {"meaning": 4.0, "added": 1, "n": 15}}},
+    }}))
+    r = ModelRouter(table_path=p)
+    assert r.pick("en-IN", "kn-IN")[0] == SARVAM_105B
+    assert r.pick("en-IN", "hi-IN")[0] == GEMMA4
+    assert r.pick("te-IN", "ta-IN")[0] == SARVAM_105B
+
+
+def test_small_sample_win_does_not_switch(tmp_path):
+    p = tmp_path / "rt.json"
+    p.write_text(json.dumps({"routes": {"kn-IN>te-IN": {"order": [SARVAM_105B, GEMMA4], "scores": {
+        SARVAM_105B: {"meaning": 5.0, "added": 0, "n": 6}, GEMMA4: {"meaning": 4.17, "added": 2, "n": 6}}}}}))
+    assert ModelRouter(table_path=p).pick("kn-IN", "te-IN")[0] == GEMMA4
