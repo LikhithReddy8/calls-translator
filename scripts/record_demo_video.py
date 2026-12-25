@@ -144,10 +144,10 @@ async def main() -> int:
                 await sp.fill("#nameB", "Amma")
                 await sp.click("button[type='submit']")
                 await sp.wait_for_selector("#linksCard:not(.hidden)", timeout=5000)
-                urls = {
-                    "caller": base + await sp.get_attribute("#callerLink", "href"),
-                    "callee": base + await sp.get_attribute("#calleeLink", "href"),
-                }
+                caller_href = await sp.get_attribute("#callerLink", "href")
+                callee_href = await sp.get_attribute("#calleeLink", "href")
+                room_id = caller_href.split("/call/")[1].split("?")[0]
+                urls = {"caller": base + caller_href, "callee": base + callee_href}
                 await setup_browser.close()
 
                 browsers, ctxs, pages = {}, {}, {}
@@ -174,38 +174,104 @@ async def main() -> int:
                     await ctxs[role].close()
                     video_paths[role] = Path(await video.path())
                     await browsers[role].close()
+
+                # Save Call Memory + voice recap (v2 outro segment, keeping total <= 60s).
+                mem_browser = await p.chromium.launch(headless=True)
+                mem_view = {"width": VIEW["width"] * 2 + 20, "height": VIEW["height"]}
+                mem_ctx = await mem_browser.new_context(
+                    viewport=mem_view, record_video_dir=str(tdp / "vid_mem"), record_video_size=mem_view
+                )
+                mem_vid_t0 = time.monotonic()
+                mem_page = await mem_ctx.new_page()
+                await mem_page.goto(base, wait_until="networkidle")
+                mem_resp = await mem_page.evaluate(
+                    """async (rid) => {
+                        const r = await fetch(`/api/rooms/${encodeURIComponent(rid)}/memory`, { method: 'POST' });
+                        return await r.json();
+                    }""",
+                    room_id,
+                )
+                recap_url = (mem_resp.get("memory") or {}).get("recap_audio_url")
+                recap_pcm = b""
+                if recap_url:
+                    import base64
+                    wav_b64 = await mem_page.evaluate(
+                        """async (u) => {
+                            const buf = new Uint8Array(await (await fetch(u)).arrayBuffer());
+                            let s = ''; for (let i = 0; i < buf.length; i++) s += String.fromCharCode(buf[i]);
+                            return btoa(s);
+                        }""",
+                        recap_url,
+                    )
+                    raw_wav = base64.b64decode(wav_b64)
+                    if raw_wav[:4] == b"RIFF":
+                        import io
+                        with wave.open(io.BytesIO(raw_wav), "rb") as wf:
+                            recap_pcm = wf.readframes(wf.getnframes())
+                recap_dur_s = min(16.0, max(7.0, (len(recap_pcm) / float(RATE * BPS)) + 1.5)) if recap_pcm else 7.0
+                await mem_page.goto(f"{base}/memories", wait_until="networkidle")
+                mem_lead = max(0.0, time.monotonic() - mem_vid_t0)
+                await asyncio.sleep(recap_dur_s)
+                mem_video = mem_page.video
+                await mem_ctx.close()
+                video_paths["memory"] = Path(await mem_video.path())
+                await mem_browser.close()
         finally:
             await runner.cleanup()
 
-        print(f"bubbles={bubbles} chips={chips} received_frames={ {r: len(v) for r, v in received.items()} }")
+        print(f"bubbles={bubbles} chips={chips} recap_s={recap_dur_s:.1f} received_frames={ {r: len(v) for r, v in received.items()} }")
         if errors:
             print("JS errors:", errors)
 
-        # Soundtrack: original voices (from the mic tracks) + translated audio at the moment each phone got it.
-        # The video timeline starts at page creation, slightly before t_zero; lead-in = navigation + join time.
+        # Soundtrack: original voices + translated audio, followed by Call Memory voice recap.
         track = bytearray()
         for role in ("caller", "callee"):
             place(track, 0.0, mic_track(role))
             for t, pcm in received[role]:
                 place(track, t, pcm)
+        lead = 1.2
+        call_dur = TOTAL_S - lead
+        if recap_pcm:
+            place(track, call_dur + 0.5, recap_pcm)
         audio = tdp / "soundtrack.wav"
         write_wav(audio, bytes(track))
 
         out = OUT_DIR / "demo_draft.mp4"
-        lead = 1.2  # approx seconds of page load before join; trimmed so audio and video line up
-        cmd = [
+        call_mp4 = tdp / "call_part.mp4"
+        mem_mp4 = tdp / "mem_part.mp4"
+        total_out_dur = min(58.0, call_dur + recap_dur_s)
+        mem_clip_dur = max(4.0, total_out_dur - call_dur)
+
+        subprocess.run([
             "ffmpeg", "-y", "-loglevel", "error",
-            "-ss", f"{lead}", "-i", str(video_paths["caller"]),
-            "-ss", f"{lead}", "-i", str(video_paths["callee"]),
-            "-i", str(audio),
+            "-ss", f"{lead}", "-t", f"{call_dur:.2f}", "-i", str(video_paths["caller"]),
+            "-ss", f"{lead}", "-t", f"{call_dur:.2f}", "-i", str(video_paths["callee"]),
             "-filter_complex",
-            "[0:v]pad=iw+20:ih:0:0:color=0xF4F7F7[l];[l][1:v]hstack=inputs=2,format=yuv420p[v]",
-            "-map", "[v]", "-map", "2:a",
-            "-c:v", "libx264", "-preset", "veryfast", "-crf", "23",
-            "-c:a", "aac", "-b:a", "128k", "-shortest", str(out),
-        ]
-        subprocess.run(cmd, check=True)
-        print(f"Saved {out} ({out.stat().st_size // 1024} KB)")
+            "[0:v]pad=iw+20:ih:0:0:color=0xF4F7F7[l];[l][1:v]hstack=inputs=2,fps=25,format=yuv420p[v]",
+            "-map", "[v]", "-c:v", "libx264", "-preset", "veryfast", "-crf", "23", "-an", str(call_mp4),
+        ], check=True)
+        subprocess.run([
+            "ffmpeg", "-y", "-loglevel", "error",
+            "-ss", f"{mem_lead:.2f}", "-t", f"{mem_clip_dur:.2f}", "-i", str(video_paths["memory"]),
+            "-vf", f"scale={VIEW['width']*2+20}:{VIEW['height']},fps=25,format=yuv420p",
+            "-c:v", "libx264", "-preset", "veryfast", "-crf", "23", "-an", str(mem_mp4),
+        ], check=True)
+        concat_list = tdp / "concat.txt"
+        concat_list.write_text(f"file '{call_mp4}'\nfile '{mem_mp4}'\n", encoding="utf-8")
+        subprocess.run([
+            "ffmpeg", "-y", "-loglevel", "error",
+            "-f", "concat", "-safe", "0", "-i", str(concat_list),
+            "-i", str(audio),
+            "-map", "0:v", "-map", "1:a",
+            "-c:v", "copy", "-c:a", "aac", "-b:a", "128k",
+            "-t", f"{total_out_dur:.2f}", "-shortest", str(out),
+        ], check=True)
+        poster = OUT_DIR / "demo_draft_poster.png"
+        subprocess.run([
+            "ffmpeg", "-y", "-loglevel", "error",
+            "-ss", "18", "-i", str(out), "-frames:v", "1", str(poster),
+        ], check=True)
+        print(f"Saved {out} ({out.stat().st_size // 1024} KB, ~{total_out_dur:.1f}s)")
         print("[USAGE]", usage.summarize_usage(cfg.usage_path).format_line())
     return 0 if all(bubbles.values()) and not errors else 1
 

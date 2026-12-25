@@ -1,5 +1,10 @@
 # Morning summary (Claude, overnight log; newest first)
 
+## 07:42 IST: M13b one-laptop `/try` judge mode + demo video v2 + Day-2 post (by Antigravity, committed locally — awaiting Claude review/push)
+- **`/try` split judge mode (`web/try.html`):** Caller left / Callee right, two live WS legs, shared mic toggle, "Play sample line" buttons (allowlisted `/api/demo/assets/{clip_id}`, no mic needed), ⚡ ms chips on both sides, linked from home.
+- **Demo video v2 (`docs/video/demo_draft.mp4`):** **52.8 s** (902 KB, `4/4` turns, `⚡ 89 ms`), now ends with the Call Memory card + 5 reminders + voice recap (`20/30` live calls). Caught white-on-light streak contrast bug in `web/memory.html`.
+- **Day-2 post draft (`docs/posts/day2.md`):** ready for manual review (beta TTS model never named). 68/68 tests pass; 0 secrets. Credits: 12.07 used today, 1,087.93 left.
+
 ## 07:32 IST: M12.1 barge-in hardening + M13a pitch deck & README tables (by Antigravity, committed locally — awaiting Claude review/push)
 - **M12.1:** Added `BargeInGuard` (never interrupts on raw `speech_start` alone or during first `300 ms` of peer TTS; requires `≥2` meaningful words or `≥400 ms` speech).
 - **M13a:** Added 10-slide pitch outline (`docs/PITCH.md`) and updated `README.md` with gap, fidelity (**96.3%→100%** numbers, **4.83/5** meaning), and cost/min (**₹2.05/min**) tables; beta TTS model never named.

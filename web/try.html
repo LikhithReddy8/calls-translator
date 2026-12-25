@@ -1,0 +1,341 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#0d5c63">
+  <link rel="stylesheet" href="/static/style.css">
+  <title>Calls Translator — One-Laptop Judge Mode</title>
+  <style>
+    .try-shell { max-width: 1120px; margin: 0 auto; padding: 1rem 1rem 2rem; display: flex; flex-direction: column; gap: .85rem; }
+    .try-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; }
+    .try-controls { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+    .try-mic-bar { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: .65rem .85rem; box-shadow: var(--shadow-sm); }
+    .mic-btn { border: 1.5px solid var(--border); background: #fff; color: var(--ink); border-radius: 999px; padding: .42rem .9rem; font-size: .86rem; font-weight: 650; cursor: pointer; }
+    .mic-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .split-grid { display: grid; grid-template-columns: 1fr 1fr; gap: .9rem; }
+    @media (max-width: 780px) { .split-grid { grid-template-columns: 1fr; } }
+    .try-panel { background: var(--card); border: 1px solid var(--border); border-radius: 22px; padding: 1rem; display: flex; flex-direction: column; gap: .65rem; box-shadow: var(--shadow); min-height: 460px; }
+    .try-panel.callee-panel .bubble-primary { font-size: 1.2rem; }
+    .panel-head { display: flex; justify-content: space-between; align-items: center; gap: .5rem; }
+    .panel-title { display: flex; align-items: center; gap: .5rem; font-weight: 750; font-size: 1.05rem; }
+    .panel-captions { flex: 1; min-height: 260px; max-height: 48dvh; overflow-y: auto; border: 1px solid var(--border); border-radius: 16px; padding: .8rem; background: #fafcfc; display: flex; flex-direction: column; gap: .6rem; }
+    .sample-row { display: flex; flex-wrap: wrap; gap: .45rem; }
+    .status-line { font-size: .8rem; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <main class="try-shell">
+    <header class="try-top">
+      <div style="display:flex;align-items:center;gap:.6rem">
+        <a href="/" class="chip-link">← Home</a>
+        <div>
+          <div style="font-weight:750;font-size:1.15rem">One-Laptop Judge Mode</div>
+          <div class="tiny">Two live WebSockets side by side — speak with one shared mic or play sample lines (no mic needed).</div>
+        </div>
+      </div>
+      <div class="try-controls">
+        <select id="langA" aria-label="Caller language" style="width:auto;padding:.45rem .65rem;font-size:.88rem"></select>
+        <span class="muted">⇄</span>
+        <select id="langB" aria-label="Callee language" style="width:auto;padding:.45rem .65rem;font-size:.88rem"></select>
+        <button id="startBtn" type="button" class="btn primary">Start session</button>
+        <button id="saveMemBtn" type="button" class="btn secondary hidden">Save memory</button>
+      </div>
+    </header>
+
+    <div class="try-mic-bar" role="group" aria-label="Shared microphone toggle">
+      <span class="tiny" style="font-weight:700;color:var(--ink)">Shared Mic:</span>
+      <button id="micOffBtn" type="button" class="mic-btn active" disabled>Off</button>
+      <button id="micCallerBtn" type="button" class="mic-btn" disabled>🎙 Caller listens</button>
+      <button id="micCalleeBtn" type="button" class="mic-btn" disabled>🎙 Callee listens</button>
+      <span id="tryStatus" class="status-line" style="margin-left:auto">Press “Start session” to open both legs.</span>
+    </div>
+
+    <div id="tryError" class="alert hidden"></div>
+
+    <section class="split-grid">
+      <article class="try-panel caller-panel" id="panelCaller">
+        <div class="panel-head">
+          <div class="panel-title"><span>Caller</span><span id="callerLangTag" class="pill">English</span></div>
+          <span id="callerChip" class="latency-chip">⚡ — ms</span>
+        </div>
+        <div id="callerCaptions" class="panel-captions"><div class="empty-hint">Translated words heard by Caller appear here.</div></div>
+        <div class="sample-row">
+          <button id="sampleCallerBtn" type="button" class="btn secondary" disabled>▶ Play sample line</button>
+          <span class="tiny" style="align-self:center">“Did you take your Dolo 650 after lunch?”</span>
+        </div>
+      </article>
+
+      <article class="try-panel callee-panel" id="panelCallee">
+        <div class="panel-head">
+          <div class="panel-title"><span>Callee</span><span id="calleeLangTag" class="pill">ಕನ್ನಡ</span></div>
+          <span id="calleeChip" class="latency-chip">⚡ — ms</span>
+        </div>
+        <div id="calleeCaptions" class="panel-captions"><div class="empty-hint">Translated words heard by Callee appear here.</div></div>
+        <div class="sample-row">
+          <button id="sampleCalleeBtn" type="button" class="btn secondary" disabled>▶ Play sample line</button>
+          <span class="tiny" style="align-self:center">“ಹೌದು ಮಗೂ, ಈಗ ತಿಂದೆ. BP ಚೆನ್ನಾಗಿದೆ.”</span>
+        </div>
+      </article>
+    </section>
+  </main>
+
+<script>
+(() => {
+  const TARGET_RATE = 16000;
+  const FRAME_SAMPLES = 320;
+  const $ = (id) => document.getElementById(id);
+
+  let roomId = '';
+  const sockets = { caller: null, callee: null };
+  let playCtx = null;
+  const nextPlay = { caller: 0, callee: 0 };
+  const activeNodes = { caller: [], callee: [] };
+  let micTarget = 'off'; // 'off' | 'caller' | 'callee'
+  let micStream = null;
+  let capCtx = null;
+  let processor = null;
+  let source = null;
+  let pcmRemainder = new Int16Array(0);
+  let targets = { direct: 500, translate: 800, tts_ttfa: 120 };
+
+  function ensurePlayCtx() {
+    if (!playCtx) playCtx = new AudioContext({ sampleRate: TARGET_RATE });
+    if (playCtx.state === 'suspended') playCtx.resume().catch(() => {});
+  }
+
+  function enqueueAudio(role, arrayBuffer) {
+    ensurePlayCtx();
+    const int16 = new Int16Array(arrayBuffer);
+    if (!int16.length) return;
+    const f32 = new Float32Array(int16.length);
+    for (let i = 0; i < int16.length; i++) f32[i] = int16[i] / 0x8000;
+    const buf = playCtx.createBuffer(1, f32.length, TARGET_RATE);
+    buf.copyToChannel(f32, 0);
+    const node = playCtx.createBufferSource();
+    node.buffer = buf;
+    node.connect(playCtx.destination);
+    const startAt = Math.max(playCtx.currentTime + 0.02, nextPlay[role]);
+    node.start(startAt);
+    nextPlay[role] = startAt + buf.duration;
+    activeNodes[role].push(node);
+    node.onended = () => { activeNodes[role] = activeNodes[role].filter((n) => n !== node); };
+  }
+
+  function cancelAudio(role) {
+    for (const n of activeNodes[role]) { try { n.stop(); } catch (_) {} }
+    activeNodes[role] = [];
+    if (playCtx) nextPlay[role] = playCtx.currentTime;
+  }
+
+  function appendBubble(role, primary, secondary, isPeer) {
+    const box = $(role === 'caller' ? 'callerCaptions' : 'calleeCaptions');
+    const hint = box.querySelector('.empty-hint');
+    if (hint) hint.remove();
+    const card = document.createElement('div');
+    card.className = `bubble ${isPeer ? 'peer' : 'self'}`;
+    const p1 = document.createElement('p');
+    p1.className = 'bubble-primary';
+    p1.textContent = primary;
+    card.appendChild(p1);
+    if (secondary && secondary.trim() && secondary.trim() !== primary.trim()) {
+      const p2 = document.createElement('p');
+      p2.className = 'bubble-sub';
+      p2.textContent = secondary;
+      card.appendChild(p2);
+    }
+    box.appendChild(card);
+    box.scrollTop = box.scrollHeight;
+  }
+
+  function updateChip(role, hud) {
+    if (!hud || !hud.last) return;
+    const ms = hud.last.eos_to_first_audio_ms;
+    const limit = hud.last.direction === 'direct' ? targets.direct : targets.translate;
+    const cls = ms <= limit ? 'good' : (ms <= limit * 1.4 ? 'warn' : 'bad');
+    const chip = $(role === 'caller' ? 'callerChip' : 'calleeChip');
+    chip.textContent = `⚡ ${ms} ms`;
+    chip.className = `latency-chip ${cls}`;
+  }
+
+  function connectLeg(role) {
+    const proto = location.protocol === 'https:' ? 'wss' : 'ws';
+    const ws = new WebSocket(`${proto}://${location.host}/ws/call/${encodeURIComponent(roomId)}/${role}`);
+    ws.binaryType = 'arraybuffer';
+    sockets[role] = ws;
+    ws.onmessage = (ev) => {
+      if (ev.data instanceof ArrayBuffer) {
+        enqueueAudio(role, ev.data);
+        return;
+      }
+      const msg = JSON.parse(ev.data);
+      if (msg.type === 'ready') {
+        targets = msg.targets_ms || targets;
+        if (role === 'caller') $('callerLangTag').textContent = msg.src_label || msg.src_lang;
+        else $('calleeLangTag').textContent = msg.src_label || msg.src_lang;
+      } else if (msg.type === 'caption') {
+        appendBubble(role, msg.tgt_text, msg.src_text, true);
+      } else if (msg.type === 'caption_echo') {
+        appendBubble(role, msg.src_text || msg.tgt_text, msg.src_text ? msg.tgt_text : '', false);
+      } else if (msg.type === 'cancel_audio') {
+        cancelAudio(role);
+      } else if (msg.type === 'latency') {
+        updateChip(role, msg.hud);
+      } else if (msg.type === 'error') {
+        $('tryError').textContent = msg.message || 'WebSocket error.';
+        $('tryError').classList.remove('hidden');
+      }
+    };
+  }
+
+  async function initLanguages() {
+    const res = await fetch('/api/languages').then((r) => r.json());
+    const a = $('langA'), b = $('langB');
+    for (const l of res.languages) {
+      const label = l.auto ? 'Auto-detect' : (l.native_name === l.name ? l.name : `${l.native_name} · ${l.name}`);
+      if (!l.auto) a.add(new Option(label, l.code, l.code === 'en-IN', l.code === 'en-IN'));
+      b.add(new Option(label, l.code, l.code === 'kn-IN', l.code === 'kn-IN'));
+    }
+  }
+
+  function downsample(float32, inRate, outRate) {
+    if (inRate === outRate) {
+      const out = new Int16Array(float32.length);
+      for (let i = 0; i < float32.length; i++) {
+        const s = Math.max(-1, Math.min(1, float32[i]));
+        out[i] = s < 0 ? s * 0x8000 : s * 0x7fff;
+      }
+      return out;
+    }
+    const ratio = inRate / outRate;
+    const len = Math.round(float32.length / ratio);
+    const out = new Int16Array(len);
+    let pos = 0;
+    for (let i = 0; i < len; i++) {
+      const next = Math.round((i + 1) * ratio);
+      let sum = 0, count = 0;
+      for (let j = pos; j < next && j < float32.length; j++) { sum += float32[j]; count++; }
+      pos = next;
+      const s = Math.max(-1, Math.min(1, count ? sum / count : 0));
+      out[i] = s < 0 ? s * 0x8000 : s * 0x7fff;
+    }
+    return out;
+  }
+
+  function setMicUI(mode) {
+    micTarget = mode;
+    $('micOffBtn').classList.toggle('active', mode === 'off');
+    $('micCallerBtn').classList.toggle('active', mode === 'caller');
+    $('micCalleeBtn').classList.toggle('active', mode === 'callee');
+    $('tryStatus').textContent = mode === 'off' ? 'Shared mic muted (use sample buttons or pick a side).' : `Shared mic → ${mode === 'caller' ? 'Caller' : 'Callee'} listening.`;
+  }
+
+  async function ensureMic() {
+    if (micStream) return true;
+    try {
+      micStream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+      capCtx = new AudioContext();
+      source = capCtx.createMediaStreamSource(micStream);
+      processor = capCtx.createScriptProcessor(2048, 1, 1);
+      processor.onaudioprocess = (e) => {
+        if (micTarget === 'off') return;
+        const ws = sockets[micTarget];
+        if (!ws || ws.readyState !== WebSocket.OPEN) return;
+        const pcm = downsample(e.inputBuffer.getChannelData(0), capCtx.sampleRate, TARGET_RATE);
+        const merged = new Int16Array(pcmRemainder.length + pcm.length);
+        merged.set(pcmRemainder, 0);
+        merged.set(pcm, pcmRemainder.length);
+        let off = 0;
+        while (off + FRAME_SAMPLES <= merged.length) {
+          ws.send(merged.slice(off, off + FRAME_SAMPLES).buffer);
+          off += FRAME_SAMPLES;
+        }
+        pcmRemainder = merged.slice(off);
+      };
+      source.connect(processor);
+      processor.connect(capCtx.destination);
+      return true;
+    } catch (_) {
+      $('tryError').textContent = 'Microphone unavailable — use the “Play sample line” buttons instead.';
+      $('tryError').classList.remove('hidden');
+      return false;
+    }
+  }
+
+  async function playSample(role, clipId) {
+    const ws = sockets[role];
+    if (!ws || ws.readyState !== WebSocket.OPEN) return;
+    ensurePlayCtx();
+    const btn = $(role === 'caller' ? 'sampleCallerBtn' : 'sampleCalleeBtn');
+    btn.disabled = true;
+    $('tryStatus').textContent = `Streaming sample line into ${role}…`;
+    try {
+      const wavBuf = await fetch(`/api/demo/assets/${encodeURIComponent(clipId)}`).then((r) => r.arrayBuffer());
+      const pcmBytes = new Uint8Array(wavBuf, 44);
+      const frameBytes = FRAME_SAMPLES * 2;
+      for (let off = 0; off < pcmBytes.length; off += frameBytes) {
+        if (ws.readyState !== WebSocket.OPEN) break;
+        const slice = pcmBytes.slice(off, off + frameBytes);
+        if (slice.length === frameBytes) {
+          ws.send(slice.buffer);
+        } else {
+          const pad = new Uint8Array(frameBytes);
+          pad.set(slice, 0);
+          ws.send(pad.buffer);
+        }
+        await new Promise((r) => setTimeout(r, 20));
+      }
+      const silence = new Uint8Array(frameBytes);
+      for (let i = 0; i < 35; i++) {
+        if (ws.readyState !== WebSocket.OPEN) break;
+        ws.send(silence.buffer);
+        await new Promise((r) => setTimeout(r, 20));
+      }
+      $('tryStatus').textContent = `Sample line sent to ${role}.`;
+    } finally {
+      btn.disabled = false;
+    }
+  }
+
+  $('startBtn').onclick = async () => {
+    $('tryError').classList.add('hidden');
+    $('startBtn').disabled = true;
+    const res = await fetch('/api/rooms', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ lang_a: $('langA').value, lang_b: $('langB').value, gate_mode: 'aec+gate' }),
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      $('tryError').textContent = data.error || 'Could not start session.';
+      $('tryError').classList.remove('hidden');
+      $('startBtn').disabled = false;
+      return;
+    }
+    roomId = data.room_id;
+    ensurePlayCtx();
+    connectLeg('caller');
+    setTimeout(() => connectLeg('callee'), 300);
+    ['micOffBtn', 'micCallerBtn', 'micCalleeBtn', 'sampleCallerBtn', 'sampleCalleeBtn'].forEach((id) => ($(id).disabled = false));
+    $('saveMemBtn').classList.remove('hidden');
+    $('tryStatus').textContent = 'Both legs connected — click “Play sample line” or pick a shared mic side.';
+  };
+
+  $('micOffBtn').onclick = () => setMicUI('off');
+  $('micCallerBtn').onclick = async () => { if (await ensureMic()) setMicUI('caller'); };
+  $('micCalleeBtn').onclick = async () => { if (await ensureMic()) setMicUI('callee'); };
+  $('sampleCallerBtn').onclick = () => playSample('caller', 'demo_02_caller_en');
+  $('sampleCalleeBtn').onclick = () => playSample('callee', 'demo_01_callee_kn');
+  $('saveMemBtn').onclick = async () => {
+    if (!roomId) return;
+    $('saveMemBtn').disabled = true;
+    $('saveMemBtn').textContent = 'Saving…';
+    await fetch(`/api/rooms/${encodeURIComponent(roomId)}/memory`, { method: 'POST' });
+    location.href = '/memories';
+  };
+
+  initLanguages();
+})();
+</script>
+</body>
+</html>
