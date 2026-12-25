@@ -198,6 +198,14 @@ async def owner_cookie_middleware(request: web.Request, handler):
     return resp
 
 
+async def _json_object(request: web.Request) -> dict:
+    """Parse a JSON body that must be an object; anything else is a 400 (ValueError)."""
+    body = await request.json()
+    if not isinstance(body, dict):
+        raise ValueError("JSON body must be an object.")
+    return body
+
+
 def create_app(settings: Settings | None = None) -> web.Application:
     cfg = settings or Settings.from_env()
     translator = TranslateClient(cfg)
@@ -336,6 +344,8 @@ def create_app(settings: Settings | None = None) -> web.Application:
             body = await request.json()
         except Exception:
             body = {}
+        if not isinstance(body, dict):
+            return web.json_response({"error": "JSON body must be an object."}, status=400)
         try:
             lang_a = normalize_lang(body.get("lang_a", "en-IN"), allow_auto=False)
             lang_b = normalize_lang(body.get("lang_b", "kn-IN"), allow_auto=True)
@@ -402,7 +412,7 @@ def create_app(settings: Settings | None = None) -> web.Application:
 
     async def api_autotalk_create(request: web.Request) -> web.Response:
         try:
-            body = await request.json()
+            body = await _json_object(request)
             check_input_size(str(body.get("text", "")), str(body.get("audio_b64", "")))
         except web.HTTPException:
             raise
@@ -456,7 +466,7 @@ def create_app(settings: Settings | None = None) -> web.Application:
         if (blocked := _guard(request)) is not None:
             return blocked
         try:
-            body = await request.json()
+            body = await _json_object(request)
             msg = await autotalk_svc.submit_reply(
                 msg_id,
                 text=str(body.get("text", "")),
@@ -489,7 +499,7 @@ def create_app(settings: Settings | None = None) -> web.Application:
         if (blocked := _guard(request)) is not None:
             return blocked
         try:
-            body = await request.json()
+            body = await _json_object(request)
             transcript = body.get("transcript") or []
             if not isinstance(transcript, list):
                 raise ValueError("transcript must be a list")
