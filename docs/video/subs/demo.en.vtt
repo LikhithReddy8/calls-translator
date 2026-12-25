@@ -1,0 +1,29 @@
+WEBVTT
+
+1
+00:00:00.000 --> 00:00:02.900
+1. Incoming Call: Elder-first screen in Kannada (0 English). Huge green Answer & red Decline buttons.
+
+2
+00:00:02.900 --> 00:00:07.100
+1. Answered: Cached one-line Kannada greeting plays (0 extra API calls on repeat).
+
+3
+00:00:07.100 --> 00:00:15.600
+2. Number Guard — Caller (en->kn): "Did you take your Dolo 650 after lunch?" 650 preserved verbatim.
+
+4
+00:00:15.600 --> 00:00:23.600
+2. Direct Path — Callee (kn->en): "Yes child, I just ate, BP is good." Sub-second saaras:v4.
+
+5
+00:00:23.600 --> 00:00:33.600
+3. Dose & Kinship — Caller (en->kn): "...bring Metformin this evening." Medicine & kinship kept intact.
+
+6
+00:00:33.600 --> 00:00:43.000
+2. Live Turn 4 — Callee (kn->en): "Okay child, call again on Sunday." Promise saved for reminders.
+
+7
+00:00:43.000 --> 00:00:59.000
+4. Call Memory & Recap: Bilingual card, extracted care reminders, and voice recap (Sarvam's latest TTS model).

@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Calls Translator — Multilingual Demo Player (en / kn / hi / te / ta)</title>
+  <style>
+    :root {
+      --bg: #eef4f3;
+      --card: #ffffff;
+      --ink: #0f2027;
+      --muted: #45565c;
+      --primary: #0d5c63;
+      --primary-hover: #09454b;
+      --border: #cfe0de;
+      --shadow: 0 16px 40px rgba(13, 92, 99, 0.12);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", system-ui, sans-serif;
+      background: linear-gradient(180deg, #e2efec 0%, var(--bg) 320px);
+      color: var(--ink);
+      padding: 1.25rem 1rem 2.5rem;
+    }
+    .wrap {
+      max-width: 820px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: .75rem;
+    }
+    h1 {
+      margin: 0;
+      font-size: 1.45rem;
+      letter-spacing: -.02em;
+    }
+    .sub {
+      margin: .2rem 0 0;
+      font-size: .92rem;
+      color: var(--muted);
+    }
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      min-height: 48px;
+      padding: .5rem 1rem;
+      border-radius: 999px;
+      border: 1px solid #bdd1cf;
+      background: #fff;
+      color: var(--primary);
+      text-decoration: none;
+      font-weight: 650;
+      font-size: .9rem;
+      white-space: nowrap;
+    }
+    .picker {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: .5rem;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: .75rem;
+      box-shadow: var(--shadow);
+    }
+    .picker-label {
+      font-size: .86rem;
+      font-weight: 700;
+      color: var(--muted);
+      padding: 0 .35rem;
+    }
+    .lang-btn {
+      min-height: 48px;
+      min-width: 48px;
+      border: 1.5px solid var(--border);
+      background: #fbfcfc;
+      color: var(--ink);
+      border-radius: 999px;
+      padding: .5rem 1rem;
+      font-size: .92rem;
+      font-weight: 650;
+      cursor: pointer;
+    }
+    .lang-btn:hover { background: #eaf3f2; }
+    .lang-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+    .lang-btn:focus-visible,
+    .dl-link:focus-visible,
+    .back-link:focus-visible {
+      outline: 3px solid var(--primary);
+      outline-offset: 2px;
+    }
+    .player-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 1rem;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: .85rem;
+    }
+    video {
+      width: 100%;
+      max-height: 70vh;
+      border-radius: 14px;
+      background: #0c1a20;
+      display: block;
+    }
+    /* Keep live switched captions sharp in the dedicated panel below (avoid double overlay). */
+    video::cue {
+      opacity: 0;
+    }
+    .caption-panel {
+      background: #0c1a20;
+      color: #fff;
+      border: 1.5px solid #0f766e;
+      border-radius: 14px;
+      padding: .9rem 1.1rem;
+      min-height: 74px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: .25rem;
+    }
+    .caption-meta {
+      font-size: .78rem;
+      font-weight: 700;
+      letter-spacing: .04em;
+      text-transform: uppercase;
+      color: #7ee7d8;
+    }
+    .caption-text {
+      margin: 0;
+      font-size: 1.08rem;
+      line-height: 1.45;
+      font-weight: 600;
+    }
+    .downloads {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .5rem;
+      align-items: center;
+      font-size: .88rem;
+      color: var(--muted);
+    }
+    .dl-link {
+      display: inline-flex;
+      align-items: center;
+      min-height: 48px;
+      padding: .45rem .9rem;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: #f6faf9;
+      color: var(--primary);
+      text-decoration: none;
+      font-weight: 650;
+    }
+    .dl-link:hover { background: #e8f3f1; }
+    .note {
+      font-size: .84rem;
+      color: var(--muted);
+      line-height: 1.45;
+      margin: 0;
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header>
+      <div>
+        <h1>Calls Translator — Multilingual Demo Player</h1>
+        <p class="sub">59 s real Chrome-to-Chrome call · Switch soft subtitles across 5 languages (translated with <code>sarvam-105b-conversations</code>)</p>
+      </div>
+      <a class="back-link" href="../../README.md">← Back to repo</a>
+    </header>
+
+    <div class="picker" role="group" aria-label="Subtitle language">
+      <span class="picker-label">Subtitles:</span>
+      <button type="button" class="lang-btn active" data-lang="en" aria-pressed="true">English</button>
+      <button type="button" class="lang-btn" data-lang="kn" aria-pressed="false">ಕನ್ನಡ · Kannada</button>
+      <button type="button" class="lang-btn" data-lang="hi" aria-pressed="false">हिन्दी · Hindi</button>
+      <button type="button" class="lang-btn" data-lang="te" aria-pressed="false">తెలుగు · Telugu</button>
+      <button type="button" class="lang-btn" data-lang="ta" aria-pressed="false">தமிழ் · Tamil</button>
+    </div>
+
+    <section class="player-card" aria-label="Demo video player">
+      <video id="demoVideo" controls preload="metadata" poster="demo_draft_poster.png" crossorigin="anonymous">
+        <source src="demo_draft.mp4" type="video/mp4">
+        <track id="tr-en" kind="subtitles" srclang="en" label="English" src="subs/demo.en.vtt" default>
+        <track id="tr-kn" kind="subtitles" srclang="kn" label="ಕನ್ನಡ" src="subs/demo.kn.vtt">
+        <track id="tr-hi" kind="subtitles" srclang="hi" label="हिन्दी" src="subs/demo.hi.vtt">
+        <track id="tr-te" kind="subtitles" srclang="te" label="తెలుగు" src="subs/demo.te.vtt">
+        <track id="tr-ta" kind="subtitles" srclang="ta" label="தமிழ்" src="subs/demo.ta.vtt">
+      </video>
+
+      <div class="caption-panel" aria-live="polite" aria-label="Active subtitle line">
+        <span id="capMeta" class="caption-meta">Active subtitle · English</span>
+        <p id="capText" class="caption-text">1. Incoming Call: Elder-first screen in Kannada (0 English). Huge green Answer &amp; red Decline buttons.</p>
+      </div>
+
+      <div class="downloads">
+        <a class="dl-link" href="demo_multilang.mp4" download>↓ MP4 w/ 5 embedded tracks (mov_text)</a>
+        <a class="dl-link" href="demo_draft.mp4" download>↓ Burnt-in English MP4</a>
+        <a class="dl-link" href="subs/demo.en.vtt" download>en.vtt</a>
+        <a class="dl-link" href="subs/demo.kn.vtt" download>kn.vtt</a>
+        <a class="dl-link" href="subs/demo.hi.vtt" download>hi.vtt</a>
+        <a class="dl-link" href="subs/demo.te.vtt" download>te.vtt</a>
+        <a class="dl-link" href="subs/demo.ta.vtt" download>ta.vtt</a>
+      </div>
+
+      <p class="note">
+        The default README video (<code>demo_draft.mp4</code>) keeps crisp burnt-in English subtitles so it plays muted anywhere.
+        <code>demo_multilang.mp4</code> embeds all 5 selectable <code>mov_text</code> subtitle streams (<code>eng</code>/<code>kan</code>/<code>hin</code>/<code>tel</code>/<code>tam</code>) for VLC, QuickTime, and mobile players.
+        Serve this folder over HTTP (e.g. GitHub Pages or <code>python3 -m http.server</code>) so browsers load external <code>.vtt</code> tracks cleanly.
+      </p>
+    </section>
+  </main>
+
+<script>
+(() => {
+  const LABELS = {
+    en: 'English',
+    kn: 'ಕನ್ನಡ · Kannada',
+    hi: 'हिन्दी · Hindi',
+    te: 'తెలుగు · Telugu',
+    ta: 'தமிழ் · Tamil',
+  };
+  const video = document.getElementById('demoVideo');
+  const trackEls = Array.from(document.querySelectorAll('video track'));
+  const buttons = Array.from(document.querySelectorAll('.lang-btn'));
+  const capMeta = document.getElementById('capMeta');
+  const capText = document.getElementById('capText');
+  let activeLang = 'en';
+
+  function renderCurrentCue() {
+    const tracks = Array.from(video.textTracks || []);
+    const active = tracks.find((t) => t.language === activeLang);
+    if (!active) return;
+    const cues = active.activeCues && active.activeCues.length ? active.activeCues : null;
+    if (cues && cues[0]) {
+      capText.textContent = cues[0].text;
+    } else if (active.cues && active.cues.length) {
+      const t = video.currentTime || 0;
+      let match = active.cues[0];
+      for (const c of active.cues) {
+        if (t >= c.startTime && t <= c.endTime) { match = c; break; }
+      }
+      capText.textContent = match.text;
+    }
+  }
+
+  function setLanguage(lang) {
+    activeLang = lang;
+    for (const btn of buttons) {
+      const on = btn.dataset.lang === lang;
+      btn.classList.toggle('active', on);
+      btn.setAttribute('aria-pressed', String(on));
+    }
+    capMeta.textContent = `Active subtitle · ${LABELS[lang] || lang}`;
+    const tracks = Array.from(video.textTracks || []);
+    for (const tr of tracks) {
+      tr.mode = tr.language === lang ? 'showing' : 'disabled';
+    }
+    renderCurrentCue();
+  }
+
+  for (const el of trackEls) {
+    el.addEventListener('load', () => {
+      if (el.srclang === activeLang) renderCurrentCue();
+    });
+  }
+  for (const tr of Array.from(video.textTracks || [])) {
+    tr.addEventListener('cuechange', () => {
+      if (tr.language === activeLang) renderCurrentCue();
+    });
+  }
+  for (const btn of buttons) {
+    btn.addEventListener('click', () => setLanguage(btn.dataset.lang));
+  }
+  video.addEventListener('timeupdate', renderCurrentCue);
+  video.addEventListener('seeked', renderCurrentCue);
+  window.addEventListener('load', () => setLanguage('en'));
+})();
+</script>
+</body>
+</html>

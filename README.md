@@ -27,7 +27,7 @@ Built fresh during the **Sarvam Year-End Hackathon (Dec 25–29, 2026)**. Demo s
 
 ## Demo
 
-▶️ **[Watch the draft demo v3 (59 s, incoming call + 4-turn call + dose guard + Call Memory & voice recap, burnt-in subtitles)](docs/video/demo_draft.mp4)**: recorded automatically by `scripts/record_demo_video.py` with two real Chrome "phones".
+▶️ **[Watch the draft demo v3 (59 s, incoming call + 4-turn call + dose guard + Call Memory & voice recap, burnt-in subtitles)](docs/video/demo_draft.mp4)**: recorded automatically by `scripts/record_demo_video.py` with two real Chrome "phones". · 🌐 **[Multilingual player (`en`/`kn`/`hi`/`te`/`ta` subtitles)](docs/video/index.html)** · **[`demo_multilang.mp4`](docs/video/demo_multilang.mp4)** (`mov_text` tracks).
 
 [![Demo frame](docs/video/demo_draft_poster.png)](docs/video/demo_draft.mp4)
 
