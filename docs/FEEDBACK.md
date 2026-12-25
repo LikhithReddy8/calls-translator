@@ -81,3 +81,7 @@ Happy to share minimal repro scripts from [`tests/`](../tests/) for every item a
 - **What:** "அத்தை" means a father's sister or a mother-in-law. Translated to Hindi or Punjabi, both `sarvam-105b-conversations` and Gemma 4 (Token Factory) write "चाची"/"ਚਾਚੀ", which is a different relation. It happened in every repeat of 3 of our 30 in-law test sentences (IL01, IL03, IL22), even with an explicit prompt rule to keep the exact same relation.
 - **How we measured:** each test sentence lists the words a family would accept (e.g. सास, सासू माँ, बुआ), checked by exact match. An LLM judge alone passed "चाची", so it can't grade this.
 - **Ask:** kinship-focused training data for Dravidian→Indo-Aryan pairs, where one source word maps to different target words depending on the side of the family.
+
+## 17. Saaras realtime partials are too sparse to translate ahead of time
+- **What:** on a 1.17 s English clip, partials arrived at +1051 ms ("Did you eat") and +1402 ms ("Did you eat lu"). Speech ended at +1588 ms; the final ("Did you eat lunch, Rajji?") came at +1672 ms. The last partial before end of speech is a cut-off word, so translating it early never matches the final, and that early translation is wasted spend on every short English turn.
+- **Ask:** a partial at end of speech (or a faster, more frequent partial cadence, ~100–150 ms) so apps can start translating before the final arrives. That would save ~80–100 ms per turn.

@@ -30,6 +30,7 @@ from .pipeline import (
     UtteranceBuffer,
     is_likely_incomplete,
     join_fragments,
+    split_clauses,
 )
 from .sarvam_client import CloneTTSStream, PersistentSTTStream, PersistentTTSStream, SarvamAPIError, StreamingLLMTranslator, TranslateClient
 
@@ -240,6 +241,13 @@ class CallRoom:
             await stream.close()
         await self.broadcast_json({"type": "own_voice", "role": role, "status": "off"})
 
+    SPEC_INFLIGHT_MAX_WAIT_S = 1.2  # safety cap only (errors / stalls)
+
+    @staticmethod
+    def should_wait_for_early(text: str) -> bool:
+        """Multi-clause sentences stream faster than a full early translation; don't wait for those."""
+        return len(split_clauses(text)) <= 1
+
     CLONE_SAMPLE_SECONDS = 6.0
     _VOICED_RMS = 600.0
 
@@ -354,6 +362,10 @@ class CallRoom:
         utt_buf = UtteranceBuffer(window_ms=self.settings.utterance_merge_ms)
         pause_model = AdaptivePauseModel(base_window_ms=max(900, self.settings.utterance_merge_ms), max_window_ms=1300)
         spec_cache: Dict[str, tuple[str, float, List[str]]] = {}
+        # Early translations still running, by normalized text. The final transcript lands
+        # ~80 ms after end of speech, usually before the early translation (started at end of
+        # speech) has finished; without this, the same sentence was translated twice.
+        spec_inflight: Dict[str, asyncio.Task] = {}
         active_turn_task: Optional[asyncio.Task] = None
         active_turn_audio_sent = False
         active_turn_text = ""
@@ -541,6 +553,15 @@ class CallRoom:
             await self.broadcast_json({"type": "state", "speaker": role, "status": "translating"})
             norm_key = SpeculativeTracker._norm(text)
             cached = spec_cache.pop(norm_key, None)
+            inflight = spec_inflight.get(norm_key)
+            if cached is None and inflight is not None and not inflight.done() and self.should_wait_for_early(text):
+                # One-clause sentence: the early translation (started ~80 ms sooner) finishes about
+                # when streaming would speak its first clause, so waiting for it is never slower.
+                try:
+                    await asyncio.wait_for(asyncio.shield(inflight), timeout=self.SPEC_INFLIGHT_MAX_WAIT_S)
+                except (asyncio.TimeoutError, asyncio.CancelledError, Exception):
+                    pass
+                cached = spec_cache.pop(norm_key, None)
             if cached is not None and decision.action in ("commit_hit", "commit_patch"):
                 translated, tr_ms, notes = cached
                 await speak_stream_to_peer(
@@ -656,10 +677,11 @@ class CallRoom:
 
         async def prefetch_speculative(partial_text: str) -> None:
             """Overlap translation HTTP with the tail of speech so final hits 0 ms translate."""
+            norm_key = SpeculativeTracker._norm(partial_text)
+            if not norm_key or norm_key in spec_cache or norm_key in spec_inflight:
+                return
+            spec_inflight[norm_key] = asyncio.current_task()  # type: ignore[assignment]
             try:
-                norm_key = SpeculativeTracker._norm(partial_text)
-                if not norm_key or norm_key in spec_cache:
-                    return
                 if self.llm_translator is not None:
                     tr, ms, notes = await self.llm_translator.translate(
                         partial_text, src_lang, tgt_lang, note=f"room:{self.room_id}:{role}:spec",
@@ -672,6 +694,8 @@ class CallRoom:
                 spec_cache[norm_key] = (tr, ms, notes)
             except Exception:
                 pass
+            finally:
+                spec_inflight.pop(norm_key, None)
 
         async def pump_stt() -> None:
             nonlocal speech_end_at, last_partial_text, last_direct_src_text, active_turn_deadline, pending_flush_task
