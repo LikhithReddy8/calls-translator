@@ -234,7 +234,7 @@ class AutoTalkService:
         t0 = time.perf_counter()
         la = normalize_lang(lang_a, allow_auto=False)
         lb = normalize_lang(lang_b, allow_auto=False)
-        msg_id = secrets.token_urlsafe(5)
+        msg_id = secrets.token_urlsafe(12)  # share-link id: 96 bits, unguessable
 
         src_text = text.strip()
         if not src_text and audio_b64:
