@@ -477,14 +477,15 @@ class UnitCheckResult:
     def warning_suffix(self) -> str:
         if self.ok or not self.src_doses:
             return ""
-        labels = ", ".join(d.label() for d in self.src_doses)
+        # Script-neutral label: the listener may not read the source script.
+        labels = ", ".join(d.hint_label() for d in self.src_doses)
         return f" ⚠ [{labels}]"
 
 
 _UNIT_ALIASES: Dict[str, Tuple[str, ...]] = {
-    "ml": ("milliliters", "millilitres", "milliliter", "millilitre", "ml", "ಎಂಎಲ್", "मिलीलीटर", "मिली", "ఎంఎల్", "మి.లీ", "மி.லி", "மில்லி"),
+    "ml": ("milliliters", "millilitres", "milliliter", "millilitre", "ml", "ಎಂಎಲ್", "मिलीलीटर", "मिली", "ఎంఎల్", "మి.లీ", "மி.லி", "மில்லிலிட்டர்", "மில்லி", "ಮಿಲಿಲೀಟರ್", "మిల్లీలీటర్"),
     "l": ("liters", "litres", "liter", "litre", "ಲೀಟರ್", "लीटर", "లీటర్లు", "లీటర్", "லிட்டர்"),
-    "mg": ("milligrams", "milligram", "mg", "ಎಂಜಿ", "ಮಿಗ್ರಾಂ", "मिलीग्राम", "एमजी", "ఎంజి", "మి.గ్రా", "மிகி"),
+    "mg": ("milligrams", "milligram", "mg", "ಎಂಜಿ", "ಮಿಗ್ರಾಂ", "मिलीग्राम", "एमजी", "ఎంజి", "మి.గ్రా", "மிகி", "மில்லிகிராம்", "ಮಿಲಿಗ್ರಾಂ", "ಮಿಲ್ಲಿಗ್ರಾಂ", "మిల్లీగ్రాములు", "మిల్లీగ్రాము", "मिलिग्राम"),
     "g": ("grams", "gram", "gm", "g", "ಗ್ರಾಂ", "ग्राम", "గ్రాములు", "గ్రాము", "கிராம்"),
     "tablet": ("tablets", "tablet", "tabs", "tab", "pills", "pill", "ಮಾತ್ರೆಗಳು", "ಮಾತ್ರೆ", "गोलियां", "गोलियाँ", "गोली", "टैबलेट", "మాత్రలు", "మాత్ర", "மாத்திரை"),
     "drop": ("drops", "drop", "ಹನಿಗಳು", "ಹನಿ", "बूंदें", "बूंद", "చుక్కలు", "చుక్క", "சொட்டு"),
