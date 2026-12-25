@@ -1,0 +1,304 @@
+{
+  "credits_delta": 1.9278,
+  "recommended_vad_ms": 120,
+  "results": [
+    {
+      "vad_silence_ms": 200,
+      "n_clips": 6,
+      "clip_p50_ms": 768.8,
+      "clip_p95_ms": 1007.3,
+      "extra_cutoffs": 0,
+      "rows": [
+        {
+          "id": "en_dolo",
+          "dir": "en-IN->kn-IN",
+          "is_pause": false,
+          "clip_eos_ms": 765.2,
+          "vad_end_ms": 388.0,
+          "n_turns": 1,
+          "src_texts": [
+            "Did you take your Dolo 650 after lunch?"
+          ],
+          "tgt_texts": [
+            "ಊಟ ಆದ್ಮೇಲೆ Dolo 650 ತಗೊಂಡ್ರಾ?"
+          ],
+          "audio_bytes": 96800
+        },
+        {
+          "id": "en_metformin",
+          "dir": "en-IN->kn-IN",
+          "is_pause": false,
+          "clip_eos_ms": 829.1,
+          "vad_end_ms": 411.0,
+          "n_turns": 1,
+          "src_texts": [
+            "Thatha, Amma said she will bring metformin tomorrow morning."
+          ],
+          "tgt_texts": [
+            "ತಾತ, ನಾಳೆ ಬೆಳಗ್ಗೆ ಮೆಟ್‌ಫಾರ್ಮಿನ್ ತರ್ತೀನಿ ಅಂತ ಅಮ್ಮ ಹೇಳಿದ್ರು."
+          ],
+          "audio_bytes": 114400
+        },
+        {
+          "id": "kn_eat",
+          "dir": "kn-IN->en-IN",
+          "is_pause": false,
+          "clip_eos_ms": 610.2,
+          "vad_end_ms": 174.0,
+          "n_turns": 1,
+          "src_texts": [
+            "ಹೌದು ಮಗು ಈಗ ತಿಂದೆ ಬಿ ಪಿ ಚೆನ್ನಾಗಿದೆ"
+          ],
+          "tgt_texts": [
+            "Yes child, I just ate, BP is good."
+          ],
+          "audio_bytes": 105600
+        },
+        {
+          "id": "hi_med",
+          "dir": "hi-IN->ta-IN",
+          "is_pause": false,
+          "clip_eos_ms": 772.3,
+          "vad_end_ms": 347.0,
+          "n_turns": 1,
+          "src_texts": [
+            "रात को एक गोली डोलो 650 ले लेना।"
+          ],
+          "tgt_texts": [
+            "ராத்திரி ஒரு மாத்திரை Dolo 650 எடுத்துக்கோங்க."
+          ],
+          "audio_bytes": 127600
+        },
+        {
+          "id": "ta_med",
+          "dir": "ta-IN->hi-IN",
+          "is_pause": false,
+          "clip_eos_ms": 1007.3,
+          "vad_end_ms": 629.0,
+          "n_turns": 1,
+          "src_texts": [
+            "கண்ணா, ஈகோஸ்ப்ரின் 75 மில்லிகிராம் சாப்பிட்டீங்களா?"
+          ],
+          "tgt_texts": [
+            "कन्ना, ईगोस्प्रिऩ् 75 मिलीग्राम खा लिया? ⚠ [75 மில்லி]"
+          ],
+          "audio_bytes": 96800
+        },
+        {
+          "id": "en_pause_elder",
+          "dir": "en-IN->kn-IN",
+          "is_pause": true,
+          "clip_eos_ms": 746.1,
+          "vad_end_ms": 370.0,
+          "n_turns": 1,
+          "src_texts": [
+            "Grandma, did you take your BP tablet?"
+          ],
+          "tgt_texts": [
+            "ಅಜ್ಜಿ, ನೀವು ಬಿಪಿ ಮಾತ್ರೆ ತಗೊಂಡ್ರಾ?"
+          ],
+          "audio_bytes": 92400
+        }
+      ]
+    },
+    {
+      "vad_silence_ms": 160,
+      "n_clips": 6,
+      "clip_p50_ms": 659.8,
+      "clip_p95_ms": 749.8,
+      "extra_cutoffs": 0,
+      "rows": [
+        {
+          "id": "en_dolo",
+          "dir": "en-IN->kn-IN",
+          "is_pause": false,
+          "clip_eos_ms": 749.8,
+          "vad_end_ms": 438.0,
+          "n_turns": 1,
+          "src_texts": [
+            "Did you take your Dolo 650 after lunch?"
+          ],
+          "tgt_texts": [
+            "ಊಟ ಆದ್ಮೇಲೆ ನಿಮ್ಮ Dolo 650 ತಗೊಂಡ್ರಾ?"
+          ],
+          "audio_bytes": 138600
+        },
+        {
+          "id": "en_metformin",
+          "dir": "en-IN->kn-IN",
+          "is_pause": false,
+          "clip_eos_ms": -3159.8,
+          "vad_end_ms": 354.0,
+          "n_turns": 1,
+          "src_texts": [
+            "Thatha."
+          ],
+          "tgt_texts": [
+            "ತಾತಾ."
+          ],
+          "audio_bytes": 11000
+        },
+        {
+          "id": "kn_eat",
+          "dir": "kn-IN->en-IN",
+          "is_pause": false,
+          "clip_eos_ms": 527.6,
+          "vad_end_ms": 154.0,
+          "n_turns": 1,
+          "src_texts": [
+            "ಹೌದು ಮಗು ಈಗ ತಿಂದೆ ಬಿ ಪಿ ಚೆನ್ನಾಗಿದೆ"
+          ],
+          "tgt_texts": [
+            "Yes child, I just ate. BP is good."
+          ],
+          "audio_bytes": 94600
+        },
+        {
+          "id": "hi_med",
+          "dir": "hi-IN->ta-IN",
+          "is_pause": false,
+          "clip_eos_ms": 668.4,
+          "vad_end_ms": 340.0,
+          "n_turns": 1,
+          "src_texts": [
+            "रात को एक गोली डोलो 650 ले लेना।"
+          ],
+          "tgt_texts": [
+            "ராத்திரி ஒரு மாத்திரை Dolo 650 எடுத்துக்கோங்க."
+          ],
+          "audio_bytes": 156200
+        },
+        {
+          "id": "ta_med",
+          "dir": "ta-IN->hi-IN",
+          "is_pause": false,
+          "clip_eos_ms": -3371.6,
+          "vad_end_ms": 280.0,
+          "n_turns": 1,
+          "src_texts": [
+            "கண்ணா."
+          ],
+          "tgt_texts": [
+            "बेटा।"
+          ],
+          "audio_bytes": 19800
+        },
+        {
+          "id": "en_pause_elder",
+          "dir": "en-IN->kn-IN",
+          "is_pause": true,
+          "clip_eos_ms": 651.2,
+          "vad_end_ms": 346.0,
+          "n_turns": 1,
+          "src_texts": [
+            "Grandma, did you take your BP tablet?"
+          ],
+          "tgt_texts": [
+            "ಅಜ್ಜಿ, ನಿಮ್ಮ ಬಿಪಿ ಮಾತ್ರೆ ತಗೊಂಡ್ರಾ?"
+          ],
+          "audio_bytes": 72600
+        }
+      ]
+    },
+    {
+      "vad_silence_ms": 120,
+      "n_clips": 6,
+      "clip_p50_ms": 651.7,
+      "clip_p95_ms": 679.4,
+      "extra_cutoffs": 0,
+      "rows": [
+        {
+          "id": "en_dolo",
+          "dir": "en-IN->kn-IN",
+          "is_pause": false,
+          "clip_eos_ms": 648.3,
+          "vad_end_ms": 382.0,
+          "n_turns": 1,
+          "src_texts": [
+            "Did you take your Dolo 650 after lunch?"
+          ],
+          "tgt_texts": [
+            "ಊಟ ಆದ್ಮೇಲೆ ನಿಮ್ಮ Dolo 650 ತಗೊಂಡ್ರಾ?"
+          ],
+          "audio_bytes": 107800
+        },
+        {
+          "id": "en_metformin",
+          "dir": "en-IN->kn-IN",
+          "is_pause": false,
+          "clip_eos_ms": -3183.4,
+          "vad_end_ms": 363.0,
+          "n_turns": 1,
+          "src_texts": [
+            "Thatha."
+          ],
+          "tgt_texts": [
+            "ತಾತ."
+          ],
+          "audio_bytes": 19800
+        },
+        {
+          "id": "kn_eat",
+          "dir": "kn-IN->en-IN",
+          "is_pause": false,
+          "clip_eos_ms": 486.1,
+          "vad_end_ms": 154.0,
+          "n_turns": 1,
+          "src_texts": [
+            "ಹೌದು ಮಗು ಈಗ ತಿಂದೆ ಬಿ ಪಿ ಚೆನ್ನಾಗಿದೆ"
+          ],
+          "tgt_texts": [
+            "Yes child, I just ate. BP is good."
+          ],
+          "audio_bytes": 92400
+        },
+        {
+          "id": "hi_med",
+          "dir": "hi-IN->ta-IN",
+          "is_pause": false,
+          "clip_eos_ms": 679.4,
+          "vad_end_ms": 369.0,
+          "n_turns": 1,
+          "src_texts": [
+            "रात को एक गोली डोलो 650 ले लेना।"
+          ],
+          "tgt_texts": [
+            "ராத்திரி ஒரு மாத்திரை Dolo 650 எடுத்துக்கோங்க."
+          ],
+          "audio_bytes": 132000
+        },
+        {
+          "id": "ta_med",
+          "dir": "ta-IN->hi-IN",
+          "is_pause": false,
+          "clip_eos_ms": -3422.0,
+          "vad_end_ms": 307.0,
+          "n_turns": 1,
+          "src_texts": [
+            "கண்ணா."
+          ],
+          "tgt_texts": [
+            "बेटा।"
+          ],
+          "audio_bytes": 22000
+        },
+        {
+          "id": "en_pause_elder",
+          "dir": "en-IN->kn-IN",
+          "is_pause": true,
+          "clip_eos_ms": 655.1,
+          "vad_end_ms": 390.0,
+          "n_turns": 1,
+          "src_texts": [
+            "Grandma, did you take your BP tablet?"
+          ],
+          "tgt_texts": [
+            "ಅಜ್ಜಿ, ನೀವು ಬಿಪಿ ಮಾತ್ರೆ ತಗೊಂಡ್ರಾ?"
+          ],
+          "audio_bytes": 85800
+        }
+      ]
+    }
+  ],
+  "usage_line": "usage (2026-12-26): today=4.7246/120 (105 calls) | total=88.9172 | remaining=1011.0828/1100"
+}
