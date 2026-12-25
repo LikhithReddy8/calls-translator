@@ -1,0 +1,34 @@
+{
+  "video_path": "docs/video/demo_v4.mp4",
+  "sheet_path": "docs/video/demo_v4_sheet.png",
+  "resolution": "800x968",
+  "fps": 25,
+  "total_duration_s": 58.02,
+  "file_size_kb": 3133,
+  "longest_silence_s": 7.63,
+  "longest_frozen_frame_s": 0.52,
+  "f0_hz": {
+    "scene1_grandson_en_src_male_hz": 82.1,
+    "scene1_grandma_hears_kn_male_hz": 139.1,
+    "scene1_grandma_kn_src_female_hz": 200.0,
+    "scene1_grandson_hears_en_female_hz": 213.3,
+    "scene2_dil_hears_hi_female_hz": 254.0,
+    "scene2_mil_hears_ta_female_hz": 266.7,
+    "scene3_clone_kn_listener_hears_hz": 82.9
+  },
+  "f0_assertions": {
+    "grandson_male_lt_165": true,
+    "grandma_female_gt_180": true,
+    "mil_hi_female_gt_180": true,
+    "dil_ta_female_gt_180": true,
+    "clone_matches_grandson_pitch_lt_165": true
+  },
+  "translations": {
+    "s1_kn_tgt": "ಅಜ್ಜಿ, ಊಟ ಆದ್ಮೇಲೆ Dolo 650 ತಗೊಂಡ್ರಾ?",
+    "s1_en_tgt": "Yes dear, I just ate. My BP is fine.",
+    "s2_hi_tgt": "बहू, आपने खा लिया? मैंने अभी खाना बना लिया है।",
+    "s2_ta_tgt": "மாமியார், ஆமா நான் சாப்பிட்டுட்டேன். நான் சாயங்காலம் 5 மணிக்கு டீ போடுவேன்."
+  },
+  "credits_delta": 0.0,
+  "usage_line": "usage (2026-12-25): today=65.7054/120 (3263 calls) | total=65.7054 | remaining=1034.2946/1100"
+}
