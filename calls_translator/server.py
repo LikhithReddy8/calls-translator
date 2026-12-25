@@ -184,6 +184,7 @@ def create_app(settings: Settings | None = None) -> web.Application:
                     "tts_ttfa": cfg.target_tts_ttfa_ms,
                 },
                 "active_rooms": manager.active_count(),
+                "turn_health": manager.turn_health_snapshot(),
                 "models": get_router().snapshot(),
                 "max_concurrent_rooms": cfg.max_concurrent_rooms,
                 "usage": {

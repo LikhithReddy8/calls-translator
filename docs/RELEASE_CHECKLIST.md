@@ -40,6 +40,6 @@ Status as of Dec 25, 2026, 20:45 IST. ✅ = done and tested, ⬜ = still to do.
 ## Hosting (before a public release)
 - ⬜ Move from the Mac plus quick tunnel to an always-on server in India (low latency), with a named domain and HTTPS.
 - ⬜ Rotate `ACCESS_KEY` and the Sarvam key before going public. Use a separate key with its own spending cap for the public demo.
-- ⬜ Monitoring: alert when the credits or error rate crosses a threshold.
+- ✅ **Monitoring:** `scripts/watchdog.py` polls `/api/status` (default 60 s) and alerts on low remaining credits, daily budget overshoot, freeze/kill-switch, unreachable server, or >10% error/fallback rate over the last 50 turns (`turn_health`); optional `--email` via `SMTP_*` env vars.
 - ✅ Privacy page (`/privacy`, linked from the home and call screens): what's sent to Sarvam, what's kept and where, cookies, and how to delete it. Each statement was checked against the code.
 - ✅ **Delete your own saved data:** each memory (with its reminders and voice recap) and each Auto-Talk message has a Delete button; only the device that saved it can delete it (others get a plain 404).

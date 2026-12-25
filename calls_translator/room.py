@@ -6,11 +6,12 @@ import asyncio
 import io
 import struct
 import wave
+from collections import deque
 from dataclasses import dataclass, field
 import json
 import secrets
 import time
-from typing import Dict, List, Optional
+from typing import Callable, Deque, Dict, List, Optional, Tuple
 
 from aiohttp import web
 
@@ -73,8 +74,10 @@ class CallRoom:
         caller_voice: str | None = None,
         callee_voice: str | None = None,
         clone_voice: bool = False,
+        on_turn_outcome: Callable[[bool, bool], None] | None = None,
     ) -> None:
         self.room_id = room_id
+        self._on_turn_outcome = on_turn_outcome
         # Own-voice translation is *offered* per room; each person must say yes on their own
         # screen before ~6 s of their clear speech is used to speak their translation in their voice.
         self.clone_voice = bool(clone_voice)
@@ -327,6 +330,8 @@ class CallRoom:
         try:
             await self.ensure_tts(tgt_lang, role)
         except Exception as exc:
+            if self._on_turn_outcome is not None:
+                self._on_turn_outcome(True, False)
             await self.send_json(role, {"type": "error", "message": f"TTS warmup error: {exc}"})
 
         # Also send human-friendly native names so the call screen stays consumer-friendly.
@@ -478,6 +483,10 @@ class CallRoom:
             except asyncio.CancelledError:
                 await self.broadcast_json({"type": "state", "speaker": role, "status": "listening"})
                 raise
+            except Exception:
+                if self._on_turn_outcome is not None:
+                    self._on_turn_outcome(True, False)
+                raise
             finally:
                 if cur_task is not None and self.active_tts_tasks.get(peer) is cur_task:
                     self.active_tts_tasks.pop(peer, None)
@@ -491,6 +500,9 @@ class CallRoom:
             caption_tgt, guard_notes, num_check, unit_check = format_caption_with_guards(src_text, final_text)
             if guard_notes:
                 final_notes = list(final_notes) + guard_notes
+            if self._on_turn_outcome is not None:
+                is_fallback = any("fallback" in str(n).lower() for n in final_notes)
+                self._on_turn_outcome(False, is_fallback)
 
             await self.send_json(
                 peer,
@@ -905,6 +917,24 @@ class RoomManager:
         self.llm_translator = llm_translator
         self.limiter = limiter
         self.rooms: Dict[str, CallRoom] = {}
+        # Tiny rolling counter of recent turn outcomes: (errored, fallback).
+        self._turn_outcomes: Deque[Tuple[bool, bool]] = deque(maxlen=50)
+
+    def record_turn_outcome(self, errored: bool, fallback: bool = False) -> None:
+        self._turn_outcomes.append((bool(errored), bool(fallback)))
+
+    def turn_health_snapshot(self) -> dict:
+        total = len(self._turn_outcomes)
+        errors = sum(1 for e, _ in self._turn_outcomes if e)
+        fallbacks = sum(1 for e, f in self._turn_outcomes if not e and f)
+        bad = errors + fallbacks
+        return {
+            "window": self._turn_outcomes.maxlen or 50,
+            "turns": total,
+            "errors": errors,
+            "fallbacks": fallbacks,
+            "error_rate": round(bad / total, 4) if total else 0.0,
+        }
 
     def create_room(
         self,
@@ -928,6 +958,7 @@ class RoomManager:
             caller_voice=caller_voice,
             callee_voice=callee_voice,
             clone_voice=clone_voice,
+            on_turn_outcome=self.record_turn_outcome,
         )
         self.rooms[room_id] = room
         return room
