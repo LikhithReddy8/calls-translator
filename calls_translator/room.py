@@ -343,7 +343,8 @@ class CallRoom:
         for t in pending:
             t.cancel()
         if pending:
-            await asyncio.gather(*pending, return_exceptions=True)
+            # Bounded: a task stuck on a dead socket must not hold up call teardown.
+            await asyncio.wait(pending, timeout=2.0)
         self._tasks.clear()
         self.spec_inflight.clear()
         for stream in list(self.tts_streams.values()):
