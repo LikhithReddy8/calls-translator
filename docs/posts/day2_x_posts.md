@@ -1,35 +1,35 @@
-# Day 2 X posts (Dec 26). Each post is <= 270 characters.
+# Day 2 X posts (Dec 26). Each post is <= 280 characters. Do not post automatically.
 
-## 1_soak
+## 1_soak (10:13)
 
-Simulated a 10-min call (200 turns) + 20 back-to-back calls to hunt leaks. Fixed 3 cleanup bugs in CallRoom: asyncio tasks 1->6->1, open TTS streams 0->4->0, active rooms 0->1->0. Memory back to baseline after every call.
+Overnight hardening: simulated a 10-min call (200 turns) + 20 calls to hunt leaks. Fixed 3 cleanup bugs: tasks 1->6->1, TTS streams 0->4->0, rooms 0->1->0. Backed by 221 tests at 90% coverage (0 API calls).
 #SarvamYearEndHackathon @SarvamForDevs
 
-Source: `evals/M47_SOAK.md`, `tests/test_soak.py`
+Source: `evals/M47_SOAK.md`, `docs/COVERAGE.md`
 
 ---
 
-## 2_a11y
+## 2_a11y (13:17)
 
-Designing live voice calls for elders: 48px+ tap targets, captions read out by screen readers, "Show in English letters" & a 0.90x slower-voice toggle. Axe-core accessibility audit: 0 violations on desktop & mobile.
+Designing live voice calls for elders: 48px+ tap targets, captions read out by screen readers, "Show in English letters" & a 0.90x slower-voice toggle. Axe-core audit: 0 violations on mobile (390px) & desktop (1280px).
 #SarvamYearEndHackathon @SarvamForDevs
 
-Source: `tests/test_a11y_static.py`, `tests/test_m23_callee_a11y_pw.py`
+Source: `docs/RELEASE_CHECKLIST.md`, `docs/ARCHITECTURE.md`
 
 ---
 
-## 3_saaras_honest
+## 3_saaras_honest (16:23)
 
-Tested Saaras v4 keyterms & prompt on 10 medicine clips: 16/22 clean either way; in noise 14/22 vs 12/22 with prompt. No gain, so it's not wired in. Most "misses" were our scorer: Saaras wrote डोलो 650 in the speaker's script.
+Tested Saaras v4 keyterms & prompt on 10 medicine clips: 16/22 clean on Latin-only, 21/22 with native-script scoring either way (prompt worse in noise: 12/22 Latin-only). No gain, so not wired in; it wrote डोलो 650 in the speaker's script.
 #SarvamYearEndHackathon @SarvamForDevs
 
 Source: `evals/M46_STT_BIAS.md`
 
 ---
 
-## 4_router
+## 4_router (20:47)
 
-Live model router: each language direction goes to the model our harness measured best (mostly Gemma 4 between Indian languages, Sarvam 105B with English). A model that errors twice in 60 s or turns slow sits out a minute.
+Live model router: Gemma 4 for Indian↔Indian + en→od, Sarvam 105B for the other en↔Indic pairs. Any model with 2 errors in 60 s or EWMA >900 ms sits out 60 s and fails over to the next model instead of dropping a turn.
 #SarvamYearEndHackathon @SarvamForDevs
 
-Source: `tests/test_model_router.py`
+Source: `docs/ARCHITECTURE.md`, `docs/RELEASE_CHECKLIST.md`, `docs/README_AUDIT.md`
