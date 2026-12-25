@@ -17,6 +17,7 @@ from .memory import MemoryService, MemoryStore
 from .pipeline import JudgeLimiter
 from .room import RoomManager
 from .sarvam_client import PremiumTTSClient, StreamingLLMTranslator, TranslateClient
+from .transliterate import TransliterateClient
 from .twilio_bridge import TwilioMediaBridge, build_twiml_response, twilio_configured
 from .usage import summarize_usage
 
@@ -96,13 +97,14 @@ def create_app(settings: Settings | None = None) -> web.Application:
     cfg = settings or Settings.from_env()
     translator = TranslateClient(cfg)
     llm_translator = StreamingLLMTranslator(cfg, translator)
+    transliterator = TransliterateClient(cfg)
     limiter = JudgeLimiter(
         max_daily_calls=cfg.max_daily_calls,
         max_calls_per_ip_day=cfg.max_calls_per_ip_day,
         max_call_seconds=cfg.max_call_seconds,
         disabled=cfg.demo_disabled,
     )
-    manager = RoomManager(cfg, translator, limiter, llm_translator=llm_translator)
+    manager = RoomManager(cfg, translator, limiter, llm_translator=llm_translator, transliterator=transliterator)
     premium_tts = PremiumTTSClient(cfg)
     autotalk_store = AutoTalkStore(cfg.cache_dir / "autotalk")
     autotalk_svc = AutoTalkService(cfg, autotalk_store, llm_translator, premium_tts=premium_tts)
@@ -125,6 +127,7 @@ def create_app(settings: Settings | None = None) -> web.Application:
         await autotalk_svc.close()
         await memory_svc.close()
         await premium_tts.close()
+        await transliterator.close()
         await llm_translator.close()
         await translator.close()
 

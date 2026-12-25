@@ -391,12 +391,13 @@
     if (playCtx) nextPlayTime = playCtx.currentTime;
   }
 
-  function appendCaption({ primary, secondary, isPeer }) {
+  function appendCaption({ primary, secondary, isPeer, captionId }) {
     const box = $('captions');
     const hint = box.querySelector('.empty-hint');
     if (hint) hint.remove();
     const card = document.createElement('div');
     card.className = `bubble ${isPeer ? 'peer' : 'self'}`;
+    if (captionId) card.dataset.captionId = captionId;
     const p1 = document.createElement('p');
     p1.className = 'bubble-primary';
     p1.textContent = primary;
@@ -409,6 +410,44 @@
     }
     box.appendChild(card);
     box.scrollTop = box.scrollHeight;
+  }
+
+  function attachRomanCaption(captionId, romanText) {
+    if (!captionId || !romanText) return;
+    const box = $('captions');
+    if (!box) return;
+    const bubbles = box.querySelectorAll('.bubble');
+    let target = null;
+    for (const b of bubbles) {
+      if (b.dataset.captionId === captionId) target = b;
+    }
+    if (!target || target.querySelector('.bubble-roman')) return;
+    const pr = document.createElement('p');
+    pr.className = 'bubble-roman';
+    pr.textContent = romanText;
+    target.appendChild(pr);
+    box.scrollTop = box.scrollHeight;
+  }
+
+  const ROMAN_KEY = 'ct_roman_captions';
+  let romanEnabled = false;
+  try { romanEnabled = localStorage.getItem(ROMAN_KEY) === '1'; } catch (_) {}
+  function applyRomanToggle() {
+    const box = $('captions');
+    if (box) box.dataset.roman = romanEnabled ? '1' : '0';
+    const btn = $('romanToggle');
+    if (btn) btn.setAttribute('aria-pressed', romanEnabled ? 'true' : 'false');
+  }
+  applyRomanToggle();
+  if ($('romanToggle')) {
+    $('romanToggle').addEventListener('click', () => {
+      romanEnabled = !romanEnabled;
+      try { localStorage.setItem(ROMAN_KEY, romanEnabled ? '1' : '0'); } catch (_) {}
+      applyRomanToggle();
+      if (ws && ws.readyState === WebSocket.OPEN) {
+        ws.send(JSON.stringify({ type: 'roman_captions', enabled: romanEnabled }));
+      }
+    });
   }
 
   function updateHud(hud) {
@@ -495,6 +534,7 @@
           primary: msg.tgt_text,
           secondary: msg.src_text,
           isPeer: true,
+          captionId: msg.caption_id,
         });
       } else if (msg.type === 'caption_echo') {
         $('hearingBar').classList.add('hidden');
@@ -503,7 +543,10 @@
           primary: hasSrc ? msg.src_text : msg.tgt_text,
           secondary: hasSrc ? msg.tgt_text : '',
           isPeer: false,
+          captionId: msg.caption_id,
         });
+      } else if (msg.type === 'caption_roman') {
+        attachRomanCaption(msg.caption_id, msg.roman);
       } else if (msg.type === 'cancel_audio') {
         cancelAudio();
       } else if (msg.type === 'latency') {
@@ -526,6 +569,9 @@
     };
 
     ws.onopen = () => {
+      if (romanEnabled && ws.readyState === WebSocket.OPEN) {
+        ws.send(JSON.stringify({ type: 'roman_captions', enabled: true }));
+      }
       if (pingId) clearInterval(pingId);
       pingId = setInterval(() => {
         if (ws && ws.readyState === WebSocket.OPEN) {

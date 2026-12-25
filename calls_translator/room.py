@@ -34,6 +34,7 @@ from .pipeline import (
     split_clauses,
 )
 from .sarvam_client import CloneTTSStream, PersistentSTTStream, PersistentTTSStream, SarvamAPIError, StreamingLLMTranslator, TranslateClient
+from .transliterate import TransliterateClient
 
 
 @dataclass
@@ -75,9 +76,13 @@ class CallRoom:
         callee_voice: str | None = None,
         clone_voice: bool = False,
         on_turn_outcome: Callable[[bool, bool], None] | None = None,
+        transliterator: TransliterateClient | None = None,
     ) -> None:
         self.room_id = room_id
         self._on_turn_outcome = on_turn_outcome
+        self.transliterator = transliterator
+        self.roman_enabled: set[str] = set()
+        self._caption_seq: int = 0
         # Own-voice translation is *offered* per room; each person must say yes on their own
         # screen before ~6 s of their clear speech is used to speak their translation in their voice.
         self.clone_voice = bool(clone_voice)
@@ -283,6 +288,22 @@ class CallRoom:
         try:
             _, tgt = self.leg_languages(role)
             await self.ensure_tts(tgt, role)
+        except Exception:
+            pass
+
+    async def _send_roman_followup(self, target_role: str, caption_id: str, text: str, src_lang: str) -> None:
+        """Background task: send Roman transliteration after the caption without delaying audio."""
+        if self.transliterator is None or self.ended or target_role not in self.roman_enabled:
+            return
+        try:
+            roman = await self.transliterator.transliterate_to_roman(
+                text, src_lang, note=f"room:{self.room_id}:{target_role}:roman"
+            )
+            if roman and not self.ended and target_role in self.roman_enabled:
+                await self.send_json(
+                    target_role,
+                    {"type": "caption_roman", "caption_id": caption_id, "roman": roman},
+                )
         except Exception:
             pass
 
@@ -504,10 +525,13 @@ class CallRoom:
                 is_fallback = any("fallback" in str(n).lower() for n in final_notes)
                 self._on_turn_outcome(False, is_fallback)
 
+            self._caption_seq += 1
+            caption_id = f"c{self._caption_seq}"
             await self.send_json(
                 peer,
                 {
                     "type": "caption",
+                    "caption_id": caption_id,
                     "role": role,
                     "src_lang": src_lang,
                     "tgt_lang": tgt_lang,
@@ -524,11 +548,22 @@ class CallRoom:
                 role,
                 {
                     "type": "caption_echo",
+                    "caption_id": caption_id,
                     "src_text": src_text,
                     "tgt_text": caption_tgt,
                     "is_final": True,
                 },
             )
+            # Fire-and-forget Roman transliteration strictly AFTER captions/audio are sent.
+            if self.transliterator is not None:
+                if peer in self.roman_enabled and tgt_lang != "en-IN":
+                    self._tasks.append(
+                        asyncio.create_task(self._send_roman_followup(peer, caption_id, caption_tgt, tgt_lang))
+                    )
+                if role in self.roman_enabled and src_lang != "en-IN":
+                    self._tasks.append(
+                        asyncio.create_task(self._send_roman_followup(role, caption_id, src_text, src_lang))
+                    )
             last_ms = (
                 self.latency.last_turn.eos_to_first_audio_ms if self.latency.last_turn else 0.0
             )
@@ -885,6 +920,11 @@ class CallRoom:
                         break
                     elif ctype == "own_voice":
                         await self.set_own_voice(role, bool(ctrl.get("enabled", False)))
+                    elif ctype == "roman_captions":
+                        if bool(ctrl.get("enabled", False)):
+                            self.roman_enabled.add(role)
+                        else:
+                            self.roman_enabled.discard(role)
                     elif ctype == "ping":
                         await self.send_json(role, {"type": "pong"})
         finally:
@@ -911,10 +951,12 @@ class RoomManager:
         limiter: JudgeLimiter,
         *,
         llm_translator: StreamingLLMTranslator | None = None,
+        transliterator: TransliterateClient | None = None,
     ) -> None:
         self.settings = settings
         self.translator = translator
         self.llm_translator = llm_translator
+        self.transliterator = transliterator
         self.limiter = limiter
         self.rooms: Dict[str, CallRoom] = {}
         # Tiny rolling counter of recent turn outcomes: (errored, fallback).
@@ -959,6 +1001,7 @@ class RoomManager:
             callee_voice=callee_voice,
             clone_voice=clone_voice,
             on_turn_outcome=self.record_turn_outcome,
+            transliterator=self.transliterator,
         )
         self.rooms[room_id] = room
         return room
