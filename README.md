@@ -15,7 +15,7 @@
 
 Built fresh during the **Sarvam Year-End Hackathon (Dec 25–29, 2026)**. Demo story for **Resolution 06: "Call Family More"**.
 
-### Three things that make a family call feel real
+### What makes a family call feel real
 
 1. **You sound like you.** Each person can choose to be heard in *their own voice*, just in the other language (Sarvam cross-lingual voice cloning). Each person says yes on their own screen, can switch it off mid-call, and the voice sample is deleted when the call ends. Without it, everyone gets a voice that matches them (a grandson is heard as a man, a grandmother as a woman; every voice was pitch-checked).
 2. **Family words stay family words, even between two Indian languages.** A Tamil mother-in-law and a Hindi daughter-in-law talk with no English in between. A live model router sends each language direction to the model our test harness measured best. Between Indian languages that's Gemma 4 on Sarvam Token Factory, with a rule never to copy the source relation word as a sound-alike (ಅತ್ತಿಗೆ becomes भाभी, not अत्तिगे). On our 30 in-law sentences, family words are right 27/30 by exact word match (24/30 before the rule). If a model errors, the same sentence moves to the next model; a model that turns slow sits out for a minute.
