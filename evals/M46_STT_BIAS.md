@@ -7,11 +7,26 @@
 under three settings: no hint, `keyterms` (the drug names + doses), `prompt` (one sentence of context).
 Script: `scripts/eval_m46_stt_bias.py`. Raw data: `evals/m46_stt_bias.json`. Cost 2.67 credits.
 
+### Latin-only scorer (original)
+
 | Setting | Clean | Noisy 10 dB |
 |---|---|---|
 | none | 16/22 | 14/22 |
 | keyterms | 16/22 | 14/22 |
 | prompt | 16/22 | 12/22 |
+
+### Fair scorer (Latin + native-script oracle, M50)
+
+Re-scored offline via `python3 app/scripts/eval_m46_stt_bias.py --rescore` using `evals/m46_oracle.json` (accepts native-script drug spellings; treats split `ஈகோ ஸ்ப்ரிங்` as a miss; denominator is tokens actually evaluated before the 2.60 cr cap).
+
+| Condition | Mode | Fair Score (evaluated tokens) | Misses |
+| :--- | :--- | :---: | :--- |
+| `clean` | `none` | **21/22** | `kn_bp_dolo:dolo` (`ಡೆಲೋ`) |
+| `clean` | `keyterms` | **21/22** | `kn_bp_dolo:dolo` (`ಡಲೋ`) |
+| `clean` | `prompt` | **21/22** | `kn_bp_dolo:dolo` (`ಡೆಲೋ`) |
+| `noisy_10db` | `none` | **18/19** | `ta_ecosprin:ecosprin` (`ஈகோ ஸ்ப்ரிங்`) |
+| `noisy_10db` | `keyterms` | **19/19** | none |
+| `noisy_10db` | `prompt` | **15/16** | `ta_ecosprin:ecosprin` (`ஈகோ ஸ்ப்ரிங்`) |
 
 ## What the misses really are
 Reading each transcript: almost every "miss" is the scorer, not Saaras. In Indian-language clips Saaras

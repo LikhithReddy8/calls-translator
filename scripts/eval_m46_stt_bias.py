@@ -18,6 +18,7 @@ Usage (from workspace root):
 
 from __future__ import annotations
 
+import argparse
 import array
 import asyncio
 import base64
@@ -48,6 +49,7 @@ EVALS_DIR = APP_DIR / "evals"
 CACHE_DIR = APP_DIR / "caches" / "m46_meds"
 OUT_JSON = EVALS_DIR / "m46_stt_bias.json"
 OUT_MD = EVALS_DIR / "M46_STT_BIAS.md"
+ORACLE_JSON = EVALS_DIR / "m46_oracle.json"
 
 RATE = 16000
 BPS = 2
@@ -196,6 +198,52 @@ def score_targets(transcript: str, must_terms: List[str]) -> Tuple[int, List[str
     return len(must_terms) - len(missed), missed
 
 
+def load_oracle(path: Path = ORACLE_JSON) -> Dict[str, Any]:
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def score_targets_fair(
+    transcript: str, must_terms: List[str], oracle: Dict[str, Any]
+) -> Tuple[int, List[str]]:
+    """Accept Latin OR native-script drug spellings from oracle; reject split forms."""
+    norm = " ".join(transcript.split())
+    low = norm.lower()
+    missed: List[str] = []
+    for t in must_terms:
+        spec = oracle.get(t.lower(), {"accept": [t], "reject_split": []})
+        accept = spec.get("accept", [t])
+        reject_split = spec.get("reject_split", [])
+        if any(bad in norm for bad in reject_split) and not any(a.lower() in low for a in accept):
+            missed.append(t)
+            continue
+        if not any(a.lower() in low for a in accept):
+            missed.append(t)
+    return len(must_terms) - len(missed), missed
+
+
+def rescore_offline(json_path: Path = OUT_JSON, oracle_path: Path = ORACLE_JSON) -> int:
+    """Offline rescore of saved M46 transcripts with Latin + native-script oracle."""
+    data = json.loads(json_path.read_text(encoding="utf-8"))
+    oracle = load_oracle(oracle_path)
+    modes = ["none", "keyterms", "prompt"]
+    print("| Condition | Mode | Fair Score (evaluated tokens) | Misses |")
+    print("| :--- | :--- | :---: | :--- |")
+    for cond in ("clean", "noisy_10db"):
+        for m in modes:
+            co = data["conditions"][cond][m]
+            hits = 0
+            evaluated = 0
+            misses: List[str] = []
+            for it in co["items"]:
+                h, miss = score_targets_fair(it["text"], it["terms"], oracle)
+                hits += h
+                evaluated += len(it["terms"])
+                if miss:
+                    misses.append(f"{it['id']}:{','.join(miss)}")
+            print(f"| `{cond}` | `{m}` | **{hits}/{evaluated}** | {', '.join(misses) or 'none'} |")
+    return 0
+
+
 async def main() -> int:
     cfg = config.Settings.from_env()
     assert cfg.sarvam_api_key, "SARVAM_API_KEY not set"
@@ -282,4 +330,9 @@ async def main() -> int:
 
 
 if __name__ == "__main__":
+    ap = argparse.ArgumentParser(description="M46 Saaras v4 keyterms/prompt eval")
+    ap.add_argument("--rescore", action="store_true", help="Offline rescore of evals/m46_stt_bias.json using evals/m46_oracle.json")
+    args = ap.parse_args()
+    if args.rescore:
+        raise SystemExit(rescore_offline())
     raise SystemExit(asyncio.run(main()))

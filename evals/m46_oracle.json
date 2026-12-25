@@ -1,0 +1,22 @@
+{
+  "dolo": {
+    "accept": ["dolo", "डोलो", "డోలో", "ಡೋಲೋ", "ಡೊಲೋ"],
+    "reject_split": []
+  },
+  "metformin": {
+    "accept": ["metformin", "ಮೆಟ್ಫಾರ್ಮಿನ್"],
+    "reject_split": []
+  },
+  "ecosprin": {
+    "accept": ["ecosprin", "ஈகோஸ்ப்ரின்"],
+    "reject_split": ["ஈகோ ஸ்ப்ரிங்"]
+  },
+  "pan": {
+    "accept": ["pan"],
+    "reject_split": []
+  },
+  "thyronorm": {
+    "accept": ["thyronorm"],
+    "reject_split": []
+  }
+}
