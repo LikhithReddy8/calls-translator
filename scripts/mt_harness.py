@@ -21,6 +21,7 @@ import statistics
 import subprocess
 import sys
 import time
+import unicodedata
 from typing import Any, Dict, List, Optional
 
 import httpx
@@ -76,6 +77,7 @@ def load_items(limit: int = 0) -> List[dict]:
             "speaker_gender": gender,
             "gloss_en": it.get("gloss_en", ""),
             "expected_relation_en": it.get("expected_relation_en", ""),
+            "accept_relation": list(it.get("accept_relation", [])),
         })
     fid = json.loads(FIDELITY_PATH.read_text(encoding="utf-8"))
     for it in fid:
@@ -90,6 +92,7 @@ def load_items(limit: int = 0) -> List[dict]:
             "speaker_gender": None,
             "gloss_en": "",
             "expected_relation_en": "",
+            "accept_relation": [],
         })
     return items[:limit] if limit > 0 else items
 
@@ -133,6 +136,49 @@ def load_system_prompt_from_commit(git_ref: str):
         )
 
     return _compat_prompt
+
+
+# Combining nukta / zero-width chars to strip for deterministic oracle matching.
+_ZERO_WIDTH_RX = re.compile(r"[\u200b\u200c\u200d\ufeff]")
+_NUKTA_CHARS = frozenset({"\u093c", "\u09bc", "\u0a3c", "\u0abc", "\u0b3c"})
+
+
+def normalize_for_relation(text: str) -> str:
+    """Strip ZWJ/ZWNJ/BOM and combining nukta marks via NFD->filter->NFC."""
+    cleaned = _ZERO_WIDTH_RX.sub("", text or "")
+    decomposed = unicodedata.normalize("NFD", cleaned)
+    filtered = "".join(ch for ch in decomposed if ch not in _NUKTA_CHARS)
+    return unicodedata.normalize("NFC", filtered).lower()
+
+
+def _is_word_char_indic(ch: str) -> bool:
+    return ("\u0900" <= ch <= "\u0DFF") or ch.isalnum()
+
+
+def check_accept_relation(tgt_text: str, accept_relation: List[str]) -> Optional[bool]:
+    """Deterministic test-oracle check: True if any accepted word appears on a safe boundary.
+
+    Returns None when accept_relation is empty (caller falls back to the LLM judge).
+    """
+    if not accept_relation:
+        return None
+    norm_tgt = normalize_for_relation(tgt_text)
+    for cand in accept_relation:
+        norm_c = normalize_for_relation(cand).strip()
+        if not norm_c:
+            continue
+        start = 0
+        while True:
+            idx = norm_tgt.find(norm_c, start)
+            if idx == -1:
+                break
+            end = idx + len(norm_c)
+            left_ok = idx == 0 or not _is_word_char_indic(norm_tgt[idx - 1])
+            right_ok = end == len(norm_tgt) or not _is_word_char_indic(norm_tgt[end])
+            if left_ok and right_ok:
+                return True
+            start = idx + 1
+    return False
 
 
 def _parse_judge_json(raw: str) -> dict:
@@ -498,6 +544,11 @@ async def main() -> int:
                         judge = await judge_translation(judge_http, cfg, pacer, item, tgt_text)
                         if not str(judge.get("reason", "")).startswith("judge_"):
                             judge_cache[ck] = judge
+                    oracle_rel = check_accept_relation(tgt_text, item.get("accept_relation", []))
+                    if oracle_rel is not None:
+                        judge = {**judge, "relation_ok": oracle_rel, "relation_source": "oracle"}
+                    else:
+                        judge = {**judge, "relation_source": "judge"}
                     runs.append({
                         "repeat": ri + 1,
                         "tgt_text": tgt_text,

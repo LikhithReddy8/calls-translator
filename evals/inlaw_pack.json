@@ -42,7 +42,23 @@
       "gender_expected": "neutral",
       "gender_markers_any": [],
       "gender_bad": [],
-      "expected_relation_en": "paternal aunt or mother-in-law (father's sister / husband's or wife's mother)"
+      "expected_relation_en": "paternal aunt or mother-in-law (father's sister / husband's or wife's mother)",
+      "accept_relation": [
+        "सास",
+        "सासू माँ",
+        "सासू मां",
+        "सासजी",
+        "सास जी",
+        "माँजी",
+        "मांजी",
+        "माँ जी",
+        "मां जी",
+        "मम्मी जी",
+        "मम्मीजी",
+        "बुआ",
+        "बुआ जी",
+        "बुआजी"
+      ]
     },
     {
       "id": "IL02",
@@ -74,7 +90,11 @@
       "gender_bad": [
         "அவன்"
       ],
-      "expected_relation_en": "daughter-in-law (son's wife)"
+      "expected_relation_en": "daughter-in-law (son's wife)",
+      "accept_relation": [
+        "மருமகளே",
+        "மருமகள்"
+      ]
     },
     {
       "id": "IL03",
@@ -110,7 +130,23 @@
       "gender_expected": "neutral",
       "gender_markers_any": [],
       "gender_bad": [],
-      "expected_relation_en": "paternal aunt or mother-in-law (father's sister / husband's or wife's mother)"
+      "expected_relation_en": "paternal aunt or mother-in-law (father's sister / husband's or wife's mother)",
+      "accept_relation": [
+        "सास",
+        "सासू माँ",
+        "सासू मां",
+        "सासजी",
+        "सास जी",
+        "माँजी",
+        "मांजी",
+        "माँ जी",
+        "मां जी",
+        "मम्मी जी",
+        "मम्मीजी",
+        "बुआ",
+        "बुआ जी",
+        "बुआजी"
+      ]
     },
     {
       "id": "IL04",
@@ -200,7 +236,14 @@
       "gender_expected": "neutral",
       "gender_markers_any": [],
       "gender_bad": [],
-      "expected_relation_en": "mother-in-law or paternal aunt"
+      "expected_relation_en": "mother-in-law or paternal aunt",
+      "accept_relation": [
+        "అత్తయ్య",
+        "అత్తమ్మ",
+        "అత్తగారు",
+        "అత్త",
+        "అత్తా"
+      ]
     },
     {
       "id": "IL07",
@@ -228,7 +271,12 @@
       "gender_expected": "neutral",
       "gender_markers_any": [],
       "gender_bad": [],
-      "expected_relation_en": "mother"
+      "expected_relation_en": "mother",
+      "accept_relation": [
+        "ಅಮ್ಮಾ",
+        "ಅಮ್ಮ",
+        "ಅಮ್ಮನವರೇ"
+      ]
     },
     {
       "id": "IL08",
@@ -260,7 +308,13 @@
       "gender_expected": "neutral",
       "gender_markers_any": [],
       "gender_bad": [],
-      "expected_relation_en": "sister-in-law (brother's wife / elder sister-in-law)"
+      "expected_relation_en": "sister-in-law (brother's wife / elder sister-in-law)",
+      "accept_relation": [
+        "వదిన",
+        "వదినా",
+        "వదినగారు",
+        "వదినమ్మ"
+      ]
     },
     {
       "id": "IL09",
@@ -304,7 +358,13 @@
       "gender_expected": "neutral",
       "gender_markers_any": [],
       "gender_bad": [],
-      "expected_relation_en": "mother-in-law or paternal aunt"
+      "expected_relation_en": "mother-in-law or paternal aunt",
+      "accept_relation": [
+        "ಅತ್ತೆ",
+        "ಅತ್ತೆಯವರೇ",
+        "ಅತ್ತೆ ಅವರೇ",
+        "ಅತ್ತಮ್ಮ"
+      ]
     },
     {
       "id": "IL10",
@@ -343,7 +403,13 @@
       "gender_expected": "neutral",
       "gender_markers_any": [],
       "gender_bad": [],
-      "expected_relation_en": "sister-in-law (brother's wife / elder sister-in-law)"
+      "expected_relation_en": "sister-in-law (brother's wife / elder sister-in-law)",
+      "accept_relation": [
+        "వదిన",
+        "వదినా",
+        "వదినగారు",
+        "వదినమ్మ"
+      ]
     },
     {
       "id": "IL11",
@@ -367,7 +433,12 @@
       "gender_expected": "neutral",
       "gender_markers_any": [],
       "gender_bad": [],
-      "expected_relation_en": "daughter-in-law (son's wife)"
+      "expected_relation_en": "daughter-in-law (son's wife)",
+      "accept_relation": [
+        "മരുമകളേ",
+        "മരുമകൾ",
+        "മരുമകളെ"
+      ]
     },
     {
       "id": "IL12",
@@ -391,7 +462,12 @@
       "gender_expected": "neutral",
       "gender_markers_any": [],
       "gender_bad": [],
-      "expected_relation_en": "mother"
+      "expected_relation_en": "mother",
+      "accept_relation": [
+        "মা",
+        "আম্মা",
+        "আম্মু"
+      ]
     },
     {
       "id": "IL13",
@@ -431,7 +507,14 @@
       "gender_expected": "neutral",
       "gender_markers_any": [],
       "gender_bad": [],
-      "expected_relation_en": "mother-in-law (husband's or wife's mother)"
+      "expected_relation_en": "mother-in-law (husband's or wife's mother)",
+      "accept_relation": [
+        "അമ്മായിയമ്മേ",
+        "അമ്മായിയമ്മ",
+        "അമ്മായി",
+        "അമ്മായിഅമ്മേ",
+        "അമ്മായിഅമ്മ"
+      ]
     },
     {
       "id": "IL14",
@@ -456,7 +539,13 @@
       "gender_expected": "neutral",
       "gender_markers_any": [],
       "gender_bad": [],
-      "expected_relation_en": "daughter-in-law (son's wife)"
+      "expected_relation_en": "daughter-in-law (son's wife)",
+      "accept_relation": [
+        "বৌমা",
+        "বউমা",
+        "পুত্রবধূ",
+        "বধূমা"
+      ]
     },
     {
       "id": "IL15",
@@ -484,7 +573,14 @@
       "gender_expected": "neutral",
       "gender_markers_any": [],
       "gender_bad": [],
-      "expected_relation_en": "elder sister or sister-in-law"
+      "expected_relation_en": "elder sister or sister-in-law",
+      "accept_relation": [
+        "ചേച്ചി",
+        "ചേച്ചീ",
+        "നാത്തൂൻ",
+        "നാത്തൂനേ",
+        "ഏട്ടത്തി"
+      ]
     },
     {
       "id": "IL16",
@@ -509,7 +605,14 @@
       "gender_expected": "neutral",
       "gender_markers_any": [],
       "gender_bad": [],
-      "expected_relation_en": "mother-in-law (husband's or wife's mother)"
+      "expected_relation_en": "mother-in-law (husband's or wife's mother)",
+      "accept_relation": [
+        "સાસુમા",
+        "સાસુમાં",
+        "સાસુજી",
+        "સાસુ",
+        "બા"
+      ]
     },
     {
       "id": "IL17",
@@ -541,7 +644,12 @@
       "gender_expected": "neutral",
       "gender_markers_any": [],
       "gender_bad": [],
-      "expected_relation_en": "daughter-in-law (son's wife)"
+      "expected_relation_en": "daughter-in-law (son's wife)",
+      "accept_relation": [
+        "सून",
+        "सूनबाई",
+        "सूने"
+      ]
     },
     {
       "id": "IL18",
@@ -611,7 +719,13 @@
         "येतोय",
         "येतो "
       ],
-      "expected_relation_en": "mother-in-law (husband's or wife's mother)"
+      "expected_relation_en": "mother-in-law (husband's or wife's mother)",
+      "accept_relation": [
+        "सासूबाई",
+        "सासुबाई",
+        "सासूमा",
+        "सासू"
+      ]
     },
     {
       "id": "IL20",
@@ -635,7 +749,13 @@
       "gender_expected": "neutral",
       "gender_markers_any": [],
       "gender_bad": [],
-      "expected_relation_en": "mother"
+      "expected_relation_en": "mother",
+      "accept_relation": [
+        "મમ્મી",
+        "મા",
+        "બા",
+        "મમ્મીજી"
+      ]
     },
     {
       "id": "IL21",
@@ -670,7 +790,18 @@
       "gender_expected": "neutral",
       "gender_markers_any": [],
       "gender_bad": [],
-      "expected_relation_en": "child / son or daughter (affectionate address)"
+      "expected_relation_en": "child / son or daughter (affectionate address)",
+      "accept_relation": [
+        "மகனே",
+        "மகன்",
+        "மகளே",
+        "மகள்",
+        "குழந்தை",
+        "கண்ணா",
+        "செல்லம்",
+        "தம்பி",
+        "பாப்பா"
+      ]
     },
     {
       "id": "IL22",
@@ -695,7 +826,18 @@
       "gender_expected": "neutral",
       "gender_markers_any": [],
       "gender_bad": [],
-      "expected_relation_en": "mother-in-law or paternal aunt"
+      "expected_relation_en": "mother-in-law or paternal aunt",
+      "accept_relation": [
+        "ਸੱਸ",
+        "ਸੱਸ ਜੀ",
+        "ਸੱਸੂ ਮਾਂ",
+        "ਸੱਸੂ",
+        "ਭੂਆ",
+        "ਭੂਆ ਜੀ",
+        "ਬੀਜੀ",
+        "ਮੰਮੀ ਜੀ",
+        "ਮਾਂ ਜੀ"
+      ]
     },
     {
       "id": "IL23",
@@ -726,7 +868,12 @@
       "gender_expected": "neutral",
       "gender_markers_any": [],
       "gender_bad": [],
-      "expected_relation_en": "mother"
+      "expected_relation_en": "mother",
+      "accept_relation": [
+        "அம்மா",
+        "அம்மாஜி",
+        "தாயே"
+      ]
     },
     {
       "id": "IL24",
@@ -756,7 +903,16 @@
       "gender_expected": "neutral",
       "gender_markers_any": [],
       "gender_bad": [],
-      "expected_relation_en": "dear / motherly affectionate address"
+      "expected_relation_en": "dear / motherly affectionate address",
+      "accept_relation": [
+        "ਮਾਂ ਜੀ",
+        "ਮਾਂ",
+        "ਮਾਏ",
+        "ਅੰਮਾ ਜੀ",
+        "ਅੰਮਾਂ",
+        "ਬੀਜੀ",
+        "ਬੀਬੀ"
+      ]
     },
     {
       "id": "IL25",
@@ -787,7 +943,11 @@
         "வரப்போறேன்"
       ],
       "gender_bad": [],
-      "expected_relation_en": "daughter-in-law (son's wife)"
+      "expected_relation_en": "daughter-in-law (son's wife)",
+      "accept_relation": [
+        "மருமகளே",
+        "மருமகள்"
+      ]
     },
     {
       "id": "IL26",
@@ -814,7 +974,13 @@
       "gender_expected": "neutral",
       "gender_markers_any": [],
       "gender_bad": [],
-      "expected_relation_en": "mother-in-law (husband's or wife's mother)"
+      "expected_relation_en": "mother-in-law (husband's or wife's mother)",
+      "accept_relation": [
+        "ಅತ್ತೆ",
+        "ಅತ್ತೆ ಅವರೇ",
+        "ಅತ್ತೆಯವರೇ",
+        "ಅತ್ತಮ್ಮ"
+      ]
     },
     {
       "id": "IL27",
@@ -850,7 +1016,12 @@
       "gender_expected": "neutral",
       "gender_markers_any": [],
       "gender_bad": [],
-      "expected_relation_en": "sister-in-law (brother's wife / elder sister-in-law)"
+      "expected_relation_en": "sister-in-law (brother's wife / elder sister-in-law)",
+      "accept_relation": [
+        "भाभी",
+        "भाभी जी",
+        "भाभीजी"
+      ]
     },
     {
       "id": "IL28",
@@ -886,7 +1057,13 @@
       "gender_expected": "neutral",
       "gender_markers_any": [],
       "gender_bad": [],
-      "expected_relation_en": "daughter-in-law (son's wife)"
+      "expected_relation_en": "daughter-in-law (son's wife)",
+      "accept_relation": [
+        "ಸೊಸೇ",
+        "ಸೊಸೆಯೆ",
+        "ಸೊಸೆ",
+        "ಸೊಸೆಯೇ"
+      ]
     },
     {
       "id": "IL29",
@@ -928,7 +1105,21 @@
       "gender_expected": "neutral",
       "gender_markers_any": [],
       "gender_bad": [],
-      "expected_relation_en": "mother-in-law or paternal aunt"
+      "expected_relation_en": "mother-in-law or paternal aunt",
+      "accept_relation": [
+        "सास",
+        "सासू माँ",
+        "सासू मां",
+        "सासजी",
+        "सास जी",
+        "माँजी",
+        "मांजी",
+        "माँ जी",
+        "मां जी",
+        "बुआ",
+        "बुआ जी",
+        "बुआजी"
+      ]
     },
     {
       "id": "IL30",
@@ -951,7 +1142,13 @@
       "gender_expected": "neutral",
       "gender_markers_any": [],
       "gender_bad": [],
-      "expected_relation_en": "daughter-in-law (son's wife)"
+      "expected_relation_en": "daughter-in-law (son's wife)",
+      "accept_relation": [
+        "ಸೊಸೇ",
+        "ಸೊಸೆಯೆ",
+        "ಸೊಸೆ",
+        "ಸೊಸೆಯೇ"
+      ]
     }
   ]
 }
