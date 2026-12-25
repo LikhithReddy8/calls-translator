@@ -49,3 +49,12 @@ async def test_room_uses_speaker_gender_for_peer_voice(monkeypatch):
     assert made == [("en-IN", "bulbul:v4-flash", "simran_en_conversation"),
                     ("kn-IN", "bulbul:v4-flash", "chetan_kn_conversation")]
     assert await r.ensure_tts("en-IN", "callee") is a and a is not b
+
+
+def test_indic_pairs_route_to_token_factory_gemma():
+    from calls_translator.sarvam_client import llm_route, FAST_LLM_MODEL
+    assert llm_route("hi-IN", "ta-IN")[0] == "gemma4"
+    assert llm_route("kn-IN", "te-IN")[1].endswith("/v2/chat/completions")
+    assert llm_route("en-IN", "kn-IN")[0] == FAST_LLM_MODEL
+    assert llm_route("kn-IN", "en-IN")[0] == FAST_LLM_MODEL
+    assert llm_route("unknown", "hi-IN")[0] == FAST_LLM_MODEL

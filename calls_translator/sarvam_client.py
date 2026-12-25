@@ -39,6 +39,18 @@ TTS_REST_URL = "https://api.sarvam.ai/text-to-speech"
 TRANSLATE_URL = "https://api.sarvam.ai/translate"
 CHAT_URL = "https://api.sarvam.ai/v1/chat/completions"
 FAST_LLM_MODEL = "sarvam-105b-conversations"
+# Calls between two Indian languages (e.g. Tamil <-> Hindi in-laws) go to Gemma 4 on
+# Sarvam's Token Factory: on our 30-item in-law harness (M30, Dec 25) it got family
+# relation words right 28/30 vs 18/30 for 105B, and was faster (p50 239 ms, p90 375 ms).
+TOKEN_FACTORY_CHAT_URL = "https://api.sarvam.ai/v2/chat/completions"
+INDIC_PAIR_LLM_MODEL = "gemma4"
+
+
+def llm_route(src_lang: str, tgt_lang: str) -> Tuple[str, str]:
+    """(model, url) for this translation direction."""
+    if src_lang not in ("en-IN", "unknown") and tgt_lang != "en-IN":
+        return INDIC_PAIR_LLM_MODEL, TOKEN_FACTORY_CHAT_URL
+    return FAST_LLM_MODEL, CHAT_URL
 WS_OPEN_MIN_SPACING_S = 0.150
 
 
@@ -330,6 +342,20 @@ class StreamingLLMTranslator:
     def wrap_source(text: str) -> str:
         return f"<source_text>\n{_escape_delimiters(text)}\n</source_text>"
 
+    async def warm_route(self, src_lang: str, tgt_lang: str) -> None:
+        """Open the TLS connection for this direction early so the first sentence isn't slow."""
+        _, url = llm_route(src_lang, tgt_lang)
+        if url == CHAT_URL or not self.settings.sarvam_api_key:
+            return
+        try:
+            await self._http.get(
+                url.rsplit("/chat/", 1)[0] + "/models",
+                headers={"api-subscription-key": self.settings.sarvam_api_key},
+                timeout=5.0,
+            )
+        except Exception:
+            pass
+
     async def stream_clauses(
         self,
         text: str,
@@ -369,8 +395,9 @@ class StreamingLLMTranslator:
                 script_hint=script_hint, speaker_gender=speaker_gender,
             )
 
+            llm_model, llm_url = llm_route(src_lang, tgt_lang)
             payload = {
-                "model": FAST_LLM_MODEL,
+                "model": llm_model,
                 "stream": True,
                 "temperature": 0.1,
                 "max_tokens": 140,
@@ -387,7 +414,7 @@ class StreamingLLMTranslator:
 
             async with self._http.stream(
                 "POST",
-                CHAT_URL,
+                llm_url,
                 headers={"api-subscription-key": self.settings.sarvam_api_key},
                 json=payload,
             ) as resp:
@@ -441,7 +468,7 @@ class StreamingLLMTranslator:
             out_tok = max(1, len(full_raw) // 4)
             record_usage(
                 "llm",
-                FAST_LLM_MODEL,
+                llm_model,
                 input_tokens=in_tok,
                 output_tokens=out_tok,
                 note=note,

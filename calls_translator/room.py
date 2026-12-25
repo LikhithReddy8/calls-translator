@@ -291,6 +291,8 @@ class CallRoom:
         direct_mode = uses_direct_stt_translate(src_lang, tgt_lang)
         stt_mode = "translate" if direct_mode else "transcribe"
 
+        if self.llm_translator is not None:
+            self._tasks.append(asyncio.create_task(self.llm_translator.warm_route(src_lang, tgt_lang)))
         # Pre-warm peer TTS WS sequentially to avoid burst WS close code 1003.
         try:
             await self.ensure_tts(tgt_lang, role)
