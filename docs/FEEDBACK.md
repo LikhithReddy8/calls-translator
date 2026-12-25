@@ -50,6 +50,22 @@
 - **Repro:** Calling Sarvam's latest TTS model returned `422` ("currently in beta") until account access was enabled.
 - **Ask:** Add a short FAQ note explaining how hackathon Beta-track participants check/enable access and which languages are supported.
 
+## 11. `bulbul:v4-flash` misreads digits inside Kannada text
+- **Repro (Dec 25):** TTS of `"ಊಟ ಆದ್ಮೇಲೆ Dolo 650 ತಗೊಂಡ್ರಾ?"` (`kn-IN`, `chaitra_kn_conversation`) was spoken as `"ಡೋಲೋ ಆರ್ ನು"`, which drops the fifty. We verified this by transcribing the audio back. `500` and `8` read fine. *(Our workaround: turn numbers into Kannada words before TTS, and keep brand numbers in English, e.g. "Dolo six fifty".)*
+- **Ask:** Add number normalization for Indic text in v4-flash (like `enable_preprocessing` on older models), with a way to keep product-name numbers in English.
+
+## 12. No gender metadata in the speaker list; no female Tamil/Punjabi flash voice
+- **Repro:** The v4-flash persona list (e.g. `dev_en_conversational`, `harpreet_pa_narration`) has no gender or age fields, so we measured the pitch of every voice to pick a voice that matches the caller. `ta-IN` (aravind, gokul, vijay) and `pa-IN` (anand, harpreet, jaspal) have no female flash voice, so a Tamil mother-in-law gets a male voice unless we fall back to `bulbul:v3`.
+- **Ask:** Publish gender, age, and style metadata per speaker, and add female conversational flash voices for Tamil and Punjabi.
+
+## 13. `sarvam-105b-conversations` adds details that weren't spoken
+- **Repro:** `en→kn` `"Take Metformin 500 mg at 8 o'clock."` → `"ಬೆಳಿಗ್ಗೆ 8 ಗಂಟೆಗೆ…"` (adds "morning"), even with a system rule forbidding added details. This is risky for medicine timings.
+- **Ask:** Offer a strict, faithful translation mode for spoken use, and add "no added details" checks to translation evals.
+
+## 14. Sarvam's latest TTS model has no streaming/WebSocket API
+- **Repro:** It's REST-only, with a 500-character limit and about 420–860 ms to audio. That's too slow for a live call, so callers get the flatter v4-flash voice and the warmer model is limited to recaps and greetings.
+- **Ask:** A WebSocket streaming endpoint for the latest TTS model, so live voice apps can carry emotion.
+
 ---
 
 Happy to share minimal repro scripts from [`tests/`](../tests/) for every item above.
