@@ -99,7 +99,7 @@ class TestNumberGuard(unittest.TestCase):
                 llm = StreamingLLMTranslator(cfg, DummyFallback())
                 calls = []
 
-                async def fake_stream(text, src_lang, tgt_lang, *, on_clause, use_glossary=True, digit_hint=None, note=""):
+                async def fake_stream(text, src_lang, tgt_lang, *, on_clause, use_glossary=True, digit_hint=None, unit_hint=None, note=""):
                     calls.append(digit_hint)
                     if digit_hint is None:
                         bad = "BP ತಪಾಸಣೆ ಮಾಡಿ."  # dropped 140 and 90

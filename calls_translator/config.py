@@ -73,6 +73,7 @@ class Settings:
     frame_ms: int = 20
     # Optional env-only override for Sarvam's latest TTS model (non-live REST audio only).
     premium_tts_model: str = ""
+    enable_noise_filter: bool = True
 
     @classmethod
     def from_env(cls, env_path: Path | None = None) -> "Settings":
@@ -95,4 +96,5 @@ class Settings:
             usage_path=Path(os.environ.get("USAGE_PATH", str(APP_ROOT / "usage.jsonl"))),
             cache_dir=Path(os.environ.get("CACHE_DIR", str(APP_ROOT / "caches"))),
             premium_tts_model=os.environ.get("PREMIUM_TTS_MODEL", "").strip(),
+            enable_noise_filter=_env_bool("ENABLE_NOISE_FILTER", True),
         )

@@ -16,7 +16,7 @@ import httpx
 import websockets
 
 from .config import Settings
-from .glossary import check_number_preservation, finalize_translation, prepare_for_translate
+from .glossary import check_number_preservation, check_unit_dose_preservation, finalize_translation, prepare_for_translate
 from .languages import get_language
 from .pipeline import split_clauses
 from .usage import record_usage
@@ -226,7 +226,14 @@ class StreamingLLMTranslator:
             raise SarvamAPIError(429, "Client-side LLM RPM guard reached (50/min).")
         self._recent_calls.append(now)
 
-    def _system_prompt(self, src_lang: str, tgt_lang: str, *, digit_hint: List[str] | None = None) -> str:
+    def _system_prompt(
+        self,
+        src_lang: str,
+        tgt_lang: str,
+        *,
+        digit_hint: List[str] | None = None,
+        unit_hint: List[str] | None = None,
+    ) -> str:
         src_name = "auto-detected language" if src_lang == "unknown" else get_language(src_lang).name
         tgt_name = get_language(tgt_lang).name
         extra = ""
@@ -239,6 +246,11 @@ class StreamingLLMTranslator:
             extra += (
                 f" CRITICAL: Preserve these EXACT ASCII digits unchanged in the output: "
                 f"{', '.join(digit_hint)}. Do NOT spell them out as words or omit any digit."
+            )
+        if unit_hint:
+            extra += (
+                f" CRITICAL: Preserve these EXACT doses and units unchanged (never convert ml↔liters or mg↔g): "
+                f"{', '.join(unit_hint)}."
             )
         return (
             f"You are a literal speech-to-speech translator from {src_name} to natural, warm, "
@@ -264,6 +276,7 @@ class StreamingLLMTranslator:
         on_clause: Callable[[str, float], Awaitable[None]],
         use_glossary: bool = True,
         digit_hint: List[str] | None = None,
+        unit_hint: List[str] | None = None,
         note: str = "",
     ) -> Tuple[str, float, float, List[str]]:
         """Stream translated clauses to `on_clause(clause, first_clause_ms)`.
@@ -286,7 +299,7 @@ class StreamingLLMTranslator:
             self._check_rpm()
             prepared = prepare_for_translate(cleaned, src_lang, tgt_lang) if use_glossary else None
             payload_text = prepared.text if prepared else cleaned
-            sys_prompt = self._system_prompt(src_lang, tgt_lang, digit_hint=digit_hint)
+            sys_prompt = self._system_prompt(src_lang, tgt_lang, digit_hint=digit_hint, unit_hint=unit_hint)
 
             payload = {
                 "model": FAST_LLM_MODEL,
@@ -470,39 +483,59 @@ class StreamingLLMTranslator:
         use_glossary: bool,
         note: str,
     ) -> Tuple[str, float, List[str]]:
-        """If source digits are missing/altered in translation, retry once with an explicit digit hint."""
+        """If source digits or dose/units mismatch in translation, retry once with explicit hints."""
         check = check_number_preservation(src_text, out_text)
-        if check.ok or not check.src_digits:
+        ucheck = check_unit_dose_preservation(src_text, out_text)
+        if (check.ok or not check.src_digits) and ucheck.ok:
             return out_text, ms, notes
 
-        best_out, best_score = out_text, len(check.missing) + len(check.extra)
+        unit_hints = [d.label() for d in ucheck.src_doses] if not ucheck.ok else None
+        digit_hints = check.src_digits if (not check.ok and check.src_digits) else None
+        best_out = out_text
+        best_score = (len(check.missing) + len(check.extra)) + (0 if ucheck.ok else 5)
         collected: List[str] = []
 
         async def _noop(_clause: str, _ms: float) -> None:
             collected.append(_clause)
 
         try:
+            retry_kwargs: dict = {
+                "on_clause": _noop,
+                "use_glossary": use_glossary,
+                "digit_hint": digit_hints,
+                "note": f"{note}:num_unit_retry",
+            }
+            if unit_hints is not None:
+                retry_kwargs["unit_hint"] = unit_hints
             retry_out, retry_ms, _tot, _rnotes = await self.stream_clauses(
                 src_text,
                 src_lang,
                 tgt_lang,
-                on_clause=_noop,
-                use_glossary=use_glossary,
-                digit_hint=check.src_digits,
-                note=f"{note}:num_retry",
+                **retry_kwargs,
             )
-            retry_check = check_number_preservation(src_text, retry_out)
-            retry_score = len(retry_check.missing) + len(retry_check.extra)
+            r_check = check_number_preservation(src_text, retry_out)
+            r_ucheck = check_unit_dose_preservation(src_text, retry_out)
+            retry_score = (len(r_check.missing) + len(r_check.extra)) + (0 if r_ucheck.ok else 5)
             if retry_score < best_score:
                 best_out = retry_out
                 best_score = retry_score
                 ms += retry_ms
-                if retry_check.ok:
-                    return best_out, ms, notes + ["number_guard:fixed_retry"]
-                return best_out, ms, notes + [f"number_guard:partial_retry:missing={','.join(retry_check.missing)}"]
+                tags = []
+                if not check.ok and r_check.ok:
+                    tags.append("number_guard:fixed_retry")
+                if not ucheck.ok and r_ucheck.ok:
+                    tags.append("unit_guard:fixed_retry")
+                if not tags:
+                    tags.append("number_unit_guard:partial_retry")
+                return best_out, ms, notes + tags
         except Exception:
             pass
-        return best_out, ms, notes + [f"number_guard:unresolved:missing={','.join(check.missing)}"]
+        unresolved: List[str] = []
+        if not check.ok and check.missing:
+            unresolved.append(f"number_guard:unresolved:missing={','.join(check.missing)}")
+        if not ucheck.ok:
+            unresolved.append(f"unit_guard:unresolved:{ucheck.reason}")
+        return best_out, ms, notes + unresolved
 
 
 class PersistentTTSStream:

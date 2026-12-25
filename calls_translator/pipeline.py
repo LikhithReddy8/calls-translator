@@ -282,6 +282,115 @@ class PreRollBuffer:
         }
 
 
+def _make_biquad_hpf(cutoff_hz: float, sample_rate: int, q: float = 0.7071) -> Tuple[float, float, float, float, float]:
+    w0 = 2.0 * math.pi * cutoff_hz / sample_rate
+    cw = math.cos(w0)
+    alpha = math.sin(w0) / (2.0 * q)
+    a0 = 1.0 + alpha
+    b0 = ((1.0 + cw) / 2.0) / a0
+    b1 = (-(1.0 + cw)) / a0
+    b2 = ((1.0 + cw) / 2.0) / a0
+    a1 = (-2.0 * cw) / a0
+    a2 = (1.0 - alpha) / a0
+    return b0, b1, b2, a1, a2
+
+
+def _make_biquad_notch(center_hz: float, sample_rate: int, q: float = 3.2) -> Tuple[float, float, float, float, float]:
+    w0 = 2.0 * math.pi * center_hz / sample_rate
+    cw = math.cos(w0)
+    alpha = math.sin(w0) / (2.0 * q)
+    a0 = 1.0 + alpha
+    b0 = 1.0 / a0
+    b1 = (-2.0 * cw) / a0
+    b2 = 1.0 / a0
+    a1 = (-2.0 * cw) / a0
+    a2 = (1.0 - alpha) / a0
+    return b0, b1, b2, a1, a2
+
+
+class LiveNoiseFilter:
+    """Ultra-fast pure-stdlib DSP filter for live 16 kHz PCM16 mic frames (<1 ms/frame).
+
+    - Always applies a 2nd-order Butterworth 120 Hz high-pass filter (removes ceiling
+      fan / traffic low-frequency rumble).
+    - Runs a cheap 2-frequency Goertzel whistle detector (2.4 & 2.75 kHz). Only when
+      narrowband whistle energy exceeds 40% of frame energy does it engage a stateful
+      2.55 kHz biquad notch filter (suppresses pressure-cooker whistles cleanly).
+    """
+
+    def __init__(self, sample_rate: int = 16000, *, hpf_hz: float = 120.0, whistle_ratio: float = 0.40) -> None:
+        self.sample_rate = sample_rate
+        self.whistle_ratio = whistle_ratio
+        self._hpf = _make_biquad_hpf(hpf_hz, sample_rate)
+        self._notch = _make_biquad_notch(2550.0, sample_rate, q=1.8)
+        # Precompute Goertzel coefficients across the cooker-whistle band (2.3-2.9 kHz)
+        self._g_coeffs = tuple(
+            2.0 * math.cos(2.0 * math.pi * hz / sample_rate)
+            for hz in (2400.0, 2550.0, 2750.0)
+        )
+        self._hpf_z1 = 0.0
+        self._hpf_z2 = 0.0
+        self._n_z1 = 0.0
+        self._n_z2 = 0.0
+        self.whistle_frames: int = 0
+        self.frames_processed: int = 0
+
+    def _detect_whistle(self, samples: array, total_energy: float) -> bool:
+        if total_energy < 320.0 * 320.0 * max(1, len(samples)):
+            return False
+        n = len(samples)
+        peak_bin = 0.0
+        for coeff in self._g_coeffs:
+            s1 = 0.0
+            s2 = 0.0
+            for x in samples:
+                s0 = x + coeff * s1 - s2
+                s2 = s1
+                s1 = s0
+            pwr = (s1 * s1 + s2 * s2 - coeff * s1 * s2) * (2.0 / max(1, n))
+            if pwr > peak_bin:
+                peak_bin = pwr
+        return (peak_bin / (total_energy + 1e-6)) >= self.whistle_ratio
+
+    def process(self, pcm16: bytes) -> bytes:
+        n_bytes = len(pcm16) - (len(pcm16) % 2)
+        if n_bytes < 2:
+            return pcm16
+        samples = array("h")
+        samples.frombytes(pcm16[:n_bytes])
+        b0, b1, b2, a1, a2 = self._hpf
+        z1, z2 = self._hpf_z1, self._hpf_z2
+        out = [0.0] * len(samples)
+        energy = 0.0
+        for i, raw in enumerate(samples):
+            x = float(raw)
+            y = b0 * x + z1
+            z1 = b1 * x - a1 * y + z2
+            z2 = b2 * x - a2 * y
+            out[i] = y
+            energy += y * y
+        self._hpf_z1, self._hpf_z2 = z1, z2
+
+        if self._detect_whistle(samples, energy):
+            self.whistle_frames += 1
+            nb0, nb1, nb2, na1, na2 = self._notch
+            nz1, nz2 = self._n_z1, self._n_z2
+            for i, x in enumerate(out):
+                y = nb0 * x + nz1
+                nz1 = nb1 * x - na1 * y + nz2
+                nz2 = nb2 * x - na2 * y
+                out[i] = y
+            self._n_z1, self._n_z2 = nz1, nz2
+        else:
+            # Decay notch state gently when inactive
+            self._n_z1 *= 0.5
+            self._n_z2 *= 0.5
+
+        self.frames_processed += 1
+        res = array("h", (32767 if v > 32767.0 else (-32768 if v < -32768.0 else int(v)) for v in out))
+        return res.tobytes()
+
+
 # Clause-level boundaries suitable for streaming translated text into Bulbul WS early
 _CLAUSE_BOUNDARY_RE = re.compile(r"(?<=[,.;:!?।॥])\s+")
 

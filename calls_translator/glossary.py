@@ -441,3 +441,168 @@ def format_caption_with_number_guard(src_text: str, tgt_text: str) -> Tuple[str,
     if check.extra:
         notes.append(f"number_guard:extra={','.join(check.extra)}")
     return tgt_text, notes, check
+
+
+@dataclass(frozen=True)
+class UnitDose:
+    value: float
+    raw_value: str
+    unit: str        # canonical class: ml | l | mg | g | tablet | drop | times_day | bp
+    raw_unit: str
+    value2: Optional[float] = None
+    raw_value2: str = ""
+
+    def label(self) -> str:
+        if self.unit == "bp" and self.raw_value2:
+            return f"BP {self.raw_value}/{self.raw_value2}"
+        return f"{self.raw_value} {self.raw_unit}".strip()
+
+
+@dataclass(frozen=True)
+class UnitCheckResult:
+    ok: bool
+    src_doses: List[UnitDose]
+    tgt_doses: List[UnitDose]
+    reason: str = ""  # e.g. "unit_changed:ml->l", "magnitude:5->5000", "bp_changed"
+
+    @property
+    def warning_suffix(self) -> str:
+        if self.ok or not self.src_doses:
+            return ""
+        labels = ", ".join(d.label() for d in self.src_doses)
+        return f" ⚠ [{labels}]"
+
+
+_UNIT_ALIASES: Dict[str, Tuple[str, ...]] = {
+    "ml": ("milliliters", "millilitres", "milliliter", "millilitre", "ml", "ಎಂಎಲ್", "मिलीलीटर", "मिली", "ఎంఎల్", "మి.లీ", "மி.லி", "மில்லி"),
+    "l": ("liters", "litres", "liter", "litre", "ಲೀಟರ್", "लीटर", "లీటర్లు", "లీటర్", "லிட்டர்"),
+    "mg": ("milligrams", "milligram", "mg", "ಎಂಜಿ", "ಮಿಗ್ರಾಂ", "मिलीग्राम", "एमजी", "ఎంజి", "మి.గ్రా", "மிகி"),
+    "g": ("grams", "gram", "gm", "g", "ಗ್ರಾಂ", "ग्राम", "గ్రాములు", "గ్రాము", "கிராம்"),
+    "tablet": ("tablets", "tablet", "tabs", "tab", "pills", "pill", "ಮಾತ್ರೆಗಳು", "ಮಾತ್ರೆ", "गोलियां", "गोलियाँ", "गोली", "टैबलेट", "మాత్రలు", "మాత్ర", "மாத்திரை"),
+    "drop": ("drops", "drop", "ಹನಿಗಳು", "ಹನಿ", "बूंदें", "बूंद", "చుక్కలు", "చుక్క", "சொட்டு"),
+    "times_day": ("times a day", "times/day", "times per day", "times", "time", "ಬಾರಿ", "ಸಲ", "बार", "సార్లు", "முறை"),
+}
+
+_UNIT_CANON_MAP: Dict[str, str] = {
+    alias.lower(): canon
+    for canon, aliases in _UNIT_ALIASES.items()
+    for alias in aliases
+}
+_ALL_UNIT_PATTERN = "|".join(
+    re.escape(alias)
+    for alias in sorted(_UNIT_CANON_MAP.keys(), key=len, reverse=True)
+)
+_UNIT_DOSE_RX = re.compile(
+    rf"(?<![A-Za-z0-9])(\d+(?:\.\d+)?)\s*({_ALL_UNIT_PATTERN})(?![A-Za-z])",
+    re.IGNORECASE,
+)
+_BP_PAIR_RX = re.compile(
+    r"\b(?:bp|blood\s*pressure|ಬಿಪಿ|बीपी|బీపీ)\s*(?:is|was|:|=)?\s*(\d{2,3})\s*(?:/|by|बाय|ಬೈ)\s*(\d{2,3})\b",
+    re.IGNORECASE,
+)
+_ABSURD_LIQUID_L_RX = re.compile(r"(?<![A-Za-z0-9])(\d{3,}(?:\.\d+)?)\s*(liters?|litres?)\b", re.IGNORECASE)
+_WORD_NUMBER_MAP = {"one": 1.0, "two": 2.0, "three": 3.0, "half": 0.5}
+
+
+def extract_unit_doses(text: str) -> List[UnitDose]:
+    """Extract normalized (number, unit) dose pairs and BP x/y readings."""
+    norm = _PLACEHOLDER_TOKEN_RX.sub(" ", normalize_digits(text or ""))
+    doses: List[UnitDose] = []
+    for m in _BP_PAIR_RX.finditer(norm):
+        s1, s2 = m.group(1), m.group(2)
+        doses.append(UnitDose(float(s1), s1, "bp", "BP", float(s2), s2))
+    for m in _UNIT_DOSE_RX.finditer(norm):
+        raw_val, raw_u = m.group(1), m.group(2)
+        canon = _UNIT_CANON_MAP.get(raw_u.lower(), raw_u.lower())
+        doses.append(UnitDose(float(raw_val), raw_val, canon, raw_u))
+    return doses
+
+
+def _is_magnitude_jump(v1: float, v2: float) -> bool:
+    if v1 <= 0 or v2 <= 0:
+        return v1 != v2
+    ratio = max(v1 / v2, v2 / v1)
+    return ratio >= 10.0
+
+
+def check_unit_dose_preservation(src_text: str, tgt_text: str) -> UnitCheckResult:
+    """Detect unit-class swaps (ml->litre, mg->g), x1000 magnitude jumps, or BP swaps."""
+    src_doses = extract_unit_doses(src_text)
+    tgt_doses = extract_unit_doses(tgt_text)
+
+    if not src_doses:
+        # Even without source units (e.g. noisy STT edge case), catch absurd >=100 L medicine doses.
+        if _ABSURD_LIQUID_L_RX.search(normalize_digits(tgt_text or "")) and re.search(
+            r"\b(syrup|medicine|dose|tablet|pill)\b", tgt_text or "", re.IGNORECASE
+        ):
+            return UnitCheckResult(False, src_doses, tgt_doses, reason="absurd_liquid_magnitude")
+        return UnitCheckResult(True, src_doses, tgt_doses)
+
+    # Check BP readings strictly
+    src_bps = [d for d in src_doses if d.unit == "bp"]
+    tgt_bps = [d for d in tgt_doses if d.unit == "bp"]
+    for sb in src_bps:
+        if not any(tb.value == sb.value and tb.value2 == sb.value2 for tb in tgt_bps):
+            return UnitCheckResult(False, src_doses, tgt_doses, reason=f"bp_changed:{sb.label()}")
+
+    src_units = [d for d in src_doses if d.unit != "bp"]
+    tgt_units = [d for d in tgt_doses if d.unit != "bp"]
+
+    # If source has a dose unit and target has none, only allow harmless word numbers (e.g. "one tablet")
+    if src_units and not tgt_units:
+        low_t = (tgt_text or "").lower()
+        all_verbal = True
+        for sd in src_units:
+            if not any(w in low_t and val == sd.value for w, val in _WORD_NUMBER_MAP.items()):
+                all_verbal = False
+                break
+        if all_verbal:
+            return UnitCheckResult(True, src_doses, tgt_doses)
+        return UnitCheckResult(False, src_doses, tgt_doses, reason=f"unit_dropped:{src_units[0].label()}")
+
+    matched_tgt: set[int] = set()
+    for sd in src_units:
+        # Prefer exact (unit, value) match
+        exact_idx = next(
+            (i for i, td in enumerate(tgt_units) if i not in matched_tgt and td.unit == sd.unit and td.value == sd.value),
+            None,
+        )
+        if exact_idx is not None:
+            matched_tgt.add(exact_idx)
+            continue
+        # Same unit, magnitude jump (e.g. 5 ml -> 5000 ml)
+        same_unit_idx = next(
+            (i for i, td in enumerate(tgt_units) if i not in matched_tgt and td.unit == sd.unit),
+            None,
+        )
+        if same_unit_idx is not None:
+            td = tgt_units[same_unit_idx]
+            if _is_magnitude_jump(sd.value, td.value):
+                return UnitCheckResult(False, src_doses, tgt_doses, reason=f"magnitude:{sd.raw_value}->{td.raw_value}")
+            return UnitCheckResult(False, src_doses, tgt_doses, reason=f"value_changed:{sd.raw_value}->{td.raw_value}")
+        # Unit class changed (e.g. ml -> l, mg -> g)
+        if tgt_units:
+            td = next((t for i, t in enumerate(tgt_units) if i not in matched_tgt), tgt_units[0])
+            return UnitCheckResult(False, src_doses, tgt_doses, reason=f"unit_changed:{sd.unit}->{td.unit}")
+        return UnitCheckResult(False, src_doses, tgt_doses, reason=f"unit_missing:{sd.label()}")
+
+    return UnitCheckResult(True, src_doses, tgt_doses)
+
+
+def format_caption_with_guards(
+    src_text: str,
+    tgt_text: str,
+) -> Tuple[str, List[str], NumberCheckResult, UnitCheckResult]:
+    """Apply both unit/magnitude guard (⚠ [source unit]) and digit guard to a caption."""
+    num_chk = check_number_preservation(src_text, tgt_text)
+    unit_chk = check_unit_dose_preservation(src_text, tgt_text)
+    notes: List[str] = []
+    if not unit_chk.ok:
+        notes.append(f"unit_guard:{unit_chk.reason}")
+        return f"{tgt_text}{unit_chk.warning_suffix}", notes, num_chk, unit_chk
+    if num_chk.missing:
+        notes.append(f"number_guard:missing={','.join(num_chk.missing)}")
+        return f"{tgt_text}{num_chk.caption_suffix}", notes, num_chk, unit_chk
+    if num_chk.extra:
+        notes.append(f"number_guard:extra={','.join(num_chk.extra)}")
+    return tgt_text, notes, num_chk, unit_chk

@@ -12,7 +12,7 @@ from typing import Dict, List, Optional
 from aiohttp import web
 
 from .config import Settings
-from .glossary import fix_stt_direct_kinship, format_caption_with_number_guard, normalize_source_kinship
+from .glossary import fix_stt_direct_kinship, format_caption_with_guards, normalize_source_kinship
 from .languages import normalize_lang, uses_direct_stt_translate
 from .pipeline import (
     AdaptivePauseModel,
@@ -20,6 +20,7 @@ from .pipeline import (
     EchoGate,
     JudgeLimiter,
     LatencyTracker,
+    LiveNoiseFilter,
     PreRollBuffer,
     SpeculativeTracker,
     TurnMetric,
@@ -93,6 +94,11 @@ class CallRoom:
         self.preroll_buffers: Dict[str, PreRollBuffer] = {
             "caller": PreRollBuffer(max_ms=600, frame_ms=settings.frame_ms),
             "callee": PreRollBuffer(max_ms=600, frame_ms=settings.frame_ms),
+        }
+        # Lightweight pure-stdlib DSP filter (<0.15 ms/frame): 120 Hz HPF + adaptive whistle notch.
+        self.noise_filters: Dict[str, LiveNoiseFilter] = {
+            "caller": LiveNoiseFilter(settings.sample_rate),
+            "callee": LiveNoiseFilter(settings.sample_rate),
         }
         self.barge_in_count: int = 0
         self.transcript_log: List[TranscriptEntry] = []
@@ -366,9 +372,9 @@ class CallRoom:
                 peer_gate.trigger_playback(dur_s)
                 await self.send_json(peer, {"type": "gate", **peer_gate.snapshot()})
 
-            caption_tgt, num_notes, num_check = format_caption_with_number_guard(src_text, final_text)
-            if num_notes:
-                final_notes = list(final_notes) + num_notes
+            caption_tgt, guard_notes, num_check, unit_check = format_caption_with_guards(src_text, final_text)
+            if guard_notes:
+                final_notes = list(final_notes) + guard_notes
 
             await self.send_json(
                 peer,
@@ -383,6 +389,7 @@ class CallRoom:
                     "speculative": speculative_hit,
                     "glossary_notes": final_notes,
                     "number_mismatch": not num_check.ok,
+                    "unit_mismatch": not unit_check.ok,
                 },
             )
             await self.send_json(
@@ -663,8 +670,9 @@ class CallRoom:
                                 if stt_task is None:
                                     await stt.connect()
                                     stt_task = asyncio.create_task(pump_stt())
+                                nfilter = self.noise_filters[role] if self.settings.enable_noise_filter else None
                                 for pre_frame in preroll.drain_for_flush():
-                                    await stt.send_audio(pre_frame)
+                                    await stt.send_audio(nfilter.process(pre_frame) if nfilter else pre_frame)
                         await self.send_json(role, {"type": "gate", **gate.snapshot(), **preroll.snapshot()})
                         continue
                     if self.gate_mode != "aec+gate" and gate.muted:
@@ -678,12 +686,13 @@ class CallRoom:
                     if stt_task is None:
                         await stt.connect()
                         stt_task = asyncio.create_task(pump_stt())
+                    nfilter = self.noise_filters[role] if self.settings.enable_noise_filter else None
                     if preroll.has_speech():
                         for pre_frame in preroll.drain_for_flush():
-                            await stt.send_audio(pre_frame)
+                            await stt.send_audio(nfilter.process(pre_frame) if nfilter else pre_frame)
                     else:
                         preroll.clear()
-                    await stt.send_audio(ws_msg.data)
+                    await stt.send_audio(nfilter.process(ws_msg.data) if nfilter else ws_msg.data)
                 elif ws_msg.type == web.WSMsgType.TEXT:
                     ctrl = json.loads(ws_msg.data)
                     ctype = ctrl.get("type")

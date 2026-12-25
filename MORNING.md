@@ -1,5 +1,10 @@
 # Morning summary (Claude, overnight log; newest first)
 
+## 08:12 IST: M18 dose/unit guard + live pure-stdlib noise filter (by Antigravity, committed locally — awaiting Claude review/push)
+- **Unit/magnitude guard (`glossary.py`, `sarvam_client.py`, `room.py`):** catches `ml→l`, `mg→g`, `≥10×` jumps, BP swaps, and absurd ≥100 L doses; retries once with unit hint and appends `⚠ [source unit]` in captions.
+- **Live DSP (`LiveNoiseFilter`, `ENABLE_NOISE_FILTER=1`):** **`0.112 ms/frame`** speech / `0.135 ms/frame` whistle (`-10.5 dB` @ 60 Hz rumble, `-192.6 dB` @ 2550 Hz whistle, `-0.02 dB` @ 450 Hz speech).
+- **Live verification (`7/30` calls, `0.32` cr):** `te_med` 5 dB `tv_babble` → **`"Take 5 ml of the syrup in the morning."`** (`num=True unit=True`); E2E PASS (`379 ms` / `234 ms`, `'Child, I just ate, BP is good.'`). `80/80` tests pass. Credits: 17.36 used today, 1,082.64 left.
+
 ## 08:06 IST: M17 noisy-home robustness eval (by Antigravity, committed locally — awaiting Claude review/push)
 - **Tested 4 Indian home noises × 15/10/5 dB SNR (`62/80` calls, `docs/NOISE_EVAL.md`):** `saaras:v4` scored **5.00/5 at 15 dB** (100% digits), **4.65/5 at 10 dB** (100% semantic #), and **4.58/5 at 5 dB** (`84–97 ms` `vad→final`).
 - **5 dB TV-babble catch + fix:** lone real dosage error (`te_med`: `5 ml` → `5000 liters`) was rescued by a 120 Hz HPF + 2.25–2.9 kHz whistle notch (`3→5`, `5 ml` exact). Credits: 17.04 used today, 1,082.96 left.
