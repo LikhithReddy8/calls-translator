@@ -160,7 +160,8 @@ async def compression_and_cache_middleware(request: web.Request, handler):
                 out.headers["Cache-Control"] = cache_ctrl
                 out.cookies.update(resp.cookies)
                 return out
-            headers = {k: v for k, v in resp.headers.items() if k.lower() not in ("content-length", "content-encoding")}
+            # Content-Type is set via content_type= below; aiohttp forbids passing both (it 500'd /sw.js).
+            headers = {k: v for k, v in resp.headers.items() if k.lower() not in ("content-length", "content-encoding", "content-type")}
             headers.setdefault("Cache-Control", cache_ctrl)
             headers.setdefault("ETag", etag)
             headers.setdefault("Vary", "Accept-Encoding")

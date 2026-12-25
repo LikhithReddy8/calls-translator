@@ -85,6 +85,19 @@ class TestStaticCaching(unittest.TestCase):
 
         self._run(body)
 
+    def test_routes_with_explicit_content_type_do_not_500(self):
+        # Regression: /sw.js sets its own Content-Type; the gzip middleware also passed
+        # content_type=, which aiohttp rejects -> 500 and the service worker never registered.
+        async def body(c: TestClient):
+            for path, ctype in (("/sw.js", "javascript"), ("/manifest.json", "json")):
+                for enc in ("gzip", "identity"):
+                    r = await c.get(path, headers={"Accept-Encoding": enc})
+                    self.assertEqual(r.status, 200, f"{path} ({enc}) -> {r.status}")
+                    self.assertIn(ctype, r.headers.get("Content-Type", ""))
+                    self.assertGreater(len(await r.read()), 50)
+
+        self._run(body)
+
 
 if __name__ == "__main__":
     unittest.main()
