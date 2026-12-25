@@ -39,5 +39,5 @@ The real errors were in noise only: "Take Pan 40" heard as "Cake pan 40", and ро
 
 ## Decision
 Not wired into the app: no measurable gain, and `prompt` was worse in noise. Our existing path already
-keeps drug names and doses intact downstream (glossary + number guard). A fairer scorer would also accept the
-native-script spelling of each drug name (not done yet).
+keeps drug names and doses intact downstream (glossary + number guard). The fair scorer above accepts the
+native-script spelling of each drug name (M50): clean audio scores 21/22 with or without hints.
