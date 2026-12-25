@@ -75,6 +75,7 @@ class Settings:
     premium_tts_model: str = ""
     enable_noise_filter: bool = True
     max_concurrent_rooms: int = 4
+    api_ip_rpm: int = 30
 
     @classmethod
     def from_env(cls, env_path: Path | None = None) -> "Settings":

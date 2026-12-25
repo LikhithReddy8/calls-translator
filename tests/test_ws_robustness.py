@@ -76,6 +76,7 @@ class TestWSRobustness(unittest.IsolatedAsyncioTestCase):
                 "max_concurrent_rooms": 10,
                 "max_daily_calls": 100,
                 "max_calls_per_ip_day": 100,
+                "api_ip_rpm": 200,
             }
         )
         return server.create_app(cfg)

@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+from collections import deque
 from pathlib import Path
 import secrets
+import time
 from aiohttp import web
 
 from .autotalk import AutoTalkService, AutoTalkStore, check_input_size
@@ -30,11 +32,50 @@ MEMORY_KEY = web.AppKey("memory", MemoryService)
 GREETING_KEY = web.AppKey("greeting", GreetingService)
 
 
+_TRUSTED_PROXIES = ("127.0.0.1", "::1")
+
+
 def _client_ip(request: web.Request) -> str:
-    forwarded = request.headers.get("CF-Connecting-IP") or request.headers.get("X-Forwarded-For", "")
-    if forwarded:
-        return forwarded.split(",")[0].strip()
-    return request.remote or "local"
+    """Only trust forwarded IP headers when the direct peer is the local tunnel proxy."""
+    remote = request.remote or ""
+    if remote in _TRUSTED_PROXIES:
+        forwarded = request.headers.get("CF-Connecting-IP") or request.headers.get("X-Forwarded-For", "")
+        if forwarded:
+            return forwarded.split(",")[0].strip()
+    return remote or "local"
+
+
+def make_ip_rate_middleware(rpm: int = 30):
+    """Tiny in-memory sliding-window rate limiter on /api/* and /ws/* joins."""
+    window_s = 60.0
+    hits: dict[str, deque[float]] = {}
+
+    @web.middleware
+    async def ip_rate_middleware(request: web.Request, handler):
+        if rpm <= 0 or not (request.path.startswith("/api/") or request.path.startswith("/ws/")):
+            return await handler(request)
+        ip = _client_ip(request)
+        now = time.monotonic()
+        q = hits.get(ip)
+        if q is None:
+            q = deque()
+            hits[ip] = q
+        cutoff = now - window_s
+        while q and q[0] <= cutoff:
+            q.popleft()
+        if len(q) >= rpm:
+            if request.path.startswith("/ws/"):
+                return web.json_response({"error": "Too many requests. Please slow down."}, status=429)
+            return web.json_response({"error": f"Rate limit ({rpm}/min) exceeded. Please slow down."}, status=429)
+        q.append(now)
+        # Keep memory bounded if many unique IPs pass through
+        if len(hits) > 2048:
+            stale = [k for k, v in hits.items() if not v or v[-1] <= cutoff]
+            for k in stale:
+                hits.pop(k, None)
+        return await handler(request)
+
+    return ip_rate_middleware
 
 
 OWNER_COOKIE = "ct_owner"
@@ -113,7 +154,15 @@ def create_app(settings: Settings | None = None) -> web.Application:
     greeting_svc = GreetingService(cfg, premium_tts=premium_tts)
     saved_room_memories: dict[tuple[str, str], str] = {}
 
-    app = web.Application(client_max_size=4 * 1024 * 1024, middlewares=[security_headers_middleware, make_access_middleware(), owner_cookie_middleware])
+    app = web.Application(
+        client_max_size=4 * 1024 * 1024,
+        middlewares=[
+            security_headers_middleware,
+            make_access_middleware(),
+            owner_cookie_middleware,
+            make_ip_rate_middleware(cfg.api_ip_rpm),
+        ],
+    )
     app[SETTINGS_KEY] = cfg
     app[MANAGER_KEY] = manager
     app[LIMITER_KEY] = limiter
@@ -284,6 +333,8 @@ def create_app(settings: Settings | None = None) -> web.Application:
         try:
             body = await request.json()
             check_input_size(str(body.get("text", "")), str(body.get("audio_b64", "")))
+        except web.HTTPException:
+            raise
         except ValueError as exc:
             return web.json_response({"error": str(exc)}, status=400)
         except Exception:
@@ -341,6 +392,8 @@ def create_app(settings: Settings | None = None) -> web.Application:
                 audio_b64=str(body.get("audio_b64", "")),
             )
             return web.json_response(msg.to_dict())
+        except web.HTTPException:
+            raise
         except KeyError:
             return web.json_response({"error": "Message not found."}, status=404)
         except ValueError as exc:
@@ -386,6 +439,8 @@ def create_app(settings: Settings | None = None) -> web.Application:
                 },
                 status=201,
             )
+        except web.HTTPException:
+            raise
         except ValueError as exc:
             return web.json_response({"error": str(exc)}, status=400)
         except Exception as exc:
