@@ -421,7 +421,7 @@ async def main() -> int:
             poster_clean = OUT_DIR / "demo_clean_poster.png"
             subprocess.run([
                 "ffmpeg", "-y", "-loglevel", "error",
-                "-ss", "41.5", "-i", str(out_clean), "-frames:v", "1", str(poster_clean),
+                "-ss", "48.5", "-i", str(out_clean), "-frames:v", "1", str(poster_clean),
             ], check=True)
             print(f"Saved clean {out_clean} ({out_clean.stat().st_size // 1024} KB, ~{total_out_dur:.1f}s)")
             print("[USAGE]", usage.summarize_usage(cfg.usage_path, starting_credits=cfg.starting_credits).format_line())

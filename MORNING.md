@@ -1,5 +1,9 @@
 # Morning summary (Claude, overnight log; newest first)
 
+## 18:32 IST: M27 re-synced multilingual clean video & subtitles to 66 s non-overlapping cut (by Antigravity, committed locally — awaiting Claude review/push)
+- `scripts/generate_video_subs.py` now imports `SUBTITLES` & `CALL_END_S` directly from `scripts/record_demo_video.py` (duration via `ffprobe`) so timings never drift.
+- Cropped clean `800×844` `66.0 s` `docs/video/demo_clean.mp4` (`1,097 KB`) from `f7d458b`'s fixed `demo_draft.mp4` (exact non-overlapping audio match, `0` re-render calls; bumped `--clean` poster cut to `48.5 s`), refreshed `demo_clean_poster.png` (`⚡ 280 ms`), regenerated `demo.{en,kn,hi,te,ta}.vtt` (`4/25` live calls, `0.03` cr, `0` foreign Indic chars), re-muxed `demo_multilang.mp4` (`1,108 KB`, 5 `mov_text` tracks), and updated `docs/video/index.html` (`66 s`, Chromium verified). Secret scan: `0` hits. Credits: 25.66 used today, 1,074.34 left.
+
 ## 14:28 IST: M26.1 clean video (zero double subtitles) + plain-language subtitles (by Antigravity, committed locally — awaiting Claude review/push)
 - Created clean `800×844` `docs/video/demo_clean.mp4` + `demo_clean_poster.png` (cropped top `844 px` of `demo_draft.mp4`, `0` extra render calls; added `--clean` flag to `scripts/record_demo_video.py`).
 - Rewrote all 7 cues in plain judge-friendly language (dropped dev jargon like `"0 extra API calls"` / `"saaras:v4"`), re-translated `kn/hi/te/ta` (`4/20` live calls, `0.03` cr, `0` foreign Indic chars), re-muxed `demo_multilang.mp4` (`1,083 KB`), and pointed `docs/video/index.html` to `demo_clean.mp4`. Verified in Chromium; `0` secrets. Credits: 24.24 used today, 1,075.76 left.

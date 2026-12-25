@@ -32,21 +32,49 @@ from calls_translator import config, usage  # noqa: E402
 from calls_translator.glossary import find_foreign_indic_chars, transliterate_foreign_indic  # noqa: E402
 from calls_translator.sarvam_client import CHAT_URL, FAST_LLM_MODEL  # noqa: E402
 
+SCRIPTS_DIR = Path(__file__).resolve().parent
+if str(SCRIPTS_DIR) not in sys.path:
+    sys.path.insert(0, str(SCRIPTS_DIR))
+from record_demo_video import CALL_END_S, SUBTITLES  # noqa: E402
+
 VIDEO_DIR = APP_DIR / "docs" / "video"
 SUBS_DIR = VIDEO_DIR / "subs"
 SRC_MP4 = VIDEO_DIR / "demo_clean.mp4"
 OUT_MP4 = VIDEO_DIR / "demo_multilang.mp4"
 
-# Plain-language judge subtitles matching the 59.0 s demo_clean.mp4 timeline.
-CUES_EN: List[Tuple[float, float, str]] = [
-    (0.0, 2.9, "An incoming call screen made for elders, in Kannada, with big Answer and Decline buttons."),
-    (2.9, 7.1, "They tap Answer and hear a warm spoken greeting in Kannada."),
-    (7.1, 15.6, "Caller asks in English: \"Did you take your Dolo 650 after lunch?\" The dose stays exact."),
-    (15.6, 23.6, "Callee replies in Kannada: \"Yes child, I just ate, BP is good.\""),
-    (23.6, 33.6, "Caller shares a reminder about Metformin. Medicine and family names stay right."),
-    (33.6, 43.0, "Callee says: \"Okay child, call again on Sunday.\" That promise is remembered."),
-    (43.0, 59.0, "After the call: a bilingual summary, care reminders, and a spoken recap in Kannada."),
-]
+
+def _probe_duration_s(mp4_path: Path, default_s: float = 66.0) -> float:
+    if not mp4_path.is_file() or not shutil.which("ffprobe"):
+        return default_s
+    try:
+        res = subprocess.run(
+            ["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "default=noprint_wrappers=1:nokey=1", str(mp4_path)],
+            check=True,
+            capture_output=True,
+            text=True,
+        )
+        return max(CALL_END_S + 1.0, float(res.stdout.strip()))
+    except Exception:
+        return default_s
+
+
+def build_cues_en(total_s: float) -> List[Tuple[float, float, str]]:
+    """Derive plain-language English cues directly from record_demo_video.SUBTITLES so timings never drift."""
+    cues: List[Tuple[float, float, str]] = []
+    for s0, s1, _badge, l1, l2 in SUBTITLES:
+        text = f"{l1.strip()} {l2.strip()}".strip() if l2.strip() else l1.strip()
+        cues.append((float(s0), float(s1), text))
+    cues.append(
+        (
+            float(CALL_END_S),
+            round(total_s, 3),
+            "After the call: a bilingual summary, care reminders, and a spoken recap in Kannada.",
+        )
+    )
+    return cues
+
+
+CUES_EN: List[Tuple[float, float, str]] = build_cues_en(_probe_duration_s(SRC_MP4))
 
 TARGET_LANGS = [
     ("kn", "kn-IN", "Kannada", "ಕನ್ನಡ", "kan"),
@@ -199,11 +227,12 @@ async def main() -> int:
     force = "--force" in sys.argv
     cfg = config.Settings.from_env()
     SUBS_DIR.mkdir(parents=True, exist_ok=True)
-    all_cues: Dict[str, List[Tuple[float, float, str]]] = {"en": CUES_EN}
-    write_vtt(SUBS_DIR / "demo.en.vtt", CUES_EN)
-    print(f"[SUB] en: wrote {SUBS_DIR / 'demo.en.vtt'} (7 cues)")
+    cues_en = build_cues_en(_probe_duration_s(SRC_MP4))
+    all_cues: Dict[str, List[Tuple[float, float, str]]] = {"en": cues_en}
+    write_vtt(SUBS_DIR / "demo.en.vtt", cues_en)
+    print(f"[SUB] en: wrote {SUBS_DIR / 'demo.en.vtt'} ({len(cues_en)} cues, end={cues_en[-1][1]:.2f}s)")
 
-    src_lines = [t for _, _, t in CUES_EN]
+    src_lines = [t for _, _, t in cues_en]
     live_calls = 0
     async with httpx.AsyncClient(timeout=30.0) as client:
         for short, lang_code, lang_name, _native, _iso3 in TARGET_LANGS:
@@ -212,9 +241,9 @@ async def main() -> int:
                 # Re-parse existing VTT cues so muxing works offline too.
                 raw = vtt_path.read_text(encoding="utf-8")
                 blocks = [b.strip() for b in raw.split("\n\n") if "-->" in b]
-                if len(blocks) == len(CUES_EN):
+                if len(blocks) == len(cues_en):
                     reused = []
-                    for (s0, s1, _), blk in zip(CUES_EN, blocks):
+                    for (s0, s1, _), blk in zip(cues_en, blocks):
                         txt = "\n".join(blk.splitlines()[2:]).strip()
                         reused.append((s0, s1, txt))
                     all_cues[short] = reused
@@ -223,7 +252,7 @@ async def main() -> int:
             assert cfg.sarvam_api_key, "SARVAM_API_KEY not set"
             tr_lines = await translate_batch(client, cfg, lang_code, lang_name, src_lines)
             live_calls += 1
-            cues = [(s0, s1, tx) for (s0, s1, _), tx in zip(CUES_EN, tr_lines)]
+            cues = [(s0, s1, tx) for (s0, s1, _), tx in zip(cues_en, tr_lines)]
             write_vtt(vtt_path, cues)
             all_cues[short] = cues
             print(f"[SUB] {short}: LIVE -> {vtt_path.name} ({len(cues)} cues) sample={tr_lines[2]!r}")
