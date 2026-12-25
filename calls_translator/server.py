@@ -9,6 +9,7 @@ from aiohttp import web
 from .autotalk import AutoTalkService, AutoTalkStore, check_input_size
 from .access import make_access_middleware
 from .config import Settings
+from .model_router import get_router
 from .demo import DEMO_ASSETS_DIR, DEFAULT_DEMO_SCRIPT, clip_cache_status, run_scripted_demo
 from .greetings import GreetingService
 from .languages import normalize_lang, public_language_list
@@ -180,6 +181,7 @@ def create_app(settings: Settings | None = None) -> web.Application:
                     "tts_ttfa": cfg.target_tts_ttfa_ms,
                 },
                 "active_rooms": manager.active_count(),
+                "models": get_router().snapshot(),
                 "max_concurrent_rooms": cfg.max_concurrent_rooms,
                 "usage": {
                     "today_credits": usage.today_credits,

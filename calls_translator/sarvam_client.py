@@ -27,6 +27,7 @@ from .glossary import (
     transliterate_foreign_indic,
 )
 from .languages import get_language
+from .model_router import get_router
 from .spoken_numbers import verbalize_numbers_for_tts
 from .pipeline import split_clauses
 from .usage import record_usage
@@ -47,10 +48,9 @@ INDIC_PAIR_LLM_MODEL = "gemma4"
 
 
 def llm_route(src_lang: str, tgt_lang: str) -> Tuple[str, str]:
-    """(model, url) for this translation direction."""
-    if src_lang not in ("en-IN", "unknown") and tgt_lang != "en-IN":
-        return INDIC_PAIR_LLM_MODEL, TOKEN_FACTORY_CHAT_URL
-    return FAST_LLM_MODEL, CHAT_URL
+    """(model, url) for this translation direction, chosen live by the model router:
+    measured best model per direction, skipping any model that is erroring or slow."""
+    return get_router().pick(src_lang, tgt_lang)
 WS_OPEN_MIN_SPACING_S = 0.150
 
 
@@ -406,53 +406,72 @@ class StreamingLLMTranslator:
                     {"role": "user", "content": self.wrap_source(payload_text)},
                 ],
             }
-            t0 = time.perf_counter()
-            buf = ""
-            full_raw = ""
-            first_clause_ms: Optional[float] = None
-            emitted_any = False
+            router = get_router()
+            attempt = 0
+            while True:
+                payload["model"] = llm_model
+                try:
+                    t0 = time.perf_counter()
+                    buf = ""
+                    full_raw = ""
+                    first_clause_ms: Optional[float] = None
+                    emitted_any = False
 
-            async with self._http.stream(
-                "POST",
-                llm_url,
-                headers={"api-subscription-key": self.settings.sarvam_api_key},
-                json=payload,
-            ) as resp:
-                if resp.status_code == 402:
-                    raise SarvamAPIError(402, "Sarvam credits exhausted (402).")
-                if resp.status_code == 429:
-                    raise SarvamAPIError(429, "Sarvam LLM rate limit hit (429).")
-                if resp.status_code >= 400:
-                    body = (await resp.aread()).decode(errors="ignore")[:200]
-                    raise SarvamAPIError(resp.status_code, body)
+                    async with self._http.stream(
+                        "POST",
+                        llm_url,
+                        headers={"api-subscription-key": self.settings.sarvam_api_key},
+                        json=payload,
+                    ) as resp:
+                        if resp.status_code == 402:
+                            raise SarvamAPIError(402, "Sarvam credits exhausted (402).")
+                        if resp.status_code == 429:
+                            raise SarvamAPIError(429, "Sarvam LLM rate limit hit (429).")
+                        if resp.status_code >= 400:
+                            body = (await resp.aread()).decode(errors="ignore")[:200]
+                            raise SarvamAPIError(resp.status_code, body)
 
-                async for line in resp.aiter_lines():
-                    if not line.startswith("data:"):
-                        continue
-                    data = line[5:].strip()
-                    if data == "[DONE]":
-                        break
-                    try:
-                        obj = json.loads(data)
-                    except json.JSONDecodeError:
-                        continue
-                    delta = (obj.get("choices") or [{}])[0].get("delta") or {}
-                    tok = delta.get("content") or ""
-                    if not tok:
-                        continue
-                    buf += tok
-                    full_raw += tok
-                    if self.settings.enable_clause_tts:
-                        clause, rest = extract_ready_clause(buf)
-                        if clause:
-                            buf = rest
-                            elapsed = (time.perf_counter() - t0) * 1000.0
-                            if first_clause_ms is None:
-                                first_clause_ms = elapsed
-                            if prepared is not None and not prepared.vocative and not prepared.tokens:
-                                clause, _ = finalize_translation(clause, prepared, tgt_lang)
-                            await on_clause(clause, first_clause_ms)
-                            emitted_any = True
+                        async for line in resp.aiter_lines():
+                            if not line.startswith("data:"):
+                                continue
+                            data = line[5:].strip()
+                            if data == "[DONE]":
+                                break
+                            try:
+                                obj = json.loads(data)
+                            except json.JSONDecodeError:
+                                continue
+                            delta = (obj.get("choices") or [{}])[0].get("delta") or {}
+                            tok = delta.get("content") or ""
+                            if not tok:
+                                continue
+                            if not buf and not full_raw:
+                                router.record_latency(llm_model, (time.perf_counter() - t0) * 1000.0)
+                            buf += tok
+                            full_raw += tok
+                            if self.settings.enable_clause_tts:
+                                clause, rest = extract_ready_clause(buf)
+                                if clause:
+                                    buf = rest
+                                    elapsed = (time.perf_counter() - t0) * 1000.0
+                                    if first_clause_ms is None:
+                                        first_clause_ms = elapsed
+                                    if prepared is not None and not prepared.vocative and not prepared.tokens:
+                                        clause, _ = finalize_translation(clause, prepared, tgt_lang)
+                                    await on_clause(clause, first_clause_ms)
+                                    emitted_any = True
+                except (SarvamAPIError, httpx.HTTPError) as exc:
+                    status = getattr(exc, "status", 503)
+                    if status == 402:
+                        raise
+                    router.record_error(llm_model)
+                    nxt = router.next_after(llm_model, src_lang, tgt_lang) if (attempt == 0 and not emitted_any) else None
+                    if nxt is None:
+                        raise SarvamAPIError(status, str(exc)[:200]) from exc
+                    llm_model, llm_url = nxt
+                    attempt += 1
+                    continue
+                break
 
             tail = buf.strip()
             if tail:
