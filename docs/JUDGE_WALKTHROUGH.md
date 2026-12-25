@@ -4,11 +4,12 @@ Walked through `http://127.0.0.1:8000` with Playwright at `390×844` (no live mi
 
 ## Pages checked
 - **Home (`/`)**: `Start call`, `Try Demo Call` (`#demoBtn`), `One-Laptop Judge Mode` (`/try`), `Voice Messages` (`/autotalk`), `Memories & Care` (`/memories`), `Privacy` (`/privacy`).
-- **Call (`/call/{room}`)**: `Start speaking` (`#joinBtn`), incoming-call `Answer` (`#answerBtn`) / `Decline` (`#declineBtn`), own-voice consent `Yes, use my voice` (`#ownVoiceYes`) / `No, use a standard voice` (`#ownVoiceNo`), `Show in English letters` (`#romanToggle`), `Slower, clearer voice` (`#slowVoiceToggle`), `Dev stats` (`#devStatsToggle`), and `#toast` connection-lost rejoin prompt (`#joinBtn` re-enabled).
+- **Call (`/call/{room}`)**: `Start speaking` (`#joinBtn`), incoming-call `Answer` (`#answerBtn`) / `Decline` (`#declineBtn`), own-voice consent `Yes, use my voice` (`#ownVoiceYes`) / `No, use a standard voice` (`#ownVoiceNo`), `Show in English letters` (`#romanToggle`), `Slower, clearer voice` (`#slowVoiceToggle`), `Dev stats` (`#devStatsToggle`), AI-voice label (`#aiVoiceBadge`), and `#toast` connection-lost rejoin prompt (`#joinBtn` re-enabled).
 - **One-Laptop Judge Mode (`/try`)**: renders cleanly, `0` small controls, home link works.
 - **Voice Messages (`/autotalk`)**: renders cleanly, `← Back to Live Calls` works.
 - **Memories & Care (`/memories`)**: renders cleanly, `← Back to Live Calls` works.
 - **Privacy (`/privacy`)**: renders cleanly, 2 home/back links work.
+- **M105 page check (re-run after `/sw.js` + `/manifest.json` 500 fix):** `12/12` checks clean across `390×844` and `1280×800` (`0` console errors, `0` failed requests; `evals/m105_console.json`).
 
 ## Findings
 - **Console errors:** `0`
