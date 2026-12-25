@@ -43,3 +43,5 @@ Tamil mother-in-law, Hindi daughter-in-law.
 Family words kept coming out wrong. No word lists: a test harness picks the model per language pair (Gemma 4 on Sarvam Token Factory) and checks every fix. Family words: 24/30 → 27/30.
 
 #SarvamYearEndHackathon @SarvamForDevs
+
+[POSTED 23:27 IST: https://x.com/NoQuietCode/status/2136521701420892477, wall submitted]
