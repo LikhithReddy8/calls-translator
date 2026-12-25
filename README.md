@@ -20,14 +20,14 @@ Built fresh during the **Sarvam Year-End Hackathon (Dec 25–29, 2026)**. Demo s
 > **⏱ How to judge in 2 minutes**
 > 1. **One laptop (no mic needed):** Start the server (`python3 -m calls_translator.server`), open **`/try`**, click **Start session**, then click **▶ Play sample line** on Caller and Callee — see live captions, translated audio, and **⚡ ms** badges on both sides.
 > 2. **Two phones:** Open **`/`**, pick languages, tap **Start call**, open the invite link on phone #2 (HTTPS required for mobile mic).
-> 3. **Zero-credit verification:** Run the **92** unit/mock/Playwright tests below, or watch the **59 s** auto-recorded call + Call Memory recap video (with burnt-in English subtitles).
+> 3. **Zero-credit verification:** Run the **92** unit/mock/Playwright tests below, or watch the **66 s** auto-recorded call + Call Memory recap video (with burnt-in English subtitles).
 > 4. **Honest status:** Live PWA calls (11 langs + auto-detect), Auto-Talk, Call Memory, number/unit guards, live noise filter, and `/try` are **live & verified**; the **Twilio keypad-phone (PSTN) adapter** is **built + mock-tested** (awaits live +91 Twilio creds).
 
 ---
 
 ## Demo
 
-▶️ **[Watch the draft demo v3 (59 s, incoming call + 4-turn call + dose guard + Call Memory & voice recap, burnt-in subtitles)](docs/video/demo_draft.mp4)**: recorded automatically by `scripts/record_demo_video.py` with two real Chrome "phones". · 🌐 **[Multilingual player (`en`/`kn`/`hi`/`te`/`ta` subtitles)](docs/video/index.html)** · **[`demo_multilang.mp4`](docs/video/demo_multilang.mp4)** (`mov_text` tracks).
+▶️ **[Watch the draft demo v3 (66 s, incoming call + 4-turn call + dose guard + Call Memory & voice recap, burnt-in subtitles)](docs/video/demo_draft.mp4)**: recorded automatically by `scripts/record_demo_video.py` with two real Chrome "phones". · 🌐 **[Multilingual player (`en`/`kn`/`hi`/`te`/`ta` subtitles)](docs/video/index.html)** · **[`demo_multilang.mp4`](docs/video/demo_multilang.mp4)** (`mov_text` tracks).
 
 [![Demo frame](docs/video/demo_draft_poster.png)](docs/video/demo_draft.mp4)
 

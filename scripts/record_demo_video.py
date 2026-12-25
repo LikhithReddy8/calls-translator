@@ -47,24 +47,24 @@ CANVAS_H = VIEW["height"]          # 844 px
 SUB_H = 124                        # dedicated bottom subtitle band (never covers phone buttons)
 
 ANSWER_AT_S = 3.0
-CALL_END_S = 43.0
+CALL_END_S = 50.0
 
 # (global_start_s, role, clip)
 SCRIPT = [
     (7.4, "caller", "demo_02_caller_en"),   # "Did you take your Dolo 650 after lunch?"
-    (16.0, "callee", "demo_01_callee_kn"),  # "Yes child, I just ate, BP is good."
-    (24.0, "caller", "demo_03_caller_en"),  # "Thatha, Amma said she will bring Metformin..."
-    (34.0, "callee", "demo_04_callee_kn"),  # "Okay child, call again on Sunday."
+    (18.0, "callee", "demo_01_callee_kn"),  # "Yes child, I just ate, BP is good."
+    (28.0, "caller", "demo_03_caller_en"),  # "Thatha, Amma said she will bring Metformin..."
+    (40.0, "callee", "demo_04_callee_kn"),  # "Okay child, call again on Sunday."
 ]
 
 # (start_s, end_s, badge, line1, line2)
 SUBTITLES = [
-    (0.0, 2.9, "1 · INCOMING CALL", "Elder-first incoming screen (Kannada, 0 English)", "Huge green Answer & red Decline buttons · generated ringtone"),
-    (2.9, 7.1, "1 · ANSWERED", "Callee taps Answer -> cached Kannada greeting plays", "Pre-warmed per language (0 extra API calls on repeat)"),
-    (7.1, 15.6, "2 · NUMBER GUARD", "Caller (en->kn): \"Did you take your Dolo 650 after lunch?\"", "Exact-number guard preserves \"650\" verbatim"),
-    (15.6, 23.6, "2 · DIRECT PATH", "Callee (kn->en): \"Yes child, I just ate, BP is good.\"", "saaras:v4 direct translate · sub-second audio"),
-    (23.6, 33.6, "3 · DOSE & KINSHIP", "Caller (en->kn): \"...bring Metformin this evening.\"", "Medicine name & kinship glossary kept intact"),
-    (33.6, 43.0, "2 · LIVE TURN 4", "Callee (kn->en): \"Okay child, call again on Sunday.\"", "Follow-up promise captured for Care Reminders"),
+    (0.0, 3.0, "INCOMING CALL", "Grandma's phone rings, in Kannada", "Big Answer and Decline buttons, no English on her screen"),
+    (3.0, 7.2, "ANSWERED", "She taps Answer and hears a short greeting in Kannada", "\"A call is coming in. Just speak normally.\""),
+    (7.2, 17.8, "GRANDSON SPEAKS ENGLISH", "\"Did you take your Dolo 650 after lunch?\"", "Grandma hears it in Kannada. The medicine and \"650\" stay exact"),
+    (17.8, 27.8, "GRANDMA REPLIES IN KANNADA", "\"Yes child, I ate now, BP is good.\"", "Grandson hears it in English, under half a second later"),
+    (27.8, 39.8, "MEDICINE NAMES STAY EXACT", "\"Thatha, Amma said she will bring metformin tomorrow morning.\"", "Family words and medicine names come through correctly"),
+    (39.8, 50.0, "A PROMISE TO CALL AGAIN", "\"Okay child, call again on Sunday.\"", "Saved as a reminder in the call memory"),
 ]
 
 
@@ -356,13 +356,26 @@ async def main() -> int:
             place(track, ANSWER_AT_S + 0.1, greeting_pcm)
         for start_global, _r, clip in SCRIPT:
             place(track, start_global, read_pcm(DEMO / f"{clip}.wav"))
+        # Play received TTS chunks back-to-back like the phone's audio queue does. Chunks
+        # arrive faster than real time; placing each at its arrival time overlapped them.
         for role in ("caller", "callee"):
+            play_at = 0.0
             for t, pcm in received[role]:
-                place(track, t, pcm)
+                start = max(t, play_at)
+                if start - play_at > 1.5:  # a new turn: start at its own arrival time
+                    start = t
+                place(track, start, pcm)
+                play_at = start + len(pcm) / float(RATE * BPS)
         if recap_pcm:
             place(track, CALL_END_S + 0.6, recap_pcm)
+        # Normalise to a -1 dBFS peak so voices are clear without clipping.
+        samples = array.array("h", bytes(track))
+        peak = max((abs(x) for x in samples), default=0)
+        if peak > 0:
+            gain = (0.89 * 32767) / peak
+            samples = array.array("h", (max(-32768, min(32767, int(x * gain))) for x in samples))
         audio = tdp / "soundtrack.wav"
-        write_wav(audio, bytes(track))
+        write_wav(audio, samples.tobytes())
 
         # Encode raw call + memory concat first.
         call_mp4 = tdp / "call_part.mp4"
