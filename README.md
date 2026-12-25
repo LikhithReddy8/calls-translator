@@ -38,7 +38,7 @@ Built fresh during the **Sarvam Year-End Hackathon (Dec 25–29, 2026)**. Demo s
 
 [![Demo contact sheet](docs/video/demo_v4_sheet.png)](docs/video/demo_v4.mp4)
 
-More judge & submission docs: **[`docs/SUBMISSION.md`](docs/SUBMISSION.md)** · **[`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)** (life of one spoken sentence) · **[`docs/deck/index.html`](docs/deck/index.html)** (10-slide printable deck) · **[`docs/VIDEO_SCRIPT.md`](docs/VIDEO_SCRIPT.md)** (90–120 s shot list).
+More judge & submission docs: **[`docs/SUBMISSION.md`](docs/SUBMISSION.md)** · **[`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)** (life of one spoken sentence) · **[`docs/KNOWN_LIMITATIONS.md`](docs/KNOWN_LIMITATIONS.md)** (what does not work yet) · **[`docs/deck/index.html`](docs/deck/index.html)** (10-slide printable deck) · **[`docs/VIDEO_SCRIPT.md`](docs/VIDEO_SCRIPT.md)** (90–120 s shot list).
 
 ## Why This Doesn't Exist Yet
 
