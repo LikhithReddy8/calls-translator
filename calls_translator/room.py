@@ -204,7 +204,7 @@ class CallRoom:
         await self.broadcast_json({"type": "barge_in", "by": listener_role, "count": self.barge_in_count})
         return True
 
-    SLOW_VOICE_PACE = 0.85
+    SLOW_VOICE_PACE = 0.90
 
     async def ensure_tts(
         self,

@@ -452,11 +452,14 @@
 
   const SLOW_KEY = 'ct_slow_voice';
   let slowVoiceEnabled = false;
+  let peerOwnVoiceActive = false;
   try { slowVoiceEnabled = localStorage.getItem(SLOW_KEY) === '1'; } catch (_) {}
   function applySlowVoiceToggle() {
     document.body.classList.toggle('slow-voice', slowVoiceEnabled);
     const btn = $('slowVoiceToggle');
     if (btn) btn.setAttribute('aria-pressed', slowVoiceEnabled ? 'true' : 'false');
+    const note = $('slowVoiceCloneNote');
+    if (note) note.classList.toggle('hidden', !(slowVoiceEnabled && peerOwnVoiceActive));
   }
   applySlowVoiceToggle();
   if ($('slowVoiceToggle')) {
@@ -543,6 +546,10 @@
           $('ownVoiceText').textContent = text[msg.status] || text.off;
           $('ownVoiceOff').classList.toggle('hidden', !(mine && msg.status !== 'off'));
           note.classList.remove('hidden');
+          if (!mine) {
+            peerOwnVoiceActive = msg.status === 'consented' || msg.status === 'on';
+            applySlowVoiceToggle();
+          }
         }
       } else if (msg.type === 'hearing') {
         const bar = $('hearingBar');

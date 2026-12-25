@@ -74,13 +74,13 @@ class TestSlowVoicePerListenerRouting(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(s_norm_1.pace, 1.0)
             self.assertIn("kn-IN|male", call.tts_streams)
 
-            # Callee enables slow_voice -> separate |pace:0.85 stream opened; normal stays warm
+            # Callee enables slow_voice -> separate |pace:0.90 stream opened; normal stays warm
             call.slow_voice.add("callee")
             s_slow = await call.ensure_tts("kn-IN", "caller", listener_role="callee")
-            self.assertEqual(s_slow.pace, 0.85)
+            self.assertEqual(s_slow.pace, 0.90)
             self.assertIsNot(s_slow, s_norm_1)
             self.assertIn("kn-IN|male", call.tts_streams)
-            self.assertIn("kn-IN|male|pace:0.85", call.tts_streams)
+            self.assertIn("kn-IN|male|pace:0.90", call.tts_streams)
 
             # Caller (slow_voice OFF) still receives normal warm stream
             s_caller_recv = await call.ensure_tts("kn-IN", "caller", listener_role="caller")
@@ -108,6 +108,9 @@ class TestSlowVoiceUI(unittest.TestCase):
         self.assertIn("ct_slow_voice", app_js)
         self.assertIn("slow_voice", app_js)
         self.assertIn("aria-pressed", app_js)
+        self.assertIn("Slower voice uses a standard voice, not their own.", call_html)
+        self.assertIn("slowVoiceCloneNote", app_js)
+        self.assertIn("peerOwnVoiceActive", app_js)
 
 
 if __name__ == "__main__":
