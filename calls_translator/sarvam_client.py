@@ -611,13 +611,14 @@ class PersistentTTSStream:
         lang_code: str,
         *,
         speaker: str | None = None,
+        model: str | None = None,
         sample_rate: int | None = None,
         encoding: str = "linear16",
     ) -> None:
         spec = get_language(lang_code)
         self.settings = settings
         self.lang_code = spec.code
-        self.model = spec.tts_model
+        self.model = model or spec.tts_model
         self.speaker = speaker or spec.chat_speaker
         self.sample_rate = sample_rate or settings.sample_rate
         self.encoding = encoding

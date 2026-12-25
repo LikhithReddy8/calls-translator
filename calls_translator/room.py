@@ -13,7 +13,7 @@ from aiohttp import web
 
 from .config import Settings
 from .glossary import fix_stt_direct_kinship, format_caption_with_guards, normalize_source_kinship
-from .languages import normalize_lang, uses_direct_stt_translate
+from .languages import normalize_gender, normalize_lang, uses_direct_stt_translate, voice_for
 from .pipeline import (
     AdaptivePauseModel,
     BargeInGuard,
@@ -66,8 +66,15 @@ class CallRoom:
         *,
         llm_translator: StreamingLLMTranslator | None = None,
         gate_mode: str = "aec+gate",
+        caller_voice: str | None = None,
+        callee_voice: str | None = None,
     ) -> None:
         self.room_id = room_id
+        # Gender of each *speaker*; the peer hears them in a matching voice.
+        self.voices: Dict[str, Optional[str]] = {
+            "caller": normalize_gender(caller_voice),
+            "callee": normalize_gender(callee_voice),
+        }
         self.lang_a = normalize_lang(lang_a, allow_auto=False)
         self.lang_b = normalize_lang(lang_b, allow_auto=True)
         self.settings = settings
@@ -120,6 +127,7 @@ class CallRoom:
             "lang_a": self.lang_a,
             "lang_b": self.lang_b,
             "gate_mode": self.gate_mode,
+            "voices": dict(self.voices),
             "participants": sorted(self.sockets.keys()),
             "transcript_count": len(self.transcript_log),
             "barge_in_count": self.barge_in_count,
@@ -173,12 +181,16 @@ class CallRoom:
         await self.broadcast_json({"type": "barge_in", "by": listener_role, "count": self.barge_in_count})
         return True
 
-    async def ensure_tts(self, lang_code: str) -> PersistentTTSStream:
-        stream = self.tts_streams.get(lang_code)
+    async def ensure_tts(self, lang_code: str, speaker_role: str | None = None) -> PersistentTTSStream:
+        """Warm TTS in the listener's language, in a voice matching the *speaker's* gender."""
+        gender = self.voices.get(speaker_role) if speaker_role else None
+        key = f"{lang_code}|{gender or 'default'}"
+        stream = self.tts_streams.get(key)
         if stream is None:
-            stream = PersistentTTSStream(self.settings, lang_code)
+            model, speaker = voice_for(lang_code, gender)
+            stream = PersistentTTSStream(self.settings, lang_code, speaker=speaker, model=model)
             await stream.connect()
-            self.tts_streams[lang_code] = stream
+            self.tts_streams[key] = stream
         return stream
 
     async def close(self) -> None:
@@ -217,7 +229,7 @@ class CallRoom:
 
         # Pre-warm peer TTS WS sequentially to avoid burst WS close code 1003.
         try:
-            await self.ensure_tts(tgt_lang)
+            await self.ensure_tts(tgt_lang, role)
         except Exception as exc:
             await self.send_json(role, {"type": "error", "message": f"TTS warmup error: {exc}"})
 
@@ -291,7 +303,7 @@ class CallRoom:
             if cur_task is not None:
                 self.active_tts_tasks[peer] = cur_task
                 self.barge_in_guards[peer].on_tts_start()
-            tts = await self.ensure_tts(tgt_lang)
+            tts = await self.ensure_tts(tgt_lang, role)
             if self.gate_mode == "aec+gate":
                 peer_gate.trigger_playback(0.6)
 
@@ -773,7 +785,15 @@ class RoomManager:
         self.limiter = limiter
         self.rooms: Dict[str, CallRoom] = {}
 
-    def create_room(self, lang_a: str, lang_b: str, *, gate_mode: str = "aec+gate") -> CallRoom:
+    def create_room(
+        self,
+        lang_a: str,
+        lang_b: str,
+        *,
+        gate_mode: str = "aec+gate",
+        caller_voice: str | None = None,
+        callee_voice: str | None = None,
+    ) -> CallRoom:
         room_id = secrets.token_urlsafe(6)
         room = CallRoom(
             room_id,
@@ -783,6 +803,8 @@ class RoomManager:
             self.translator,
             llm_translator=self.llm_translator,
             gate_mode=gate_mode,
+            caller_voice=caller_voice,
+            callee_voice=callee_voice,
         )
         self.rooms[room_id] = room
         return room

@@ -181,12 +181,19 @@ def create_app(settings: Settings | None = None) -> web.Application:
         gate_mode = body.get("gate_mode", "aec+gate")
         if gate_mode not in ("aec+gate", "aec_only"):
             gate_mode = "aec+gate"
-        room = manager.create_room(lang_a, lang_b, gate_mode=gate_mode)
+        room = manager.create_room(
+            lang_a,
+            lang_b,
+            gate_mode=gate_mode,
+            caller_voice=body.get("caller_voice"),
+            callee_voice=body.get("callee_voice"),
+        )
         return web.json_response(
             {
                 "room_id": room.room_id,
                 "lang_a": room.lang_a,
                 "lang_b": room.lang_b,
+                "voices": dict(room.voices),
                 "caller_url": f"/call/{room.room_id}?role=caller",
                 "callee_url": f"/call/{room.room_id}?role=callee",
             },

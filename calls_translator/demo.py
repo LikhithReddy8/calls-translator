@@ -189,7 +189,7 @@ async def run_scripted_demo(
     turns_out = []
 
     async with TestClient(TestServer(app)) as client:
-        r = await client.post("/api/rooms", json={"lang_a": "en-IN", "lang_b": "kn-IN"})
+        r = await client.post("/api/rooms", json={"lang_a": "en-IN", "lang_b": "kn-IN", "caller_voice": "male", "callee_voice": "female"})
         room_info = await r.json()
         rid = room_info["room_id"]
         ws_caller = await client.ws_connect(f"/ws/call/{rid}/caller")

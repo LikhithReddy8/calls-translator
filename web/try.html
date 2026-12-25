@@ -308,7 +308,7 @@
     const res = await fetch('/api/rooms', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ lang_a: $('langA').value, lang_b: $('langB').value, gate_mode: 'aec+gate' }),
+      body: JSON.stringify({ lang_a: $('langA').value, lang_b: $('langB').value, caller_voice: 'male', callee_voice: 'female', gate_mode: 'aec+gate' }),
     });
     const data = await res.json();
     if (!res.ok) {

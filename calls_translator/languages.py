@@ -125,3 +125,37 @@ def public_language_list() -> List[dict]:
             }
         )
     return items
+
+
+# Speaker voice by gender, so each person is heard in a voice that matches them.
+# Every entry was checked by measuring pitch (F0) of a live sample on Dec 25:
+# female voices 195-271 Hz, male voices 102-152 Hz. Tamil and Punjabi have no
+# female flash persona, so they use bulbul:v3 female voices (same WS API).
+VOICE_GENDERS = ("female", "male")
+VOICES: Dict[str, Dict[str, tuple[str, str]]] = {
+    "en-IN": {"female": ("bulbul:v4-flash", "simran_en_conversation"), "male": ("bulbul:v4-flash", "shubh_en_narration_gentle")},
+    "kn-IN": {"female": ("bulbul:v4-flash", "chaitra_kn_conversation"), "male": ("bulbul:v4-flash", "chetan_kn_conversation")},
+    "hi-IN": {"female": ("bulbul:v4-flash", "ritu_hi_conversation"), "male": ("bulbul:v4-flash", "rahul_hi_conversational")},
+    "te-IN": {"female": ("bulbul:v4-flash", "kavitha_te_conversation"), "male": ("bulbul:v4-flash", "tarun_te_narration")},
+    "ta-IN": {"female": ("bulbul:v3", "kavitha"), "male": ("bulbul:v4-flash", "vijay_ta_narration")},
+    "bn-IN": {"female": ("bulbul:v4-flash", "roopa_bn_conversational"), "male": ("bulbul:v4-flash", "arnab_bn_conversation")},
+    "gu-IN": {"female": ("bulbul:v4-flash", "pooja_gu_conversational"), "male": ("bulbul:v4-flash", "bhavik_gu_conversation")},
+    "pa-IN": {"female": ("bulbul:v3", "priya"), "male": ("bulbul:v4-flash", "anand_pa_conversation")},
+    "mr-IN": {"female": ("bulbul:v4-flash", "ishita_mr_conversational"), "male": ("bulbul:v4-flash", "nilesh_mr_conversation")},
+    "ml-IN": {"female": ("bulbul:v3", "kavitha"), "male": ("bulbul:v3", "shubh")},
+    "od-IN": {"female": ("bulbul:v3", "priya"), "male": ("bulbul:v3", "shubh")},
+}
+
+
+def normalize_gender(value: str | None) -> str | None:
+    v = (value or "").strip().lower()
+    return v if v in VOICE_GENDERS else None
+
+
+def voice_for(lang_code: str, gender: str | None) -> tuple[str, str]:
+    """(tts_model, speaker) for a listener language and the *speaker's* gender."""
+    spec = get_language(lang_code)
+    g = normalize_gender(gender)
+    if g is None:
+        return spec.tts_model, spec.chat_speaker
+    return VOICES[spec.code][g]

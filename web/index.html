@@ -38,6 +38,16 @@
             <input id="nameB" type="text" placeholder="e.g. Amma" maxlength="24">
           </label>
         </div>
+        <div class="field-grid">
+          <label>
+            <span>Your voice</span>
+            <select id="voiceA"><option value="male">Man</option><option value="female">Woman</option></select>
+          </label>
+          <label>
+            <span>Their voice</span>
+            <select id="voiceB"><option value="female">Woman</option><option value="male">Man</option></select>
+          </label>
+        </div>
         <button type="submit" class="btn primary big">Start call</button>
       </form>
       <div id="errorBox" class="alert hidden" style="margin-top:.75rem"></div>
@@ -107,6 +117,8 @@ $('createForm').addEventListener('submit', async (e) => {
     body: JSON.stringify({
       lang_a: $('langA').value,
       lang_b: $('langB').value,
+      caller_voice: $('voiceA').value,
+      callee_voice: $('voiceB').value,
       gate_mode: 'aec+gate',
     }),
   });
