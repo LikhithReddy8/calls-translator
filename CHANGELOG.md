@@ -14,7 +14,7 @@
 - **70-sentence MT harness & family-relation oracle:** `4.94/5` mean meaning, `63/70` perfect, `2.5/70` added words, and `27/30` exact family-relation matches (`24/30` before the non-transliteration rule; `1f03662`, `9457ff4`).
 - **40-utterance fidelity & 11-language live matrix:** `100.0%` (`27/27`) exact digit preservation after number-guard retry (`docs/FIDELITY_EVAL.md`) and live dose/unit guards across all 11 languages (`1300097`, `f9f3833`, `207157d`).
 - **VAD, STT bias & clone benchmarks:** kept `200 ms` VAD (`0/6` false cut-offs vs `2/6` at `160/120 ms`, `evals/M64_VAD.md`), measured clone vs flash TTFA (`379.3/501.2 ms` vs `98.5/110.1 ms`, `evals/M68_CLONE_TTFA.md`), and documented unshipped experiments in `docs/WHAT_WE_TRIED.md`.
-- **Automated test suite & release smokes:** `180+` unit/mock/Playwright/doc-number checks (`81%` code coverage, `1992218`), a simulated 10-minute-call soak with no leaked tasks or rooms (200 turns, time-compressed, zero API calls; `f28b5ff`, `evals/M47_SOAK.md`), and 5-call live regression (`10/10` turns ok, `2a63364`).
+- **Automated test suite & release smokes:** `193` unit/mock/Playwright/doc-number checks (`84%` code coverage, `docs/COVERAGE.md`), a simulated 10-minute-call soak with no leaked tasks or rooms (200 turns, time-compressed, zero API calls; `f28b5ff`, `evals/M47_SOAK.md`), and 5-call live regression (`10/10` turns ok, `2a63364`).
 
 ### Security
 - **Per-device isolation & 96-bit share IDs:** anonymous `HttpOnly`, `SameSite=Lax`, `Secure` cookies, owner-scoped list/delete endpoints (`e525152`), 96-bit memory and Auto-Talk IDs, and `Cache-Control: private` on recap audio (`63068c1`, `9aea12d`).
