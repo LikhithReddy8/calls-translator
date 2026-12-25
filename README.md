@@ -27,7 +27,7 @@ Built fresh during the **Sarvam Year-End Hackathon (Dec 25–29, 2026)**. Demo s
 > **⏱ How to judge in 2 minutes**
 > 1. **One laptop (no mic needed):** Start the server (`python3 -m calls_translator.server`), open **`/try`**, click **Start session**, then click **▶ Play sample line** on Caller and Callee — see live captions, translated audio, and **⚡ ms** badges on both sides.
 > 2. **Two phones:** Open **`/`**, pick languages, tap **Start call**, open the invite link on phone #2 (HTTPS required for mobile mic).
-> 3. **Zero-credit verification:** Run the **179** unit/mock tests below (plus a live two-Chrome Playwright e2e), or watch the **57 s** demo recorded on the real app (burnt-in English subtitles).
+> 3. **Zero-credit verification:** Run the **182** unit/mock tests below (plus a live two-Chrome Playwright e2e), or watch the **57 s** demo recorded on the real app (burnt-in English subtitles).
 > 4. **Honest status:** Live PWA calls (11 langs + auto-detect), Auto-Talk, Call Memory, number/unit guards, live noise filter, and `/try` are **live & verified**; the **Twilio keypad-phone (PSTN) adapter** is **built + mock-tested** (awaits live +91 Twilio creds).
 
 ---
@@ -38,7 +38,7 @@ Built fresh during the **Sarvam Year-End Hackathon (Dec 25–29, 2026)**. Demo s
 
 [![Demo contact sheet](docs/video/demo_v4_sheet.png)](docs/video/demo_v4.mp4)
 
-More judge & submission docs: **[`docs/SUBMISSION.md`](docs/SUBMISSION.md)** · **[`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)** (life of one spoken sentence) · **[`docs/KNOWN_LIMITATIONS.md`](docs/KNOWN_LIMITATIONS.md)** (what does not work yet) · **[`docs/WHAT_WE_TRIED.md`](docs/WHAT_WE_TRIED.md)** (experiments we measured and did not ship) · **[`docs/deck/index.html`](docs/deck/index.html)** (10-slide printable deck) · **[`docs/VIDEO_SCRIPT.md`](docs/VIDEO_SCRIPT.md)** (90–120 s shot list).
+More judge & submission docs: **[`docs/SUBMISSION.md`](docs/SUBMISSION.md)** · **[`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)** (life of one spoken sentence) · **[`docs/KNOWN_LIMITATIONS.md`](docs/KNOWN_LIMITATIONS.md)** (what does not work yet) · **[`docs/WHAT_WE_TRIED.md`](docs/WHAT_WE_TRIED.md)** (experiments we measured and did not ship) · **[`CHANGELOG.md`](CHANGELOG.md)** (`v1.0.0`) · **[`docs/deck/index.html`](docs/deck/index.html)** (10-slide printable deck) · **[`docs/VIDEO_SCRIPT.md`](docs/VIDEO_SCRIPT.md)** (90–120 s shot list).
 
 ## Why This Doesn't Exist Yet
 
@@ -181,7 +181,7 @@ python3 -m calls_translator.server
 
 Open `http://localhost:8000` (or run **`./scripts/tunnel.sh`** for a `cloudflared` HTTPS link so two phones can join with mobile microphone permissions).
 
-**Zero-credit unit & mock tests (179 tests):**
+**Zero-credit unit & mock tests (182 tests):**
 ```bash
 pip install -r requirements-dev.txt
 python3 -m pytest -q        # browser tests are skipped unless Playwright is installed
