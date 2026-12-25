@@ -91,3 +91,7 @@ On 10 medicine clips in 6 languages (clean and 10 dB noise), passing the drug na
 changed none of the listed terms, and `prompt` made noisy clips slightly worse ("Take Pan 40" → "Cake pan 40"
 stayed). A short doc example showing when `keyterms` helps (and whether native-script output counts) would
 help builders decide. Data: `evals/M46_STT_BIAS.md`.
+
+## 19. Transliterate (kn-IN → Latin) changed a consonant in a common verb
+In a live call, "ಊಟ ಮಾಡಿದ್ಯಾ ರಾಜಿ?" came back as "Oota kadiyya raji?" (ಮಾ = "maa", not "ka"). Reading-aid
+captions for elderly users need the sound kept; a wrong consonant changes the word. Data: `evals/M48_SMOKE.md`.
