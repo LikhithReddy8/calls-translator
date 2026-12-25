@@ -26,6 +26,7 @@ Usage (from workspace root):
 
 from __future__ import annotations
 
+import argparse
 import asyncio
 from datetime import datetime, timedelta, timezone
 import json
@@ -60,8 +61,28 @@ IST = timezone(timedelta(hours=5, minutes=30))
 V2_CHAT_URL = "https://api.sarvam.ai/v2/chat/completions"
 OUT_JSON = APP_DIR / "evals" / "routing_table.json"
 OUT_MD = APP_DIR / "evals" / "ROUTING_REPORT.md"
+EXTRA_PATH = APP_DIR / "evals" / "route_extra.json"
 HARD_CAP_CREDITS = 3.70
 ITEMS_PER_DIR = 6
+
+
+def load_all_pool_items() -> List[dict]:
+    items = list(load_items())
+    if EXTRA_PATH.is_file():
+        extra = json.loads(EXTRA_PATH.read_text(encoding="utf-8"))
+        for it in extra.get("items", []):
+            items.append({
+                "id": it["id"],
+                "suite": "route_extra",
+                "src_lang": it["src_lang"],
+                "tgt_lang": it["tgt_lang"],
+                "category": "family_medical",
+                "src_text": it["text"],
+                "must_keep": [],
+                "speaker_gender": None,
+                "gloss_en": "",
+            })
+    return items
 
 INDIC_CODES = [c for c in LANGUAGES.keys() if c != "en-IN"]  # kn, hi, te, ta, ml, mr, bn, gu, pa, od
 INDIC_PAIRS = [
@@ -245,7 +266,7 @@ async def batch_judge_direction(
                 json={
                     "model": FAST_LLM_MODEL,
                     "temperature": 0.0,
-                    "max_tokens": 420,
+                    "max_tokens": 900,
                     "messages": [
                         {"role": "system", "content": sys_prompt},
                         {"role": "user", "content": user_text},
@@ -308,58 +329,86 @@ def write_markdown(generated: str, routes: Dict[str, dict], credits_delta: float
     lines = [
         "# M31 Per-Language Routing Table Report",
         "",
-        f"Generated: `{generated}` · Directions: **`{len(routes)}`** (`6` family/medical items each from `inlaw_pack.json` + `fidelity_40.json`).",
-        f"Candidates: **`sarvam-105b-conversations`** (v1 SSE) vs **`gemma4`** (v2 Token Factory SSE). Credits spent: **`{credits_delta:.4f}`** (cap `4.0`).",
+        f"Generated: `{generated}` · Directions: **`{len(routes)}`** (items per direction shown in `n`, `>=12` required by router to override default).",
+        f"Candidates: **`sarvam-105b-conversations`** (v1 SSE) vs **`gemma4`** (v2 Token Factory SSE), raw words (`protect_terms=False`). Last run delta: **`{credits_delta:.4f}`** cr.",
         "",
         f"**First-choice wins:** `gemma4`: **`{wins_gemma}/{len(routes)}`** · `sarvam-105b-conversations`: **`{wins_105b}/{len(routes)}`**",
         "",
         "Rule: highest `meaning` first; if within `0.1`, fewer `added` then faster first-token `p50_ms` wins.",
         "",
-        "| Direction | Winner (#1) | 105b meaning | 105b added | 105b p50 | gemma4 meaning | gemma4 added | gemma4 p50 |",
-        "| :--- | :--- | ---: | ---: | ---: | ---: | ---: | ---: |",
+        "| Direction | Winner (#1) | n | 105b meaning | 105b added | 105b p50 | gemma4 meaning | gemma4 added | gemma4 p50 |",
+        "| :--- | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
     ]
     for key, val in routes.items():
         s105 = val["scores"][FAST_LLM_MODEL]
         sg = val["scores"]["gemma4"]
         w = val["order"][0]
         w_short = "gemma4" if w == "gemma4" else "105b"
+        n_val = s105.get("n", 6)
         lines.append(
-            f"| `{key}` | **{w_short}** | {s105['meaning']:.2f} | {s105['added']} | {s105['p50_ms']} ms | "
+            f"| `{key}` | **{w_short}** | {n_val} | {s105['meaning']:.2f} | {s105['added']} | {s105['p50_ms']} ms | "
             f"{sg['meaning']:.2f} | {sg['added']} | {sg['p50_ms']} ms |"
         )
     OUT_MD.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
 async def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--directions", default="", help="Comma-separated src>tgt directions to re-run")
+    ap.add_argument("--items-per-dir", type=int, default=ITEMS_PER_DIR)
+    ap.add_argument("--merge-existing", action="store_true", help="Keep untouched routes from existing routing_table.json (adding n:6)")
+    ap.add_argument("--credit-cap", type=float, default=HARD_CAP_CREDITS)
+    args = ap.parse_args()
+
     cfg = config.Settings.from_env()
     assert cfg.sarvam_api_key, "SARVAM_API_KEY not set"
-    all_items = load_items()
-    directions = build_directions()
-    assert len(directions) == 36, len(directions)
+    all_items = load_all_pool_items()
+    all_dirs = build_directions()
+    assert len(all_dirs) == 36, len(all_dirs)
+
+    if args.directions:
+        target_dirs = []
+        for tok in args.directions.split(","):
+            tok = tok.strip()
+            if not tok or ">" not in tok:
+                continue
+            a, b = tok.split(">", 1)
+            target_dirs.append((a.strip(), b.strip()))
+    else:
+        target_dirs = all_dirs
+
+    routes: Dict[str, dict] = {}
+    if args.merge_existing and OUT_JSON.is_file():
+        existing = json.loads(OUT_JSON.read_text(encoding="utf-8")).get("routes", {})
+        for dk, dv in existing.items():
+            fixed_scores = {}
+            for m_name, sc in dv.get("scores", {}).items():
+                fixed_scores[m_name] = {**sc, "n": int(sc.get("n", 6))}
+            routes[dk] = {"order": dv["order"], "scores": fixed_scores}
 
     start_cr = usage.summarize_usage(cfg.usage_path, starting_credits=cfg.starting_credits).today_credits
     fallback_tr = TranslateClient(cfg)
     llm_tr = StreamingLLMTranslator(cfg, fallback_tr)
+    llm_tr.protect_terms = False  # M31.1: raw words (no CT9xx placeholders)
     v1_pacer = _RatePacer(rpm=48.0)
     v2_pacer = _RatePacer(rpm=85.0)
     judge_pacer = _RatePacer(rpm=46.0)
 
-    routes: Dict[str, dict] = {}
     extra_src_pool: Dict[str, List[dict]] = {}
     # Order en->X first so od-IN gets real Odia source lines for od->en without hardcoded text.
-    ordered_dirs = [d for d in directions if d[0] == "en-IN"] + [d for d in directions if d[0] != "en-IN"]
+    ordered_dirs = [d for d in target_dirs if d[0] == "en-IN"] + [d for d in target_dirs if d[0] != "en-IN"]
 
     try:
         async with httpx.AsyncClient(timeout=30.0) as http:
             for d_idx, (src_lang, tgt_lang) in enumerate(ordered_dirs, start=1):
                 cur_cr = usage.summarize_usage(cfg.usage_path, starting_credits=cfg.starting_credits).today_credits
                 spent = cur_cr - start_cr
-                if spent >= HARD_CAP_CREDITS:
-                    print(f"[HARD CAP] spent={spent:.4f} >= {HARD_CAP_CREDITS}; stopping at {src_lang}>{tgt_lang}")
+                if spent >= args.credit_cap:
+                    print(f"[HARD CAP] spent={spent:.4f} >= {args.credit_cap}; stopping at {src_lang}>{tgt_lang}")
                     break
 
                 dir_key = f"{src_lang}>{tgt_lang}"
-                items = pick_items_for_direction(all_items, src_lang, tgt_lang, ITEMS_PER_DIR, extra_src_pool)
+                items = pick_items_for_direction(all_items, src_lang, tgt_lang, args.items_per_dir, extra_src_pool)
                 scores: Dict[str, dict] = {}
                 outputs_by_model: Dict[str, List[Tuple[dict, str]]] = {}
 
@@ -381,7 +430,7 @@ async def main() -> int:
                                 sys_p,
                                 StreamingLLMTranslator.wrap_source(it["src_text"]),
                                 tgt_lang,
-                                note=f"m31_{model}:{dir_key}:{it['id']}",
+                                note=f"m311_{model}:{dir_key}:{it['id']}",
                             )
                             if ttft_ms > 0:
                                 ttfts.append(ttft_ms)
@@ -394,7 +443,7 @@ async def main() -> int:
                     # Capture Odia translated sentences from en->od for od->en round-trip.
                     if src_lang == "en-IN" and tgt_lang not in extra_src_pool and model == "gemma4":
                         native_cnt = sum(1 for x in all_items if x["src_lang"] == tgt_lang)
-                        if native_cnt < ITEMS_PER_DIR:
+                        if native_cnt < args.items_per_dir:
                             extra_src_pool[tgt_lang] = [
                                 {"id": f"{tgt_lang[:2]}_rt{j}", "src_text": out, "must_keep": it["must_keep"]}
                                 for j, (it, out) in enumerate(ordered_pairs)
@@ -402,19 +451,20 @@ async def main() -> int:
                             ]
 
                     jres = await batch_judge_direction(
-                        http, cfg, judge_pacer, src_lang, tgt_lang, ordered_pairs, note=f"m31_judge_{model}:{dir_key}"
+                        http, cfg, judge_pacer, src_lang, tgt_lang, ordered_pairs, note=f"m311_judge_{model}:{dir_key}"
                     )
                     p50 = round(statistics.median(ttfts), 1) if ttfts else 0.0
                     scores[model] = {
                         "meaning": jres["meaning"],
                         "added": jres["added"],
                         "p50_ms": p50,
+                        "n": len(items),
                     }
 
                 order = rank_models(scores)
                 routes[dir_key] = {"order": order, "scores": scores}
                 print(
-                    f"[{d_idx:02d}/36] {dir_key:13s} -> {order[0].split('-')[0]:6s} | "
+                    f"[{d_idx:02d}/{len(ordered_dirs)}] {dir_key:13s} (n={len(items)}) -> {order[0].split('-')[0]:6s} | "
                     f"105b=({scores[FAST_LLM_MODEL]['meaning']:.2f}, add={scores[FAST_LLM_MODEL]['added']}, {scores[FAST_LLM_MODEL]['p50_ms']}ms) "
                     f"g4=({scores['gemma4']['meaning']:.2f}, add={scores['gemma4']['added']}, {scores['gemma4']['p50_ms']}ms) "
                     f"spent={spent:.4f}"
@@ -424,7 +474,7 @@ async def main() -> int:
         await fallback_tr.close()
 
     # Keep deterministic canonical key order matching build_directions().
-    sorted_routes = {f"{a}>{b}": routes[f"{a}>{b}"] for a, b in directions if f"{a}>{b}" in routes}
+    sorted_routes = {f"{a}>{b}": routes[f"{a}>{b}"] for a, b in all_dirs if f"{a}>{b}" in routes}
     generated = datetime.now(IST).isoformat(timespec="seconds")
     end_usage = usage.summarize_usage(cfg.usage_path, starting_credits=cfg.starting_credits)
     credits_delta = round(end_usage.today_credits - start_cr, 4)
