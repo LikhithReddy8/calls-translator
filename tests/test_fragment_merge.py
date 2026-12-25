@@ -20,8 +20,8 @@ from calls_translator import config  # noqa: E402
 from calls_translator.room import CallRoom  # noqa: E402
 
 
-def _cfg(td: str) -> config.Settings:
-    return config.Settings(
+def _cfg(td: str, **overrides) -> config.Settings:
+    base = dict(
         sarvam_api_key="test",
         host="127.0.0.1",
         port=0,
@@ -39,9 +39,11 @@ def _cfg(td: str) -> config.Settings:
         usage_path=Path(td) / "usage.jsonl",
         cache_dir=Path(td) / "caches",
     )
+    base.update(overrides)
+    return config.Settings(**base)
 
 
-async def _run_stt_sequence(events_list, src_lang="mr-IN", tgt_lang="hi-IN"):
+async def _run_stt_sequence(events_list, src_lang="mr-IN", tgt_lang="hi-IN", **cfg_overrides):
     translated_inputs = []
     caption_times = []
 
@@ -88,7 +90,7 @@ async def _run_stt_sequence(events_list, src_lang="mr-IN", tgt_lang="hi-IN"):
     with tempfile.TemporaryDirectory() as td, \
          patch("calls_translator.room.PersistentSTTStream", _FakeSTT), \
          patch("calls_translator.room.PersistentTTSStream", _FakeTTS):
-        cfg = _cfg(td)
+        cfg = _cfg(td, **cfg_overrides)
         fallback = MagicMock()
         llm = MagicMock()
         llm.warm_route = AsyncMock()
@@ -134,7 +136,7 @@ async def _run_stt_sequence(events_list, src_lang="mr-IN", tgt_lang="hi-IN"):
             async def __anext__(self):
                 if self._msgs:
                     return self._msgs.pop(0)
-                await asyncio.sleep(0.85)
+                await asyncio.sleep(2.4)
                 raise StopAsyncIteration
 
         await room.handle_participant("caller", _FakeCallerWS())  # type: ignore[arg-type]
@@ -167,6 +169,42 @@ class TestFragmentMerge(unittest.TestCase):
         self.assertEqual(inputs, ["डोलो 650 घेतली का?"])
         # Must NOT wait for the 600 ms utterance_merge_ms hold
         self.assertLess(cap_ms[0], 250.0)
+
+    def test_flag_on_merges_realistic_1_8s_pause_when_partial_resumes_within_300ms(self):
+        inputs, captions, _ = asyncio.run(
+            _run_stt_sequence(
+                [
+                    (0.0, {"event": "transcript.final", "text": "तुम्ही आज सकाळी", "speech_end_ts": 0.0}),
+                    (0.15, {"event": "transcript.partial", "text": "डोलो 650"}),
+                    (1.65, {"event": "transcript.final", "text": "डोलो 650 घेतली का?", "speech_end_ts": 0.0}),
+                ],
+                fragment_hold_on_resume=True,
+            )
+        )
+        self.assertEqual(len(captions), 1)
+        self.assertEqual(inputs, ["तुम्ही आज सकाळी डोलो 650 घेतली का?"])
+
+    def test_flag_on_complete_question_0ms_and_unpunctuated_no_resume_under_300ms(self):
+        # Complete '?' dispatches immediately (0ms hold)
+        _iq, caps_q, ms_q = asyncio.run(
+            _run_stt_sequence(
+                [(0.0, {"event": "transcript.final", "text": "डोलो 650 घेतली का?", "speech_end_ts": 0.0})],
+                fragment_hold_on_resume=True,
+            )
+        )
+        self.assertEqual(len(caps_q), 1)
+        self.assertLess(ms_q[0], 200.0)
+
+        # Unpunctuated complete sentence with NO resume flushes after <=300ms probe (+overhead)
+        inputs_u, caps_u, ms_u = asyncio.run(
+            _run_stt_sequence(
+                [(0.0, {"event": "transcript.final", "text": "मी आत्ताच जेवले बीपी ठीक आहे", "speech_end_ts": 0.0})],
+                fragment_hold_on_resume=True,
+            )
+        )
+        self.assertEqual(len(caps_u), 1)
+        self.assertEqual(inputs_u, ["मी आत्ताच जेवले बीपी ठीक आहे"])
+        self.assertLess(ms_u[0], 450.0)
 
 
 if __name__ == "__main__":

@@ -9,6 +9,7 @@ import wave
 from collections import deque
 from dataclasses import dataclass
 import json
+import re
 import secrets
 import time
 from typing import Callable, Deque, Dict, List, Optional, Tuple
@@ -429,6 +430,8 @@ class CallRoom:
         pending_direct_src: List[str] = []
         pending_flush_task: Optional[asyncio.Task] = None
         last_fragment_at: Optional[float] = None
+        pending_hold_deadline: float = 0.0
+        pending_hold_extended: bool = False
         speech_end_at: Optional[float] = None
         last_audio_at: Optional[float] = None
         last_partial_text = ""
@@ -660,7 +663,7 @@ class CallRoom:
             )
 
         async def flush_pending_incomplete(eos_ref: float, *, wait_s: Optional[float] = None) -> None:
-            nonlocal pending_parts, pending_direct_src, last_fragment_at
+            nonlocal pending_parts, pending_direct_src, last_fragment_at, pending_hold_deadline, pending_hold_extended
             try:
                 # Hold up to utterance_merge_ms (default 600ms) for direct-mode short fragments,
                 # adaptive window for longer non-direct turns, or safety cap while actively speaking.
@@ -676,6 +679,8 @@ class CallRoom:
                 pending_parts = []
                 pending_direct_src = []
                 last_fragment_at = None
+                pending_hold_deadline = 0.0
+                pending_hold_extended = False
                 await handle_merged_final(merged, eos_ref, direct_src_text=merged_src)
             except asyncio.CancelledError:
                 pass
@@ -683,7 +688,7 @@ class CallRoom:
         async def dispatch_speculative_final(ftxt: str, eos_ref: float, now: float, *, direct_src_text: str = "") -> None:
             """Start translate+TTS IMMEDIATELY on complete finals; hold incomplete fragments adaptively."""
             nonlocal active_turn_task, active_turn_audio_sent, active_turn_text, active_turn_deadline
-            nonlocal pending_parts, pending_direct_src, pending_flush_task, last_fragment_at
+            nonlocal pending_parts, pending_direct_src, pending_flush_task, last_fragment_at, pending_hold_deadline, pending_hold_extended
 
             if pending_parts and last_fragment_at is not None:
                 gap_ms = (now - last_fragment_at) * 1000.0
@@ -701,11 +706,15 @@ class CallRoom:
                     pending_parts = [merged]
                     pending_direct_src = [merged_src] if merged_src else []
                     last_fragment_at = now
+                    pending_hold_deadline = now + (self.settings.fragment_max_hold_ms / 1000.0)
+                    pending_hold_extended = False
                     pending_flush_task = asyncio.create_task(flush_pending_incomplete(eos_ref))
                     return
                 pending_parts = []
                 pending_direct_src = []
                 last_fragment_at = None
+                pending_hold_deadline = 0.0
+                pending_hold_extended = False
                 ftxt = merged
                 direct_src_text = merged_src
             elif is_likely_incomplete(ftxt):
@@ -714,9 +723,24 @@ class CallRoom:
                 pending_parts = [ftxt]
                 pending_direct_src = [direct_src_text] if direct_src_text else []
                 last_fragment_at = now
+                pending_hold_deadline = now + (self.settings.fragment_max_hold_ms / 1000.0)
+                pending_hold_extended = False
                 if pending_flush_task and not pending_flush_task.done():
                     pending_flush_task.cancel()
                 pending_flush_task = asyncio.create_task(flush_pending_incomplete(eos_ref))
+                return
+            elif self.settings.fragment_hold_on_resume and not re.search(r"[.?!।॥]\s*$", ftxt):
+                # M74 prototype (default OFF): probe 300ms for resumed speech before flushing.
+                pending_parts = [ftxt]
+                pending_direct_src = [direct_src_text] if direct_src_text else []
+                last_fragment_at = now
+                pending_hold_deadline = now + (self.settings.fragment_max_hold_ms / 1000.0)
+                pending_hold_extended = False
+                if pending_flush_task and not pending_flush_task.done():
+                    pending_flush_task.cancel()
+                pending_flush_task = asyncio.create_task(
+                    flush_pending_incomplete(eos_ref, wait_s=self.settings.fragment_resume_probe_ms / 1000.0)
+                )
                 return
 
             within_merge = active_turn_text and (now <= active_turn_deadline)
@@ -772,7 +796,7 @@ class CallRoom:
                 self.spec_inflight.pop(inflight_key, None)
 
         async def pump_stt() -> None:
-            nonlocal speech_end_at, last_partial_text, last_direct_src_text, active_turn_deadline, pending_flush_task
+            nonlocal speech_end_at, last_partial_text, last_direct_src_text, active_turn_deadline, pending_flush_task, pending_hold_extended
             reconnect_attempts = 0
             while not self.ended and not ws.closed:
                 try:
@@ -785,11 +809,13 @@ class CallRoom:
                             # Never interrupt peer TTS on raw speech_start alone; record start time.
                             self.barge_in_guards[role].on_speech_start()
                             if pending_parts and pending_flush_task and not pending_flush_task.done():
-                                # Speaker resumed within the merge window -> hold (up to 4.5s safety cap)
-                                # until speech finishes so mid-utterance pauses never emit "Me." early!
+                                # Speaker resumed within the merge window -> hold (up to 4.5s safety cap,
+                                # or fragment_max_hold_ms when fragment_hold_on_resume is on).
+                                cap_s = max(0.05, pending_hold_deadline - now) if (self.settings.fragment_hold_on_resume and pending_hold_deadline > 0) else 4.5
+                                pending_hold_extended = True
                                 pending_flush_task.cancel()
                                 pending_flush_task = asyncio.create_task(
-                                    flush_pending_incomplete(last_audio_at or now, wait_s=4.5)
+                                    flush_pending_incomplete(last_audio_at or now, wait_s=cap_s)
                                 )
                             if active_turn_text and now <= active_turn_deadline:
                                 active_turn_deadline = max(active_turn_deadline, now + pause_model.window_s())
@@ -814,6 +840,19 @@ class CallRoom:
                                 ptxt = msg.get("text", "").strip()
                                 if not ptxt:
                                     continue
+                                if (
+                                    self.settings.fragment_hold_on_resume
+                                    and pending_parts
+                                    and pending_flush_task
+                                    and not pending_flush_task.done()
+                                    and not pending_hold_extended
+                                ):
+                                    pending_hold_extended = True
+                                    cap_s = max(0.05, pending_hold_deadline - now) if pending_hold_deadline > 0 else (self.settings.fragment_max_hold_ms / 1000.0)
+                                    pending_flush_task.cancel()
+                                    pending_flush_task = asyncio.create_task(
+                                        flush_pending_incomplete(last_audio_at or now, wait_s=cap_s)
+                                    )
                                 # Confirmed barge-in: >=2 meaningful words or >=400ms speech past 300ms TTS grace.
                                 if self.barge_in_guards[role].should_barge_in_on_partial(ptxt):
                                     await self.barge_in(role)

@@ -76,6 +76,10 @@ class Settings:
     enable_noise_filter: bool = True
     max_concurrent_rooms: int = 4
     api_ip_rpm: int = 60  # per client IP; headroom for a family or a class behind one shared NAT
+    # Experimental M74 partial-gated hold (default OFF)
+    fragment_hold_on_resume: bool = False
+    fragment_resume_probe_ms: int = 300
+    fragment_max_hold_ms: int = 4000
 
     @classmethod
     def from_env(cls, env_path: Path | None = None) -> "Settings":
@@ -100,4 +104,7 @@ class Settings:
             premium_tts_model=os.environ.get("PREMIUM_TTS_MODEL", "").strip(),
             enable_noise_filter=_env_bool("ENABLE_NOISE_FILTER", True),
             max_concurrent_rooms=_env_int("MAX_CONCURRENT_ROOMS", 4),
+            fragment_hold_on_resume=_env_bool("FRAGMENT_HOLD_ON_RESUME", False),
+            fragment_resume_probe_ms=_env_int("FRAGMENT_RESUME_PROBE_MS", 300),
+            fragment_max_hold_ms=_env_int("FRAGMENT_MAX_HOLD_MS", 4000),
         )
