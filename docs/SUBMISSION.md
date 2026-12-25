@@ -10,7 +10,7 @@ Draft answers for the Sarvam Year-End Hackathon submission form (Dec 25–29, 20
 - **Tagline (one line):** *Talk to anyone in their language: sub-second two-way voice translation for Indian languages, exact on medicines and numbers, with a keypad-phone leg built and mock-tested.*
 - **Track:** Resolution 06 — **Call Family More**
 - **Public Repo:** `https://github.com/LikhithReddy8/calls-translator`
-- **Demo Video (draft v2, 52.8 s):** `docs/video/demo_draft.mp4` *(final 90–120 s real-phone cut follows `docs/VIDEO_SCRIPT.md`)*
+- **Demo Video (draft v3, 59.0 s, `800×968`, burnt-in English subtitles):** `docs/video/demo_draft.mp4` *(final 90–120 s real-phone cut follows `docs/VIDEO_SCRIPT.md`)*
 - **Interactive Pitch Deck:** `docs/deck/index.html` *(10 slides, arrow keys, printable to PDF)*
 - **Team:** Likhith Reddy (solo builder)
 
@@ -60,7 +60,7 @@ Unlike generic translators, we protect what matters on family calls: a **number 
 | **Latency** | `kn→en` EOS → 1st audio (p50 / p95) | **502 / 542 ms** (best `487 ms`) | `README.md` |
 | **Latency** | `en→kn` EOS → 1st audio (p50 / p95) | **730 / 749 ms** (down from `1431 ms`) | `README.md` |
 | **6-way core matrix** | `ta/hi/te→en` & `en→te/hi/ta` | **375–698 ms** (all `<700 ms`) | `docs/LANG_MATRIX.md` (M8) |
-| **Extended 6 langs + `kn⇄hi`** | `ml/mr/bn/gu/pa/od` + `kn⇄hi` | **184–505 ms `vad_end`** (`13/14` legs `4–5/5`; `ml`/`od` `bulbul:v3` OK; `mr→en` early VAD flagged) | `docs/LANG_MATRIX.md` (M20) |
+| **Extended 6 langs + `kn⇄hi`** | `ml/mr/bn/gu/pa/od` + `kn⇄hi` | **184–505 ms `vad_end`** (`13/14` legs `4–5/5`; `ml`/`od` `bulbul:v3` OK; M21 fixed `mr→en` → `'Me took Dolo 650 in the afternoon.'` & `en→pa` → `foreign=[]`) | `docs/LANG_MATRIX.md` (M20–M21) |
 | **Fidelity (40 utt.)** | Exact-number preservation | **96.3% → 100.0%** (27/27; `N08` rescued live) | `docs/FIDELITY_EVAL.md` |
 | **Fidelity (40 utt.)** | Meaning score (1–5, AI-assisted manual) | **4.83 / 5.00** (35×5, 3×4, 2×3) | `docs/FIDELITY_EVAL.md` |
 | **First-word retention** | `"ಹೌದು ಮಗು"` / `"Yes child"` (3× live E2E) | **1/3 → 3/3 (100%)** after pre-roll | M16 / `HANDOFF.md` |
@@ -70,7 +70,9 @@ Unlike generic translators, we protect what matters on family calls: a **number 
 | **Live DSP filter** | CPU cost / rumble / whistle cut | **0.112 ms/frame** · **−10.5 dB** / **−192.6 dB** | M18 (`pipeline.py`) |
 | **Cost per minute** | Real 2-leg calls (≥30 s, `usage.jsonl`) | **₹2.05 / min** (~₹10.25 / 5-min call) | `docs/COST_PER_MIN.md` |
 | **Translation cost** | `sarvam-105b-conversations` share | **1.8%** of total call cost | `docs/COST_PER_MIN.md` |
-| **Automated tests** | Zero-credit unit + mock + Playwright mobile | **82 / 82 PASS** | `tests/` |
+| **Load test (3 rooms / 6 legs)** | `1003`/`429` errors · p50/p95 `vad_end` · footprint | **`0` errors** · `en→kn` `393/473 ms` · `kn→en` `173/189 ms` · **`7.00 MB` RSS/room** · `MAX_CONCURRENT_ROOMS=4` | `docs/LOAD_TEST.md` (M22) |
+| **Elder-first callee UX** | Incoming-call screen + 10-lang i18n + greetings | Answer/Decline `≥112 px`, Web Audio ringtone, 10 cached Indic greetings, AA contrast, `prefers-reduced-motion` | M23 (`web/i18n.js`) |
+| **Automated tests** | Zero-credit unit + mock + Playwright mobile | **92 / 92 PASS** | `tests/` |
 
 ---
 
@@ -85,13 +87,13 @@ Every file in `app/` was written fresh starting **Dec 25, 2026** (an external pr
 - **M1–M7 (`2026-12-25`):** dual-leg WS bridge, streaming `sarvam-105b-conversations` + `350 ms` `mayura:v1` hedge, adaptive pause merging, Auto-Talk, Call Memory + reminders + streak, Demo Mode, consumer PWA UI, auto-detect, reconnect, Playwright E2E.
 - **M8–M9.1 (`2026-12-25`):** Twilio PSTN mock adapter (`twilio_bridge.py`), localized big-font callee UI (`web/i18n.js`), 6-way matrix (`<700 ms`), Docker + `DEPLOY.md`, automated demo video, per-device `HttpOnly` privacy + credit caps (`9d8ddc3`).
 - **M10–M12.1 (`2026-12-25`):** Sarvam's latest TTS model REST client w/ fallback (`51feb71`, `b1b2e70`), 40-utterance fidelity eval + number guard (`6354057`), ₹2.05/min meter + barge-in + sanity-guard fix (`68f1f2b`), hardened `BargeInGuard` + pitch outline (`8045fa0`).
-- **M13b–M18 (`2026-12-25`):** `/try` one-laptop judge mode + video v2 (`c4a1c90`), optional `ACCESS_KEY` lock (`d9bb04a`), iOS/Android mobile hardening + 10-slide HTML deck (`ac4ebad`), leading-vocative fix (`9f0be6d`, `20a1219`), hangover-only 600 ms pre-roll (`9a354b8`, `c0f5483`), 4-noise home robustness eval (`e47d02c`), dose/unit guard + `<0.14 ms/frame` live noise filter (`2e42075`).
+- **M13b–M24.1 (`2026-12-25`):** `/try` one-laptop judge mode (`c4a1c90`), optional `ACCESS_KEY` lock (`d9bb04a`), iOS/Android mobile hardening + 10-slide HTML deck (`ac4ebad`), leading-vocative fix (`9f0be6d`, `20a1219`), hangover-only 600 ms pre-roll (`9a354b8`, `c0f5483`), 4-noise home robustness eval (`e47d02c`), dose/unit guard + `<0.14 ms/frame` live noise filter (`2e42075`), 11-language live matrix (`380dfe8`), short-final hold + 10-script purity guard (`48fe4ea`), 3-room live load test + WS pacer + room cap (`d30717e`, `2fd0caa`), elder-first incoming-call screen + 10-lang i18n/a11y + cached greetings (`9e659c8`), 6 fresh mobile screenshots + `59 s` v3 demo video w/ burnt-in subtitles (`7a4c295`, `abf8ba0`).
 
 ## How Judges Can Test
 
 1. **One laptop (fastest, ~30 s):** Open **`/try`**, click **Start session**, then click **▶ Play sample line** on Caller and Callee (no microphone needed) — watch bilingual captions, translated audio, and **⚡ ms** badges on both sides.
 2. **Two real phones:** Open `/`, pick languages, click **Start call**, open the invite link on phone #2 (over HTTPS/tunnel), talk naturally.
-3. **Locally with zero API credits:** Run the **82** unit/mock/Playwright tests or inspect `docs/video/demo_draft.mp4`.
+3. **Locally with zero API credits:** Run the **92** unit/mock/Playwright tests or inspect `docs/video/demo_draft.mp4` (`59.0 s`, burnt-in subtitles).
 
 ## Current Limitations (Honest)
 

@@ -164,7 +164,7 @@
           </div>
         </div>
       </div>
-      <div class="foot"><span>Auto-recorded video v2: docs/video/demo_draft.mp4 (52.8 s)</span><span>4 / 10</span></div>
+      <div class="foot"><span>Auto-recorded video v3: docs/video/demo_draft.mp4 (59.0 s, burnt-in subtitles)</span><span>4 / 10</span></div>
     </section>
 
     <!-- Slide 5 -->
@@ -193,7 +193,7 @@
     <section class="slide">
       <div class="slide-body">
         <span class="eyebrow">Measured Latency</span>
-        <h2>Milliseconds, not seconds — across 6 language directions.</h2>
+        <h2>Milliseconds, not seconds — across all 11 Sarvam languages.</h2>
         <div class="kpi-grid">
           <div class="kpi"><div class="num good">502 ms</div><div class="lbl">kn→en EOS→audio p50 (p95 542)</div></div>
           <div class="kpi"><div class="num good">730 ms</div><div class="lbl">en→kn EOS→audio p50 (was 1431)</div></div>
@@ -246,7 +246,7 @@
           <div class="kpi"><div class="num good">₹2.05</div><div class="lbl">Per real 2-leg call minute</div></div>
           <div class="kpi"><div class="num">₹10.25</div><div class="lbl">Per 5-min family call (~$0.12)</div></div>
           <div class="kpi"><div class="num good">1.8%</div><div class="lbl">LLM translate share of total cost</div></div>
-          <div class="kpi"><div class="num">₹1,088</div><div class="lbl">Remaining of ₹1,100 budget</div></div>
+          <div class="kpi"><div class="num">₹1,076</div><div class="lbl">Remaining of ₹1,100 budget</div></div>
         </div>
         <div class="card" style="display:flex;flex-direction:column;gap:.65rem">
           <div class="bar-row"><span><strong>TTS</strong> (<code>bulbul:v4-flash</code>)</span><div class="bar-track"><div class="bar-fill" style="width:47.5%"></div></div><span><strong>47.5%</strong></span></div>
@@ -255,7 +255,7 @@
           <div class="bar-row"><span><strong>LLM Translate</strong> (<code>105b</code>)</span><div class="bar-track"><div class="bar-fill" style="width:1.8%"></div></div><span><strong>1.8%</strong></span></div>
         </div>
       </div>
-      <div class="foot"><span>Measured from usage.jsonl via python3 -m app.usage --cost · 22 rooms</span><span>8 / 10</span></div>
+      <div class="foot"><span>Measured from usage.jsonl via python3 -m calls_translator.usage --cost · 22 rooms</span><span>8 / 10</span></div>
     </section>
 
     <!-- Slide 9 -->
@@ -288,7 +288,7 @@
         <h2>Built fresh Dec 25, 2026 — ready to scale.</h2>
         <div class="two-col">
           <ul class="clean">
-            <li><strong>Shipped:</strong> PWA live call (11 langs + auto), <code>/try</code> judge mode, Auto-Talk, Call Memory + reminders + streak, hardened barge-in, number guard, Docker-ready (<code>docs/DEPLOY.md</code>), 70+ tests.</li>
+            <li><strong>Shipped:</strong> PWA live call (all 11 langs live + auto), elder-first incoming-call screen (10-lang i18n, cached greetings), <code>/try</code> judge mode, Auto-Talk, Call Memory + reminders + streak, number/unit/script guards, <code>&lt;0.14 ms</code> noise filter, 3-room load test (<code>0</code> errors, <code>7.0 MB</code>/room), Docker-ready, <strong>92/92</strong> tests.</li>
             <li><strong>Next:</strong> India-region hosted judge demo, live Twilio PSTN number for ₹1,500 keypad phones, native-speaker fidelity review, WhatsApp/SMS care nudges.</li>
           </ul>
           <div class="card">

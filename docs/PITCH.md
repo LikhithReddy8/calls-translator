@@ -32,7 +32,7 @@
 - Live **⚡ ms latency chip** + bilingual captions on both screens.
 - After hangup: **Call Memory** card + voice recap + auto-extracted care reminders + "Call More" streak.
 - Async fallback: **Auto-Talk** voice messages when someone is busy.
-- Backup asset: 38 s auto-recorded real Chrome-to-Chrome video (`docs/video/demo_draft.mp4`).
+- Backup asset: **59 s** auto-recorded Chrome-to-Chrome video v3 (`docs/video/demo_draft.mp4`, `800×968`, incoming call + 4-turn call + dose guard + Call Memory & voice recap, burnt-in English subtitles).
 
 ### Slide 5 — Architecture & Sarvam Stack
 - Asymmetric dual-leg raw WebSocket bridge (`aiohttp`, zero third-party LLM spend):
@@ -46,7 +46,7 @@
 - Live 16 kHz PCM16 measurements (warm persistent WebSockets):
   - **`kn-IN → en-IN`:** `502 / 542 ms` p50/p95 (`clip_EOS → 1st audio`; `vad_end` **189 ms**; TTS TTFA **98 ms**).
   - **`en-IN → kn-IN`:** `730 / 749 ms` p50/p95 (cut from `1431 ms` baseline!).
-  - **6-way live language matrix — all `<700 ms`:** `ta→en` **375 ms**, `hi→en` **403 ms**, `te→en` **442 ms**, `en→te` **686 ms**, `en→hi` **687 ms**, `en→ta` **698 ms**.
+  - **All 11 Sarvam languages measured live (`docs/LANG_MATRIX.md`):** core 6-way all `<700 ms` (`ta→en` **375 ms**, `hi→en` **403 ms**, `te→en` **442 ms**, `en→te` **686 ms**, `en→hi` **687 ms**, `en→ta` **698 ms**); extended `ml/mr/bn/gu/pa/od` + `kn⇄hi` `184–505 ms` `vad_end` (`bulbul:v3` verified on `ml`/`od`; M21 fixed `mr→en` early cut & `en→pa` script mixing).
   - **Natural speech:** `AdaptivePauseModel` merges slow mid-sentence pauses; hardened `BargeInGuard` (no interrupt on raw `speech_start` or first `300 ms` of peer TTS; requires `≥2` words or `≥400 ms` speech).
 
 ### Slide 7 — Fidelity & Safety (40-Utterance Live Eval)
@@ -54,10 +54,10 @@
   - **Exact-number preservation (27 digit items):** `96.3%` baseline → **`100.0%` after number guard** (`N08`: `"200 mg ... 2"` rescued live from `"twice"`!).
   - **Must-keep terms:** `95.0%` strict ASCII match (**100% semantic** — only `BP→बीपी` and `Crocin→ಕ್ರೋಸಿನ್` transliterated naturally).
   - **Meaning quality (1–5 rubric, AI-assisted manual review):** **`4.83 / 5.00`** (`35×5`, `3×4`, `2×3`).
-  - **Safety guards:** XML `<source_text>` prompt-injection delimiters, word-boundary sanity check (`K07` verified live: `754 ms` fallback → **`364 ms`** clean output), Indic-digit normalization, kinship/vocative preservation (`Thatha`/`Amma`/`Dadi`/`Nani`/`Paati`/`Nanna`).
+  - **Safety & noise guards:** XML `<source_text>` delimiters, word-boundary sanity check (`K07`: `754 ms` → **`364 ms`**), **unit/magnitude dose guard** (`ml↔l`, `mg↔g`, `×1000`, BP), **10-script purity guard**, **600 ms hangover pre-roll** (`1/3→3/3` first-word retention), **`LiveNoiseFilter`** (`0.112 ms/frame`, **5.00 / 4.65 / 4.58** meaning at 15 / 10 / 5 dB SNR).
 
 ### Slide 8 — Unit Economics (Real `usage.jsonl` Data)
-- Measured directly via `python3 -m app.usage --cost`:
+- Measured directly via `python3 -m calls_translator.usage --cost`:
   - **Full 2-leg real browser calls (≥30s, n=2):** **`₹2.05 / min`** (**~₹10.25 per 5-minute call**, ~$0.12).
   - **All 22 call rooms average:** `₹2.29 / min` (`₹1.15 / STT-leg-min`).
   - **Cost breakdown (`₹8.17` across 22 rooms):** TTS `47.5%` · STT `43.6%` · `mayura:v1` fallback `7.1%` · **`sarvam-105b-conversations` streaming translate `1.8%`**.
@@ -69,6 +69,6 @@
 - **Keypad-phone PSTN adapter (`twilio_bridge.py`):** 8 kHz μ-law ↔ 16 kHz PCM16 bridge, `/twilio/twiml`, `/twilio/ws/{room}` already built and mock-tested — flipping on Twilio credentials turns it live with no architecture changes.
 
 ### Slide 10 — Roadmap & Builder
-- **Today (shipped & verified):** PWA live calls (11 langs + auto-detect), Auto-Talk, Call Memory + reminders + streak, hardened barge-in, number guard, 40-utterance fidelity eval, ₹2.05/min telemetry, Docker-ready (`docs/DEPLOY.md`), Twilio adapter.
+- **Today (shipped & verified):** PWA live calls (all 11 langs live + auto-detect), elder-first incoming-call screen (10-lang i18n, cached greetings, AA contrast), `/try` judge mode, Auto-Talk, Call Memory + reminders + streak, hardened barge-in, number/unit/script guards, `<0.14 ms/frame` noise filter, 3-room load test (`0` `1003`/`429` errors, `7.00 MB` RSS/room, `MAX_CONCURRENT_ROOMS=4`), **92/92** tests pass, **59 s** video v3, Docker-ready (`docs/DEPLOY.md`), Twilio adapter.
 - **Next:** India-region hosted judge demo, live Twilio PSTN number for feature-phone demos, native speaker review of fidelity scores, WhatsApp/SMS reminder delivery.
 - **Builder:** Solo build by Likhith Reddy (`LikhithReddy8/calls-translator`) for Sarvam Year-End Hackathon 2026. AI coding assistants disclosed in README; runtime uses **only Sarvam AI APIs**.

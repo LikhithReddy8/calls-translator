@@ -13,7 +13,8 @@ Today we stopped trusting "looks good" and measured **accuracy, cost, and real-w
 - **₹2.05 / minute** measured straight from real 2-leg call logs (~**₹10.25** for a 5-min translated family call!). Streaming `sarvam-105b-conversations` cut translation to just **1.8% of total call cost**.
 - **Hardened barge-in** so coughs/speakerphone echo never cut off a translation (requires `≥2` words or `≥400 ms` sustained speech past a `300 ms` grace window).
 - **One-laptop judge mode (`/try`)**: Caller left, Callee right, one shared mic toggle + sample-line buttons + ⚡ ms badges on both sides.
-- Updated demo video v2 (≤60 s) now ends with the **Call Memory card + voice recap**.
+- **All 11 Sarvam languages live-verified** (`docs/LANG_MATRIX.md`, incl. `kn⇄hi` and `bulbul:v3` fallback on `ml`/`od`), **3-room load test** (`0` `1003`/`429` errors, `7.00 MB` RSS/room), and **elder-first incoming-call screen** (10-lang i18n + cached greetings, AA contrast).
+- Updated **demo video v3 (`59 s`, `800×968`)** with burnt-in English subtitles: incoming call → Answer + greeting → 4-turn call → Call Memory & voice recap. (**92/92** automated tests pass.)
 
 Public repo: https://github.com/LikhithReddy8/calls-translator
 
@@ -26,4 +27,4 @@ Public repo: https://github.com/LikhithReddy8/calls-translator
 ## Hackathon Site Leaderboard Update Text (use Luma email)
 
 **Day 2 Update — Calls Translator (Resolution 06: Call Family More)**
-Shipped **40-utterance live fidelity eval** (`96.3% → 100.0%` exact-number preservation with live digit-hint rescue, `4.83/5.00` meaning, `263 ms p50` first clause), **real unit economics** (`₹2.05/min` on 2-leg calls, LLM translate only `1.8%` of cost), **hardened barge-in** (`BargeInGuard`: no false cutoffs on raw speech_start/echo/coughs), **one-laptop judge mode (`/try`)** with shared mic + sample-line playback, **10-slide pitch outline (`docs/PITCH.md`)**, and **demo video v2** ending with the Call Memory card + voice recap. Total spend so far: ~₹11 of 1,100 credits.
+Shipped **all 11 Sarvam languages measured live** (`docs/LANG_MATRIX.md`, `kn⇄hi`, `bulbul:v3` fallback on `ml`/`od`, M21 short-final + 10-script purity guards), **40-utterance live fidelity eval** (`96.3% → 100.0%` exact-number preservation, `4.83/5.00` meaning, `263 ms p50` first clause), **noisy-home eval** (`5.00/4.65/4.58` at `15/10/5 dB` + `0.112 ms/frame` DSP + dose/unit guard), **real unit economics** (`₹2.05/min`, LLM translate `1.8%`), **3-room load test** (`0` `1003`/`429`, `7.00 MB` RSS/room, `MAX_CONCURRENT_ROOMS=4`), **elder-first incoming-call screen** (10-lang i18n, cached greetings, AA contrast), **one-laptop judge mode (`/try`)**, **92/92** tests, **10-slide pitch deck**, and **59 s demo video v3** with burnt-in subtitles. Total spend so far: ~₹24.15 of 1,100 credits.

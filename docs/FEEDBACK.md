@@ -1,56 +1,55 @@
-# Sarvam API feedback from building Calls Translator
+# Sarvam API Product Feedback — Calls Translator
 
-> For Likhith to paste into the **official product feedback form** on the hackathon site (it earns leaderboard points).
-> Don't post this from automation. Everything below was seen live on 2026-12-24/25 while building
-> [Calls Translator](https://github.com/LikhithReddy8/calls-translator), a two-way real-time voice translation app for phone calls.
+> Ready for Likhith to paste directly into the **official product feedback form** on the hackathon site (earns leaderboard points). Do not post from automation.
+> Every item below was reproduced live on **2026-12-24/25** while building [Calls Translator](https://github.com/LikhithReddy8/calls-translator) (`saaras:v4` WS, `sarvam-105b-conversations`, `mayura:v1`, `bulbul:v4-flash` / `bulbul:v3` WS, plus Sarvam's latest TTS model).
 
-**Stack:** `saaras:v4` realtime WS (`mode=translate` / `transcribe`, `stream_type=fast`), `sarvam-105b-conversations`
-(streaming translation), `mayura:v1` (fallback), `bulbul:v4-flash` WS.
+**Highlights that worked brilliantly:** `bulbul:v4-flash` warm WS TTFA **95–101 ms**, `saaras:v4` `mode=translate` direct `X→en` (`kn→en` **502 ms p50** / `vad_end` **189 ms**), and `sarvam-105b-conversations` streaming first token in **~150–180 ms** (**263 ms p50** first clause, **1.8%** of call cost). Total 2-leg call cost measured at **₹2.05/min**.
 
-**What worked brilliantly:** `bulbul:v4-flash` first audio in **~95–110 ms** on a warm socket, and `saaras:v4` `mode=translate`
-going straight from Kannada/Hindi/Telugu/Tamil speech to English text. Together they gave us **~500 ms end-of-speech →
-first translated audio** (kn→en p50 502 ms) and **~730 ms** for en→kn. `sarvam-105b-conversations` streams its first
-token in **~150–180 ms**, about 3× faster than `mayura:v1` for short spoken sentences.
+---
 
-## 1. Language codes are inconsistent across APIs (Odia, auto-detect)
-- Odia is `or-IN` on the `saaras:v4` streaming STT but `od-IN` on translate/TTS. Clients need a per-API mapping table.
-- Streaming STT rejects `language_code=unknown` (which our client had carried over from the REST STT auto-detect option); the WS wants `auto`.
-- **Ask:** accept both spellings (or return a clear 4xx that names the expected value), and publish one language-code table for all APIs.
+## 1. Odia language code & auto-detect parameter mismatch across APIs
+- **Repro:** `saaras:v4` streaming WS expects `or-IN` for Odia and `auto` for auto-detect; sending `od-IN` (used by translate/TTS) or `unknown` (used by REST STT) fails validation.
+- **Ask:** Accept both spellings (or return a 4xx naming the expected code) and publish one canonical language-code table across all Sarvam APIs.
 
-## 2. `mode=translate` doesn't tell you which language was spoken
-With `mode=translate` the response `language` field is the *output* (`en-IN`), not the detected source language. So in
-auto-detect calls we can't show "they're speaking Telugu" or route the reply leg to the right TTS voice without running a second request.
-- **Ask:** add a `source_language_code` (+ confidence) field in translate mode.
+## 2. `mode=translate` omits the detected source language
+- **Repro:** On auto-detect calls with `saaras:v4` `mode=translate`, the response `language` field reports the *output* (`en-IN`), not the spoken source language.
+- **Ask:** Add `source_language_code` (and confidence) to `mode=translate` responses so apps can route the reply leg without a second call.
 
-## 3. LLM model surface for real-time use
-- `sarvam-m` appears deprecated, and `sarvam-105b` reasons ("thinks") by default, which adds hundreds of ms of latency for a
-  one-line translation. We only found the fast path (`sarvam-105b-conversations`) by trial.
-- **Ask:** a short "low-latency / no-reasoning" note on the models page, with a recommended model for streaming translation.
+## 3. Low-latency / no-reasoning guidance on the models page
+- **Repro:** `sarvam-m` appears deprecated and `sarvam-105b` spends extra hundreds of ms reasoning on one-line spoken translations; we found `sarvam-105b-conversations` only by trial.
+- **Ask:** Add a "low-latency / no-reasoning" callout on the models page recommending the fastest model for streaming translation.
 
-## 4. Kinship words in `mayura:v1` (family conversations)
-Kinship terms carry the emotion in a family call, and they're the most fragile part (`mode=modern-colloquial`):
-| Direction | Input | Output | Issue |
-|---|---|---|---|
-| en→kn | `Thatha, Amma said she will bring Metformin…` | `ಥಾ, ಅಮ್ಮ … ತರ್ತೀನಿ …` | `Thatha` truncated to `ಥಾ` |
-| kn→en | `ತಾತ, Amma ಸಂಜೆ phone ಮಾಡ್ತಾರೆ, tension ತಗೋಬೇಡಿ.` | `…Grandpa and Grandma will call you…` | addressee dropped; Amma→"Grandma" |
-| kn→en | `ಅಮ್ಮ, Thatha BP ಚೆನ್ನಾಗಿದೆ ಅಂತ ಹೇಳಿದ್ರು.` | `Mom and Dad said her BP has come down.` | **health meaning flipped** ("BP is good" → "come down") |
-| te→en (STT translate) | `అవును నాన్న, ఇప్పుడే తిన్నాను.` | `Brother, I just ate.` | నాన్న (said to a son = "dear") → "Brother" |
-- **Ask:** an optional `glossary` / `do_not_translate` parameter, and an eval set that covers vocatives, kinship words and health-value polarity.
-  (Our workaround is placeholder substitution: term preservation went from 0/6 to 6/6.)
+## 4. Kinship words & health-polarity flips in `mayura:v1` (`modern-colloquial`)
+- **Repro:**
+  - `en→kn`: `"Thatha, Amma said she will bring Metformin…"` → truncated `Thatha` to `"ಥಾ"`.
+  - `kn→en`: `"ಅಮ್ಮ, Thatha BP ಚೆನ್ನಾಗಿದೆ ಅಂತ ಹೇಳಿದ್ರು."` → `"Mom and Dad said her BP has come down."` (flipped *"BP is good"* → *"come down"*).
+  - `te→en` (STT translate): `"అవును నాన్న, ఇప్పుడే తిన్నాను."` → `"Brother, I just ate."` (`నాన్న` vocative to a son → `"Brother"`).
+- **Ask:** Add an optional `glossary` / `do_not_translate` parameter and benchmark vocatives, kinship terms, and health-value polarity.
 
-## 5. Smaller DX notes
-- `bulbul:v4-flash` speaker catalogs are model-scoped (v3 names like `shubh` return 422), and the SDK (`sarvamai` 0.1.50)
-  had no v4-flash voices for `ml-IN` / `od-IN`, so we fall back to `bulbul:v3` there. It'd help to show this on the quickstart page.
-- `saaras:v4` emits `vad.speech_start` / `vad.speech_end`; the event names aren't listed in the WS reference.
-- Opening several WebSockets in a burst returns close code `1003` well below the documented per-minute limits. Please
-  document the burst threshold.
-- The beta TTS model returned a clear 422 ("currently in beta") before access was granted. A line in the FAQ on how Beta-track participants get access would have saved trial and error.
+## 5. `bulbul:v4-flash` speaker scoping & missing `ml-IN` / `od-IN` voices
+- **Repro:** Passing v3 speaker names (e.g. `shubh`) to `bulbul:v4-flash` returns `422`, and `sarvamai` `0.1.50` ships no v4-flash voices for `ml-IN` or `od-IN` (we auto-fall back to `bulbul:v3`, `180–190 ms` TTFA).
+- **Ask:** Document model-scoped speaker lists and fallback languages on the TTS quickstart page.
 
-## 6. Language-matrix edge cases caught live (`mr-IN→en`, `en→pa-IN`)
-While benchmarking all 11 languages end to end (`docs/LANG_MATRIX.md`):
-- **Marathi early VAD cut (`mr-IN→en`, `saaras:v4`, `stream_type=fast`, `vad_silence_ms=200`):** On `"मी दुपारी Dolo 650 घेतले."`, STT emitted a final right after the first word `"मी"` → **`"Me."`**, dropping the rest of the sentence and the `Dolo 650` dose.
-  - **Ask:** Language-aware end-of-speech sensitivity (or a short-pronoun guard) so `200 ms` fast mode doesn't finalize on a bare opening pronoun. *(Our workaround: hold `≤2`-word fragments without terminal punctuation / bare pronouns up to `600 ms` for continuation across all languages.)*
-- **Punjabi cross-script leak (`en→pa-IN`, `sarvam-105b-conversations`):** `"Did you take your Dolo 650 after lunch?"` returned `"ਕੀ ਤੁਸੀਂ ਲंच ਤੋਂ ਬਾਅਦ ਆਪਣੀ Dolo 650 ਲਈ ਸੀ?"`, embedding **Devanagari `ं` (`U+0902`) and `च` (`U+091A`)** inside Gurmukhi **`ਲंच`**.
-  - **Ask:** Enforce target-script purity during decoding when translating between Indic scripts (especially Hindi/Devanagari-adjacent languages like Punjabi). *(Our workaround: per-language Unicode script-purity check → 1 retry with hint → Brahmi-offset transliteration fallback.)*
+## 6. Undocumented `saaras:v4` VAD events
+- **Repro:** Realtime WS emits `vad.speech_start` and `vad.speech_end`, which are essential for barge-in and adaptive pause merging, but aren't listed in the WS reference.
+- **Ask:** Document all emitted WS event names and payloads in the realtime STT reference.
 
-Happy to share minimal repro scripts.
+## 7. WebSocket burst close code `1003` below RPM limits
+- **Repro:** Opening multiple STT/TTS WebSockets concurrently triggers close code `1003` well below the documented `150/min` rate limits. *(Our workaround: global async semaphore + `150 ms` open spacing eliminated all `1003` drops across 3 simultaneous rooms / 6 legs.)*
+- **Ask:** Document the concurrent connection-open burst threshold (and recommend a spacing interval).
+
+## 8. Marathi early VAD finalization in `200 ms` fast mode (`mr-IN→en`)
+- **Repro:** On `"मी दुपारी Dolo 650 घेतले."` (`saaras:v4`, `stream_type=fast`, `vad_silence_ms=200`), STT finalized after the opening pronoun `"मी"` → **`"Me."`**, dropping the `Dolo 650` dose. *(Our workaround: hold `≤2`-word unpunctuated finals / bare pronouns up to `600 ms`, extended while `vad.speech_start` is active → `'Me took Dolo 650 in the afternoon.'`.)*
+- **Ask:** Add language-aware end-of-speech sensitivity (or a bare-opening-pronoun guard) to `stream_type=fast`.
+
+## 9. Punjabi cross-script leak (`en→pa-IN`, `sarvam-105b-conversations`)
+- **Repro:** `"Did you take your Dolo 650 after lunch?"` returned `"ਕੀ ਤੁਸੀਂ ਲंच ਤੋਂ ਬਾਅਦ ਆਪਣੀ Dolo 650 ਲਈ ਸੀ?"`, mixing **Devanagari `ं` (`U+0902`) and `च` (`U+091A`)** inside Gurmukhi `ਲंच`. *(Our workaround: 10-script purity check → 1 retry with script hint → Brahmi-offset transliteration.)*
+- **Ask:** Enforce target-script purity during decoding for Indic↔Indic and English→Indic translation (especially Devanagari-adjacent Gurmukhi).
+
+## 10. Beta TTS access onboarding FAQ
+- **Repro:** Calling Sarvam's latest TTS model returned `422` ("currently in beta") until account access was enabled.
+- **Ask:** Add a short FAQ note explaining how hackathon Beta-track participants check/enable access and which languages are supported.
+
+---
+
+Happy to share minimal repro scripts from [`tests/`](../tests/) for every item above.

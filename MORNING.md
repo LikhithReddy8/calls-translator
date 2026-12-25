@@ -1,5 +1,9 @@
 # Morning summary (Claude, overnight log; newest first)
 
+## 08:52 IST: M25 doc consistency pass + finalized 10-item FEEDBACK.md (by Antigravity, committed locally — HOLDING for user phone test)
+- Aligned all numbers across `README.md`, `docs/SUBMISSION.md`, `docs/PITCH.md`, `docs/deck/index.html`, and `docs/posts/day2.md`: `11/11` languages live, latency, fidelity, noise, `₹2.05/min`, 3-room load test, `92/92` tests, `59.0 s` video v3, `₹1,076` left, `calls_translator.usage`.
+- Finalized `docs/FEEDBACK.md` into a clean **10-item numbered list** (Repro + Ask each), ready for the official form. `0` live calls; `0` stale refs; `0` secrets. **HOLDING for user phone-test feedback.**
+
 ## 08:47 IST: M24.1 re-rendered video v3 (`800×968`, zero subtitle overlap, no `Dev stats` chip) (by Antigravity, committed locally — awaiting Claude review/push)
 - **Video v3 (`docs/video/demo_draft.mp4`, `800×968`, `59.0 s`, `1,159 KB`, `14/20` live calls, `1.24` cr):** dedicated `124 px` bottom subtitle band (zero overlap on Answer/Decline, Mute/End, or Memory text), `Dev stats` chip hidden in video, reused cached `kn-IN` greeting + `uwFKUF8` memory recap WAV. Poster refreshed (`41.5 s`, `4/4` turns + `⚡ 185 ms`) and `memory_mobile.png` now shows the real `call · LLM` card. Secret scan: `0` hits. Credits: 24.15 used today, 1,075.85 left.
 
