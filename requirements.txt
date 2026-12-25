@@ -2,4 +2,3 @@
 aiohttp==3.13.5
 websockets==17.4
 httpx==0.28.1
-audioop-lts>=0.2; python_version >= "3.13"
