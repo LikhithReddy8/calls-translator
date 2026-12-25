@@ -9,20 +9,24 @@
 - **Call Memory, Care Reminders & Auto-Talk:** bilingual post-call summary cards, care reminders, daily call streaks, optional cached voice recaps (using Sarvam latest TTS model with `bulbul:v4-flash` fallback), and async voice messages.
 - **One-laptop judge mode (`/try`) & Twilio PSTN adapter:** test live calls with sample-line buttons without a mic, plus a mock-tested Twilio keypad-phone bridge (`audio_codec.py`, Python 3.13+ safe, `7d0b5c8`).
 - **Network-drop resilience & 11-language UI:** automatic reconnect on `online` events, localized `connectionLost` rejoin prompts across all 11 languages (`5ddd2a5`, `13c88b2`), and an experimental `FRAGMENT_HOLD_ON_RESUME=0` hold flag (`f0a77ce`).
+- **AI-voice disclosure label (all 11 languages):** localized `"AI voice"` / `"AI copy of their voice"` badge on live calls, plus labels on Auto-Talk audio and saved voice recaps (`c811848`, `5cb70f2`).
 
 ### Quality + evals
 - **70-sentence MT harness & family-relation oracle:** `4.94/5` mean meaning, `63/70` perfect, `2.5/70` added words, and `27/30` exact family-relation matches (`24/30` before the non-transliteration rule; `1f03662`, `9457ff4`).
 - **40-utterance fidelity & 11-language live matrix:** `100.0%` (`27/27`) exact digit preservation after number-guard retry (`docs/FIDELITY_EVAL.md`) and live dose/unit guards across all 11 languages (`1300097`, `f9f3833`, `207157d`).
 - **VAD, STT bias & clone benchmarks:** kept `200 ms` VAD (`0/6` false cut-offs vs `2/6` at `160/120 ms`, `evals/M64_VAD.md`), measured clone vs flash TTFA (`379.3/501.2 ms` vs `98.5/110.1 ms`, `evals/M68_CLONE_TTFA.md`), and documented unshipped experiments in `docs/WHAT_WE_TRIED.md`.
-- **Automated test suite & release smokes:** `221` unit/mock/Playwright/doc-number checks (`90%` code coverage, `docs/COVERAGE.md`), a simulated 10-minute-call soak with no leaked tasks or rooms (200 turns, time-compressed, zero API calls; `f28b5ff`, `evals/M47_SOAK.md`), and 5-call live regression (`10/10` turns ok, `2a63364`).
+- **Automated test suite & release smokes:** `227` unit/mock/Playwright/doc-number checks (`90%` code coverage, `docs/COVERAGE.md`, `0cdcdac`), a simulated 10-minute-call soak with no leaked tasks or rooms (200 turns, time-compressed, zero API calls; `f28b5ff`, `evals/M47_SOAK.md`), and 5-call live regression (`10/10` turns ok, `2a63364`).
+- **Fresh-install Playwright skip fix:** `tests/conftest.py` skips every Playwright test file cleanly when Playwright is not installed (`b2603d4`).
 
 ### Security
 - **Per-device isolation & 96-bit share IDs:** anonymous `HttpOnly`, `SameSite=Lax`, `Secure` cookies, owner-scoped list/delete endpoints (`e525152`), 96-bit memory and Auto-Talk IDs, and `Cache-Control: private` on recap audio (`63068c1`, `9aea12d`).
 - **Hardening, privacy page & self-review:** optional `ACCESS_KEY` lock, strict CSP (no `unsafe-eval`), per-IP `60/min` rate limits and `413` body caps (`9bbb9ea`, `ce8c01f`), WS robustness checks (`33bfbd6`), `/privacy` page (`33015cb`), and Bandit/manual audit fixes (`de5e529`).
+- **API & WebSocket input hardening:** non-object JSON returns `400` instead of `500`/`502` on rooms, memories, and Auto-Talk (`80d8d6b`), and wrong-type / `{"type":null}` WS frames produce zero server tracebacks (`2512b63`).
 
 ### Performance
 - **Sub-second live latency & cost:** `502 ms` p50 `kn→en` / `730 ms` `en→kn` (`evals/M35_LATENCY.md` `688.2 ms` mixed p50), speculative in-flight translation reuse (`192d2d4`), 3-room load safety (`0` errors, `7.00 MB`/room), and `₹2.05/min` call cost.
-- **Slow 3G web optimization:** gzip compression, `SHA-256` `ETag`, and `Cache-Control` cut Slow 3G payloads `-68%` on `/` (`8.5 KB` / `1,146 ms`) and `-72%` on `/call` (`27.7 KB` / `1,473 ms`) while preserving media `Range` requests (`fd2d71a`).
+- **Slow 3G web performance:** gzip compression, `SHA-256` `ETag`, and `Cache-Control` cut Slow 3G payloads `-68%` on `/` (`8.5 KB` / `1,146 ms`) and `-72%` on `/call` (`27.7 KB` / `1,473 ms`) while preserving media `Range` requests (`fd2d71a`).
+- **Static route gzip fix:** fixed duplicate `Content-Type` 500 on `/sw.js` and `/manifest.json`, verified with all-routes gzip test (`4ed7a2a`, `0538d67`).
 
 ### Accessibility
 - **Elder-first UI & mobile audit:** localized callee screen in 10 Indic languages (`0` English leaks), `>=112 px` Answer/Decline buttons, `>=48 px` tap targets across all pages (`934e6c7`, `fcc8f03`), `0` `axe-core` violations (`f0d72eb`), and `aria-live` caption regions.
