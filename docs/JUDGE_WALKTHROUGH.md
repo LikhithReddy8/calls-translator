@@ -1,0 +1,24 @@
+# M55 — Judge Walk-Through (390×844 Mobile Viewport)
+
+Walked through `http://127.0.0.1:8000` with Playwright at `390×844` (no live mic, no Sarvam API calls; `Try Demo Call` uses committed WAVs in `demo_assets/`).
+
+## Pages checked
+- **Home (`/`)**: `Start call`, `Try Demo Call`, `One-Laptop Judge Mode` (`/try`), `Voice Messages` (`/autotalk`), `Memories & Care` (`/memories`), `Privacy` (`/privacy`).
+- **One-Laptop Judge Mode (`/try`)**: renders cleanly, `0` small controls, home link works.
+- **Voice Messages (`/autotalk`)**: renders cleanly, `← Back to Live Calls` works.
+- **Memories & Care (`/memories`)**: renders cleanly, `← Back to Live Calls` works.
+- **Privacy (`/privacy`)**: renders cleanly, 2 home/back links work.
+
+## Findings
+- **Console errors:** `0`
+- **HTTP 4xx/5xx:** `0`
+- **Horizontal overflow (`scrollWidth > innerWidth`):** `0` across all 5 pages (`390 == 390`).
+- **Dead ends:** `0` (every subpage links back to `/`).
+- **Tap targets `< 48 px` found:**
+  1. `a.pill` (`← Back to Live Calls`) on `/autotalk` and `/memories` measured `144×24 px`.
+  2. `<select>` controls (`langA`, `langB`, `voiceA`, `voiceB`) on `/` and `/autotalk` measured `45 px` tall (`3 px` under `48 px`).
+  *(Note: `#cloneVoice` is a `24×24 px` visual checkbox inside a full-width `<label class="clone-opt">`, so its tap target is already full-row.)*
+
+## Fixes applied (`web/style.css`)
+- Added `min-height: 48px;` to `select, input[type="text"]` (`45 px → 48 px`).
+- Added `a.pill { min-height: 48px; padding: .6rem .95rem; }` so interactive back-pill links on `/autotalk` and `/memories` meet `>= 48 px` height (`24 px → 48 px`) without changing non-interactive badge pills.
