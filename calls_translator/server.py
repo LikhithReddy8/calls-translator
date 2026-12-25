@@ -152,12 +152,13 @@ async def compression_and_cache_middleware(request: web.Request, handler):
         # Text assets only: audio/video keep aiohttp's streaming FileResponse (Range requests for Safari).
         if base_ctype in _COMPRESSIBLE_TYPES:
             raw = file_path.read_bytes()
-            etag = f'"{hashlib.md5(raw).hexdigest()[:12]}"'
+            etag = f'"{hashlib.sha256(raw).hexdigest()[:12]}"'
             cache_ctrl = "public, max-age=3600, must-revalidate" if request.path.startswith("/static/") else "no-cache"
             if request.headers.get("If-None-Match") == etag:
                 out = web.Response(status=304)
                 out.headers["ETag"] = etag
                 out.headers["Cache-Control"] = cache_ctrl
+                out.cookies.update(resp.cookies)
                 return out
             headers = {k: v for k, v in resp.headers.items() if k.lower() not in ("content-length", "content-encoding")}
             headers.setdefault("Cache-Control", cache_ctrl)
@@ -167,7 +168,9 @@ async def compression_and_cache_middleware(request: web.Request, handler):
             if accepts_gzip and base_ctype in _COMPRESSIBLE_TYPES and len(raw) >= 256:
                 body = gzip.compress(raw, compresslevel=6)
                 headers["Content-Encoding"] = "gzip"
-            return web.Response(body=body, status=resp.status, content_type=base_ctype, charset="utf-8" if base_ctype.startswith("text/") or "javascript" in base_ctype or "json" in base_ctype else None, headers=headers)
+            out = web.Response(body=body, status=resp.status, content_type=base_ctype, charset="utf-8" if base_ctype.startswith("text/") or "javascript" in base_ctype or "json" in base_ctype else None, headers=headers)
+            out.cookies.update(resp.cookies)
+            return out
         return resp
 
     if isinstance(resp, web.Response) and isinstance(resp.body, (bytes, bytearray)) and not resp.headers.get("Content-Encoding"):
@@ -554,7 +557,10 @@ def create_app(settings: Settings | None = None) -> web.Application:
         return web.json_response({"deleted": True, "memory_id": memory_id})
 
     async def api_memory_recap(request: web.Request) -> web.Response:
-        wav = memory_store.read_recap(request.match_info["memory_id"])
+        memory_id = request.match_info["memory_id"]
+        if memory_store.get_memory(memory_id) is None:
+            return web.json_response({"error": "Recap audio not found."}, status=404)
+        wav = memory_store.read_recap(memory_id)
         if wav is None:
             return web.json_response({"error": "Recap audio not found."}, status=404)
         return web.Response(body=wav, content_type="audio/wav", headers={"Cache-Control": "public, max-age=86400"})
