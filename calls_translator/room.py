@@ -12,7 +12,7 @@ from typing import Dict, List, Optional
 from aiohttp import web
 
 from .config import Settings
-from .glossary import fix_stt_direct_kinship, normalize_source_kinship
+from .glossary import fix_stt_direct_kinship, format_caption_with_number_guard, normalize_source_kinship
 from .languages import normalize_lang, uses_direct_stt_translate
 from .pipeline import (
     AdaptivePauseModel,
@@ -313,6 +313,10 @@ class CallRoom:
                 peer_gate.trigger_playback(dur_s)
                 await self.send_json(peer, {"type": "gate", **peer_gate.snapshot()})
 
+            caption_tgt, num_notes, num_check = format_caption_with_number_guard(src_text, final_text)
+            if num_notes:
+                final_notes = list(final_notes) + num_notes
+
             await self.send_json(
                 peer,
                 {
@@ -321,10 +325,11 @@ class CallRoom:
                     "src_lang": src_lang,
                     "tgt_lang": tgt_lang,
                     "src_text": src_text,
-                    "tgt_text": final_text,
+                    "tgt_text": caption_tgt,
                     "is_final": True,
                     "speculative": speculative_hit,
                     "glossary_notes": final_notes,
+                    "number_mismatch": not num_check.ok,
                 },
             )
             await self.send_json(
@@ -332,7 +337,7 @@ class CallRoom:
                 {
                     "type": "caption_echo",
                     "src_text": src_text,
-                    "tgt_text": final_text,
+                    "tgt_text": caption_tgt,
                     "is_final": True,
                 },
             )

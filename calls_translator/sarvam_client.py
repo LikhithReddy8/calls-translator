@@ -417,11 +417,11 @@ class StreamingLLMTranslator:
             first_token_ev.set()
             return out or " ".join(collected), first_ms, notes, "llm"
 
-        async def run_hedge() -> Tuple[str, float, List[str], str]:
+        async def run_hedge() -> Optional[Tuple[str, float, List[str], str]]:
             try:
                 await asyncio.wait_for(first_token_ev.wait(), timeout=max(0.05, hedge_ms / 1000.0))
-                # LLM already produced output before hedge deadline -> stand down.
-                await asyncio.sleep(30.0)
+                # LLM already produced output before hedge deadline -> stand down cleanly.
+                return None
             except asyncio.TimeoutError:
                 pass
             out, ms, notes = await self.fallback.translate(
@@ -432,6 +432,12 @@ class StreamingLLMTranslator:
         llm_task = asyncio.create_task(run_llm())
         hedge_task = asyncio.create_task(run_hedge())
         done, pending = await asyncio.wait({llm_task, hedge_task}, return_when=asyncio.FIRST_COMPLETED)
+        winner = next(iter(done))
+        if winner is hedge_task and not hedge_task.cancelled() and hedge_task.exception() is None and hedge_task.result() is None:
+            # Hedge stood down because LLM already emitted a token -> wait for LLM to finish.
+            winner = llm_task
+            await asyncio.wait({llm_task})
+            pending = set()
         for p in pending:
             p.cancel()
         for p in pending:
@@ -439,11 +445,13 @@ class StreamingLLMTranslator:
                 await p
             except (asyncio.CancelledError, Exception):
                 pass
-        winner = next(iter(done))
         if winner.exception() is not None:
             # If the winner failed (e.g. LLM error), fall back cleanly to mayura.
             return await self.fallback.translate(cleaned, src_lang, tgt_lang, use_glossary=use_glossary, note=f"{note}:fb")
-        out, ms, notes, _src = winner.result()
+        res = winner.result()
+        if res is None:
+            return await self.fallback.translate(cleaned, src_lang, tgt_lang, use_glossary=use_glossary, note=f"{note}:fb")
+        out, ms, notes, _src = res
         return await self._apply_number_guard(cleaned, src_lang, tgt_lang, out, ms, notes, use_glossary=use_glossary, note=note)
 
     async def _apply_number_guard(

@@ -31,7 +31,8 @@ _INDIC_DIGIT_ZEROS: Tuple[int, ...] = (
 _INDIC_DIGIT_TRANS = str.maketrans(
     {zero + d: ord("0") + d for zero in _INDIC_DIGIT_ZEROS for d in range(10)}
 )
-_DIGIT_GROUP_RX = re.compile(r"(?<![A-Za-z])\d+")
+_PLACEHOLDER_TOKEN_RX = re.compile(r"\b(?:CT|MX)9\d{2}\b", re.IGNORECASE)
+_DIGIT_GROUP_RX = re.compile(r"\d+")
 
 
 @dataclass(frozen=True)
@@ -365,7 +366,7 @@ def normalize_digits(text: str) -> str:
 
 def extract_digits(text: str) -> List[str]:
     """Extract ordered numeric digit groups from text, ignoring placeholder tokens like CT900."""
-    norm = normalize_digits(text)
+    norm = _PLACEHOLDER_TOKEN_RX.sub(" ", normalize_digits(text))
     return _DIGIT_GROUP_RX.findall(norm)
 
 

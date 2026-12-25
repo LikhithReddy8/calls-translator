@@ -1,5 +1,9 @@
 # Morning summary (Claude, overnight log; newest first)
 
+## 07:25 IST: M11 fidelity eval + number guard (by Antigravity, committed locally — awaiting Claude review/push)
+- 40-utterance live eval (41/60 calls, ~0.13 credits): exact-number **96.3% → 100.0%** (`N08` rescued live by digit-hint retry), strict terms **95.0%** (100% semantic), meaning **4.83/5.00**, first-clause **p50 263 ms / p95 394 ms**. Report: `docs/FIDELITY_EVAL.md`.
+- Caught `K07` false-positive `"here's"` inside `"there's"` in `check_translation_sanity()` (for M12 `\b` fix). 62/62 tests pass. Credits: 10.25 used today, 1,089.75 left.
+
 ## 07:20 IST: M10 non-live audio on Sarvam's latest TTS model (by Antigravity, committed locally — awaiting Claude review/push)
 - Wired `PremiumTTSClient` (plain `httpx` REST, 90s timeout, env `PREMIUM_TTS_MODEL` only, 500-char sentence split, flash WS fallback) into Call Memory recaps (English-only `<happy>`), Auto-Talk outgoing/reply, and uncached demo narration; live calls stay on `bulbul:v4-flash` WS.
 - 56/56 unit/mock tests + 7/7 live speaker smoke checks pass (423–859 ms, 16 kHz WAV); 0 secrets in `app/`. Credits: 10.12 used today, 1,089.88 left.
