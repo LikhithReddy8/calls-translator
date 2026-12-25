@@ -187,6 +187,7 @@ def create_app(settings: Settings | None = None) -> web.Application:
             gate_mode=gate_mode,
             caller_voice=body.get("caller_voice"),
             callee_voice=body.get("callee_voice"),
+            clone_voice=bool(body.get("clone_voice", False)),
         )
         return web.json_response(
             {

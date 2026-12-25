@@ -3,6 +3,9 @@
 from __future__ import annotations
 
 import asyncio
+import io
+import struct
+import wave
 from dataclasses import dataclass, field
 import json
 import secrets
@@ -28,7 +31,7 @@ from .pipeline import (
     is_likely_incomplete,
     join_fragments,
 )
-from .sarvam_client import PersistentSTTStream, PersistentTTSStream, SarvamAPIError, StreamingLLMTranslator, TranslateClient
+from .sarvam_client import CloneTTSStream, PersistentSTTStream, PersistentTTSStream, SarvamAPIError, StreamingLLMTranslator, TranslateClient
 
 
 @dataclass
@@ -68,8 +71,14 @@ class CallRoom:
         gate_mode: str = "aec+gate",
         caller_voice: str | None = None,
         callee_voice: str | None = None,
+        clone_voice: bool = False,
     ) -> None:
         self.room_id = room_id
+        # Opt-in: after ~6 s of a person's clear speech, their translation is spoken in *their* voice.
+        self.clone_voice = bool(clone_voice)
+        self.voice_samples: Dict[str, bytearray] = {"caller": bytearray(), "callee": bytearray()}
+        self.voice_refs: Dict[str, bytes] = {}
+        self.clone_failed: set[str] = set()
         # Gender of each *speaker*; the peer hears them in a matching voice.
         self.voices: Dict[str, Optional[str]] = {
             "caller": normalize_gender(caller_voice),
@@ -128,6 +137,8 @@ class CallRoom:
             "lang_b": self.lang_b,
             "gate_mode": self.gate_mode,
             "voices": dict(self.voices),
+            "clone_voice": self.clone_voice,
+            "own_voice_ready": sorted(self.voice_refs),
             "participants": sorted(self.sockets.keys()),
             "transcript_count": len(self.transcript_log),
             "barge_in_count": self.barge_in_count,
@@ -184,6 +195,21 @@ class CallRoom:
     async def ensure_tts(self, lang_code: str, speaker_role: str | None = None) -> PersistentTTSStream:
         """Warm TTS in the listener's language, in a voice matching the *speaker's* gender."""
         gender = self.voices.get(speaker_role) if speaker_role else None
+        ref = self.voice_refs.get(speaker_role) if (speaker_role and self.clone_voice) else None
+        if ref is not None and speaker_role not in self.clone_failed:
+            ckey = f"{lang_code}|clone:{speaker_role}"
+            cstream = self.tts_streams.get(ckey)
+            if cstream is not None:
+                return cstream
+            try:
+                cstream = CloneTTSStream(self.settings, lang_code, ref)
+                await cstream.connect()
+                self.tts_streams[ckey] = cstream
+                await self.broadcast_json({"type": "own_voice", "role": speaker_role, "status": "on"})
+                return cstream
+            except Exception:
+                # Cloning unavailable (beta access, network): keep the gender-matched voice.
+                self.clone_failed.add(speaker_role)
         key = f"{lang_code}|{gender or 'default'}"
         stream = self.tts_streams.get(key)
         if stream is None:
@@ -192,6 +218,40 @@ class CallRoom:
             await stream.connect()
             self.tts_streams[key] = stream
         return stream
+
+    CLONE_SAMPLE_SECONDS = 6.0
+    _VOICED_RMS = 600.0
+
+    def collect_voice_sample(self, role: str, frame: bytes) -> Optional[bytes]:
+        """Keep clear speech frames; return a WAV once enough is collected (once per role)."""
+        if not self.clone_voice or role in self.voice_refs or role in self.clone_failed or len(frame) < 2:
+            return None
+        n = len(frame) // 2
+        samples = struct.unpack(f"<{n}h", frame[: n * 2])
+        rms = (sum(v * v for v in samples) / n) ** 0.5
+        if rms < self._VOICED_RMS:
+            return None
+        buf = self.voice_samples[role]
+        buf.extend(frame[: n * 2])
+        if len(buf) < int(self.CLONE_SAMPLE_SECONDS * self.settings.sample_rate * 2):
+            return None
+        out = io.BytesIO()
+        with wave.open(out, "wb") as w:
+            w.setnchannels(1)
+            w.setsampwidth(2)
+            w.setframerate(self.settings.sample_rate)
+            w.writeframes(bytes(buf))
+        self.voice_refs[role] = out.getvalue()
+        buf.clear()
+        return self.voice_refs[role]
+
+    async def _prewarm_clone(self, role: str) -> None:
+        """Open the cloned-voice socket in the background so the next reply has no setup delay."""
+        try:
+            _, tgt = self.leg_languages(role)
+            await self.ensure_tts(tgt, role)
+        except Exception:
+            pass
 
     async def close(self) -> None:
         if self.ended:
@@ -727,7 +787,10 @@ class CallRoom:
                             await stt.send_audio(nfilter.process(pre_frame) if nfilter else pre_frame)
                     else:
                         preroll.clear()
-                    await stt.send_audio(nfilter.process(ws_msg.data) if nfilter else ws_msg.data)
+                    frame = nfilter.process(ws_msg.data) if nfilter else ws_msg.data
+                    await stt.send_audio(frame)
+                    if self.collect_voice_sample(role, frame) is not None:
+                        self._tasks.append(asyncio.create_task(self._prewarm_clone(role)))
                 elif ws_msg.type == web.WSMsgType.TEXT:
                     ctrl = json.loads(ws_msg.data)
                     ctype = ctrl.get("type")
@@ -795,6 +858,7 @@ class RoomManager:
         gate_mode: str = "aec+gate",
         caller_voice: str | None = None,
         callee_voice: str | None = None,
+        clone_voice: bool = False,
     ) -> CallRoom:
         room_id = secrets.token_urlsafe(6)
         room = CallRoom(
@@ -807,6 +871,7 @@ class RoomManager:
             gate_mode=gate_mode,
             caller_voice=caller_voice,
             callee_voice=callee_voice,
+            clone_voice=clone_voice,
         )
         self.rooms[room_id] = room
         return room

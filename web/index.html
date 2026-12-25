@@ -48,6 +48,10 @@
             <select id="voiceB"><option value="female">Woman</option><option value="male">Man</option></select>
           </label>
         </div>
+        <label class="check-row">
+          <input id="cloneVoice" type="checkbox" checked>
+          <span>Speak in each person's own voice (after a few seconds of talking, a short clip of each voice is sent to Sarvam to clone it)</span>
+        </label>
         <button type="submit" class="btn primary big">Start call</button>
       </form>
       <div id="errorBox" class="alert hidden" style="margin-top:.75rem"></div>
@@ -119,6 +123,7 @@ $('createForm').addEventListener('submit', async (e) => {
       lang_b: $('langB').value,
       caller_voice: $('voiceA').value,
       callee_voice: $('voiceB').value,
+      clone_voice: $('cloneVoice').checked,
       gate_mode: 'aec+gate',
     }),
   });

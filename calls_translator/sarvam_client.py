@@ -877,6 +877,47 @@ def _wrap_pcm16_wav_bytes(pcm_bytes: bytes, sample_rate: int) -> bytes:
     return buf.getvalue()
 
 
+CLONE_TTS_WS_URL = "wss://api.sarvam.ai/voices/clone/ws?send_completion_event=true"
+
+
+class CloneTTSStream(PersistentTTSStream):
+    """Warm WS TTS that speaks the listener's language in the *speaker's own* voice.
+
+    Uses Sarvam's cross-lingual voice cloning WebSocket (same text/flush/audio
+    protocol as Bulbul). `ref_wav` is a few seconds of the speaker's call audio.
+    Measured Dec 25: first sentence ~1.4 s (voice setup), later sentences ~240 ms.
+    """
+
+    def __init__(self, settings: Settings, lang_code: str, ref_wav: bytes, **kwargs) -> None:
+        super().__init__(settings, lang_code, **kwargs)
+        self.ref_wav = ref_wav
+        self.model = "voice-clone"
+
+    async def connect(self) -> None:
+        if self._ws is not None and self._ws.state.name == "OPEN":
+            return
+        await acquire_ws_open_slot()
+        self._ws = await websockets.connect(
+            CLONE_TTS_WS_URL,
+            additional_headers={"Api-Subscription-Key": self.settings.sarvam_api_key},
+            ping_interval=None,
+            max_size=None,
+        )
+        await self._ws.send(
+            json.dumps(
+                {
+                    "type": "config",
+                    "data": {
+                        "target_language_code": self.lang_code,
+                        "ref_audio": base64.b64encode(self.ref_wav).decode("ascii"),
+                        "output_audio_codec": self.encoding,
+                        "speech_sample_rate": int(self.sample_rate),
+                    },
+                }
+            )
+        )
+
+
 class PremiumTTSClient:
     """REST client for Sarvam's latest TTS model (non-live audio only).
 
