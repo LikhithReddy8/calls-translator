@@ -4,7 +4,8 @@ Measured with `coverage run --source=calls_translator -m pytest -q` (temporary `
 
 - **M63 (`169` tests):** `4,218` statements, `813` missed, **`81%`** total coverage.
 - **After M92–M93 (`193` passed, `1` xfailed):** `4,255` statements, `683` missed, **`84%`** total coverage.
-- **After M95–M97 (`207` passed, `1` xfailed in `54.79 s`):** `4,255` statements, `529` missed, **`88%`** total coverage.
+- **After M95–M97 (`207` passed, `1` xfailed):** `4,255` statements, `529` missed, **`88%`** total coverage.
+- **After M99–M101 (`221` passed, `1` xfailed in `54.73 s`):** `4,255` statements, `439` missed, **`90%`** total coverage (every module ≥ `81%`).
 
 ## Per-Module Coverage
 
@@ -13,7 +14,9 @@ Measured with `coverage run --source=calls_translator -m pytest -q` (temporary `
 | `calls_translator/__init__.py` | 1 | 0 | **100%** |
 | `calls_translator/access.py` | 30 | 0 | **100%** |
 | `calls_translator/greetings.py` | 64 | 0 | **100%** |
+| `calls_translator/audio_codec.py` | 90 | 1 | **99%** |
 | `calls_translator/autotalk.py` | 214 | 1 | **99%** |
+| `calls_translator/usage.py` | 150 | 1 | **99%** |
 | `calls_translator/config.py` | 68 | 2 | **97%** |
 | `calls_translator/demo.py` | 174 | 5 | **97%** |
 | `calls_translator/model_router.py` | 110 | 3 | **97%** |
@@ -24,12 +27,10 @@ Measured with `coverage run --source=calls_translator -m pytest -q` (temporary `
 | `calls_translator/spoken_numbers.py` | 93 | 6 | **94%** |
 | `calls_translator/glossary.py` | 378 | 25 | **93%** |
 | `calls_translator/server.py` | 453 | 61 | **87%** |
+| `calls_translator/room.py` | 735 | 113 | **85%** |
 | `calls_translator/memory.py` | 337 | 60 | **82%** |
 | `calls_translator/sarvam_client.py` | 692 | 132 | **81%** |
-| `calls_translator/usage.py` | 150 | 30 | **80%** |
-| `calls_translator/audio_codec.py` | 90 | 19 | **79%** |
-| `calls_translator/room.py` | 735 | 156 | **79%** |
-| **TOTAL** | **4,255** | **529** | **88%** |
+| **TOTAL** | **4,255** | **439** | **90%** |
 
 ## Focused Live-Call Branch Tests
 - **M63 (`tests/test_live_turn_and_failover.py`):** `StreamingLLMTranslator.translate` hedge/failover + `CallRoom.handle_participant` live turn.
@@ -38,3 +39,6 @@ Measured with `coverage run --source=calls_translator -m pytest -q` (temporary `
 - **M95 (`tests/test_demo_branches.py`):** `demo.py` (`48%` → `97%`) cache hit/miss, `_play_turn`, `run_scripted_demo`, `_cli_main`.
 - **M96 (`tests/test_greetings_branches.py`):** `greetings.py` (`66%` → `100%`) cache hit (0 Sarvam calls), `PremiumTTSClient` + WS fallback, empty PCM error.
 - **M97 (`tests/test_autotalk_branches.py`):** `autotalk.py` (`79%` → `99%`) owner-only list/delete, 96-bit id, 404s, TTS fallback, STT audio create/reply.
+- **M99–M100 (`tests/test_room_branches2.py`):** `room.py` (`79%` → `85%`, `< 1 s`) STT error/reconnect, `spec_inflight` hit/miss, `FRAGMENT_HOLD_ON_RESUME=1` hold/merge/max-hold.
+- **M100 (`tests/test_usage_branches.py`):** `usage.py` (`80%` → `99%`) `main(["--cost", "--json"])`, missing/corrupt JSONL, unknown API credit estimate, flags (temp files only).
+- **M101 (`tests/test_audio_codec.py`):** `audio_codec.py` (`79%` → `99%`) `16000 ↔ 22050` arbitrary-ratio resample round-trip + big-endian `byteswap` simulation.

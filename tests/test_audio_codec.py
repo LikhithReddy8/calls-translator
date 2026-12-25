@@ -14,6 +14,7 @@ APP_DIR = Path(__file__).resolve().parent.parent
 if str(APP_DIR) not in sys.path:
     sys.path.insert(0, str(APP_DIR))
 
+from calls_translator import audio_codec  # noqa: E402
 from calls_translator.audio_codec import lin2ulaw, resample_pcm16, ulaw2lin  # noqa: E402
 
 
@@ -87,6 +88,33 @@ class TestAudioCodec(unittest.TestCase):
             srv = importlib.import_module("calls_translator.server")
             importlib.reload(srv)
             self.assertEqual(len(tb.pcm16k_to_mulaw8k(b"\x00\x00" * 320)), 160)
+
+    def test_resample_arbitrary_ratio_16k_22050_roundtrip(self):
+        samples = [int(10000 * math.sin(2.0 * math.pi * 440.0 * i / 16000.0)) for i in range(320)]
+        pcm16 = struct.pack(f"<{len(samples)}h", *samples)
+        up = resample_pcm16(pcm16, 16000, 22050)
+        self.assertEqual(len(up), ((len(samples) * 22050) // 16000) * 2)
+        back = resample_pcm16(up, 22050, 16000)
+        self.assertEqual(len(back), len(pcm16))
+
+        def _rms(data: bytes) -> float:
+            vals = struct.unpack(f"<{len(data) // 2}h", data)
+            return math.sqrt(sum(v * v for v in vals) / len(vals))
+
+        rms_in = _rms(pcm16)
+        rms_up = _rms(up)
+        rms_back = _rms(back)
+        self.assertAlmostEqual(rms_up, rms_in, delta=rms_in * 0.10)
+        self.assertAlmostEqual(rms_back, rms_in, delta=rms_in * 0.10)
+        # Single sample 2:1 downsample produces empty bytes
+        self.assertEqual(resample_pcm16(struct.pack("<h", 100), 16000, 8000), b"")
+
+    def test_byteswap_branch_big_endian_sim(self):
+        pcm = struct.pack("<2h", 0x1234, -0x0102)
+        with patch.object(audio_codec.sys, "byteorder", "big"):
+            arr = audio_codec._pcm_to_array(pcm)
+            swapped = audio_codec._array_to_pcm(arr)
+        self.assertEqual(swapped, pcm)
 
 
 if __name__ == "__main__":
