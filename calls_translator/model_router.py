@@ -86,8 +86,31 @@ class ModelRouter:
             return
         for key, entry in (data.get("routes") or {}).items():
             order = [m for m in (entry or {}).get("order", []) if m in MODEL_URLS]
-            if order:
-                self.routes[key] = order
+            if not order or ">" not in key:
+                continue
+            src, tgt = key.split(">", 1)
+            default = default_order(src, tgt)
+            scores = (entry or {}).get("scores") or {}
+            if order[0] != default[0] and scores and not self._clear_win(scores, order[0], default[0]):
+                order = default  # small samples: switch only on a clear measured win
+            self.routes[key] = order
+
+    MIN_MEANING_GAIN = 0.3
+    MIN_FEWER_ADDITIONS = 2
+    # A 6-item win flipped two directions that then added words on the 70-item harness,
+    # so a switch away from the default needs at least this many judged items.
+    MIN_ITEMS = 12
+
+    @classmethod
+    def _clear_win(cls, scores: Dict[str, Dict[str, float]], challenger: str, incumbent: str) -> bool:
+        c, i = scores.get(challenger), scores.get(incumbent)
+        if not c or not i:
+            return True  # no numbers to argue with: trust the table's order
+        if min(int(c.get("n", 0)), int(i.get("n", 0))) < cls.MIN_ITEMS:
+            return False
+        gain = float(c.get("meaning", 0)) - float(i.get("meaning", 0))
+        fewer_added = float(i.get("added", 0)) - float(c.get("added", 0))
+        return gain >= cls.MIN_MEANING_GAIN or (fewer_added >= cls.MIN_FEWER_ADDITIONS and gain >= 0)
 
     def candidates(self, src_lang: str, tgt_lang: str) -> List[str]:
         order = self.routes.get(f"{src_lang}>{tgt_lang}") or default_order(src_lang, tgt_lang)

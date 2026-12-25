@@ -51,8 +51,12 @@ async def test_room_uses_speaker_gender_for_peer_voice(monkeypatch):
     assert await r.ensure_tts("en-IN", "callee") is a and a is not b
 
 
-def test_indic_pairs_route_to_token_factory_gemma():
+def test_indic_pairs_route_to_token_factory_gemma(monkeypatch):
+    from pathlib import Path
+    from calls_translator import model_router
     from calls_translator.sarvam_client import llm_route, FAST_LLM_MODEL
+    # Built-in defaults (no measured table).
+    monkeypatch.setattr(model_router, "_ROUTER", model_router.ModelRouter(table_path=Path("/nonexistent")))
     assert llm_route("hi-IN", "ta-IN")[0] == "gemma4"
     assert llm_route("kn-IN", "te-IN")[1].endswith("/v2/chat/completions")
     assert llm_route("en-IN", "kn-IN")[0] == FAST_LLM_MODEL
