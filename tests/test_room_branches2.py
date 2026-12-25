@@ -50,7 +50,7 @@ def _cfg(td: str, **overrides) -> config.Settings:
 
 
 class _FakeCallerWS:
-    def __init__(self, hold_s: float = 0.6) -> None:
+    def __init__(self, hold_s: float = 0.15) -> None:
         self.closed = False
         self.sent_json: list[dict] = []
         self._hold_s = hold_s
@@ -97,7 +97,7 @@ async def _run_room(
     *,
     src_lang: str = "en-IN",
     tgt_lang: str = "kn-IN",
-    hold_s: float = 0.6,
+    hold_s: float = 0.15,
     spec_wait_s: float | None = None,
     **cfg_overrides,
 ):
@@ -167,7 +167,22 @@ class TestRoomBranches2(unittest.TestCase):
 
         llm.stream_clauses = fake_stream
 
-        captions, caller_msgs, _room = asyncio.run(_run_room(_FlakySTT, llm, hold_s=1.0))
+        _real_sleep = asyncio.sleep
+
+        async def _fast_sleep(delay: float, *args, **kwargs):
+            return await _real_sleep(min(delay, 0.005), *args, **kwargs)
+
+        async def events_fast():
+            attempts["n"] += 1
+            if attempts["n"] == 1:
+                raise RuntimeError("ws reset")
+            yield {"event": "transcript.final", "text": "Hello grandma."}
+            await asyncio.sleep(0.02)
+            yield {"event": "session.end"}
+
+        _FlakySTT.events = staticmethod(events_fast)
+        with patch("calls_translator.room.asyncio.sleep", side_effect=_fast_sleep):
+            captions, caller_msgs, _room = asyncio.run(_run_room(_FlakySTT, llm, hold_s=0.08))
         self.assertEqual(attempts["n"], 2)
         self.assertGreaterEqual(close_calls["n"], 2)  # reconnect close + final close
         self.assertTrue(
@@ -206,7 +221,13 @@ class TestRoomBranches2(unittest.TestCase):
         llm = MagicMock()
         llm.warm_route = AsyncMock()
 
-        captions, caller_msgs, _room = asyncio.run(_run_room(_BrokenSTT, llm, hold_s=2.0))
+        _real_sleep = asyncio.sleep
+
+        async def _fast_sleep(delay: float, *args, **kwargs):
+            return await _real_sleep(min(delay, 0.005), *args, **kwargs)
+
+        with patch("calls_translator.room.asyncio.sleep", side_effect=_fast_sleep):
+            captions, caller_msgs, _room = asyncio.run(_run_room(_BrokenSTT, llm, hold_s=0.08))
         self.assertEqual(attempts["n"], 3)
         self.assertEqual(captions, [])
         errs = [m for m in caller_msgs if m.get("type") == "error"]
@@ -243,7 +264,7 @@ class TestRoomBranches2(unittest.TestCase):
         llm = MagicMock()
         llm.warm_route = AsyncMock()
 
-        captions, caller_msgs, _room = asyncio.run(_run_room(_ApiErrSTT, llm, hold_s=0.3))
+        captions, caller_msgs, _room = asyncio.run(_run_room(_ApiErrSTT, llm, hold_s=0.04))
         self.assertEqual(attempts["n"], 1)
         self.assertEqual(captions, [])
         self.assertTrue(
@@ -276,11 +297,11 @@ class TestRoomBranches2(unittest.TestCase):
 
             async def events(self):
                 yield {"event": "transcript.partial", "text": phrase}
-                await asyncio.sleep(0.02)
+                await asyncio.sleep(0.01)
                 yield {"event": "transcript.partial", "text": phrase}
-                await asyncio.sleep(0.02)  # final arrives while llm.translate is still inflight
+                await asyncio.sleep(0.01)  # final arrives while llm.translate is still inflight
                 yield {"event": "transcript.final", "text": phrase}
-                await asyncio.sleep(0.25)
+                await asyncio.sleep(0.08)
                 yield {"event": "session.end"}
 
         llm = MagicMock()
@@ -288,8 +309,8 @@ class TestRoomBranches2(unittest.TestCase):
 
         async def fake_translate(src_text, _sl, _tl, **_kw):
             spec_calls.append(src_text)
-            await asyncio.sleep(0.08)
-            return "ಊಟದ ನಂತರ ಡೋಲೋ 650 ತಗೊಂಡೆ.", 80.0, ["spec"]
+            await asyncio.sleep(0.03)
+            return "ಊಟದ ನಂತರ ಡೋಲೋ 650 ತಗೊಂಡೆ.", 30.0, ["spec"]
 
         async def fake_stream(src_text, _sl, _tl, *, on_clause, **_kw):
             stream_calls.append(src_text)
@@ -306,7 +327,7 @@ class TestRoomBranches2(unittest.TestCase):
                 llm,
                 enable_speculative=True,
                 speculative_min_stable=2,
-                hold_s=0.6,
+                hold_s=0.10,
             )
         )
         self.assertEqual(len(spec_calls), 1)
@@ -342,11 +363,11 @@ class TestRoomBranches2(unittest.TestCase):
 
             async def events(self):
                 yield {"event": "transcript.partial", "text": phrase}
-                await asyncio.sleep(0.02)
+                await asyncio.sleep(0.01)
                 yield {"event": "transcript.partial", "text": phrase}
-                await asyncio.sleep(0.02)
+                await asyncio.sleep(0.01)
                 yield {"event": "transcript.final", "text": phrase}
-                await asyncio.sleep(0.35)
+                await asyncio.sleep(0.08)
                 yield {"event": "session.end"}
 
         llm = MagicMock()
@@ -354,8 +375,8 @@ class TestRoomBranches2(unittest.TestCase):
 
         async def slow_translate(src_text, _sl, _tl, **_kw):
             spec_calls.append(src_text)
-            await asyncio.sleep(0.30)  # exceeds spec_wait_s=0.05
-            return "LATE_SPEC", 300.0, []
+            await asyncio.sleep(0.15)  # exceeds spec_wait_s=0.02
+            return "LATE_SPEC", 150.0, []
 
         async def fake_stream(src_text, _sl, _tl, *, on_clause, **_kw):
             stream_calls.append(src_text)
@@ -372,8 +393,8 @@ class TestRoomBranches2(unittest.TestCase):
                 llm,
                 enable_speculative=True,
                 speculative_min_stable=2,
-                spec_wait_s=0.05,
-                hold_s=0.7,
+                spec_wait_s=0.02,
+                hold_s=0.10,
             )
         )
         self.assertEqual(len(spec_calls), 1)
@@ -405,14 +426,14 @@ class TestRoomBranches2(unittest.TestCase):
                 return None
 
             async def events(self):
-                # Unpunctuated >2-word final triggers 300ms probe when fragment_hold_on_resume=True.
+                # Unpunctuated >2-word final triggers 120ms probe when fragment_hold_on_resume=True.
                 yield {"event": "transcript.final", "text": "Good morning grandma I wanted to ask"}
-                await asyncio.sleep(0.08)
+                await asyncio.sleep(0.02)
                 yield {"event": "vad.speech_start"}
                 yield {"event": "transcript.partial", "text": "whether you took"}
-                await asyncio.sleep(0.08)
+                await asyncio.sleep(0.02)
                 yield {"event": "transcript.final", "text": "whether you took your medicine."}
-                await asyncio.sleep(0.25)
+                await asyncio.sleep(0.05)
                 yield {"event": "session.end"}
 
         llm = MagicMock()
@@ -431,9 +452,9 @@ class TestRoomBranches2(unittest.TestCase):
                 _ResumeSTT,
                 llm,
                 fragment_hold_on_resume=True,
-                fragment_resume_probe_ms=300,
-                fragment_max_hold_ms=4000,
-                hold_s=0.8,
+                fragment_resume_probe_ms=120,
+                fragment_max_hold_ms=300,
+                hold_s=0.10,
             )
         )
         self.assertEqual(len(translated), 1)
@@ -467,10 +488,10 @@ class TestRoomBranches2(unittest.TestCase):
 
             async def events(self):
                 yield {"event": "transcript.final", "text": "Good morning grandma I wanted to ask"}
-                await asyncio.sleep(0.05)
-                # Partial extends hold until fragment_max_hold_ms=250ms, then no final ever arrives.
+                await asyncio.sleep(0.01)
+                # Partial extends hold until fragment_max_hold_ms=80ms, then no final ever arrives.
                 yield {"event": "transcript.partial", "text": "about your"}
-                await asyncio.sleep(0.45)
+                await asyncio.sleep(0.14)
                 yield {"event": "session.end"}
 
         llm = MagicMock()
@@ -489,9 +510,9 @@ class TestRoomBranches2(unittest.TestCase):
                 _MaxHoldSTT,
                 llm,
                 fragment_hold_on_resume=True,
-                fragment_resume_probe_ms=120,
-                fragment_max_hold_ms=250,
-                hold_s=0.9,
+                fragment_resume_probe_ms=60,
+                fragment_max_hold_ms=80,
+                hold_s=0.16,
             )
         )
         self.assertEqual(translated, ["Good morning grandma I wanted to ask"])
@@ -521,11 +542,11 @@ class TestRoomBranches2(unittest.TestCase):
 
             async def events(self):
                 yield {"event": "transcript.final", "text": "Me"}
-                await asyncio.sleep(0.05)
+                await asyncio.sleep(0.01)
                 yield {"event": "transcript.final", "text": "and mom"}
-                await asyncio.sleep(0.05)
+                await asyncio.sleep(0.01)
                 yield {"event": "transcript.final", "text": "called you."}
-                await asyncio.sleep(0.25)
+                await asyncio.sleep(0.05)
                 yield {"event": "session.end"}
 
         llm = MagicMock()
@@ -544,9 +565,9 @@ class TestRoomBranches2(unittest.TestCase):
                 _DoubleIncompleteSTT,
                 llm,
                 fragment_hold_on_resume=True,
-                fragment_resume_probe_ms=300,
-                fragment_max_hold_ms=2000,
-                hold_s=0.7,
+                fragment_resume_probe_ms=120,
+                fragment_max_hold_ms=300,
+                hold_s=0.10,
             )
         )
         self.assertEqual(translated, ["Me and mom called you."])
