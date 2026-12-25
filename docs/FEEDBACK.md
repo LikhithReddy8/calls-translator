@@ -76,3 +76,8 @@
 ---
 
 Happy to share minimal repro scripts from [`tests/`](../tests/) for every item above.
+
+## 16. Tamil "அத்தை" becomes "चाची" (father's brother's wife) in Hindi and Punjabi, on both 105B and Gemma 4
+- **What:** "அத்தை" means a father's sister or a mother-in-law. Translated to Hindi or Punjabi, both `sarvam-105b-conversations` and Gemma 4 (Token Factory) write "चाची"/"ਚਾਚੀ", which is a different relation. It happened in every repeat of 3 of our 30 in-law test sentences (IL01, IL03, IL22), even with an explicit prompt rule to keep the exact same relation.
+- **How we measured:** each test sentence lists the words a family would accept (e.g. सास, सासू माँ, बुआ), checked by exact match. An LLM judge alone passed "चाची", so it can't grade this.
+- **Ask:** kinship-focused training data for Dravidian→Indo-Aryan pairs, where one source word maps to different target words depending on the side of the family.
