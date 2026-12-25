@@ -872,6 +872,8 @@ class CallRoom:
                     break
 
                 if ws_msg.type == web.WSMsgType.BINARY:
+                    if len(ws_msg.data) < 2 or (len(ws_msg.data) % 2) != 0:
+                        continue
                     gate = self.echo_gates[role]
                     preroll = self.preroll_buffers[role]
                     if self.gate_mode == "aec+gate" and not gate.allow():
@@ -914,17 +916,30 @@ class CallRoom:
                     if self.collect_voice_sample(role, frame) is not None:
                         self._tasks.append(asyncio.create_task(self._prewarm_clone(role)))
                 elif ws_msg.type == web.WSMsgType.TEXT:
-                    ctrl = json.loads(ws_msg.data)
+                    try:
+                        ctrl = json.loads(ws_msg.data)
+                    except (ValueError, TypeError):
+                        await self.send_json(role, {"type": "error", "message": "Invalid JSON control message."})
+                        continue
+                    if not isinstance(ctrl, dict):
+                        await self.send_json(role, {"type": "error", "message": "Control message must be a JSON object."})
+                        continue
                     ctype = ctrl.get("type")
+                    if not isinstance(ctype, str):
+                        continue
                     if ctype == "mute":
+                        val = ctrl.get("value")
+                        if not isinstance(val, bool):
+                            await self.send_json(role, {"type": "error", "message": "mute.value must be a boolean."})
+                            continue
                         gate = self.echo_gates[role]
-                        gate.muted = bool(ctrl.get("value", True))
+                        gate.muted = val
                         if gate.muted:
                             self.preroll_buffers[role].clear()
                         await self.send_json(role, {"type": "gate", **gate.snapshot(), **self.preroll_buffers[role].snapshot()})
                     elif ctype == "gate_mode":
-                        mode = str(ctrl.get("mode", "aec+gate"))
-                        if mode in ("aec+gate", "aec_only"):
+                        mode = ctrl.get("mode")
+                        if isinstance(mode, str) and mode in ("aec+gate", "aec_only"):
                             self.gate_mode = mode
                             await self.broadcast_json({"type": "gate_mode", "mode": mode})
                     elif ctype == "barge_in":
@@ -940,14 +955,26 @@ class CallRoom:
                         await stt.finish()
                         break
                     elif ctype == "own_voice":
-                        await self.set_own_voice(role, bool(ctrl.get("enabled", False)))
+                        enabled = ctrl.get("enabled")
+                        if not isinstance(enabled, bool):
+                            await self.send_json(role, {"type": "error", "message": "own_voice.enabled must be a boolean."})
+                            continue
+                        await self.set_own_voice(role, enabled)
                     elif ctype == "roman_captions":
-                        if bool(ctrl.get("enabled", False)):
+                        enabled = ctrl.get("enabled")
+                        if not isinstance(enabled, bool):
+                            await self.send_json(role, {"type": "error", "message": "roman_captions.enabled must be a boolean."})
+                            continue
+                        if enabled:
                             self.roman_enabled.add(role)
                         else:
                             self.roman_enabled.discard(role)
                     elif ctype == "slow_voice":
-                        if bool(ctrl.get("enabled", False)):
+                        enabled = ctrl.get("enabled")
+                        if not isinstance(enabled, bool):
+                            await self.send_json(role, {"type": "error", "message": "slow_voice.enabled must be a boolean."})
+                            continue
+                        if enabled:
                             self.slow_voice.add(role)
                             self._tasks.append(asyncio.create_task(self._prewarm_slow_tts(role)))
                         else:
