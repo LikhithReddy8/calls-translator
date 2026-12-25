@@ -91,3 +91,24 @@ class TestConcurrencyAndBurstSafety(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestAbandonedRoomsReleaseSlots(unittest.TestCase):
+    def test_unjoined_rooms_stop_counting_after_grace(self):
+        import time as _time
+        from calls_translator import room as room_mod
+
+        class _R:
+            def __init__(self, created_at, sockets=None):
+                self.created_at = created_at
+                self.sockets = sockets or {}
+                self.ended = False
+
+        mgr = room_mod.RoomManager.__new__(room_mod.RoomManager)
+        now = _time.time()
+        mgr.rooms = {
+            "fresh": _R(now - 10),
+            "abandoned": _R(now - 600),
+            "live": _R(now - 600, sockets={"caller": object()}),
+        }
+        self.assertEqual(mgr.active_count(now=now), 2)

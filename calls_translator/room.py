@@ -790,8 +790,16 @@ class RoomManager:
     def get(self, room_id: str) -> Optional[CallRoom]:
         return self.rooms.get(room_id)
 
-    def active_count(self) -> int:
-        return sum(1 for r in self.rooms.values() if not r.ended)
+    PENDING_JOIN_GRACE_S = 180.0  # an un-joined room holds a slot for at most 3 minutes
+
+    def active_count(self, *, now: float | None = None) -> int:
+        """Rooms with someone connected, plus freshly created rooms still waiting for a join."""
+        ts = time.time() if now is None else now
+        return sum(
+            1
+            for r in self.rooms.values()
+            if not r.ended and (r.sockets or ts - r.created_at < self.PENDING_JOIN_GRACE_S)
+        )
 
     def can_accept_room(self) -> bool:
         return self.active_count() < max(1, self.settings.max_concurrent_rooms)
