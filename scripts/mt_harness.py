@@ -242,14 +242,15 @@ async def judge_translation(
     return {"meaning": 3, "added_content": False, "relation_ok": True, "names_ok": True, "respect_ok": True, "gender_ok": True, "plain_words": True, "reason": "judge_failed"}
 
 
-def compute_summary(rows: List[dict], credits_delta: float, tag: str) -> dict:
+def compute_summary(rows: List[dict], credits_delta: float, tag: str, repeats: int = 1) -> dict:
     n = max(1, len(rows))
     lats = [r["tr_ms"] for r in rows if r["tr_ms"] > 0]
     p50 = round(statistics.median(lats), 1) if lats else 0.0
     p95 = round(sorted(lats)[min(len(lats) - 1, int(0.95 * len(lats)))], 1) if lats else 0.0
-    return {
+    base = {
         "tag": tag,
         "count": len(rows),
+        "repeats": repeats,
         "mean_meaning": round(sum(r["judge"]["meaning"] for r in rows) / n, 2),
         "added_content_n": sum(1 for r in rows if r["judge"]["added_content"]),
         "relation_ok_n": sum(1 for r in rows if r["judge"]["relation_ok"]),
@@ -262,22 +263,74 @@ def compute_summary(rows: List[dict], credits_delta: float, tag: str) -> dict:
         "p95_ms": p95,
         "credits_delta": round(credits_delta, 4),
     }
+    return base
+
+
+def compute_repeat_agg(items: List[dict], repeats: int, credits_delta: float, tag: str) -> dict:
+    """Compute per-repeat summaries plus mean and min-max for every metric."""
+    per_rep: List[dict] = []
+    for ri in range(repeats):
+        rep_rows = []
+        for it in items:
+            run = it["runs"][ri] if "runs" in it else it
+            rep_rows.append({**it, "tgt_text": run["tgt_text"], "tr_ms": run["tr_ms"], "judge": run["judge"]})
+        per_rep.append(compute_summary(rep_rows, credits_delta / max(1, repeats), f"{tag}#r{ri+1}", repeats=1))
+
+    keys = [
+        "mean_meaning",
+        "added_content_n",
+        "relation_ok_n",
+        "names_ok_n",
+        "respect_ok_n",
+        "gender_ok_n",
+        "plain_words_n",
+        "perfect_5_n",
+        "p50_ms",
+        "p95_ms",
+    ]
+    metric_ranges: Dict[str, dict] = {}
+    agg = {
+        "tag": tag,
+        "count": len(items),
+        "repeats": repeats,
+        "credits_delta": round(credits_delta, 4),
+    }
+    for k in keys:
+        vals = [rs[k] for rs in per_rep]
+        mean_v = round(sum(vals) / len(vals), 2)
+        metric_ranges[k] = {"mean": mean_v, "min": min(vals), "max": max(vals)}
+        agg[k] = mean_v
+    agg["metric_ranges"] = metric_ranges
+    agg["repeat_summaries"] = per_rep
+    return agg
+
+
+def _fmt_metric(summary: dict, key: str, suffix: str = "") -> str:
+    ranges = summary.get("metric_ranges")
+    if ranges and key in ranges and summary.get("repeats", 1) > 1:
+        r = ranges[key]
+        if r["min"] == r["max"]:
+            return f"{r['mean']}{suffix}"
+        return f"{r['mean']} ({r['min']}–{r['max']}){suffix}"
+    return f"{summary[key]}{suffix}"
 
 
 def print_summary_table(summary: dict) -> None:
     n = summary["count"]
-    print(f"\n=== MT HARNESS SUMMARY [{summary['tag']}] ({n} items) ===")
-    print(f"| Metric | Value |")
-    print(f"| :--- | :--- |")
-    print(f"| Mean meaning (1-5) | {summary['mean_meaning']} / 5.00 |")
-    print(f"| Added content (bad) | {summary['added_content_n']} / {n} |")
-    print(f"| Relation OK | {summary['relation_ok_n']} / {n} |")
-    print(f"| Names/dishes/numbers OK | {summary['names_ok_n']} / {n} |")
-    print(f"| Respect OK | {summary['respect_ok_n']} / {n} |")
-    print(f"| Gender OK | {summary['gender_ok_n']} / {n} |")
-    print(f"| Plain words OK | {summary['plain_words_n']} / {n} |")
-    print(f"| Perfect (5/5, clean) | {summary['perfect_5_n']} / {n} |")
-    print(f"| Latency p50 / p95 | {summary['p50_ms']} / {summary['p95_ms']} ms |")
+    rep = summary.get("repeats", 1)
+    rep_note = f", repeats={rep}, mean (min–max)" if rep > 1 else ""
+    print(f"\n=== MT HARNESS SUMMARY [{summary['tag']}] ({n} items{rep_note}) ===")
+    print("| Metric | Value |")
+    print("| :--- | :--- |")
+    print(f"| Mean meaning (1-5) | {_fmt_metric(summary, 'mean_meaning')} / 5.00 |")
+    print(f"| Added content (bad) | {_fmt_metric(summary, 'added_content_n')} / {n} |")
+    print(f"| Relation OK | {_fmt_metric(summary, 'relation_ok_n')} / {n} |")
+    print(f"| Names/dishes/numbers OK | {_fmt_metric(summary, 'names_ok_n')} / {n} |")
+    print(f"| Respect OK | {_fmt_metric(summary, 'respect_ok_n')} / {n} |")
+    print(f"| Gender OK | {_fmt_metric(summary, 'gender_ok_n')} / {n} |")
+    print(f"| Plain words OK | {_fmt_metric(summary, 'plain_words_n')} / {n} |")
+    print(f"| Perfect (5/5, clean) | {_fmt_metric(summary, 'perfect_5_n')} / {n} |")
+    print(f"| Latency p50 / p95 | {_fmt_metric(summary, 'p50_ms')} / {_fmt_metric(summary, 'p95_ms')} ms |")
     print(f"| Credits delta | {summary['credits_delta']} |")
 
 
@@ -286,23 +339,41 @@ def print_diff_vs_baseline(base_data: dict, cur_data: dict) -> None:
     cur_map = {r["id"]: r for r in cur_data["items"]}
     improved: List[str] = []
     regressed: List[str] = []
+    noisy_n = 0
 
-    def _item_score(r: dict) -> tuple:
-        j = r["judge"]
+    def _run_score(run: dict) -> tuple:
+        j = run["judge"]
         flags = int(j["relation_ok"]) + int(j["names_ok"]) + int(j["respect_ok"]) + int(j["gender_ok"]) + int(j["plain_words"]) + int(not j["added_content"])
         return (j["meaning"], flags)
+
+    def _runs_of(it: dict) -> List[dict]:
+        return it["runs"] if it.get("runs") else [it]
 
     for iid in sorted(cur_map.keys()):
         if iid not in base_map:
             continue
         b, c = base_map[iid], cur_map[iid]
-        bs, cs = _item_score(b), _item_score(c)
-        if cs > bs:
-            improved.append(f"  + {iid} ({b['src_lang']}->{b['tgt_lang']}): {bs}->{cs} | {b['tgt_text']!r} => {c['tgt_text']!r}")
-        elif cs < bs:
-            regressed.append(f"  - {iid} ({b['src_lang']}->{b['tgt_lang']}): {bs}->{cs} | {b['tgt_text']!r} => {c['tgt_text']!r}")
+        b_runs, c_runs = _runs_of(b), _runs_of(c)
+        b_scores = [_run_score(r) for r in b_runs]
+        c_scores = [_run_score(r) for r in c_runs]
+        # Flag ONLY if EVERY repeat strictly improved (> max baseline) or regressed (< min baseline).
+        if min(c_scores) > max(b_scores):
+            improved.append(
+                f"  + {iid} ({b['src_lang']}->{b['tgt_lang']}): {b_scores}->{c_scores} | "
+                f"{b_runs[0]['tgt_text']!r} => {c_runs[0]['tgt_text']!r}"
+            )
+        elif max(c_scores) < min(b_scores):
+            regressed.append(
+                f"  - {iid} ({b['src_lang']}->{b['tgt_lang']}): {b_scores}->{c_scores} | "
+                f"{b_runs[0]['tgt_text']!r} => {c_runs[0]['tgt_text']!r}"
+            )
+        elif any(cs != bs for cs in c_scores for bs in b_scores):
+            noisy_n += 1
 
-    print(f"\n=== DIFF vs {base_data['summary']['tag']} ({len(improved)} improved, {len(regressed)} regressed) ===")
+    print(
+        f"\n=== DIFF vs {base_data['summary']['tag']} "
+        f"({len(improved)} improved in ALL repeats, {len(regressed)} regressed in ALL repeats, {noisy_n} noisy/mixed) ==="
+    )
     for ln in improved[:15]:
         print(ln)
     for ln in regressed[:15]:
@@ -339,17 +410,43 @@ async def main() -> int:
     ap.add_argument("--prompt-commit", default="", help="Monkeypatch _system_prompt from this git ref")
     ap.add_argument("--baseline", default="", help="Baseline JSON report for per-item diff")
     ap.add_argument("--limit", type=int, default=0)
+    ap.add_argument("--repeats", type=int, default=1, help="Run each item N times and report mean + min-max")
+    ap.add_argument("--credit-cap", type=float, default=0.0, help="Hard-stop credit delta cap (0 = disabled)")
+    ap.add_argument("--judge-cache", default="", help="Comma-separated prior harness JSONs to reuse exact (id, tgt_text) judge verdicts")
     ap.add_argument("--no-placeholders", action="store_true", help="LLM sees the raw words, no CT9xx codes")
     args = ap.parse_args()
 
+    repeats = max(1, args.repeats)
     cfg = config.Settings.from_env()
     assert cfg.sarvam_api_key, "SARVAM_API_KEY not set"
     if args.prompt_commit:
         StreamingLLMTranslator._system_prompt = load_system_prompt_from_commit(args.prompt_commit)
         print(f"[PATCH] Monkeypatched StreamingLLMTranslator._system_prompt from {args.prompt_commit}")
 
+    # Seed (id, tgt_text) -> judge cache from prior reports if requested (saves judge credits on identical outputs!).
+    judge_cache: Dict[tuple, dict] = {}
+    judge_cache_hits = 0
+    if args.judge_cache:
+        for p_str in args.judge_cache.split(","):
+            p = Path(p_str.strip())
+            if not p.is_file():
+                continue
+            data = json.loads(p.read_text(encoding="utf-8"))
+            for it in data.get("items", []):
+                runs = it.get("runs") or [it]
+                for r in runs:
+                    if r.get("tgt_text") and isinstance(r.get("judge"), dict) and not str(r["judge"].get("reason", "")).startswith("judge_"):
+                        judge_cache[(it["id"], r["tgt_text"])] = r["judge"]
+        print(f"[CACHE] Loaded {len(judge_cache)} prior (id, tgt_text) judge verdicts")
+
     items = load_items(limit=args.limit)
     start_cr = usage.summarize_usage(cfg.usage_path, starting_credits=cfg.starting_credits).today_credits
+
+    def _check_cap() -> bool:
+        if args.credit_cap <= 0:
+            return False
+        cur = usage.summarize_usage(cfg.usage_path, starting_credits=cfg.starting_credits).today_credits
+        return (cur - start_cr) >= args.credit_cap
 
     fallback_tr = TranslateClient(cfg)
     llm_tr = StreamingLLMTranslator(cfg, fallback_tr)
@@ -357,34 +454,62 @@ async def main() -> int:
     pacer = _RatePacer(rpm=46.0)
     sem = asyncio.Semaphore(6)
     results: Dict[str, dict] = {}
+    cap_hit = False
 
     async with httpx.AsyncClient(timeout=25.0) as judge_http:
-        async def _run_one(item: dict) -> None:
-            async with sem:
-                await pacer.acquire()
-                tr_kwargs: Dict[str, Any] = {
-                    "use_glossary": True,
-                    "note": f"m29_{args.tag}:{item['id']}",
-                }
-                if item["speaker_gender"]:
-                    tr_kwargs["speaker_gender"] = item["speaker_gender"]
-                tgt_text, tr_ms, tr_notes = await llm_tr.translate(
-                    item["src_text"],
-                    item["src_lang"],
-                    item["tgt_lang"],
-                    **tr_kwargs,
-                )
-                judge = await judge_translation(judge_http, cfg, pacer, item, tgt_text)
-                results[item["id"]] = {
-                    **item,
-                    "tgt_text": tgt_text,
-                    "tr_ms": round(tr_ms, 1),
-                    "tr_notes": tr_notes,
-                    "judge": judge,
-                }
+        async def _run_item_all_repeats(item: dict) -> None:
+            nonlocal judge_cache_hits, cap_hit
+            runs: List[dict] = []
+            for ri in range(repeats):
+                async with sem:
+                    if _check_cap():
+                        cap_hit = True
+                        raise RuntimeError(f"Hard credit cap reached ({args.credit_cap:.2f} cr)")
+                    await pacer.acquire()
+                    tr_kwargs: Dict[str, Any] = {
+                        "use_glossary": True,
+                        "note": f"m29_{args.tag}:{item['id']}:r{ri+1}",
+                    }
+                    if item["speaker_gender"]:
+                        tr_kwargs["speaker_gender"] = item["speaker_gender"]
+                    tgt_text, tr_ms, tr_notes = await llm_tr.translate(
+                        item["src_text"],
+                        item["src_lang"],
+                        item["tgt_lang"],
+                        **tr_kwargs,
+                    )
+                    ck = (item["id"], tgt_text)
+                    if ck in judge_cache:
+                        judge = judge_cache[ck]
+                        judge_cache_hits += 1
+                    else:
+                        if _check_cap():
+                            cap_hit = True
+                            raise RuntimeError(f"Hard credit cap reached ({args.credit_cap:.2f} cr)")
+                        judge = await judge_translation(judge_http, cfg, pacer, item, tgt_text)
+                        if not str(judge.get("reason", "")).startswith("judge_"):
+                            judge_cache[ck] = judge
+                    runs.append({
+                        "repeat": ri + 1,
+                        "tgt_text": tgt_text,
+                        "tr_ms": round(tr_ms, 1),
+                        "tr_notes": tr_notes,
+                        "judge": judge,
+                    })
+            first = runs[0]
+            rec = {
+                **item,
+                "tgt_text": first["tgt_text"],
+                "tr_ms": first["tr_ms"],
+                "tr_notes": first["tr_notes"],
+                "judge": first["judge"],
+            }
+            if repeats > 1:
+                rec["runs"] = runs
+            results[item["id"]] = rec
 
         try:
-            await asyncio.gather(*(_run_one(it) for it in items))
+            await asyncio.gather(*(_run_item_all_repeats(it) for it in items))
         finally:
             await llm_tr.close()
             await fallback_tr.close()
@@ -392,8 +517,9 @@ async def main() -> int:
     rows = [results[it["id"]] for it in items]
     end_usage = usage.summarize_usage(cfg.usage_path, starting_credits=cfg.starting_credits)
     credits_delta = end_usage.today_credits - start_cr
-    summary = compute_summary(rows, credits_delta, args.tag)
+    summary = compute_repeat_agg(rows, repeats, credits_delta, args.tag) if repeats > 1 else compute_summary(rows, credits_delta, args.tag, repeats=1)
     summary["prompt_commit"] = args.prompt_commit or "HEAD"
+    summary["judge_cache_hits"] = judge_cache_hits
     summary["usage_line"] = end_usage.format_line()
 
     out_path = EVALS_DIR / f"mt_harness_{args.tag}.json"
@@ -401,6 +527,7 @@ async def main() -> int:
     out_path.write_text(json.dumps(out_data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
     print_summary_table(summary)
+    print(f"Judge cache hits: {judge_cache_hits} / {len(rows) * repeats}")
     print_worst(rows, 5)
     if args.baseline:
         base_data = json.loads(Path(args.baseline).read_text(encoding="utf-8"))
