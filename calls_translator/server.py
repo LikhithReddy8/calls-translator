@@ -7,6 +7,7 @@ import secrets
 from aiohttp import web
 
 from .autotalk import AutoTalkService, AutoTalkStore, check_input_size
+from .access import make_access_middleware
 from .config import Settings
 from .demo import DEMO_ASSETS_DIR, DEFAULT_DEMO_SCRIPT, clip_cache_status, run_scripted_demo
 from .languages import normalize_lang, public_language_list
@@ -72,7 +73,7 @@ def create_app(settings: Settings | None = None) -> web.Application:
     memory_svc = MemoryService(cfg, memory_store, premium_tts=premium_tts)
     saved_room_memories: dict[tuple[str, str], str] = {}
 
-    app = web.Application(client_max_size=4 * 1024 * 1024, middlewares=[owner_cookie_middleware])
+    app = web.Application(client_max_size=4 * 1024 * 1024, middlewares=[make_access_middleware(), owner_cookie_middleware])
     app[SETTINGS_KEY] = cfg
     app[MANAGER_KEY] = manager
     app[LIMITER_KEY] = limiter
