@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import logging
 from pathlib import Path
 import sys
 import tempfile
@@ -229,6 +230,81 @@ class TestWSRobustness(unittest.IsolatedAsyncioTestCase):
                 await ws_peer.close()
                 st = await client.get("/api/status")
                 self.assertEqual(st.status, 200)
+
+
+class _ListLogHandler(logging.Handler):
+    def __init__(self) -> None:
+        super().__init__(level=logging.ERROR)
+        self.records: list[logging.LogRecord] = []
+
+    def emit(self, record: logging.LogRecord) -> None:
+        self.records.append(record)
+
+
+class TestWSRobustnessM108(unittest.IsolatedAsyncioTestCase):
+    async def test_valid_json_wrong_types_and_null_type_no_server_traceback(self) -> None:
+        handler = _ListLogHandler()
+        aio_log = logging.getLogger("aiohttp.server")
+        app_log = logging.getLogger("calls_translator")
+        aio_log.addHandler(handler)
+        app_log.addHandler(handler)
+        try:
+            with tempfile.TemporaryDirectory() as td, \
+                 patch("calls_translator.room.PersistentSTTStream", _FakeSTT), \
+                 patch("calls_translator.room.PersistentTTSStream", _FakeTTS):
+                cfg = config.Settings(
+                    sarvam_api_key="",
+                    host="127.0.0.1",
+                    port=0,
+                    vad_silence_ms=200,
+                    echo_hangover_ms=250,
+                    speculative_min_stable=2,
+                    enable_speculative=False,
+                    enable_clause_tts=True,
+                    translator_engine="llm_stream",
+                    utterance_merge_ms=600,
+                    max_call_seconds=180,
+                    max_daily_calls=100,
+                    max_calls_per_ip_day=100,
+                    demo_disabled=False,
+                    usage_path=Path(td) / "usage.jsonl",
+                    cache_dir=Path(td) / "caches",
+                )
+                app = server.create_app(cfg)
+                async with TestClient(TestServer(app)) as client:
+                    r = await client.post("/api/rooms", json={"lang_a": "en-IN", "lang_b": "kn-IN"})
+                    self.assertEqual(r.status, 201)
+                    rid = (await r.json())["room_id"]
+                    ws = await client.ws_connect(f"/ws/call/{rid}/caller")
+                    while True:
+                        m = await asyncio.wait_for(ws.receive(), timeout=2.0)
+                        if m.type == WSMsgType.TEXT and json.loads(m.data).get("type") == "ready":
+                            break
+
+                    for payload in ("[]", "42", '"str"', '{"type":null}', '{"type":123}', '{"type":[]}', '{"type":{}}'):
+                        await ws.send_str(payload)
+
+                    await ws.send_json({"type": "ping"})
+                    got_pong = False
+                    while True:
+                        m = await asyncio.wait_for(ws.receive(), timeout=2.0)
+                        if m.type in (WSMsgType.CLOSE, WSMsgType.CLOSED, WSMsgType.ERROR):
+                            break
+                        if m.type == WSMsgType.TEXT and json.loads(m.data).get("type") == "pong":
+                            got_pong = True
+                            break
+                    self.assertTrue(got_pong, "WS should stay open and answer ping after wrong-type JSON frames")
+                    await ws.close()
+
+            bad_logs = [
+                f"{rec.name}: {rec.getMessage()}"
+                for rec in handler.records
+                if rec.exc_info is not None or "Traceback" in rec.getMessage() or rec.levelno >= logging.ERROR
+            ]
+            self.assertEqual(bad_logs, [], "\n".join(bad_logs))
+        finally:
+            aio_log.removeHandler(handler)
+            app_log.removeHandler(handler)
 
 
 if __name__ == "__main__":
