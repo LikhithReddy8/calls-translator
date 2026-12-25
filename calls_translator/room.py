@@ -358,6 +358,7 @@ class CallRoom:
                         src_lang,
                         tgt_lang,
                         on_clause=on_clause,
+                        speaker_gender=self.voices.get(role),
                         note=f"room:{self.room_id}:{role}",
                     )
                 else:
@@ -571,7 +572,8 @@ class CallRoom:
                     return
                 if self.llm_translator is not None:
                     tr, ms, notes = await self.llm_translator.translate(
-                        partial_text, src_lang, tgt_lang, note=f"room:{self.room_id}:{role}:spec"
+                        partial_text, src_lang, tgt_lang, note=f"room:{self.room_id}:{role}:spec",
+                        speaker_gender=self.voices.get(role),
                     )
                 else:
                     tr, ms, notes = await self.translator.translate(
