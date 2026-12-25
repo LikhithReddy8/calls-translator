@@ -180,7 +180,7 @@ class TestReconnectPW(unittest.TestCase):
                             await asyncio.sleep(0.2)
                         self.assertTrue(ended_cleanly, "Expected clear connection-lost toast and re-enabled #joinBtn")
                         toast_txt = (await callee.locator("#toast").text_content() or "").strip()
-                        self.assertIn("Connection lost", toast_txt)
+                        self.assertTrue("Connection lost" in toast_txt or "ಸಂಪರ್ಕ ಕಡಿತವಾಗಿದೆ" in toast_txt, toast_txt)
 
                         await browser.close()
 
