@@ -131,7 +131,14 @@ class CallRoom:
         self.barge_in_count: int = 0
         self.transcript_log: List[TranscriptEntry] = []
         self.latency = LatencyTracker()
-        self._tasks: List[asyncio.Task] = []
+        self._tasks: set[asyncio.Task] = set()
+        self.spec_inflight: Dict[str, asyncio.Task] = {}
+
+    def _track_task(self, coro) -> asyncio.Task:
+        t = asyncio.create_task(coro)
+        self._tasks.add(t)
+        t.add_done_callback(self._tasks.discard)
+        return t
 
     def peer_role(self, role: str) -> str:
         return "callee" if role == "caller" else "caller"
@@ -332,9 +339,13 @@ class CallRoom:
         if self.ended:
             return
         self.ended = True
-        for t in self._tasks:
-            if not t.done():
-                t.cancel()
+        pending = [t for t in list(self._tasks) if not t.done()]
+        for t in pending:
+            t.cancel()
+        if pending:
+            await asyncio.gather(*pending, return_exceptions=True)
+        self._tasks.clear()
+        self.spec_inflight.clear()
         for stream in list(self.tts_streams.values()):
             await stream.close()
         self.tts_streams.clear()
@@ -367,7 +378,7 @@ class CallRoom:
         stt_mode = "translate" if direct_mode else "transcribe"
 
         if self.llm_translator is not None:
-            self._tasks.append(asyncio.create_task(self.llm_translator.warm_route(src_lang, tgt_lang)))
+            self._track_task(self.llm_translator.warm_route(src_lang, tgt_lang))
         # Pre-warm peer TTS WS sequentially to avoid burst WS close code 1003.
         try:
             await self.ensure_tts(tgt_lang, role)
@@ -409,10 +420,6 @@ class CallRoom:
         utt_buf = UtteranceBuffer(window_ms=self.settings.utterance_merge_ms)
         pause_model = AdaptivePauseModel(base_window_ms=max(900, self.settings.utterance_merge_ms), max_window_ms=1300)
         spec_cache: Dict[str, tuple[str, float, List[str]]] = {}
-        # Early translations still running, by normalized text. The final transcript lands
-        # ~80 ms after end of speech, usually before the early translation (started at end of
-        # speech) has finished; without this, the same sentence was translated twice.
-        spec_inflight: Dict[str, asyncio.Task] = {}
         active_turn_task: Optional[asyncio.Task] = None
         active_turn_audio_sent = False
         active_turn_text = ""
@@ -578,13 +585,9 @@ class CallRoom:
             # Fire-and-forget Roman transliteration strictly AFTER captions/audio are sent.
             if self.transliterator is not None:
                 if peer in self.roman_enabled and tgt_lang != "en-IN":
-                    self._tasks.append(
-                        asyncio.create_task(self._send_roman_followup(peer, caption_id, caption_tgt, tgt_lang))
-                    )
+                    self._track_task(self._send_roman_followup(peer, caption_id, caption_tgt, tgt_lang))
                 if role in self.roman_enabled and src_lang != "en-IN":
-                    self._tasks.append(
-                        asyncio.create_task(self._send_roman_followup(role, caption_id, src_text, src_lang))
-                    )
+                    self._track_task(self._send_roman_followup(role, caption_id, src_text, src_lang))
             last_ms = (
                 self.latency.last_turn.eos_to_first_audio_ms if self.latency.last_turn else 0.0
             )
@@ -621,7 +624,8 @@ class CallRoom:
             await self.broadcast_json({"type": "state", "speaker": role, "status": "translating"})
             norm_key = SpeculativeTracker._norm(text)
             cached = spec_cache.pop(norm_key, None)
-            inflight = spec_inflight.get(norm_key)
+            inflight_key = f"{role}:{norm_key}"
+            inflight = self.spec_inflight.get(inflight_key)
             if cached is None and inflight is not None and not inflight.done() and self.should_wait_for_early(text):
                 # One-clause sentence: the early translation (started ~80 ms sooner) finishes about
                 # when streaming would speak its first clause, so waiting for it is never slower.
@@ -746,9 +750,10 @@ class CallRoom:
         async def prefetch_speculative(partial_text: str) -> None:
             """Overlap translation HTTP with the tail of speech so final hits 0 ms translate."""
             norm_key = SpeculativeTracker._norm(partial_text)
-            if not norm_key or norm_key in spec_cache or norm_key in spec_inflight:
+            inflight_key = f"{role}:{norm_key}"
+            if not norm_key or norm_key in spec_cache or inflight_key in self.spec_inflight:
                 return
-            spec_inflight[norm_key] = asyncio.current_task()  # type: ignore[assignment]
+            self.spec_inflight[inflight_key] = asyncio.current_task()  # type: ignore[assignment]
             try:
                 if self.llm_translator is not None:
                     tr, ms, notes = await self.llm_translator.translate(
@@ -763,7 +768,7 @@ class CallRoom:
             except Exception:
                 pass
             finally:
-                spec_inflight.pop(norm_key, None)
+                self.spec_inflight.pop(inflight_key, None)
 
         async def pump_stt() -> None:
             nonlocal speech_end_at, last_partial_text, last_direct_src_text, active_turn_deadline, pending_flush_task
@@ -823,7 +828,7 @@ class CallRoom:
                                 if (not direct_mode) and self.settings.enable_speculative:
                                     dec = spec_tracker.on_partial(ptxt)
                                     if dec.action == "speculate":
-                                        asyncio.create_task(prefetch_speculative(dec.text))
+                                        self._track_task(prefetch_speculative(dec.text))
                             else:
                                 ftxt = msg.get("text", "").strip()
                                 direct_src = last_direct_src_text if direct_mode else ""
@@ -914,7 +919,7 @@ class CallRoom:
                     frame = nfilter.process(ws_msg.data) if nfilter else ws_msg.data
                     await stt.send_audio(frame)
                     if self.collect_voice_sample(role, frame) is not None:
-                        self._tasks.append(asyncio.create_task(self._prewarm_clone(role)))
+                        self._track_task(self._prewarm_clone(role))
                 elif ws_msg.type == web.WSMsgType.TEXT:
                     try:
                         ctrl = json.loads(ws_msg.data)
@@ -976,7 +981,7 @@ class CallRoom:
                             continue
                         if enabled:
                             self.slow_voice.add(role)
-                            self._tasks.append(asyncio.create_task(self._prewarm_slow_tts(role)))
+                            self._track_task(self._prewarm_slow_tts(role))
                         else:
                             self.slow_voice.discard(role)
                     elif ctype == "ping":
@@ -1032,6 +1037,16 @@ class RoomManager:
             "error_rate": round(bad / total, 4) if total else 0.0,
         }
 
+    ENDED_ROOM_TTL_S = 600.0
+
+    def prune_ended_rooms(self, *, ttl_s: float | None = None, now: float | None = None) -> int:
+        ts = time.time() if now is None else now
+        limit = self.ENDED_ROOM_TTL_S if ttl_s is None else ttl_s
+        stale = [rid for rid, r in self.rooms.items() if r.ended and (ts - r.created_at) >= limit]
+        for rid in stale:
+            self.rooms.pop(rid, None)
+        return len(stale)
+
     def create_room(
         self,
         lang_a: str,
@@ -1042,6 +1057,7 @@ class RoomManager:
         callee_voice: str | None = None,
         clone_voice: bool = False,
     ) -> CallRoom:
+        self.prune_ended_rooms()
         room_id = secrets.token_urlsafe(6)
         room = CallRoom(
             room_id,
