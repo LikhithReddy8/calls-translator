@@ -1,5 +1,10 @@
 # Morning summary (Claude, overnight log; newest first)
 
+## 08:25 IST: M21 fixed `mr→en` early VAD cut + `pa` script mixing (by Antigravity, committed locally — awaiting Claude review/push)
+- **`mr→en` fixed (`pipeline.py`, `room.py`):** short-final hold (≤2 unpunctuated words / bare pronouns, all languages incl. direct mode) + keep holding while `vad.speech_start` is active (4.5 s cap). Live: `'Me.'` → **`'Me took Dolo 650 in the afternoon.'`** (`190 ms` `vad_end`, `num=True`).
+- **`pa` script purity (`glossary.py`, `sarvam_client.py`):** checks all 10 Indic blocks → 1 retry w/ hint → Brahmi-offset translit (`ਲंच`→`ਲਂਚ`). Live `en→pa`: **`412 ms`**, `foreign=[]`, `5/5`. Both logged in `docs/FEEDBACK.md` §6.
+- **Verification:** `16/25` live calls (`0.71` cr), E2E PASS (`430 ms`/`231 ms`), `85/85` tests pass, 0 secrets. Credits: 19.87 used today, 1,080.13 left.
+
 ## 08:20 IST: M20 live 11-language matrix + `kn⇄hi` (by Antigravity, committed locally — awaiting Claude review/push)
 - **All 11 Sarvam languages + `kn⇄hi` live-verified (`docs/LANG_MATRIX.md`, `52` calls, ~₹1.80):** `bulbul:v3` fallback confirmed on `ml` (`190 ms` TTFA) & `od` (`180 ms` TTFA); `13/14` M20 legs scored `4–5/5` with `100%` dose/number preservation (`kn⇄hi`: `393 ms`/`430 ms`).
 - **Flagged honestly:** `mr-IN→en` early `200 ms` VAD cut (`"Me."`, 1/5); `en→pa-IN` stray Devanagari `च` inside Gurmukhi (`ਲंच`, 4/5). Updated `README.md` & `docs/SUBMISSION.md`. Credits: 19.16 used today, 1,080.84 left.

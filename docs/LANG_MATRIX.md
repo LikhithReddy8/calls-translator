@@ -12,7 +12,7 @@ All **11 Sarvam-supported languages** (`en`, `kn`, `hi`, `te`, `ta`, `ml`, `mr`,
 |---|---|---:|---:|---:|:---:|:---:|---|
 | **`ml-IN → en`** | `bulbul:v4-flash` | **184 ms** | 166 ms | 96 ms | ✅ | **5/5** | `"I took Dolo 650 at noon."` |
 | **`en → ml-IN`** | **`bulbul:v3`** *(fallback)* | **498 ms** | 809 ms | **190 ms** | ✅ | **5/5** | `"ഉച്ചഭക്ഷണത്തിന് ശേഷം Dolo 650 കഴിച്ചോ?"` |
-| **`mr-IN → en`** | `bulbul:v4-flash` | 190 ms | *(early cut)* | 99 ms | ❌ | **1/5 ⚠️** | **Flagged:** `"Me."` — 200 ms VAD cut off right after `"मी"`! |
+| **`mr-IN → en`** | `bulbul:v4-flash` | **190 ms** | **458 ms** *(M21 fixed!)* | 99 ms | ✅ | **4/5** | M20 was `"Me."` (`1/5`); M21 short-final hold + speech-continuation wait → **`"Me took Dolo 650 in the afternoon."`** |
 | **`en → mr-IN`** | `bulbul:v4-flash` | **471 ms** | 788 ms | 97 ms | ✅ | **5/5** | `"दुपारच्या जेवणानंतर तू Dolo 650 घेतलास का?"` |
 | **`bn-IN → en`** | `bulbul:v4-flash` | **195 ms** | 505 ms | 95 ms | ✅ | **5/5** | `"I took Dolo 650 in the afternoon."` |
 | **`en → bn-IN`** | `bulbul:v4-flash` | **505 ms** | 788 ms | 111 ms | ✅ | **5/5** | `"দুপুরের খাবারের পর তুমি Dolo 650 খেয়েছ?"` |

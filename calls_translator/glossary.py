@@ -606,3 +606,73 @@ def format_caption_with_guards(
     if num_chk.extra:
         notes.append(f"number_guard:extra={','.join(num_chk.extra)}")
     return tgt_text, notes, num_chk, unit_chk
+
+
+# Target Unicode script blocks for Indic script-purity checks (ASCII/digits/danda always allowed).
+_TARGET_SCRIPT_BLOCKS: Dict[str, Tuple[int, int, str]] = {
+    "hi-IN": (0x0900, 0x097F, "Devanagari"),
+    "mr-IN": (0x0900, 0x097F, "Devanagari"),
+    "bn-IN": (0x0980, 0x09FF, "Bengali"),
+    "pa-IN": (0x0A00, 0x0A7F, "Gurmukhi"),
+    "gu-IN": (0x0A80, 0x0AFF, "Gujarati"),
+    "od-IN": (0x0B00, 0x0B7F, "Odia"),
+    "ta-IN": (0x0B80, 0x0BFF, "Tamil"),
+    "te-IN": (0x0C00, 0x0C7F, "Telugu"),
+    "kn-IN": (0x0C80, 0x0CFF, "Kannada"),
+    "ml-IN": (0x0D00, 0x0D7F, "Malayalam"),
+}
+_SHARED_INDIC_PUNCT = frozenset({0x0964, 0x0965})  # । and ॥
+
+
+def _script_base_for(cp: int) -> Optional[int]:
+    if 0x0900 <= cp <= 0x0D7F and cp not in _SHARED_INDIC_PUNCT:
+        return (cp // 0x80) * 0x80
+    return None
+
+
+def find_foreign_indic_chars(text: str, tgt_lang: str) -> List[str]:
+    """Return unique Indic-script chars outside `tgt_lang`'s own Unicode block."""
+    block = _TARGET_SCRIPT_BLOCKS.get(tgt_lang)
+    if block is None or not text:
+        return []
+    lo, hi, _name = block
+    seen: List[str] = []
+    for ch in text:
+        cp = ord(ch)
+        if 0x0900 <= cp <= 0x0D7F and cp not in _SHARED_INDIC_PUNCT and not (lo <= cp <= hi):
+            if ch not in seen:
+                seen.append(ch)
+    return seen
+
+
+def target_script_name(tgt_lang: str) -> str:
+    block = _TARGET_SCRIPT_BLOCKS.get(tgt_lang)
+    return block[2] if block else ""
+
+
+def transliterate_foreign_indic(text: str, tgt_lang: str) -> Tuple[str, List[str]]:
+    """Map stray foreign Indic chars (e.g. Devanagari inside Gurmukhi) via Brahmi offset."""
+    block = _TARGET_SCRIPT_BLOCKS.get(tgt_lang)
+    if block is None or not text:
+        return text, []
+    lo, hi, _name = block
+    import unicodedata
+
+    out_chars: List[str] = []
+    mapped: List[str] = []
+    for ch in text:
+        cp = ord(ch)
+        if 0x0900 <= cp <= 0x0D7F and cp not in _SHARED_INDIC_PUNCT and not (lo <= cp <= hi):
+            src_base = _script_base_for(cp)
+            if src_base is not None:
+                offset = cp - src_base
+                cand_cp = lo + offset
+                if lo <= cand_cp <= hi:
+                    cand = chr(cand_cp)
+                    if unicodedata.category(cand) != "Cn":
+                        out_chars.append(cand)
+                        mapped.append(f"{ch}->{cand}")
+                        continue
+        out_chars.append(ch)
+    notes = [f"script_translit:{','.join(mapped)}"] if mapped else []
+    return "".join(out_chars), notes

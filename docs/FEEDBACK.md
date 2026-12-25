@@ -46,4 +46,11 @@ Kinship terms carry the emotion in a family call, and they're the most fragile p
   document the burst threshold.
 - The beta TTS model returned a clear 422 ("currently in beta") before access was granted. A line in the FAQ on how Beta-track participants get access would have saved trial and error.
 
+## 6. Language-matrix edge cases caught live (`mr-IN→en`, `en→pa-IN`)
+While benchmarking all 11 languages end to end (`docs/LANG_MATRIX.md`):
+- **Marathi early VAD cut (`mr-IN→en`, `saaras:v4`, `stream_type=fast`, `vad_silence_ms=200`):** On `"मी दुपारी Dolo 650 घेतले."`, STT emitted a final right after the first word `"मी"` → **`"Me."`**, dropping the rest of the sentence and the `Dolo 650` dose.
+  - **Ask:** Language-aware end-of-speech sensitivity (or a short-pronoun guard) so `200 ms` fast mode doesn't finalize on a bare opening pronoun. *(Our workaround: hold `≤2`-word fragments without terminal punctuation / bare pronouns up to `600 ms` for continuation across all languages.)*
+- **Punjabi cross-script leak (`en→pa-IN`, `sarvam-105b-conversations`):** `"Did you take your Dolo 650 after lunch?"` returned `"ਕੀ ਤੁਸੀਂ ਲंच ਤੋਂ ਬਾਅਦ ਆਪਣੀ Dolo 650 ਲਈ ਸੀ?"`, embedding **Devanagari `ं` (`U+0902`) and `च` (`U+091A`)** inside Gurmukhi **`ਲंच`**.
+  - **Ask:** Enforce target-script purity during decoding when translating between Indic scripts (especially Hindi/Devanagari-adjacent languages like Punjabi). *(Our workaround: per-language Unicode script-purity check → 1 retry with hint → Brahmi-offset transliteration fallback.)*
+
 Happy to share minimal repro scripts.

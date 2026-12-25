@@ -16,7 +16,15 @@ import httpx
 import websockets
 
 from .config import Settings
-from .glossary import check_number_preservation, check_unit_dose_preservation, finalize_translation, prepare_for_translate
+from .glossary import (
+    check_number_preservation,
+    check_unit_dose_preservation,
+    finalize_translation,
+    find_foreign_indic_chars,
+    prepare_for_translate,
+    target_script_name,
+    transliterate_foreign_indic,
+)
 from .languages import get_language
 from .pipeline import split_clauses
 from .usage import record_usage
@@ -233,6 +241,7 @@ class StreamingLLMTranslator:
         *,
         digit_hint: List[str] | None = None,
         unit_hint: List[str] | None = None,
+        script_hint: str | None = None,
     ) -> str:
         src_name = "auto-detected language" if src_lang == "unknown" else get_language(src_lang).name
         tgt_name = get_language(tgt_lang).name
@@ -251,6 +260,11 @@ class StreamingLLMTranslator:
             extra += (
                 f" CRITICAL: Preserve these EXACT doses and units unchanged (never convert ml↔liters or mg↔g): "
                 f"{', '.join(unit_hint)}."
+            )
+        if script_hint:
+            extra += (
+                f" CRITICAL: Write all Indic words strictly in {script_hint} script ONLY. "
+                f"Never mix Devanagari or another Indic script into the output."
             )
         return (
             f"You are a literal speech-to-speech translator from {src_name} to natural, warm, "
@@ -277,6 +291,7 @@ class StreamingLLMTranslator:
         use_glossary: bool = True,
         digit_hint: List[str] | None = None,
         unit_hint: List[str] | None = None,
+        script_hint: str | None = None,
         note: str = "",
     ) -> Tuple[str, float, float, List[str]]:
         """Stream translated clauses to `on_clause(clause, first_clause_ms)`.
@@ -299,7 +314,7 @@ class StreamingLLMTranslator:
             self._check_rpm()
             prepared = prepare_for_translate(cleaned, src_lang, tgt_lang) if use_glossary else None
             payload_text = prepared.text if prepared else cleaned
-            sys_prompt = self._system_prompt(src_lang, tgt_lang, digit_hint=digit_hint, unit_hint=unit_hint)
+            sys_prompt = self._system_prompt(src_lang, tgt_lang, digit_hint=digit_hint, unit_hint=unit_hint, script_hint=script_hint)
 
             payload = {
                 "model": FAST_LLM_MODEL,
@@ -392,6 +407,10 @@ class StreamingLLMTranslator:
                 return out, ms, ms, notes + [f"sanity_fallback:{sanity_err}"]
             if prepared is not None:
                 final_out, notes = finalize_translation(final_out, prepared, tgt_lang)
+            # Clean stray foreign Indic chars inside live streaming output (e.g. Devanagari inside Gurmukhi).
+            if find_foreign_indic_chars(final_out, tgt_lang):
+                final_out, sp_notes = transliterate_foreign_indic(final_out, tgt_lang)
+                notes = list(notes) + sp_notes
             return final_out, (first_clause_ms or total_ms), total_ms, notes
         except SarvamAPIError as exc:
             if exc.status == 402:
@@ -483,16 +502,18 @@ class StreamingLLMTranslator:
         use_glossary: bool,
         note: str,
     ) -> Tuple[str, float, List[str]]:
-        """If source digits or dose/units mismatch in translation, retry once with explicit hints."""
+        """If source digits, dose/units, or target script mismatch, retry once with explicit hints."""
         check = check_number_preservation(src_text, out_text)
         ucheck = check_unit_dose_preservation(src_text, out_text)
-        if (check.ok or not check.src_digits) and ucheck.ok:
+        foreign = find_foreign_indic_chars(out_text, tgt_lang)
+        if (check.ok or not check.src_digits) and ucheck.ok and not foreign:
             return out_text, ms, notes
 
         unit_hints = [d.label() for d in ucheck.src_doses] if not ucheck.ok else None
         digit_hints = check.src_digits if (not check.ok and check.src_digits) else None
+        script_hint = target_script_name(tgt_lang) if foreign else None
         best_out = out_text
-        best_score = (len(check.missing) + len(check.extra)) + (0 if ucheck.ok else 5)
+        best_score = (len(check.missing) + len(check.extra)) + (0 if ucheck.ok else 5) + len(foreign)
         collected: List[str] = []
 
         async def _noop(_clause: str, _ms: float) -> None:
@@ -507,6 +528,8 @@ class StreamingLLMTranslator:
             }
             if unit_hints is not None:
                 retry_kwargs["unit_hint"] = unit_hints
+            if script_hint is not None:
+                retry_kwargs["script_hint"] = script_hint
             retry_out, retry_ms, _tot, _rnotes = await self.stream_clauses(
                 src_text,
                 src_lang,
@@ -515,7 +538,8 @@ class StreamingLLMTranslator:
             )
             r_check = check_number_preservation(src_text, retry_out)
             r_ucheck = check_unit_dose_preservation(src_text, retry_out)
-            retry_score = (len(r_check.missing) + len(r_check.extra)) + (0 if r_ucheck.ok else 5)
+            r_foreign = find_foreign_indic_chars(retry_out, tgt_lang)
+            retry_score = (len(r_check.missing) + len(r_check.extra)) + (0 if r_ucheck.ok else 5) + len(r_foreign)
             if retry_score < best_score:
                 best_out = retry_out
                 best_score = retry_score
@@ -525,15 +549,21 @@ class StreamingLLMTranslator:
                     tags.append("number_guard:fixed_retry")
                 if not ucheck.ok and r_ucheck.ok:
                     tags.append("unit_guard:fixed_retry")
+                if foreign and not r_foreign:
+                    tags.append("script_guard:fixed_retry")
                 if not tags:
                     tags.append("number_unit_guard:partial_retry")
-                return best_out, ms, notes + tags
+                notes = list(notes) + tags
+                foreign = r_foreign
         except Exception:
             pass
+        if find_foreign_indic_chars(best_out, tgt_lang):
+            best_out, sp_notes = transliterate_foreign_indic(best_out, tgt_lang)
+            notes = list(notes) + sp_notes
         unresolved: List[str] = []
-        if not check.ok and check.missing:
+        if not check.ok and check.missing and not check_number_preservation(src_text, best_out).ok:
             unresolved.append(f"number_guard:unresolved:missing={','.join(check.missing)}")
-        if not ucheck.ok:
+        if not ucheck.ok and not check_unit_dose_preservation(src_text, best_out).ok:
             unresolved.append(f"unit_guard:unresolved:{ucheck.reason}")
         return best_out, ms, notes + unresolved
 

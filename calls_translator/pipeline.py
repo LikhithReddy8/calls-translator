@@ -542,24 +542,43 @@ _DANGLING_WORDS = frozenset(
         "get", "send", "make", "tell", "ask", "call", "buy", "take",
     }
 )
-_STANDALONE_OK = frozenset({"yes", "no", "ok", "okay", "sure", "bye", "thanks", "hello", "hi", "done", "good", "fine"})
+_STANDALONE_OK = frozenset(
+    {
+        "yes", "no", "ok", "okay", "sure", "bye", "thanks", "hello", "hi", "done", "good", "fine",
+        "ಹೌದು", "ಇಲ್ಲ", "ಸರಿ", "हाँ", "नहीं", "अच्छा", "ठीक", "అవును", "కాదు", "సరే",
+        "ஆமா", "இல்லை", "சரி", "അതെ", "അല്ല", "ശരി", "हो", "नाही", "হ্যাঁ", "না",
+        "હા", "ના", "ਹਾਂ", "ਨਹੀਂ", "ହଁ", "ନା",
+    }
+)
+_BARE_PRONOUNS = frozenset({"i", "me", "we", "you", "he", "she", "they", "it", "this", "that", "my", "your"})
 _VOCATIVE_WORDS = frozenset({"grandma", "grandpa", "thatha", "amma", "appa", "dadi", "dada", "paati", "nanna", "mom", "dad", "listen", "wait", "excuse"})
 
 
 def is_likely_incomplete(text: str) -> bool:
     """True if a STT final looks like a mid-sentence fragment even with fake VAD punctuation."""
-    stripped = re.sub(r"[.?!,;:।॥]+$", "", text.strip())
+    raw = (text or "").strip()
+    if not raw:
+        return False
+    has_term_punct = bool(re.search(r"[.?!।॥]\s*$", raw))
+    stripped = re.sub(r"[.?!,;:।॥]+$", "", raw).strip()
+    # Count both Latin and Indic words
+    all_tokens = [t for t in stripped.split() if any(ch.isalnum() or ("\u0900" <= ch <= "\u0DFF") for ch in t)]
+    if not all_tokens:
+        return False
+    if len(all_tokens) == 1 and all_tokens[0].lower() in _STANDALONE_OK:
+        return False
     words = [w.lower() for w in re.findall(r"[A-Za-z']+", stripped)]
-    if not words:
-        return False
-    if len(words) == 1:
+    if len(all_tokens) == 1 and words:
         w = words[0]
-        if w in _STANDALONE_OK:
-            return False
-        if w in _VOCATIVE_WORDS or w in _DANGLING_WORDS:
+        if w in _VOCATIVE_WORDS or w in _DANGLING_WORDS or w in _BARE_PRONOUNS:
             return True
-        return False
-    return words[-1] in _DANGLING_WORDS
+    # Any <=2-word final with NO sentence-ending punctuation (and not a known standalone reply)
+    # should be held briefly for continuation across all languages (fixes mr->en "Me." cuts).
+    if len(all_tokens) <= 2 and not has_term_punct:
+        return True
+    if words:
+        return words[-1] in _DANGLING_WORDS
+    return False
 
 
 def join_fragments(first: str, second: str) -> str:
