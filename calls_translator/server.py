@@ -13,7 +13,7 @@ from .languages import normalize_lang, public_language_list
 from .memory import MemoryService, MemoryStore
 from .pipeline import JudgeLimiter
 from .room import RoomManager
-from .sarvam_client import StreamingLLMTranslator, TranslateClient
+from .sarvam_client import PremiumTTSClient, StreamingLLMTranslator, TranslateClient
 from .twilio_bridge import TwilioMediaBridge, build_twiml_response, twilio_configured
 from .usage import summarize_usage
 
@@ -65,10 +65,11 @@ def create_app(settings: Settings | None = None) -> web.Application:
         disabled=cfg.demo_disabled,
     )
     manager = RoomManager(cfg, translator, limiter, llm_translator=llm_translator)
+    premium_tts = PremiumTTSClient(cfg)
     autotalk_store = AutoTalkStore(cfg.cache_dir / "autotalk")
-    autotalk_svc = AutoTalkService(cfg, autotalk_store, llm_translator)
+    autotalk_svc = AutoTalkService(cfg, autotalk_store, llm_translator, premium_tts=premium_tts)
     memory_store = MemoryStore(cfg.cache_dir / "memories")
-    memory_svc = MemoryService(cfg, memory_store)
+    memory_svc = MemoryService(cfg, memory_store, premium_tts=premium_tts)
     saved_room_memories: dict[tuple[str, str], str] = {}
 
     app = web.Application(client_max_size=4 * 1024 * 1024, middlewares=[owner_cookie_middleware])
@@ -81,7 +82,9 @@ def create_app(settings: Settings | None = None) -> web.Application:
     async def on_cleanup(_app: web.Application) -> None:
         for room in list(manager.rooms.values()):
             await room.close()
+        await autotalk_svc.close()
         await memory_svc.close()
+        await premium_tts.close()
         await llm_translator.close()
         await translator.close()
 

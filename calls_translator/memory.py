@@ -29,7 +29,7 @@ logger = logging.getLogger(__name__)
 from .autotalk import wrap_pcm16_wav
 from .config import Settings
 from .languages import get_language, normalize_lang
-from .sarvam_client import CHAT_URL, FAST_LLM_MODEL, PersistentTTSStream, SarvamAPIError
+from .sarvam_client import CHAT_URL, FAST_LLM_MODEL, PersistentTTSStream, PremiumTTSClient, SarvamAPIError
 from .usage import record_usage
 
 IST = timezone(timedelta(hours=5, minutes=30))
@@ -314,13 +314,23 @@ class MemoryStore:
 class MemoryService:
     """Summarizes transcripts via sarvam-105b-conversations and caches Bulbul narration recaps."""
 
-    def __init__(self, settings: Settings, store: MemoryStore) -> None:
+    def __init__(
+        self,
+        settings: Settings,
+        store: MemoryStore,
+        *,
+        premium_tts: PremiumTTSClient | None = None,
+    ) -> None:
         self.settings = settings
         self.store = store
         self._http = httpx.AsyncClient(timeout=httpx.Timeout(20.0, connect=5.0))
+        self._owns_premium_tts = premium_tts is None
+        self.premium_tts = premium_tts or PremiumTTSClient(settings)
         self.last_fallback_reason = ""
 
     async def close(self) -> None:
+        if self._owns_premium_tts:
+            await self.premium_tts.close()
         await self._http.aclose()
 
     async def _summarize_with_llm(self, lang_a: str, lang_b: str, transcript: List[dict], note: str) -> Optional[dict]:
@@ -390,6 +400,16 @@ class MemoryService:
 
     async def _synthesize_recap_wav(self, text: str, lang_code: str, note: str) -> bytes:
         spec = get_language(lang_code)
+        # Prefer Sarvam's latest TTS model (non-live REST) when configured; fall back to flash WS.
+        emotion_tag = "<happy>" if spec.code == "en-IN" else ""
+        wav = await self.premium_tts.synthesize_wav(
+            text,
+            spec.code,
+            note=note,
+            emotion_tag=emotion_tag,
+        )
+        if wav is not None:
+            return wav
         tts = PersistentTTSStream(self.settings, spec.code, speaker=spec.recap_speaker)
         pcm = bytearray()
 

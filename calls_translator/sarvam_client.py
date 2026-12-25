@@ -4,10 +4,14 @@ from __future__ import annotations
 
 import asyncio
 import base64
+import io
 import json
+import logging
 from pathlib import Path
+import re
 import time
 from typing import AsyncIterator, Awaitable, Callable, List, Optional, Tuple
+import wave
 import httpx
 import websockets
 
@@ -17,11 +21,29 @@ from .languages import get_language
 from .pipeline import split_clauses
 from .usage import record_usage
 
+logger = logging.getLogger(__name__)
+
 STT_WS_BASE = "wss://api.sarvam.ai/speech-to-text-realtime/ws"
 TTS_WS_BASE = "wss://api.sarvam.ai/text-to-speech/ws"
+TTS_REST_URL = "https://api.sarvam.ai/text-to-speech"
 TRANSLATE_URL = "https://api.sarvam.ai/translate"
 CHAT_URL = "https://api.sarvam.ai/v1/chat/completions"
 FAST_LLM_MODEL = "sarvam-105b-conversations"
+
+# Non-live REST TTS settings for Sarvam's latest TTS model (model id comes strictly from env).
+PREMIUM_TTS_MAX_CHARS = 500
+PREMIUM_TTS_TIMEOUT_S = 90.0
+PREMIUM_TTS_USAGE_MODEL = "premium-tts"
+PREMIUM_TTS_SPEAKERS: dict[str, str] = {
+    "en-IN": "aparna_en_companion",
+    "kn-IN": "suchitra_kn_narration",
+    "te-IN": "kavitha_te_narration",
+    "ta-IN": "gokul_ta_narration",
+    "hi-IN": "roopa_hi_companion",
+    "mr-IN": "mrunal_mr_narration",
+    "pa-IN": "harpreet_pa_narration",
+}
+_EN_EMOTION_TAG_RX = re.compile(r"<(?:happy|sad|angry|excited|calm|warm)>|\[(?:LAUGH|SMILE|SIGH)\]", re.IGNORECASE)
 
 
 class SarvamAPIError(RuntimeError):
@@ -576,6 +598,241 @@ class PersistentTTSStream:
             path=self.settings.usage_path,
         )
         return total_bytes, first_ttfa
+
+
+def split_text_for_premium_tts(text: str, max_chars: int = PREMIUM_TTS_MAX_CHARS) -> List[str]:
+    """Split text into chunks of at most `max_chars`, preferring sentence boundaries."""
+    cleaned = re.sub(r"\s+", " ", (text or "")).strip()
+    if not cleaned:
+        return []
+    if len(cleaned) <= max_chars:
+        return [cleaned]
+
+    def _pack(parts: List[str]) -> List[str]:
+        chunks: List[str] = []
+        current = ""
+        for part in parts:
+            p = part.strip()
+            if not p:
+                continue
+            if len(p) > max_chars:
+                if current:
+                    chunks.append(current)
+                    current = ""
+                chunks.extend(_split_oversized(p))
+                continue
+            candidate = f"{current} {p}".strip() if current else p
+            if len(candidate) <= max_chars:
+                current = candidate
+            else:
+                if current:
+                    chunks.append(current)
+                current = p
+        if current:
+            chunks.append(current)
+        return chunks
+
+    def _split_oversized(segment: str) -> List[str]:
+        clauses = re.split(r"(?<=[,;:])\s+", segment)
+        if len(clauses) > 1:
+            return _pack(clauses)
+        words = segment.split(" ")
+        if len(words) > 1 and all(len(w) <= max_chars for w in words):
+            return _pack(words)
+        out: List[str] = []
+        rem = segment
+        while rem:
+            if len(rem) <= max_chars:
+                out.append(rem)
+                break
+            cut = rem.rfind(" ", 0, max_chars + 1)
+            if cut <= 0:
+                cut = max_chars
+            out.append(rem[:cut].strip())
+            rem = rem[cut:].strip()
+        return [x for x in out if x]
+
+    sentences = re.split(r"(?<=[.!?।॥])\s+", cleaned)
+    return _pack(sentences)
+
+
+def apply_english_emotion_tag(text: str, lang_code: str, *, emotion_tag: str = "<happy>") -> str:
+    """Apply an optional emotion tag strictly to English text; never to Indic text."""
+    cleaned = (text or "").strip()
+    if not cleaned:
+        return ""
+    if lang_code != "en-IN" or _has_indic_chars(cleaned):
+        return _EN_EMOTION_TAG_RX.sub("", cleaned).strip()
+    if not emotion_tag or _EN_EMOTION_TAG_RX.search(cleaned):
+        return cleaned
+    return f"{emotion_tag} {cleaned}"
+
+
+def _extract_pcm16_from_audio(raw: bytes, default_rate: int) -> Tuple[bytes, int]:
+    """Extract raw mono PCM16 frames and sample rate from WAV (or pass through raw PCM)."""
+    if raw[:4] == b"RIFF":
+        with wave.open(io.BytesIO(raw), "rb") as wf:
+            return wf.readframes(wf.getnframes()), wf.getframerate()
+    return raw, default_rate
+
+
+def _wrap_pcm16_wav_bytes(pcm_bytes: bytes, sample_rate: int) -> bytes:
+    buf = io.BytesIO()
+    with wave.open(buf, "wb") as wf:
+        wf.setnchannels(1)
+        wf.setsampwidth(2)
+        wf.setframerate(sample_rate)
+        wf.writeframes(pcm_bytes)
+    return buf.getvalue()
+
+
+class PremiumTTSClient:
+    """REST client for Sarvam's latest TTS model (non-live audio only).
+
+    Model ID is read strictly from `settings.premium_tts_model` (env `PREMIUM_TTS_MODEL`).
+    Returns None whenever unconfigured, unsupported for the language, or on any error/timeout
+    so callers cleanly fall back to the existing `bulbul:v4-flash` / `bulbul:v3` WS path.
+    Never logs or emits the raw model identifier.
+    """
+
+    def __init__(
+        self,
+        settings: Settings,
+        *,
+        http_client: httpx.AsyncClient | None = None,
+        timeout_s: float = PREMIUM_TTS_TIMEOUT_S,
+    ) -> None:
+        self.settings = settings
+        self._owns_http = http_client is None
+        self._http = http_client or httpx.AsyncClient(
+            timeout=httpx.Timeout(timeout_s, connect=10.0),
+            limits=httpx.Limits(max_keepalive_connections=4, max_connections=6),
+        )
+
+    async def close(self) -> None:
+        if self._owns_http:
+            await self._http.aclose()
+
+    def is_available_for(self, lang_code: str) -> bool:
+        try:
+            spec = get_language(lang_code)
+        except ValueError:
+            return False
+        return bool(
+            self.settings.sarvam_api_key
+            and self.settings.premium_tts_model
+            and spec.code in PREMIUM_TTS_SPEAKERS
+        )
+
+    async def synthesize_pcm(
+        self,
+        text: str,
+        lang_code: str,
+        *,
+        note: str = "",
+        emotion_tag: str = "",
+        sample_rate: int | None = None,
+    ) -> Optional[Tuple[bytes, int]]:
+        """Synthesize text via REST and return (pcm16_bytes, sample_rate), or None to fall back."""
+        if not self.is_available_for(lang_code):
+            return None
+        spec = get_language(lang_code)
+        speaker = PREMIUM_TTS_SPEAKERS[spec.code]
+        rate = sample_rate or self.settings.sample_rate
+
+        prepared = apply_english_emotion_tag(text, spec.code, emotion_tag=emotion_tag) if emotion_tag else (text or "").strip()
+        if not prepared:
+            return None
+
+        # Reserve space for the emotion prefix when splitting long English text.
+        if emotion_tag and spec.code == "en-IN" and not _has_indic_chars(text):
+            base_text = _EN_EMOTION_TAG_RX.sub("", (text or "")).strip()
+            chunks = split_text_for_premium_tts(base_text, max_chars=PREMIUM_TTS_MAX_CHARS - len(emotion_tag) - 1)
+            if chunks:
+                chunks[0] = apply_english_emotion_tag(chunks[0], spec.code, emotion_tag=emotion_tag)
+        else:
+            chunks = split_text_for_premium_tts(prepared, max_chars=PREMIUM_TTS_MAX_CHARS)
+
+        if not chunks:
+            return None
+
+        pcm_parts: List[bytes] = []
+        out_rate = rate
+        try:
+            for idx, chunk in enumerate(chunks):
+                payload = {
+                    "text": chunk,
+                    "language_code": spec.code,
+                    "speaker": speaker,
+                    "model": self.settings.premium_tts_model,
+                    "speech_sample_rate": rate,
+                }
+                resp = await self._http.post(
+                    TTS_REST_URL,
+                    headers={
+                        "api-subscription-key": self.settings.sarvam_api_key,
+                        "Content-Type": "application/json",
+                    },
+                    json=payload,
+                )
+                if resp.status_code >= 400:
+                    logger.warning(
+                        "Latest TTS REST unavailable (status=%s, lang=%s); falling back to flash WS.",
+                        resp.status_code,
+                        spec.code,
+                    )
+                    return None
+                data = resp.json()
+                audios = data.get("audios") if isinstance(data, dict) else None
+                if not audios or not isinstance(audios[0], str):
+                    logger.warning("Latest TTS REST returned empty audio (lang=%s); falling back to flash WS.", spec.code)
+                    return None
+                raw_audio = base64.b64decode(audios[0])
+                seg_pcm, seg_rate = _extract_pcm16_from_audio(raw_audio, rate)
+                if not seg_pcm:
+                    logger.warning("Latest TTS REST decoded empty PCM (lang=%s); falling back to flash WS.", spec.code)
+                    return None
+                out_rate = seg_rate
+                pcm_parts.append(seg_pcm)
+                chunk_note = f"{note}:part{idx + 1}" if (note and len(chunks) > 1) else note
+                record_usage(
+                    "tts",
+                    PREMIUM_TTS_USAGE_MODEL,
+                    chars=len(chunk),
+                    note=chunk_note,
+                    path=self.settings.usage_path,
+                )
+        except Exception as exc:
+            logger.warning(
+                "Latest TTS REST failed (%s, lang=%s); falling back to flash WS.",
+                type(exc).__name__,
+                spec.code,
+            )
+            return None
+
+        return b"".join(pcm_parts), out_rate
+
+    async def synthesize_wav(
+        self,
+        text: str,
+        lang_code: str,
+        *,
+        note: str = "",
+        emotion_tag: str = "",
+        sample_rate: int | None = None,
+    ) -> Optional[bytes]:
+        """Synthesize text via REST and return WAV bytes, or None to fall back."""
+        res = await self.synthesize_pcm(
+            text,
+            lang_code,
+            note=note,
+            emotion_tag=emotion_tag,
+            sample_rate=sample_rate,
+        )
+        if res is None:
+            return None
+        pcm_bytes, out_rate = res
+        return _wrap_pcm16_wav_bytes(pcm_bytes, out_rate)
 
 
 class PersistentSTTStream:

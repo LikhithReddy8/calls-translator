@@ -24,7 +24,7 @@ import wave
 
 from .config import Settings
 from .languages import normalize_lang, uses_direct_stt_translate
-from .sarvam_client import PersistentSTTStream, PersistentTTSStream, StreamingLLMTranslator
+from .sarvam_client import PersistentSTTStream, PersistentTTSStream, PremiumTTSClient, StreamingLLMTranslator
 
 SAMPLE_RATE = 16000
 # Credit guards for the public demo: TTS/translate bill per character, STT per minute.
@@ -145,10 +145,18 @@ class AutoTalkService:
         settings: Settings,
         store: AutoTalkStore,
         llm_translator: StreamingLLMTranslator,
+        *,
+        premium_tts: PremiumTTSClient | None = None,
     ) -> None:
         self.settings = settings
         self.store = store
         self.llm_translator = llm_translator
+        self._owns_premium_tts = premium_tts is None
+        self.premium_tts = premium_tts or PremiumTTSClient(settings)
+
+    async def close(self) -> None:
+        if self._owns_premium_tts:
+            await self.premium_tts.close()
 
     async def _transcribe_pcm(self, pcm_bytes: bytes, lang_code: str, *, mode: str, note: str) -> str:
         stt = PersistentSTTStream(self.settings, lang_code, mode=mode, vad_silence_ms=350)
@@ -186,6 +194,10 @@ class AutoTalkService:
         return " ".join(finals).strip()
 
     async def _synthesize_wav(self, text: str, lang_code: str, *, note: str) -> bytes:
+        # Prefer Sarvam's latest TTS model (non-live REST) when configured; fall back to flash WS.
+        wav = await self.premium_tts.synthesize_wav(text, lang_code, note=note)
+        if wav is not None:
+            return wav
         tts = PersistentTTSStream(self.settings, lang_code)
         pcm = bytearray()
 

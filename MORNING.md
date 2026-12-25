@@ -1,5 +1,9 @@
 # Morning summary (Claude, overnight log; newest first)
 
+## 07:20 IST: M10 non-live audio on Sarvam's latest TTS model (by Antigravity, committed locally — awaiting Claude review/push)
+- Wired `PremiumTTSClient` (plain `httpx` REST, 90s timeout, env `PREMIUM_TTS_MODEL` only, 500-char sentence split, flash WS fallback) into Call Memory recaps (English-only `<happy>`), Auto-Talk outgoing/reply, and uncached demo narration; live calls stay on `bulbul:v4-flash` WS.
+- 56/56 unit/mock tests + 7/7 live speaker smoke checks pass (423–859 ms, 16 kHz WAV); 0 secrets in `app/`. Credits: 10.12 used today, 1,089.88 left.
+
 ## 03:25 IST: M9.1 security + credit-safety pass (by Claude, zero new spend)
 - **Privacy fix:** anyone on the hosted demo could list *every* user's voice messages and call memories (family + health details). Lists are now private to each phone (an anonymous HttpOnly cookie, no login needed). Share links still work.
 - **Credit-drain fixes:** Auto-Talk took unlimited text/audio (one 1 MB request ≈ ₹2,000 of TTS). Now max 500 chars / 60 s. Auto-Talk, replies, manual memories and the demo button now count toward the 20/day and per-phone caps. Each phone saves one memory per call, and each message gets one reply.

@@ -23,7 +23,7 @@ from aiohttp.test_utils import TestClient, TestServer
 
 from .config import APP_ROOT, Settings
 from .memory import MemoryService
-from .sarvam_client import PersistentTTSStream
+from .sarvam_client import PersistentTTSStream, PremiumTTSClient
 
 FRAME_BYTES = 640
 SILENCE = b"\x00" * FRAME_BYTES
@@ -79,12 +79,16 @@ def clip_cache_status(settings: Settings, script: tuple[DemoTurn, ...] = DEFAULT
 async def ensure_demo_clips(
     settings: Settings,
     script: tuple[DemoTurn, ...] = DEFAULT_DEMO_SCRIPT,
+    *,
+    premium_tts: PremiumTTSClient | None = None,
 ) -> dict[str, tuple[bytes, bool]]:
     """Return {clip_id: (pcm_bytes, was_cached)}; prefers committed demo_assets/*.wav."""
     cdir = demo_cache_dir(settings)
     cdir.mkdir(parents=True, exist_ok=True)
     result: dict[str, tuple[bytes, bool]] = {}
     tts_cache: dict[str, PersistentTTSStream] = {}
+    owns_premium = premium_tts is None
+    premium = premium_tts or PremiumTTSClient(settings)
     try:
         for turn in script:
             found, is_wav = _find_clip_path(settings, turn.clip_id)
@@ -93,6 +97,13 @@ async def ensure_demo_clips(
                 result[turn.clip_id] = (data, True)
                 continue
             path = cdir / f"{turn.clip_id}.raw"
+            # Prefer Sarvam's latest TTS model (non-live REST) for uncached demo narration.
+            prem = await premium.synthesize_pcm(turn.text, turn.lang, note=f"demo_clip:{turn.clip_id}")
+            if prem is not None:
+                data, _rate = prem
+                path.write_bytes(data)
+                result[turn.clip_id] = (data, False)
+                continue
             tts = tts_cache.get(turn.lang)
             if tts is None:
                 tts = PersistentTTSStream(settings, turn.lang)
@@ -108,6 +119,8 @@ async def ensure_demo_clips(
             path.write_bytes(data)
             result[turn.clip_id] = (data, False)
     finally:
+        if owns_premium:
+            await premium.close()
         for tts in tts_cache.values():
             await tts.close()
     return result

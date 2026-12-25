@@ -71,6 +71,8 @@ class Settings:
     llm_rpm_limit: int = 50
     sample_rate: int = 16000
     frame_ms: int = 20
+    # Optional env-only override for Sarvam's latest TTS model (non-live REST audio only).
+    premium_tts_model: str = ""
 
     @classmethod
     def from_env(cls, env_path: Path | None = None) -> "Settings":
@@ -92,4 +94,5 @@ class Settings:
             demo_disabled=_env_bool("DEMO_DISABLED", False),
             usage_path=Path(os.environ.get("USAGE_PATH", str(APP_ROOT / "usage.jsonl"))),
             cache_dir=Path(os.environ.get("CACHE_DIR", str(APP_ROOT / "caches"))),
+            premium_tts_model=os.environ.get("PREMIUM_TTS_MODEL", "").strip(),
         )
