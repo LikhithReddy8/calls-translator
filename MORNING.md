@@ -1,5 +1,8 @@
 # Morning summary (Claude, overnight log; newest first)
 
+## 08:47 IST: M24.1 re-rendered video v3 (`800×968`, zero subtitle overlap, no `Dev stats` chip) (by Antigravity, committed locally — awaiting Claude review/push)
+- **Video v3 (`docs/video/demo_draft.mp4`, `800×968`, `59.0 s`, `1,159 KB`, `14/20` live calls, `1.24` cr):** dedicated `124 px` bottom subtitle band (zero overlap on Answer/Decline, Mute/End, or Memory text), `Dev stats` chip hidden in video, reused cached `kn-IN` greeting + `uwFKUF8` memory recap WAV. Poster refreshed (`41.5 s`, `4/4` turns + `⚡ 185 ms`) and `memory_mobile.png` now shows the real `call · LLM` card. Secret scan: `0` hits. Credits: 24.15 used today, 1,075.85 left.
+
 ## 08:42 IST: M24 refreshed 6 mobile screenshots + demo video v3 w/ burnt-in subtitles (by Antigravity, committed locally — awaiting Claude review/push)
 - **Video v3 (`docs/video/demo_draft.mp4`, `59.0 s`, `1,101 KB`, `20/30` live calls, `1.63` cr):** incoming-call screen → Answer + cached Kannada greeting → 4-turn call (`Dolo 650`, `BP`, `metformin`, `Sunday`, `⚡ 179 ms`) → Call Memory & voice recap, with Pillow + `ffmpeg overlay` burnt-in English subtitles. Poster updated at `41.5 s` (`4/4` turns + `⚡ 179 ms`).
 - **README & screenshots:** Refreshed all 6 `390×844` mobile screenshots (`home`, `callee_incoming`, `caller`, `callee`, `memory`, `try`), updated `README.md` image strip (`92` tests / `59 s` video), fixed `.chip-link` wrapping on mobile, and left `VIDEO_SCRIPT.md` untouched. Secret scan: `0` hits. Credits: 22.91 used today, 1,077.09 left.

@@ -238,6 +238,14 @@ async def main() -> int:
                         viewport=VIEW, record_video_dir=str(tdp / f"vid_{role}"), record_video_size=VIEW
                     )
                     pages[role] = await ctxs[role].new_page()
+                    # Hide 'Dev stats' chip in the judge demo video without altering the real app UI.
+                    await pages[role].add_init_script(
+                        "document.addEventListener('DOMContentLoaded', () => {"
+                        " const s = document.createElement('style');"
+                        " s.textContent = '#devStatsToggle { display: none !important; }';"
+                        " document.head.appendChild(s);"
+                        "});"
+                    )
                     monitor(pages[role], role)
                 for role in ("caller", "callee"):
                     await pages[role].goto(urls[role], wait_until="networkidle")
@@ -266,7 +274,17 @@ async def main() -> int:
                     video_paths[role] = Path(await video.path())
                     await browsers[role].close()
 
-                # Save Call Memory + voice recap outro.
+                # Reuse the cached Call Memory + voice recap WAV if available (saves LLM + TTS calls).
+                cached_mem = None
+                mem_json = Path(cfg.cache_dir) / "memories" / "memories.json"
+                if mem_json.is_file():
+                    import json as _json
+                    for m in _json.loads(mem_json.read_text(encoding="utf-8")):
+                        wav_p = Path(cfg.cache_dir) / "memories" / "audio" / f"{m.get('memory_id', '')}.wav"
+                        if m.get("recap_audio_ready") and m.get("owner") and wav_p.is_file():
+                            cached_mem = (m, wav_p)
+                            break
+
                 mem_browser = await p.chromium.launch(headless=True)
                 mem_view = {"width": CANVAS_W, "height": CANVAS_H}
                 mem_ctx = await mem_browser.new_context(
@@ -274,29 +292,43 @@ async def main() -> int:
                 )
                 mem_vid_t0 = time.monotonic()
                 mem_page = await mem_ctx.new_page()
-                await mem_page.goto(base, wait_until="networkidle")
-                mem_resp = await mem_page.evaluate(
-                    """async (rid) => {
-                        const r = await fetch(`/api/rooms/${encodeURIComponent(rid)}/memory`, { method: 'POST' });
-                        return await r.json();
-                    }""",
-                    room_id,
-                )
-                recap_url = (mem_resp.get("memory") or {}).get("recap_audio_url")
                 recap_pcm = b""
-                if recap_url:
-                    wav_b64 = await mem_page.evaluate(
-                        """async (u) => {
-                            const buf = new Uint8Array(await (await fetch(u)).arrayBuffer());
-                            let s = ''; for (let i = 0; i < buf.length; i++) s += String.fromCharCode(buf[i]);
-                            return btoa(s);
-                        }""",
-                        recap_url,
-                    )
-                    raw_wav = base64.b64decode(wav_b64)
+                if cached_mem is not None:
+                    m_obj, wav_p = cached_mem
+                    await mem_ctx.add_cookies([{
+                        "name": "ct_owner",
+                        "value": m_obj["owner"],
+                        "url": base,
+                        "httpOnly": True,
+                        "sameSite": "Lax",
+                    }])
+                    raw_wav = wav_p.read_bytes()
                     if raw_wav[:4] == b"RIFF":
                         with wave.open(io.BytesIO(raw_wav), "rb") as wf:
                             recap_pcm = wf.readframes(wf.getnframes())
+                else:
+                    await mem_page.goto(base, wait_until="networkidle")
+                    mem_resp = await mem_page.evaluate(
+                        """async (rid) => {
+                            const r = await fetch(`/api/rooms/${encodeURIComponent(rid)}/memory`, { method: 'POST' });
+                            return await r.json();
+                        }""",
+                        room_id,
+                    )
+                    recap_url = (mem_resp.get("memory") or {}).get("recap_audio_url")
+                    if recap_url:
+                        wav_b64 = await mem_page.evaluate(
+                            """async (u) => {
+                                const buf = new Uint8Array(await (await fetch(u)).arrayBuffer());
+                                let s = ''; for (let i = 0; i < buf.length; i++) s += String.fromCharCode(buf[i]);
+                                return btoa(s);
+                            }""",
+                            recap_url,
+                        )
+                        raw_wav = base64.b64decode(wav_b64)
+                        if raw_wav[:4] == b"RIFF":
+                            with wave.open(io.BytesIO(raw_wav), "rb") as wf:
+                                recap_pcm = wf.readframes(wf.getnframes())
                 recap_dur_s = min(16.0, max(8.0, (len(recap_pcm) / float(RATE * BPS)) + 1.5)) if recap_pcm else 8.0
                 await mem_page.goto(f"{base}/memories", wait_until="networkidle")
                 mem_lead = max(0.0, time.monotonic() - mem_vid_t0)
