@@ -197,8 +197,8 @@
     </div>
 
     <section class="player-card" aria-label="Demo video player">
-      <video id="demoVideo" controls preload="metadata" poster="demo_draft_poster.png" crossorigin="anonymous">
-        <source src="demo_draft.mp4" type="video/mp4">
+      <video id="demoVideo" controls preload="metadata" poster="demo_clean_poster.png" crossorigin="anonymous">
+        <source src="demo_clean.mp4" type="video/mp4">
         <track id="tr-en" kind="subtitles" srclang="en" label="English" src="subs/demo.en.vtt" default>
         <track id="tr-kn" kind="subtitles" srclang="kn" label="ಕನ್ನಡ" src="subs/demo.kn.vtt">
         <track id="tr-hi" kind="subtitles" srclang="hi" label="हिन्दी" src="subs/demo.hi.vtt">
@@ -208,11 +208,12 @@
 
       <div class="caption-panel" aria-live="polite" aria-label="Active subtitle line">
         <span id="capMeta" class="caption-meta">Active subtitle · English</span>
-        <p id="capText" class="caption-text">1. Incoming Call: Elder-first screen in Kannada (0 English). Huge green Answer &amp; red Decline buttons.</p>
+        <p id="capText" class="caption-text">An incoming call screen made for elders, in Kannada, with big Answer and Decline buttons.</p>
       </div>
 
       <div class="downloads">
         <a class="dl-link" href="demo_multilang.mp4" download>↓ MP4 w/ 5 embedded tracks (mov_text)</a>
+        <a class="dl-link" href="demo_clean.mp4" download>↓ Clean MP4 (no burnt-in text)</a>
         <a class="dl-link" href="demo_draft.mp4" download>↓ Burnt-in English MP4</a>
         <a class="dl-link" href="subs/demo.en.vtt" download>en.vtt</a>
         <a class="dl-link" href="subs/demo.kn.vtt" download>kn.vtt</a>
@@ -222,8 +223,9 @@
       </div>
 
       <p class="note">
-        The default README video (<code>demo_draft.mp4</code>) keeps crisp burnt-in English subtitles so it plays muted anywhere.
-        <code>demo_multilang.mp4</code> embeds all 5 selectable <code>mov_text</code> subtitle streams (<code>eng</code>/<code>kan</code>/<code>hin</code>/<code>tel</code>/<code>tam</code>) for VLC, QuickTime, and mobile players.
+        This player uses <code>demo_clean.mp4</code> (zero burnt-in text) so only the language you pick is shown.
+        <code>demo_multilang.mp4</code> embeds all 5 selectable <code>mov_text</code> tracks (<code>eng</code>/<code>kan</code>/<code>hin</code>/<code>tel</code>/<code>tam</code>) on the clean video for VLC, QuickTime, and mobile players.
+        <code>demo_draft.mp4</code> keeps burnt-in English subtitles as the default README video.
         Serve this folder over HTTP (e.g. GitHub Pages or <code>python3 -m http.server</code>) so browsers load external <code>.vtt</code> tracks cleanly.
       </p>
     </section>

@@ -1,5 +1,9 @@
 # Morning summary (Claude, overnight log; newest first)
 
+## 14:28 IST: M26.1 clean video (zero double subtitles) + plain-language subtitles (by Antigravity, committed locally — awaiting Claude review/push)
+- Created clean `800×844` `docs/video/demo_clean.mp4` + `demo_clean_poster.png` (cropped top `844 px` of `demo_draft.mp4`, `0` extra render calls; added `--clean` flag to `scripts/record_demo_video.py`).
+- Rewrote all 7 cues in plain judge-friendly language (dropped dev jargon like `"0 extra API calls"` / `"saaras:v4"`), re-translated `kn/hi/te/ta` (`4/20` live calls, `0.03` cr, `0` foreign Indic chars), re-muxed `demo_multilang.mp4` (`1,083 KB`), and pointed `docs/video/index.html` to `demo_clean.mp4`. Verified in Chromium; `0` secrets. Credits: 24.24 used today, 1,075.76 left.
+
 ## 14:26 IST: M26 multilingual video subtitles (`en/kn/hi/te/ta`) + player (by Antigravity, committed locally — awaiting Claude review/push)
 - **Soft subtitles (`docs/video/subs/demo.{en,kn,hi,te,ta}.vtt`, `5/20` live calls, `0.06` cr):** translated all 7 cues of the `59.0 s` v3 demo video via `sarvam-105b-conversations` (`0` foreign Indic chars across all 4 Indic tracks, cached in `scripts/generate_video_subs.py`).
 - **Muxed MP4 & player:** `docs/video/demo_multilang.mp4` (`1,171 KB`, 5 embedded `mov_text` tracks `eng`/`kan`/`hin`/`tel`/`tam`) + `docs/video/index.html` player with `<track>` language picker (verified switching all 5 languages in Chromium, `0` JS errors). `demo_draft.mp4` stays burnt-in English default in `README.md`. Secret scan: `0` hits. Credits: 24.21 used today, 1,075.79 left.

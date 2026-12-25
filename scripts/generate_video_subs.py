@@ -34,18 +34,18 @@ from calls_translator.sarvam_client import CHAT_URL, FAST_LLM_MODEL  # noqa: E40
 
 VIDEO_DIR = APP_DIR / "docs" / "video"
 SUBS_DIR = VIDEO_DIR / "subs"
-SRC_MP4 = VIDEO_DIR / "demo_draft.mp4"
+SRC_MP4 = VIDEO_DIR / "demo_clean.mp4"
 OUT_MP4 = VIDEO_DIR / "demo_multilang.mp4"
 
-# Exact cue timings matching scripts/record_demo_video.py (59.0 s video v3).
+# Plain-language judge subtitles matching the 59.0 s demo_clean.mp4 timeline.
 CUES_EN: List[Tuple[float, float, str]] = [
-    (0.0, 2.9, "1. Incoming Call: Elder-first screen in Kannada (0 English). Huge green Answer & red Decline buttons."),
-    (2.9, 7.1, "1. Answered: Cached one-line Kannada greeting plays (0 extra API calls on repeat)."),
-    (7.1, 15.6, "2. Number Guard — Caller (en->kn): \"Did you take your Dolo 650 after lunch?\" 650 preserved verbatim."),
-    (15.6, 23.6, "2. Direct Path — Callee (kn->en): \"Yes child, I just ate, BP is good.\" Sub-second saaras:v4."),
-    (23.6, 33.6, "3. Dose & Kinship — Caller (en->kn): \"...bring Metformin this evening.\" Medicine & kinship kept intact."),
-    (33.6, 43.0, "2. Live Turn 4 — Callee (kn->en): \"Okay child, call again on Sunday.\" Promise saved for reminders."),
-    (43.0, 59.0, "4. Call Memory & Recap: Bilingual card, extracted care reminders, and voice recap (Sarvam's latest TTS model)."),
+    (0.0, 2.9, "An incoming call screen made for elders, in Kannada, with big Answer and Decline buttons."),
+    (2.9, 7.1, "They tap Answer and hear a warm spoken greeting in Kannada."),
+    (7.1, 15.6, "Caller asks in English: \"Did you take your Dolo 650 after lunch?\" The dose stays exact."),
+    (15.6, 23.6, "Callee replies in Kannada: \"Yes child, I just ate, BP is good.\""),
+    (23.6, 33.6, "Caller shares a reminder about Metformin. Medicine and family names stay right."),
+    (33.6, 43.0, "Callee says: \"Okay child, call again on Sunday.\" That promise is remembered."),
+    (43.0, 59.0, "After the call: a bilingual summary, care reminders, and a spoken recap in Kannada."),
 ]
 
 TARGET_LANGS = [
@@ -120,9 +120,9 @@ async def translate_batch(
 ) -> List[str]:
     numbered = "\n".join(f"[{i}] {t}" for i, t in enumerate(lines, start=1))
     sys_prompt = (
-        f"You are a concise subtitle translator from English into natural, warm, colloquial {lang_name} ({lang_code}). "
+        f"You are a warm, plain-language subtitle translator from English into natural, everyday {lang_name} ({lang_code}). "
         f"Translate EVERY numbered line [1]..[{len(lines)}] into pure {lang_name} script only. "
-        "Keep digits (650, 0, 1, 2, 3, 4), product/medicine names (Dolo 650, Metformin, BP, saaras:v4, API), "
+        "Keep digits (650), medicine and health names (Dolo 650, Metformin, BP), "
         "and NEVER mix in another Indian script. Return ONLY the numbered lines [1]..[N], nothing else."
     )
     payload = {

@@ -150,6 +150,7 @@ def render_subtitle_png(path: Path, badge: str, line1: str, line2: str) -> None:
 
 
 async def main() -> int:
+    clean_mode = "--clean" in sys.argv
     if not shutil.which("ffmpeg"):
         print("ffmpeg not found (brew install ffmpeg)")
         return 2
@@ -391,6 +392,27 @@ async def main() -> int:
             "-f", "concat", "-safe", "0", "-i", str(concat_list),
             "-c", "copy", str(raw_concat),
         ], check=True)
+
+        if clean_mode:
+            out_clean = OUT_DIR / "demo_clean.mp4"
+            subprocess.run([
+                "ffmpeg", "-y", "-loglevel", "error",
+                "-i", str(raw_concat),
+                "-i", str(audio),
+                "-map", "0:v", "-map", "1:a",
+                "-c:v", "libx264", "-preset", "veryfast", "-crf", "23", "-pix_fmt", "yuv420p",
+                "-c:a", "aac", "-b:a", "128k",
+                "-t", f"{total_out_dur:.2f}", "-shortest",
+                str(out_clean),
+            ], check=True)
+            poster_clean = OUT_DIR / "demo_clean_poster.png"
+            subprocess.run([
+                "ffmpeg", "-y", "-loglevel", "error",
+                "-ss", "41.5", "-i", str(out_clean), "-frames:v", "1", str(poster_clean),
+            ], check=True)
+            print(f"Saved clean {out_clean} ({out_clean.stat().st_size // 1024} KB, ~{total_out_dur:.1f}s)")
+            print("[USAGE]", usage.summarize_usage(cfg.usage_path, starting_credits=cfg.starting_credits).format_line())
+            return 0 if all(bubbles.values()) and not errors else 1
 
         # Render Pillow subtitle PNGs and burn them in via ffmpeg overlay chain.
         all_subs = list(SUBTITLES) + [
