@@ -1,0 +1,64 @@
+{
+  "home": {
+    "path": "/",
+    "requests": 2,
+    "total_bytes": 8538,
+    "first_paint_ms": 1104,
+    "fcp_ms": 1104,
+    "interactive_ms": 1145.6,
+    "headers": {
+      "/": {
+        "status": 200,
+        "content_type": "text/html",
+        "content_encoding": "gzip",
+        "cache_control": "no-cache",
+        "etag": "\"ea41225150d3\""
+      },
+      "/static/style.css": {
+        "status": 200,
+        "content_type": "text/css",
+        "content_encoding": "gzip",
+        "cache_control": "public, max-age=3600, must-revalidate",
+        "etag": "\"44ae703cc0a6\""
+      }
+    }
+  },
+  "call": {
+    "path": "/call/u_nmrE3g?role=caller",
+    "requests": 4,
+    "total_bytes": 27748,
+    "first_paint_ms": 1252,
+    "fcp_ms": 1252,
+    "interactive_ms": 1472.9,
+    "headers": {
+      "/call/u_nmrE3g?role=caller": {
+        "status": 200,
+        "content_type": "text/html",
+        "content_encoding": "gzip",
+        "cache_control": "no-cache",
+        "etag": "\"6a076067aa34\""
+      },
+      "/static/style.css": {
+        "status": 200,
+        "content_type": "text/css",
+        "content_encoding": "gzip",
+        "cache_control": "public, max-age=3600, must-revalidate",
+        "etag": "\"44ae703cc0a6\""
+      },
+      "/static/app.js": {
+        "status": 200,
+        "content_type": "text/javascript",
+        "content_encoding": "gzip",
+        "cache_control": "public, max-age=3600, must-revalidate",
+        "etag": "\"982f505e3933\""
+      },
+      "/static/i18n.js": {
+        "status": 200,
+        "content_type": "text/javascript",
+        "content_encoding": "gzip",
+        "cache_control": "public, max-age=3600, must-revalidate",
+        "etag": "\"f447fd161425\""
+      }
+    }
+  }
+}

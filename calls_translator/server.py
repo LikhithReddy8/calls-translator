@@ -3,6 +3,9 @@
 from __future__ import annotations
 
 from collections import deque
+import gzip
+import hashlib
+import mimetypes
 from pathlib import Path
 import secrets
 import time
@@ -118,6 +121,64 @@ async def security_headers_middleware(request: web.Request, handler):
     return resp
 
 
+_COMPRESSIBLE_TYPES = (
+    "text/html",
+    "text/css",
+    "text/plain",
+    "application/javascript",
+    "text/javascript",
+    "application/json",
+    "application/manifest+json",
+)
+
+
+@web.middleware
+async def compression_and_cache_middleware(request: web.Request, handler):
+    """Add Cache-Control/ETag for static/HTML assets and gzip compressible responses."""
+    resp = await handler(request)
+    if request.method not in ("GET", "HEAD") or isinstance(resp, web.WebSocketResponse):
+        return resp
+    if resp.prepared:
+        return resp
+
+    accepts_gzip = "gzip" in request.headers.get("Accept-Encoding", "").lower()
+
+    if isinstance(resp, web.FileResponse):
+        file_path: Path = resp._path
+        if not file_path.is_file():
+            return resp
+        ctype = resp.headers.get("Content-Type") or mimetypes.guess_type(str(file_path))[0] or "application/octet-stream"
+        base_ctype = ctype.split(";")[0].strip().lower()
+        # Text assets only: audio/video keep aiohttp's streaming FileResponse (Range requests for Safari).
+        if base_ctype in _COMPRESSIBLE_TYPES:
+            raw = file_path.read_bytes()
+            etag = f'"{hashlib.md5(raw).hexdigest()[:12]}"'
+            cache_ctrl = "public, max-age=3600, must-revalidate" if request.path.startswith("/static/") else "no-cache"
+            if request.headers.get("If-None-Match") == etag:
+                out = web.Response(status=304)
+                out.headers["ETag"] = etag
+                out.headers["Cache-Control"] = cache_ctrl
+                return out
+            headers = {k: v for k, v in resp.headers.items() if k.lower() not in ("content-length", "content-encoding")}
+            headers.setdefault("Cache-Control", cache_ctrl)
+            headers.setdefault("ETag", etag)
+            headers.setdefault("Vary", "Accept-Encoding")
+            body = raw
+            if accepts_gzip and base_ctype in _COMPRESSIBLE_TYPES and len(raw) >= 256:
+                body = gzip.compress(raw, compresslevel=6)
+                headers["Content-Encoding"] = "gzip"
+            return web.Response(body=body, status=resp.status, content_type=base_ctype, charset="utf-8" if base_ctype.startswith("text/") or "javascript" in base_ctype or "json" in base_ctype else None, headers=headers)
+        return resp
+
+    if isinstance(resp, web.Response) and isinstance(resp.body, (bytes, bytearray)) and not resp.headers.get("Content-Encoding"):
+        base_ctype = (resp.content_type or "").split(";")[0].strip().lower()
+        if accepts_gzip and base_ctype in _COMPRESSIBLE_TYPES and len(resp.body) >= 256:
+            resp.headers["Content-Encoding"] = "gzip"
+            resp.headers.setdefault("Vary", "Accept-Encoding")
+            resp.body = gzip.compress(bytes(resp.body), compresslevel=6)
+    return resp
+
+
 @web.middleware
 async def owner_cookie_middleware(request: web.Request, handler):
     """Give each device an opaque HttpOnly token so lists only show that device's data."""
@@ -157,6 +218,7 @@ def create_app(settings: Settings | None = None) -> web.Application:
         client_max_size=4 * 1024 * 1024,
         middlewares=[
             security_headers_middleware,
+            compression_and_cache_middleware,
             make_access_middleware(),
             owner_cookie_middleware,
             make_ip_rate_middleware(cfg.api_ip_rpm),
