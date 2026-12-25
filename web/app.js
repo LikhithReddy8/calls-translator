@@ -628,12 +628,20 @@
         reconnectAttempts += 1;
         const delayMs = Math.min(8000, 500 * (2 ** (reconnectAttempts - 1)));
         setStatus(ui.reconnecting || 'Reconnecting…', 'speaking');
+        if (reconnectTimer) clearTimeout(reconnectTimer);
         reconnectTimer = setTimeout(openSocket, delayMs);
         return;
       }
       stopTimer();
-      setStatus(ui.ended || 'Call ended', 'idle');
       $('activeControls').classList.add('hidden');
+      if (!intentionalClose && stream) {
+        setStatus(ui.connectionLost || 'Connection lost', 'idle');
+        showToast(ui.connectionLostToast || 'Connection lost. Tap Start speaking to rejoin.');
+        $('joinBtn').disabled = false;
+        $('joinBtn').classList.remove('hidden');
+      } else {
+        setStatus(ui.ended || 'Call ended', 'idle');
+      }
     };
   }
 
@@ -718,7 +726,18 @@
     if (capCtx && capCtx.state === 'suspended') capCtx.resume().catch(() => {});
     requestWakeLock();
     if ((!ws || ws.readyState === WebSocket.CLOSED) && stream && reconnectAttempts < 5) {
+      if (reconnectTimer) { clearTimeout(reconnectTimer); reconnectTimer = null; }
       reconnectAttempts += 1;
+      openSocket();
+    }
+  });
+
+  window.addEventListener('online', () => {
+    if (!callActive || intentionalClose || !stream) return;
+    if ((!ws || ws.readyState === WebSocket.CLOSED || ws.readyState === WebSocket.CLOSING) && reconnectAttempts < 5) {
+      if (reconnectTimer) { clearTimeout(reconnectTimer); reconnectTimer = null; }
+      reconnectAttempts += 1;
+      setStatus(ui.reconnecting || 'Reconnecting…', 'speaking');
       openSocket();
     }
   });
