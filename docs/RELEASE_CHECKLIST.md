@@ -42,4 +42,4 @@ Status as of Dec 25, 2026, 20:45 IST. ✅ = done and tested, ⬜ = still to do.
 - ⬜ Rotate `ACCESS_KEY` and the Sarvam key before going public. Use a separate key with its own spending cap for the public demo.
 - ⬜ Monitoring: alert when the credits or error rate crosses a threshold.
 - ✅ Privacy page (`/privacy`, linked from the home and call screens): what's sent to Sarvam, what's kept and where, cookies, and how to delete it. Each statement was checked against the code.
-- ⬜ A delete button for saved memories, reminders and Auto-Talk messages (today only the server owner can remove them).
+- ✅ **Delete your own saved data:** each memory (with its reminders and voice recap) and each Auto-Talk message has a Delete button; only the device that saved it can delete it (others get a plain 404).
