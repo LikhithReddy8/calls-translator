@@ -1,6 +1,6 @@
 # Release checklist: Calls Translator
 
-Status as of Dec 25, 2026, 20:45 IST. ✅ = done and tested, ⬜ = still to do.
+Status as of Dec 26, 2026, 05:06 IST (`226 passed, 1 xfailed`, `90%` coverage). ✅ = done and tested, ⬜ = still to do.
 
 ## Security and privacy
 - ✅ **Private access lock:** set `ACCESS_KEY` and only devices that opened `/?key=…` once can use the app (30-day HttpOnly cookie, the key is removed from the URL). Requests from the same machine are exempt.
@@ -29,12 +29,12 @@ Status as of Dec 25, 2026, 20:45 IST. ✅ = done and tested, ⬜ = still to do.
 - ✅ The translator follows general rules instead of word lists: faithful with no additions, the same family relation, names kept, the same politeness, everyday words, and the speaker's gender in verb forms.
 - ✅ **A/B harness** (`scripts/mt_harness.py`): every translation change is measured on 70 sentences before it ships.
 - ✅ **Best model per language, chosen live** (`calls_translator/model_router.py`):
-  - each direction uses the model the harness measured best (Gemma 4 on Token Factory for Indian↔Indian, 28/30 family words vs 18/30);
+  - each direction uses the model the harness measured best (Gemma 4 on Token Factory for Indian↔Indian + en→od, 27/30 exact family-word matches vs 24/30 before rule B);
   - a model that errors twice in a minute or slows past 900 ms sits out for 60 s, and the sentence fails over to the next model instead of dropping;
   - a direction only moves off the default on a clear win measured on 12+ items (a 6-item table once flipped two routes that then added words);
   - `/api/status` shows each model's live latency and whether it is benched.
 - ✅ **The LLM sees the real words.** The old placeholder codes made it misread sentences ("அம்மா சாப்பிட்டாங்க" became "They took Amma"); without them the harness scored better on every metric.
-- ⬜ Kannada→Hindi relation words are sometimes written as a sound-alike instead of the Hindi word (e.g. अत्तिगे).
+- ⬜ 3/30 in-law misses remain (the Kannada→Hindi sound-alike slip is fixed by rule B, 27/30 exact; see `docs/FEEDBACK.md` #16).
 - ⬜ Run a real-voice test with the user's family (not synthetic voices).
 
 ## Hosting (before a public release)
@@ -49,7 +49,7 @@ Status as of Dec 25, 2026, 20:45 IST. ✅ = done and tested, ⬜ = still to do.
 - ✅ **Per-IP rate limits (60 req/min):** in-memory token bucket on `/api/*` and `/ws` join, with `X-Forwarded-For` trusted only from `127.0.0.1` (`tests/test_limits.py`).
 - ✅ **Oversized body `413` fix:** voice-message and memory endpoints cleanly return `413` on oversized uploads instead of a generic `400` (`tests/test_limits.py`).
 - ✅ **Elderly accessibility (`a11y`) audit:** `axe-core` audit across all pages at 390 px and 1280 px (`0` violations), `aria-live` on captions/own-voice prompt, `>=48 px` tap targets (`tests/test_a11y_static.py`, `tests/test_m23_callee_a11y_pw.py`).
-- ✅ **Soak test & leak fixes:** simulated 10-min call (200 turns) + 20 short calls (`2.45 s` wall); asyncio tasks (`1→6→1`), open TTS streams (`0→4→0`), rooms (`0→1→0`), and `spec_inflight` (`0`) all return to baseline (`tests/test_soak.py`, `evals/M47_SOAK.md`).
+- ✅ **Soak test & leak fixes:** simulated 10-min call (200 turns) + 20 short calls (`2.43 s` wall); asyncio tasks (`1→6→1`), open TTS streams (`0→4→0`), rooms (`0→1→0`), and `spec_inflight` (`0`) all return to baseline (`tests/test_soak.py`, `evals/M47_SOAK.md`).
 - ✅ **Post-refactor live smoke:** 2 real calls (`en-IN⇄kn-IN`, `hi-IN⇄ta-IN`), `4/4` turns ok, Roman + slow voice ok, memory saved, `0` errors, `0.51` cr (`evals/M48_SMOKE.md`).
 
 ## Release verification & polish (M50–M61)
@@ -63,3 +63,8 @@ Status as of Dec 25, 2026, 20:45 IST. ✅ = done and tested, ⬜ = still to do.
 - ✅ **Slow 3G web performance (M58):** gzip + `ETag` + `Cache-Control` cut Slow 3G payload `-68%` on `/` and `-72%` on `/call` while keeping media `Range` requests intact (`tests/test_static_caching.py`, `docs/PERF_SLOW3G.md`).
 - ✅ **Network-drop reconnect & i18n (M59–M60):** immediate `online` retry + localized connection-lost rejoin UI across all 11 languages (`tests/test_reconnect_pw.py`, `tests/test_i18n_keys.py`).
 - ✅ **Security self-review (M61):** Bandit + manual audit (`SHA-256` ETag, cookie preservation, recap ID check, 96-bit share IDs, no path traversal or key leaks; `docs/SECURITY_REVIEW.md`, `tests/test_security_audit.py`).
+
+## Overnight hardening (M65–M108)
+- ✅ **Coverage & suite (M92–M101):** `90%` total (`4,255` stmts, `439` missed, every module `>=81%`) across `226` tests (+`1` xfail) (`docs/COVERAGE.md`).
+- ✅ **Static/gzip 500 fix & bad-body/WS hardening (M105–M108):** fixed `/sw.js` & `/manifest.json` 500 (`4ed7a2a`, `12/12` page check clean), non-object JSON → `400` (`80d8d6b`), WS wrong-type/null type → `0` tracebacks (`tests/test_all_routes_ok.py`, `tests/test_api_bad_bodies.py`, `tests/test_ws_robustness.py`).
+- ✅ **Dose/script & doc-drift guards (M65–M66, M77–M91):** `mg`/`ml` prefix audit, Devanagari `ऩ`/`ऱ`/`ऴ` normaliser, plus automated checks for README numbers, test count, walkthrough `#id`s, and `SUBMISSION.md` `file:line` cites.
