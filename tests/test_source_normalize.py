@@ -26,3 +26,13 @@ class SourceKinshipNormalizeTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestVocativeThirdPersonUntouched(unittest.TestCase):
+    def test_real_third_person_baby_is_not_rewritten(self):
+        from calls_translator import glossary
+        out, notes = glossary.fix_stt_direct_kinship("ಮಗು ಅಳ್ತಿದೆ", "The baby is crying.", "kn-IN")
+        self.assertEqual(out, "The baby is crying.")
+        self.assertEqual(notes, [])
+        out2, _ = glossary.fix_stt_direct_kinship("ಮಗು ಈಗ ತಿಂದೆ", "The baby ate now.", "kn-IN")
+        self.assertEqual(out2, "Child, I ate now.")

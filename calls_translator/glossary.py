@@ -353,11 +353,14 @@ def fix_stt_direct_kinship(src_text: str, en_text: str, src_lang: str) -> Tuple[
         m = _EN_MISREAD_VOCATIVE_RX.match(out.strip())
         if m:
             rest = m.group("rest").strip()
-            if _EN_1P_LEAD_VERB_RX.match(rest) and not re.match(r"^i\b", rest, re.IGNORECASE):
-                rest = f"I {rest}"
-            out = f"Child, {rest}"
-            lang_short = src_lang.split("-")[0]
-            notes.append(f"{lang_short}_vocative:Child")
+            # Only a first-person continuation ("ate now", "I took...") means the speaker is
+            # addressing the child; "The baby is crying" is a real third-person subject.
+            if _EN_1P_LEAD_VERB_RX.match(rest) or re.match(r"^i\b", rest, re.IGNORECASE):
+                if not re.match(r"^i\b", rest, re.IGNORECASE):
+                    rest = f"I {rest}"
+                out = f"Child, {rest}"
+                lang_short = src_lang.split("-")[0]
+                notes.append(f"{lang_short}_vocative:Child")
     return out, notes
 
 
