@@ -76,8 +76,11 @@ class TestPreRollAndEchoSuppression(unittest.TestCase):
     def test_preroll_caps_at_600ms_and_clears_on_mute(self):
         buf = pipeline.PreRollBuffer(max_ms=600, frame_ms=20, speech_rms=500.0)
         voice = _sine_frame(610.0, amp=3500)
-        for _ in range(45):
+        for _ in range(10):
             buf.push_gated_frame(voice, in_hangover=False)
+        self.assertEqual(buf.snapshot()["buffered_frames"], 0)  # never buffer during active playback
+        for _ in range(35):
+            buf.push_gated_frame(voice, in_hangover=True)
         self.assertEqual(buf.snapshot()["buffered_frames"], 30)  # 600ms / 20ms
         self.assertEqual(buf.snapshot()["gated_ms"], 900)
         buf.clear()
