@@ -62,7 +62,7 @@ def build_cues_en(total_s: float) -> List[Tuple[float, float, str]]:
     """Derive plain-language English cues directly from record_demo_video.SUBTITLES so timings never drift."""
     cues: List[Tuple[float, float, str]] = []
     for s0, s1, _badge, l1, l2 in SUBTITLES:
-        text = f"{l1.strip()} {l2.strip()}".strip() if l2.strip() else l1.strip()
+        text = f"{l1.strip()}\n{l2.strip()}".strip() if l2.strip() else l1.strip()
         cues.append((float(s0), float(s1), text))
     cues.append(
         (
