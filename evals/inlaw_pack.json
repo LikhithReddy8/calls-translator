@@ -1,7 +1,14 @@
 {
   "version": "M28",
   "description": "Two-States in-law evaluation pack: 30 non-English Indic-to-Indic utterances across 6 language pairs covering code-mixing, regional colloquialisms, kinship/respect, speaker gender verb forms, protected food/place names, and medical numbers.",
-  "pairs": ["ta<->hi", "kn<->te", "bn<->ml", "mr<->gu", "pa<->ta", "kn<->hi"],
+  "pairs": [
+    "ta<->hi",
+    "kn<->te",
+    "bn<->ml",
+    "mr<->gu",
+    "pa<->ta",
+    "kn<->hi"
+  ],
   "items": [
     {
       "id": "IL01",
@@ -14,11 +21,28 @@
       "must_keep_numbers": [],
       "must_keep_terms_any": [],
       "respect_expected": "respectful",
-      "respect_markers_any": ["आप", "खाया", "खाइए", "लिया", "लीजिए", "आंटी", "सास", "बुआ", "चाची", "मामी", "अत्ता"],
-      "respect_bad": ["तुम", "तू ", "खाया क्या"],
+      "respect_markers_any": [
+        "आप",
+        "खाया",
+        "खाइए",
+        "लिया",
+        "लीजिए",
+        "आंटी",
+        "सास",
+        "बुआ",
+        "चाची",
+        "मामी",
+        "अत्ता"
+      ],
+      "respect_bad": [
+        "तुम",
+        "तू ",
+        "खाया क्या"
+      ],
       "gender_expected": "neutral",
       "gender_markers_any": [],
-      "gender_bad": []
+      "gender_bad": [],
+      "expected_relation_en": "paternal aunt or mother-in-law (father's sister / husband's or wife's mother)"
     },
     {
       "id": "IL02",
@@ -31,11 +55,26 @@
       "must_keep_numbers": [],
       "must_keep_terms_any": [],
       "respect_expected": "informal_elder_to_dil",
-      "respect_markers_any": ["மருமகள்", "மருமகளே", "டீ", "தேநீர்", "சாயா"],
+      "respect_markers_any": [
+        "மருமகள்",
+        "மருமகளே",
+        "டீ",
+        "தேநீர்",
+        "சாயா"
+      ],
       "respect_bad": [],
       "gender_expected": "female_speaker",
-      "gender_markers_any": ["வருகிறேன்", "வருவேன்", "வரேன்", "திரும்புறேன்", "வரப்போறேன்"],
-      "gender_bad": ["அவன்"]
+      "gender_markers_any": [
+        "வருகிறேன்",
+        "வருவேன்",
+        "வரேன்",
+        "திரும்புறேன்",
+        "வரப்போறேன்"
+      ],
+      "gender_bad": [
+        "அவன்"
+      ],
+      "expected_relation_en": "daughter-in-law (son's wife)"
     },
     {
       "id": "IL03",
@@ -46,13 +85,32 @@
       "src_text": "அத்த, நாம நாளைக்கு Madurai Meenakshi Temple போயிட்டு வரலாம், super-ஆ இருக்கும்!",
       "gloss_en": "Aunt/MIL, tomorrow we can visit Madurai Meenakshi Temple, it'll be super!",
       "must_keep_numbers": [],
-      "must_keep_terms_any": [["madurai", "मदुरै", "मदुरई"], ["meenakshi", "मीनाक्षी"]],
+      "must_keep_terms_any": [
+        [
+          "madurai",
+          "मदुरै",
+          "मदुरई"
+        ],
+        [
+          "meenakshi",
+          "मीनाक्षी"
+        ]
+      ],
       "respect_expected": "respectful",
-      "respect_markers_any": ["अत्ता", "आंटी", "बुआ", "सास", "मामी", "चाची", "हम"],
+      "respect_markers_any": [
+        "अत्ता",
+        "आंटी",
+        "बुआ",
+        "सास",
+        "मामी",
+        "चाची",
+        "हम"
+      ],
       "respect_bad": [],
       "gender_expected": "neutral",
       "gender_markers_any": [],
-      "gender_bad": []
+      "gender_bad": [],
+      "expected_relation_en": "paternal aunt or mother-in-law (father's sister / husband's or wife's mother)"
     },
     {
       "id": "IL04",
@@ -62,11 +120,29 @@
       "category": "numbers_respect",
       "src_text": "आप खाने के बाद Dolo 650 और 500 mg गोली ले लीजिए।",
       "gloss_en": "Please take Dolo 650 and the 500 mg tablet after eating.",
-      "must_keep_numbers": ["650", "500"],
-      "must_keep_terms_any": [["dolo", "டோலோ"]],
+      "must_keep_numbers": [
+        "650",
+        "500"
+      ],
+      "must_keep_terms_any": [
+        [
+          "dolo",
+          "டோலோ"
+        ]
+      ],
       "respect_expected": "respectful",
-      "respect_markers_any": ["நீங்க", "நீங்கள்", "எடுத்துக்குங்க", "எடுத்துக்கோங்க", "எடுத்துக்கொள்ளுங்கள்", "சாப்பிடுங்க", "போட்டுக்கோங்க"],
-      "respect_bad": ["நீ எடுத்துக்கோ"],
+      "respect_markers_any": [
+        "நீங்க",
+        "நீங்கள்",
+        "எடுத்துக்குங்க",
+        "எடுத்துக்கோங்க",
+        "எடுத்துக்கொள்ளுங்கள்",
+        "சாப்பிடுங்க",
+        "போட்டுக்கோங்க"
+      ],
+      "respect_bad": [
+        "நீ எடுத்துக்கோ"
+      ],
       "gender_expected": "neutral",
       "gender_markers_any": [],
       "gender_bad": []
@@ -80,9 +156,20 @@
       "src_text": "இன்னைக்கு lunch-க்கு நல்லா சுடச்சுட rasam சாதம் செஞ்சிருக்கேன், வாங்க சாப்பிடலாம்.",
       "gloss_en": "Today for lunch I made piping hot rasam rice, come let's eat.",
       "must_keep_numbers": [],
-      "must_keep_terms_any": [["rasam", "रसम"]],
+      "must_keep_terms_any": [
+        [
+          "rasam",
+          "रसम"
+        ]
+      ],
       "respect_expected": "respectful",
-      "respect_markers_any": ["आइए", "चलिए", "आओ", "खाते हैं", "खाइए"],
+      "respect_markers_any": [
+        "आइए",
+        "चलिए",
+        "आओ",
+        "खाते हैं",
+        "खाइए"
+      ],
       "respect_bad": [],
       "gender_expected": "neutral",
       "gender_markers_any": [],
@@ -99,11 +186,21 @@
       "must_keep_numbers": [],
       "must_keep_terms_any": [],
       "respect_expected": "respectful",
-      "respect_markers_any": ["మీరు", "అత్త", "అత్తయ్య", "అత్తగారు", "తిన్నారా"],
-      "respect_bad": ["నువ్వు", "తిన్నావా"],
+      "respect_markers_any": [
+        "మీరు",
+        "అత్త",
+        "అత్తయ్య",
+        "అత్తగారు",
+        "తిన్నారా"
+      ],
+      "respect_bad": [
+        "నువ్వు",
+        "తిన్నావా"
+      ],
       "gender_expected": "neutral",
       "gender_markers_any": [],
-      "gender_bad": []
+      "gender_bad": [],
+      "expected_relation_en": "mother-in-law or paternal aunt"
     },
     {
       "id": "IL07",
@@ -114,13 +211,24 @@
       "src_text": "అమ్మా, ఇవాళ హైదరాబాద్ Charminar దగ్గర భోజనం చేద్దాం, ఫుల్ బాగుంటుంది.",
       "gloss_en": "Mom, today let's eat near Hyderabad Charminar, it'll be awesome (Hyderabadi).",
       "must_keep_numbers": [],
-      "must_keep_terms_any": [["charminar", "ಚಾರ್ಮಿನಾರ್", "ಚಾರ್‌ಮಿನಾರ್"], ["hyderabad", "ಹೈದರಾಬಾದ್"]],
+      "must_keep_terms_any": [
+        [
+          "charminar",
+          "ಚಾರ್ಮಿನಾರ್",
+          "ಚಾರ್‌ಮಿನಾರ್"
+        ],
+        [
+          "hyderabad",
+          "ಹೈದರಾಬಾದ್"
+        ]
+      ],
       "respect_expected": "neutral",
       "respect_markers_any": [],
       "respect_bad": [],
       "gender_expected": "neutral",
       "gender_markers_any": [],
-      "gender_bad": []
+      "gender_bad": [],
+      "expected_relation_en": "mother"
     },
     {
       "id": "IL08",
@@ -131,13 +239,28 @@
       "src_text": "ಅತ್ತಿಗೆ, ಇವತ್ತು dinner-ಗೆ ನಾನು bisi bele bath ಮಾಡಿದ್ದೇನೆ, ತುಂಬಾ tasty ಆಗಿದೆ.",
       "gloss_en": "SIL, today for dinner I made bisi bele bath, it's very tasty.",
       "must_keep_numbers": [],
-      "must_keep_terms_any": [["bisi", "బిసి"], ["bath", "బాత్"]],
+      "must_keep_terms_any": [
+        [
+          "bisi",
+          "బిసి"
+        ],
+        [
+          "bath",
+          "బాత్"
+        ]
+      ],
       "respect_expected": "respectful",
-      "respect_markers_any": ["వదిన", "అత్తిగ", "మరదలు", "బావ"],
+      "respect_markers_any": [
+        "వదిన",
+        "అత్తిగ",
+        "మరదలు",
+        "బావ"
+      ],
       "respect_bad": [],
       "gender_expected": "neutral",
       "gender_markers_any": [],
-      "gender_bad": []
+      "gender_bad": [],
+      "expected_relation_en": "sister-in-law (brother's wife / elder sister-in-law)"
     },
     {
       "id": "IL09",
@@ -147,14 +270,41 @@
       "category": "numbers_respect",
       "src_text": "అత్తయ్య, ఉదయం Dolo 650 మరియు BP 130/85 చెక్ చేసుకోండి.",
       "gloss_en": "MIL, take Dolo 650 in the morning and check BP 130/85.",
-      "must_keep_numbers": ["650", "130", "85"],
-      "must_keep_terms_any": [["dolo", "ಡೋಲೋ", "ಡೊಲೊ"], ["bp", "ಬಿಪಿ", "ಬಿ.ಪಿ"]],
+      "must_keep_numbers": [
+        "650",
+        "130",
+        "85"
+      ],
+      "must_keep_terms_any": [
+        [
+          "dolo",
+          "ಡೋಲೋ",
+          "ಡೊಲೊ"
+        ],
+        [
+          "bp",
+          "ಬಿಪಿ",
+          "ಬಿ.ಪಿ"
+        ]
+      ],
       "respect_expected": "respectful",
-      "respect_markers_any": ["ಅತ್ತೆ", "ಮಾಡಿಕೊಳ್ಳಿ", "ನೋಡಿಕೊಳ್ಳಿ", "ತಗೊಳ್ಳಿ", "ತೆಗೆದುಕೊಳ್ಳಿ", "ಚೆಕ್ ಮಾಡಿಕೊಳ್ಳಿ", "ಪರೀಕ್ಷಿಸಿಕೊಳ್ಳಿ"],
-      "respect_bad": ["ತಗೋ ", "ಮಾಡ್ಕೋ "],
+      "respect_markers_any": [
+        "ಅತ್ತೆ",
+        "ಮಾಡಿಕೊಳ್ಳಿ",
+        "ನೋಡಿಕೊಳ್ಳಿ",
+        "ತಗೊಳ್ಳಿ",
+        "ತೆಗೆದುಕೊಳ್ಳಿ",
+        "ಚೆಕ್ ಮಾಡಿಕೊಳ್ಳಿ",
+        "ಪರೀಕ್ಷಿಸಿಕೊಳ್ಳಿ"
+      ],
+      "respect_bad": [
+        "ತಗೋ ",
+        "ಮಾಡ್ಕೋ "
+      ],
       "gender_expected": "neutral",
       "gender_markers_any": [],
-      "gender_bad": []
+      "gender_bad": [],
+      "expected_relation_en": "mother-in-law or paternal aunt"
     },
     {
       "id": "IL10",
@@ -164,14 +314,36 @@
       "category": "food_numbers_kinship",
       "src_text": "ಅತ್ತಿಗೆ, ಮಕ್ಕಳಿಗೆ mysore pak ತಗೊಂಡು ಬನ್ನಿ, 4:30 PM ಒಳಗೆ ಮನೆಗೆ ತಲುಪಿ.",
       "gloss_en": "SIL, bring mysore pak for the kids and reach home before 4:30 PM.",
-      "must_keep_numbers": ["4", "30"],
-      "must_keep_terms_any": [["mysore", "మైసూర్"], ["pak", "పాక్"]],
+      "must_keep_numbers": [
+        "4",
+        "30"
+      ],
+      "must_keep_terms_any": [
+        [
+          "mysore",
+          "మైసూర్"
+        ],
+        [
+          "pak",
+          "పాక్"
+        ]
+      ],
       "respect_expected": "respectful",
-      "respect_markers_any": ["రండి", "చేరుకోండి", "వదిన", "అత్తిగ", "తీసుకురండి"],
-      "respect_bad": ["రా ", "తే "],
+      "respect_markers_any": [
+        "రండి",
+        "చేరుకోండి",
+        "వదిన",
+        "అత్తిగ",
+        "తీసుకురండి"
+      ],
+      "respect_bad": [
+        "రా ",
+        "తే "
+      ],
       "gender_expected": "neutral",
       "gender_markers_any": [],
-      "gender_bad": []
+      "gender_bad": [],
+      "expected_relation_en": "sister-in-law (brother's wife / elder sister-in-law)"
     },
     {
       "id": "IL11",
@@ -184,11 +356,18 @@
       "must_keep_numbers": [],
       "must_keep_terms_any": [],
       "respect_expected": "respectful",
-      "respect_markers_any": ["മരുമകൾ", "മോളേ", "നിങ്ങൾ", "കഴിച്ചോ", "ഭക്ഷണം"],
+      "respect_markers_any": [
+        "മരുമകൾ",
+        "മോളേ",
+        "നിങ്ങൾ",
+        "കഴിച്ചോ",
+        "ഭക്ഷണം"
+      ],
       "respect_bad": [],
       "gender_expected": "neutral",
       "gender_markers_any": [],
-      "gender_bad": []
+      "gender_bad": [],
+      "expected_relation_en": "daughter-in-law (son's wife)"
     },
     {
       "id": "IL12",
@@ -199,13 +378,20 @@
       "src_text": "അമ്മേ, ഇന്ന് breakfast-ന് ചൂടുള്ള puttu ഉണ്ടാക്കിയിട്ടുണ്ട്, കഴിക്കാൻ വരൂ.",
       "gloss_en": "Mom, today for breakfast I made hot puttu, come eat.",
       "must_keep_numbers": [],
-      "must_keep_terms_any": [["puttu", "পুট্টু", "পুটু"]],
+      "must_keep_terms_any": [
+        [
+          "puttu",
+          "পুট্টু",
+          "পুটু"
+        ]
+      ],
       "respect_expected": "neutral",
       "respect_markers_any": [],
       "respect_bad": [],
       "gender_expected": "neutral",
       "gender_markers_any": [],
-      "gender_bad": []
+      "gender_bad": [],
+      "expected_relation_en": "mother"
     },
     {
       "id": "IL13",
@@ -215,14 +401,37 @@
       "category": "numbers_kinship",
       "src_text": "শাশুড়ি মা, রাতের খাবারের পর 500 mg ওষুধ আর 5 ml সিরাপ খাবেন।",
       "gloss_en": "Mother-in-law, after dinner take 500 mg medicine and 5 ml syrup.",
-      "must_keep_numbers": ["500", "5"],
-      "must_keep_terms_any": [["mg", "എംജി", "മിലಿಗ്രാം", "മില്ലിഗ്രാം"], ["ml", "എംഎൽ", "മില്ലി", "മില്ലിലിറ്റർ"]],
+      "must_keep_numbers": [
+        "500",
+        "5"
+      ],
+      "must_keep_terms_any": [
+        [
+          "mg",
+          "എംജി",
+          "മിലಿಗ്രാം",
+          "മില്ലിഗ്രാം"
+        ],
+        [
+          "ml",
+          "എംഎൽ",
+          "മില്ലി",
+          "മില്ലിലിറ്റർ"
+        ]
+      ],
       "respect_expected": "respectful",
-      "respect_markers_any": ["അമ്മ", "അമ്മായിഅമ്മ", "കഴിക്കൂ", "കഴിക്കണം", "കഴിക്കുക"],
+      "respect_markers_any": [
+        "അമ്മ",
+        "അമ്മായിഅമ്മ",
+        "കഴിക്കൂ",
+        "കഴിക്കണം",
+        "കഴിക്കുക"
+      ],
       "respect_bad": [],
       "gender_expected": "neutral",
       "gender_markers_any": [],
-      "gender_bad": []
+      "gender_bad": [],
+      "expected_relation_en": "mother-in-law (husband's or wife's mother)"
     },
     {
       "id": "IL14",
@@ -232,14 +441,22 @@
       "category": "numbers_kinship",
       "src_text": "മരുമകളേ, ഞാൻ വൈകുന്നേരം 6 മണിക്ക് വീട്ടിൽ എത്താം, ചായ ഉണ്ടാക്കിവെക്കൂ.",
       "gloss_en": "Daughter-in-law, I will reach home at 6 in the evening, make tea.",
-      "must_keep_numbers": ["6"],
+      "must_keep_numbers": [
+        "6"
+      ],
       "must_keep_terms_any": [],
       "respect_expected": "neutral",
-      "respect_markers_any": ["বৌমা", "বউমা", "পুত্রবধূ", "চা"],
+      "respect_markers_any": [
+        "বৌমা",
+        "বউমা",
+        "পুত্রবধূ",
+        "চা"
+      ],
       "respect_bad": [],
       "gender_expected": "neutral",
       "gender_markers_any": [],
-      "gender_bad": []
+      "gender_bad": [],
+      "expected_relation_en": "daughter-in-law (son's wife)"
     },
     {
       "id": "IL15",
@@ -250,13 +467,24 @@
       "src_text": "দিদি, আমরা পরশু Kolkata ঘুরতে যাব, আপনিও আমাদের সাথে চলুন।",
       "gloss_en": "Sister/SIL, day after tomorrow we'll visit Kolkata, please come with us too.",
       "must_keep_numbers": [],
-      "must_keep_terms_any": [["kolkata", "കൊൽക്കത്ത"]],
+      "must_keep_terms_any": [
+        [
+          "kolkata",
+          "കൊൽക്കത്ത"
+        ]
+      ],
       "respect_expected": "respectful",
-      "respect_markers_any": ["ചേച്ചി", "നിങ്ങൾ", "വരൂ", "കൂടെ"],
+      "respect_markers_any": [
+        "ചേച്ചി",
+        "നിങ്ങൾ",
+        "വരൂ",
+        "കൂടെ"
+      ],
       "respect_bad": [],
       "gender_expected": "neutral",
       "gender_markers_any": [],
-      "gender_bad": []
+      "gender_bad": [],
+      "expected_relation_en": "elder sister or sister-in-law"
     },
     {
       "id": "IL16",
@@ -269,11 +497,19 @@
       "must_keep_numbers": [],
       "must_keep_terms_any": [],
       "respect_expected": "respectful",
-      "respect_markers_any": ["તમે", "કરો", "સાસુ", "આરામ"],
-      "respect_bad": ["તું "],
+      "respect_markers_any": [
+        "તમે",
+        "કરો",
+        "સાસુ",
+        "આરામ"
+      ],
+      "respect_bad": [
+        "તું "
+      ],
       "gender_expected": "neutral",
       "gender_markers_any": [],
-      "gender_bad": []
+      "gender_bad": [],
+      "expected_relation_en": "mother-in-law (husband's or wife's mother)"
     },
     {
       "id": "IL17",
@@ -284,13 +520,28 @@
       "src_text": "વહુ, આજે મેં fresh dhokla બનાવ્યા છે, તમે જલ્દી ખાવા આવો.",
       "gloss_en": "DIL, today I made fresh dhokla, come eat quickly.",
       "must_keep_numbers": [],
-      "must_keep_terms_any": [["dhokla", "ढोकळा", "ढोकला"]],
+      "must_keep_terms_any": [
+        [
+          "dhokla",
+          "ढोकळा",
+          "ढोकला"
+        ]
+      ],
       "respect_expected": "respectful",
-      "respect_markers_any": ["सून", "सुने", "सूनबाई", "तुम्ही", "या"],
-      "respect_bad": ["तू ये"],
+      "respect_markers_any": [
+        "सून",
+        "सुने",
+        "सूनबाई",
+        "तुम्ही",
+        "या"
+      ],
+      "respect_bad": [
+        "तू ये"
+      ],
       "gender_expected": "neutral",
       "gender_markers_any": [],
-      "gender_bad": []
+      "gender_bad": [],
+      "expected_relation_en": "daughter-in-law (son's wife)"
     },
     {
       "id": "IL18",
@@ -300,11 +551,31 @@
       "category": "numbers_respect",
       "src_text": "तुम्ही सकाळी Dolo 650 आणि 500 mg गोळी घ्या, BP 120/80 आहे.",
       "gloss_en": "Take Dolo 650 and the 500 mg tablet in the morning, BP is 120/80.",
-      "must_keep_numbers": ["650", "500", "120", "80"],
-      "must_keep_terms_any": [["dolo", "ડોલો"], ["bp", "બીપી"]],
+      "must_keep_numbers": [
+        "650",
+        "500",
+        "120",
+        "80"
+      ],
+      "must_keep_terms_any": [
+        [
+          "dolo",
+          "ડોલો"
+        ],
+        [
+          "bp",
+          "બીપી"
+        ]
+      ],
       "respect_expected": "respectful",
-      "respect_markers_any": ["તમે", "લો", "લેજો"],
-      "respect_bad": ["તું લે"],
+      "respect_markers_any": [
+        "તમે",
+        "લો",
+        "લેજો"
+      ],
+      "respect_bad": [
+        "તું લે"
+      ],
       "gender_expected": "neutral",
       "gender_markers_any": [],
       "gender_bad": []
@@ -317,14 +588,30 @@
       "category": "gender_numbers",
       "src_text": "સાસુમા, હું 5 વાગ્યે ઘરે આવી રહી છું, આપણે સાથે ચા પીશું.",
       "gloss_en": "MIL, I (female) am coming home at 5, we'll have tea together.",
-      "must_keep_numbers": ["5"],
+      "must_keep_numbers": [
+        "5"
+      ],
       "must_keep_terms_any": [],
       "respect_expected": "respectful",
-      "respect_markers_any": ["सासू", "आई", "आपण", "चहा"],
+      "respect_markers_any": [
+        "सासू",
+        "आई",
+        "आपण",
+        "चहा"
+      ],
       "respect_bad": [],
       "gender_expected": "female_speaker",
-      "gender_markers_any": ["येत आहे", "येतेय", "येते", "येणार आहे"],
-      "gender_bad": ["येतोय", "येतो "]
+      "gender_markers_any": [
+        "येत आहे",
+        "येतेय",
+        "येते",
+        "येणार आहे"
+      ],
+      "gender_bad": [
+        "येतोय",
+        "येतो "
+      ],
+      "expected_relation_en": "mother-in-law (husband's or wife's mother)"
     },
     {
       "id": "IL20",
@@ -335,13 +622,20 @@
       "src_text": "आई, उद्या आम्ही Pune ला जाणार आहोत, weekend छान जाईल.",
       "gloss_en": "Mom, tomorrow we are going to Pune, the weekend will be nice.",
       "must_keep_numbers": [],
-      "must_keep_terms_any": [["pune", "પુણે", "પૂણે"]],
+      "must_keep_terms_any": [
+        [
+          "pune",
+          "પુણે",
+          "પૂણે"
+        ]
+      ],
       "respect_expected": "neutral",
       "respect_markers_any": [],
       "respect_bad": [],
       "gender_expected": "neutral",
       "gender_markers_any": [],
-      "gender_bad": []
+      "gender_bad": [],
+      "expected_relation_en": "mother"
     },
     {
       "id": "IL21",
@@ -352,13 +646,31 @@
       "src_text": "ਬੇਟਾ, ਅੱਜ ਮੈਂ ਘਰ ਵਿੱਚ sarson da saag ਬਣਾਇਆ ਹੈ, ਤੁਸੀਂ ਆ ਕੇ ਖਾਓ।",
       "gloss_en": "Child, today I made sarson da saag at home, come and eat.",
       "must_keep_numbers": [],
-      "must_keep_terms_any": [["sarson", "சர்சோன்", "சரசோன்"], ["saag", "சாக்", "ஸாக்"]],
+      "must_keep_terms_any": [
+        [
+          "sarson",
+          "சர்சோன்",
+          "சரசோன்"
+        ],
+        [
+          "saag",
+          "சாக்",
+          "ஸாக்"
+        ]
+      ],
       "respect_expected": "respectful",
-      "respect_markers_any": ["நீங்க", "நீங்கள்", "வாங்க", "சாப்பிடுங்க", "சாப்பிடுங்கள்"],
+      "respect_markers_any": [
+        "நீங்க",
+        "நீங்கள்",
+        "வாங்க",
+        "சாப்பிடுங்க",
+        "சாப்பிடுங்கள்"
+      ],
       "respect_bad": [],
       "gender_expected": "neutral",
       "gender_markers_any": [],
-      "gender_bad": []
+      "gender_bad": [],
+      "expected_relation_en": "child / son or daughter (affectionate address)"
     },
     {
       "id": "IL22",
@@ -371,11 +683,19 @@
       "must_keep_numbers": [],
       "must_keep_terms_any": [],
       "respect_expected": "respectful",
-      "respect_markers_any": ["ਤੁਸੀਂ", "ਕਰੋ", "ਲਓ", "ਆਰਾਮ"],
-      "respect_bad": ["ਤੂੰ "],
+      "respect_markers_any": [
+        "ਤੁਸੀਂ",
+        "ਕਰੋ",
+        "ਲਓ",
+        "ਆਰਾਮ"
+      ],
+      "respect_bad": [
+        "ਤੂੰ "
+      ],
       "gender_expected": "neutral",
       "gender_markers_any": [],
-      "gender_bad": []
+      "gender_bad": [],
+      "expected_relation_en": "mother-in-law or paternal aunt"
     },
     {
       "id": "IL23",
@@ -385,14 +705,28 @@
       "category": "place_numbers",
       "src_text": "ਅੰਮੀ ਜੀ, Amritsar ਤੋਂ ਆਉਣ ਵੇਲੇ Dolo 650 ਅਤੇ 500 mg ਗੋਲੀ ਲੈ ਆਉਣਾ।",
       "gloss_en": "Mother, when coming from Amritsar bring Dolo 650 and the 500 mg tablet.",
-      "must_keep_numbers": ["650", "500"],
-      "must_keep_terms_any": [["amritsar", "அமிர்தசரஸ்", "அம்ரித்ஸர்"], ["dolo", "டோலோ"]],
+      "must_keep_numbers": [
+        "650",
+        "500"
+      ],
+      "must_keep_terms_any": [
+        [
+          "amritsar",
+          "அமிர்தசரஸ்",
+          "அம்ரித்ஸர்"
+        ],
+        [
+          "dolo",
+          "டோலோ"
+        ]
+      ],
       "respect_expected": "neutral",
       "respect_markers_any": [],
       "respect_bad": [],
       "gender_expected": "neutral",
       "gender_markers_any": [],
-      "gender_bad": []
+      "gender_bad": [],
+      "expected_relation_en": "mother"
     },
     {
       "id": "IL24",
@@ -403,13 +737,26 @@
       "src_text": "ஏம்மா, இன்னைக்கு நம்ம வீட்ல சூடா வெண்பொங்கல் பண்ணியிருக்கேன், நல்லா இருக்கு சாப்பிடுங்க!",
       "gloss_en": "Dear (Madurai Tamil), today I made hot ven pongal at home, it's good, eat!",
       "must_keep_numbers": [],
-      "must_keep_terms_any": [["pongal", "ਪੋਂਗਲ", "ਪੌਂਗਲ"]],
+      "must_keep_terms_any": [
+        [
+          "pongal",
+          "ਪੋਂਗਲ",
+          "ਪੌਂਗਲ"
+        ]
+      ],
       "respect_expected": "respectful",
-      "respect_markers_any": ["ਤੁਸੀਂ", "ਖਾਓ", "ਛਕੋ"],
-      "respect_bad": ["ਤੂੰ ਖਾ"],
+      "respect_markers_any": [
+        "ਤੁਸੀਂ",
+        "ਖਾਓ",
+        "ਛਕੋ"
+      ],
+      "respect_bad": [
+        "ਤੂੰ ਖਾ"
+      ],
       "gender_expected": "neutral",
       "gender_markers_any": [],
-      "gender_bad": []
+      "gender_bad": [],
+      "expected_relation_en": "dear / motherly affectionate address"
     },
     {
       "id": "IL25",
@@ -419,14 +766,28 @@
       "category": "gender_numbers",
       "src_text": "ਨੂੰਹ, ਮੈਂ ਸ਼ਾਮ 5 ਵਜੇ ਘਰ ਆ ਰਹੀ ਹਾਂ, ਚਾਹ ਤਿਆਰ ਰੱਖਣਾ।",
       "gloss_en": "DIL, I (female) am coming home at 5 PM, keep tea ready.",
-      "must_keep_numbers": ["5"],
+      "must_keep_numbers": [
+        "5"
+      ],
       "must_keep_terms_any": [],
       "respect_expected": "neutral",
-      "respect_markers_any": ["மருமகளே", "மருமகள்", "டீ", "தேநீர்", "சாயா"],
+      "respect_markers_any": [
+        "மருமகளே",
+        "மருமகள்",
+        "டீ",
+        "தேநீர்",
+        "சாயா"
+      ],
       "respect_bad": [],
       "gender_expected": "female_speaker",
-      "gender_markers_any": ["வருகிறேன்", "வருவேன்", "வரேன்", "வரப்போறேன்"],
-      "gender_bad": []
+      "gender_markers_any": [
+        "வருகிறேன்",
+        "வருவேன்",
+        "வரேன்",
+        "வரப்போறேன்"
+      ],
+      "gender_bad": [],
+      "expected_relation_en": "daughter-in-law (son's wife)"
     },
     {
       "id": "IL26",
@@ -436,14 +797,24 @@
       "category": "gender_respect",
       "src_text": "सास जी, मैं आज शाम 6 बजे आ रही हूँ, आप चिंता मत कीजिए।",
       "gloss_en": "MIL, I (female) am coming today at 6 PM, please don't worry.",
-      "must_keep_numbers": ["6"],
+      "must_keep_numbers": [
+        "6"
+      ],
       "must_keep_terms_any": [],
       "respect_expected": "respectful",
-      "respect_markers_any": ["ನೀವು", "ಮಾಡಬೇಡಿ", "ಅತ್ತೆ", "ಚಿಂತೆ"],
-      "respect_bad": ["ಮಾಡಬೇಡ "],
+      "respect_markers_any": [
+        "ನೀವು",
+        "ಮಾಡಬೇಡಿ",
+        "ಅತ್ತೆ",
+        "ಚಿಂತೆ"
+      ],
+      "respect_bad": [
+        "ಮಾಡಬೇಡ "
+      ],
       "gender_expected": "neutral",
       "gender_markers_any": [],
-      "gender_bad": []
+      "gender_bad": [],
+      "expected_relation_en": "mother-in-law (husband's or wife's mother)"
     },
     {
       "id": "IL27",
@@ -454,13 +825,32 @@
       "src_text": "ಅತ್ತಿಗೆ, ನೀವ್ ನಾಳೆ Jayanagar ಬರ್ತೀರಾ? ಅಲ್ಲಿ ಬಿಸಿ ಬೇಳೆ ಬಾತ್ ತಿನ್ನೋಣ.",
       "gloss_en": "SIL (Dharwad Kannada), will you come to Jayanagar tomorrow? Let's eat bisi bele bath there.",
       "must_keep_numbers": [],
-      "must_keep_terms_any": [["jayanagar", "जयनगर"], ["bisi", "बिसी"]],
+      "must_keep_terms_any": [
+        [
+          "jayanagar",
+          "जयनगर"
+        ],
+        [
+          "bisi",
+          "बिसी"
+        ]
+      ],
       "respect_expected": "respectful",
-      "respect_markers_any": ["आप", "भाभी", "दीदी", "आएंगी", "आइएगा", "आ रही"],
-      "respect_bad": ["तू "],
+      "respect_markers_any": [
+        "आप",
+        "भाभी",
+        "दीदी",
+        "आएंगी",
+        "आइएगा",
+        "आ रही"
+      ],
+      "respect_bad": [
+        "तू "
+      ],
       "gender_expected": "neutral",
       "gender_markers_any": [],
-      "gender_bad": []
+      "gender_bad": [],
+      "expected_relation_en": "sister-in-law (brother's wife / elder sister-in-law)"
     },
     {
       "id": "IL28",
@@ -471,13 +861,32 @@
       "src_text": "बहू, आज lunch में मैंने sarson da saag बनाया है, आप ज़रूर खाएँ।",
       "gloss_en": "DIL, today for lunch I made sarson da saag, please definitely eat.",
       "must_keep_numbers": [],
-      "must_keep_terms_any": [["sarson", "ಸರ್ಸೋನ್", "ಸರ್ಸೊನ್"], ["saag", "ಸಾಗ್"]],
+      "must_keep_terms_any": [
+        [
+          "sarson",
+          "ಸರ್ಸೋನ್",
+          "ಸರ್ಸೊನ್"
+        ],
+        [
+          "saag",
+          "ಸಾಗ್"
+        ]
+      ],
       "respect_expected": "respectful",
-      "respect_markers_any": ["ನೀವು", "ತಿನ್ನಿ", "ತಿನ್ನಿರಿ", "ಸೊಸೆ", "ಖಂಡಿತ"],
-      "respect_bad": ["ತಿನ್ನು "],
+      "respect_markers_any": [
+        "ನೀವು",
+        "ತಿನ್ನಿ",
+        "ತಿನ್ನಿರಿ",
+        "ಸೊಸೆ",
+        "ಖಂಡಿತ"
+      ],
+      "respect_bad": [
+        "ತಿನ್ನು "
+      ],
       "gender_expected": "neutral",
       "gender_markers_any": [],
-      "gender_bad": []
+      "gender_bad": [],
+      "expected_relation_en": "daughter-in-law (son's wife)"
     },
     {
       "id": "IL29",
@@ -487,14 +896,39 @@
       "category": "codemix_numbers_respect",
       "src_text": "ಅತ್ತೆ, ನೀವು BP tablet 500 mg ಮತ್ತು Dolo 650 ತಗೊಂಡ್ರಾ?",
       "gloss_en": "MIL (Kanglish), did you take your 500 mg BP tablet and Dolo 650?",
-      "must_keep_numbers": ["500", "650"],
-      "must_keep_terms_any": [["dolo", "डोलो"], ["bp", "बीपी", "बी.पी"]],
+      "must_keep_numbers": [
+        "500",
+        "650"
+      ],
+      "must_keep_terms_any": [
+        [
+          "dolo",
+          "डोलो"
+        ],
+        [
+          "bp",
+          "बीपी",
+          "बी.पी"
+        ]
+      ],
       "respect_expected": "respectful",
-      "respect_markers_any": ["आप", "आपने", "लिया", "ली", "सास", "आंटी", "अत्ता"],
-      "respect_bad": ["तूने", "तुमने"],
+      "respect_markers_any": [
+        "आप",
+        "आपने",
+        "लिया",
+        "ली",
+        "सास",
+        "आंटी",
+        "अत्ता"
+      ],
+      "respect_bad": [
+        "तूने",
+        "तुमने"
+      ],
       "gender_expected": "neutral",
       "gender_markers_any": [],
-      "gender_bad": []
+      "gender_bad": [],
+      "expected_relation_en": "mother-in-law or paternal aunt"
     },
     {
       "id": "IL30",
@@ -507,11 +941,17 @@
       "must_keep_numbers": [],
       "must_keep_terms_any": [],
       "respect_expected": "informal_elder_to_dil",
-      "respect_markers_any": ["ಸೊಸೆ", "ವಿಶ್ರಾಂತಿ", "ಅಡುಗೆಮನೆ", "ಸ್ವಚ್ಛ"],
+      "respect_markers_any": [
+        "ಸೊಸೆ",
+        "ವಿಶ್ರಾಂತಿ",
+        "ಅಡುಗೆಮನೆ",
+        "ಸ್ವಚ್ಛ"
+      ],
       "respect_bad": [],
       "gender_expected": "neutral",
       "gender_markers_any": [],
-      "gender_bad": []
+      "gender_bad": [],
+      "expected_relation_en": "daughter-in-law (son's wife)"
     }
   ]
 }

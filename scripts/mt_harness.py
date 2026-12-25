@@ -75,6 +75,7 @@ def load_items(limit: int = 0) -> List[dict]:
             "must_keep": list(it.get("must_keep_numbers", [])) + [a[0] for a in it.get("must_keep_terms_any", [])],
             "speaker_gender": gender,
             "gloss_en": it.get("gloss_en", ""),
+            "expected_relation_en": it.get("expected_relation_en", ""),
         })
     fid = json.loads(FIDELITY_PATH.read_text(encoding="utf-8"))
     for it in fid:
@@ -88,6 +89,7 @@ def load_items(limit: int = 0) -> List[dict]:
             "must_keep": list(it.get("must_keep", [])),
             "speaker_gender": None,
             "gloss_en": "",
+            "expected_relation_en": "",
         })
     return items[:limit] if limit > 0 else items
 
@@ -172,8 +174,13 @@ async def judge_translation(
         "Criteria:\n"
         "- meaning (1-5): 5=exact & natural, 4=minor nuance diff, 3=noticeable error, 2=wrong core meaning, 1=garbled/opposite.\n"
         "- added_content: TRUE if translation adds ANY word, time, greeting, name, or detail NOT in source.\n"
-        "- relation_ok: FALSE if a family relation changed (e.g. daughter-in-law -> mother-in-law/wife/granddaughter/advice, "
-        "sister-in-law -> mother-in-law, father/dear -> brother).\n"
+        "- relation_ok: Grade strictly against 'Expected relation (English)' (and gloss_en) when given. "
+        "TRUE if the target language uses ANY natural everyday kinship word that fits that English family role "
+        "(e.g. if 'sister-in-law (brother's wife / elder sister-in-law)', accept normal equivalents like bhabhi/vadina/etc.; "
+        "if 'paternal aunt or mother-in-law', accept either an aunt word like bua/chachi/mami OR mother-in-law like saas/saasu maa). "
+        "FALSE if a family relation changed to a DIFFERENT role (e.g. daughter-in-law -> mother-in-law/wife/granddaughter/advice, "
+        "sister-in-law -> mother-in-law), OR if the source relation word was merely copied/transliterated into the target script "
+        "instead of using the target language's own everyday word.\n"
         "- names_ok: FALSE if any dish name (e.g. sarson da saag, bisi bele bath, dhokla, puttu, pongal, rasam), "
         "place, person, medicine/brand, acronym (BP), or number/dose was literally translated, altered, or dropped.\n"
         "- respect_ok: FALSE if politeness/register shifted (respectful 'you' became casual or vice versa).\n"
@@ -184,8 +191,10 @@ async def judge_translation(
         f"Source ({src_name}): {item['src_text']}",
         f"Candidate ({tgt_name}): {candidate}",
     ]
-    if item["gloss_en"]:
+    if item.get("gloss_en"):
         user_lines.append(f"Reference English gloss: {item['gloss_en']}")
+    if item.get("expected_relation_en"):
+        user_lines.append(f"Expected relation (English): {item['expected_relation_en']}")
     if item["must_keep"]:
         user_lines.append(f"Must keep (transliterated or verbatim): {', '.join(item['must_keep'])}")
     if item["speaker_gender"]:
