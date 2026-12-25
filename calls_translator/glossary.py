@@ -457,6 +457,14 @@ class UnitDose:
             return f"BP {self.raw_value}/{self.raw_value2}"
         return f"{self.raw_value} {self.raw_unit}".strip()
 
+    def hint_label(self) -> str:
+        """Script-neutral form for prompting: never hand the LLM a source-script unit word to copy."""
+        if self.unit == "bp" and self.raw_value2:
+            return f"BP {self.raw_value}/{self.raw_value2}"
+        if self.raw_unit.isascii():
+            return self.label()
+        return f"{self.raw_value} {_UNIT_EN_NAMES.get(self.unit, self.unit)}"
+
 
 @dataclass(frozen=True)
 class UnitCheckResult:
@@ -482,6 +490,14 @@ _UNIT_ALIASES: Dict[str, Tuple[str, ...]] = {
     "drop": ("drops", "drop", "ಹನಿಗಳು", "ಹನಿ", "बूंदें", "बूंद", "చుక్కలు", "చుక్క", "சொட்டு"),
     "times_day": ("times a day", "times/day", "times per day", "times", "time", "ಬಾರಿ", "ಸಲ", "बार", "సార్లు", "முறை"),
 }
+
+_UNIT_EN_NAMES: Dict[str, str] = {
+    "ml": "ml", "l": "litres", "mg": "mg", "g": "g", "tablet": "tablet(s)", "drop": "drop(s)",
+    "times_day": "times a day",
+}
+# English frequency words that carry a number ("twice a day" == "2 times a day").
+_EN_FREQ_RX = re.compile(r"\b(once|twice|thrice)\b", re.IGNORECASE)
+_EN_FREQ_VALUES = {"once": 1.0, "twice": 2.0, "thrice": 3.0}
 
 _UNIT_CANON_MAP: Dict[str, str] = {
     alias.lower(): canon
@@ -515,6 +531,9 @@ def extract_unit_doses(text: str) -> List[UnitDose]:
         raw_val, raw_u = m.group(1), m.group(2)
         canon = _UNIT_CANON_MAP.get(raw_u.lower(), raw_u.lower())
         doses.append(UnitDose(float(raw_val), raw_val, canon, raw_u))
+    for m in _EN_FREQ_RX.finditer(norm):
+        v = _EN_FREQ_VALUES[m.group(1).lower()]
+        doses.append(UnitDose(v, str(int(v)), "times_day", m.group(1)))
     return doses
 
 
@@ -632,10 +651,14 @@ def _script_base_for(cp: int) -> Optional[int]:
 
 def find_foreign_indic_chars(text: str, tgt_lang: str) -> List[str]:
     """Return unique Indic-script chars outside `tgt_lang`'s own Unicode block."""
-    block = _TARGET_SCRIPT_BLOCKS.get(tgt_lang)
-    if block is None or not text:
-        return []
-    lo, hi, _name = block
+    if tgt_lang == "en-IN" and text:
+        # English output should contain no Indian-script letters at all.
+        lo, hi = 1, 0
+    else:
+        block = _TARGET_SCRIPT_BLOCKS.get(tgt_lang)
+        if block is None or not text:
+            return []
+        lo, hi, _name = block
     seen: List[str] = []
     for ch in text:
         cp = ord(ch)
@@ -646,6 +669,8 @@ def find_foreign_indic_chars(text: str, tgt_lang: str) -> List[str]:
 
 
 def target_script_name(tgt_lang: str) -> str:
+    if tgt_lang == "en-IN":
+        return "Latin (English letters)"
     block = _TARGET_SCRIPT_BLOCKS.get(tgt_lang)
     return block[2] if block else ""
 

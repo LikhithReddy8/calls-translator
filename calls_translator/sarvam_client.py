@@ -308,8 +308,8 @@ class StreamingLLMTranslator:
             )
         if unit_hint:
             extra += (
-                f" CRITICAL: Preserve these EXACT doses and units unchanged (never convert ml↔liters or mg↔g): "
-                f"{', '.join(unit_hint)}."
+                f" CRITICAL: Keep these doses with the same number and the same unit, writing any unit "
+                f"word in {tgt_name} (never convert ml↔liters or mg↔g): {', '.join(unit_hint)}."
             )
         if script_hint:
             extra += (
@@ -619,7 +619,7 @@ class StreamingLLMTranslator:
         if (check.ok or not check.src_digits) and ucheck.ok and not foreign:
             return out_text, ms, notes
 
-        unit_hints = [d.label() for d in ucheck.src_doses] if not ucheck.ok else None
+        unit_hints = [d.hint_label() for d in ucheck.src_doses] if not ucheck.ok else None
         digit_hints = check.src_digits if (not check.ok and check.src_digits) else None
         script_hint = target_script_name(tgt_lang) if foreign else None
         best_out = out_text
