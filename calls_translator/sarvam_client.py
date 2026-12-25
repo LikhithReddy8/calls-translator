@@ -16,7 +16,7 @@ import httpx
 import websockets
 
 from .config import Settings
-from .glossary import finalize_translation, prepare_for_translate
+from .glossary import check_number_preservation, finalize_translation, prepare_for_translate
 from .languages import get_language
 from .pipeline import split_clauses
 from .usage import record_usage
@@ -32,7 +32,7 @@ FAST_LLM_MODEL = "sarvam-105b-conversations"
 
 # Non-live REST TTS settings for Sarvam's latest TTS model (model id comes strictly from env).
 PREMIUM_TTS_MAX_CHARS = 500
-PREMIUM_TTS_TIMEOUT_S = 90.0
+PREMIUM_TTS_TIMEOUT_S = 15.0  # measured 0.4-0.9 s; fail fast to flash so users never wait
 PREMIUM_TTS_USAGE_MODEL = "premium-tts"
 PREMIUM_TTS_SPEAKERS: dict[str, str] = {
     "en-IN": "aparna_en_companion",
@@ -222,7 +222,7 @@ class StreamingLLMTranslator:
             raise SarvamAPIError(429, "Client-side LLM RPM guard reached (50/min).")
         self._recent_calls.append(now)
 
-    def _system_prompt(self, src_lang: str, tgt_lang: str) -> str:
+    def _system_prompt(self, src_lang: str, tgt_lang: str, *, digit_hint: List[str] | None = None) -> str:
         src_name = "auto-detected language" if src_lang == "unknown" else get_language(src_lang).name
         tgt_name = get_language(tgt_lang).name
         extra = ""
@@ -230,6 +230,11 @@ class StreamingLLMTranslator:
             extra = (
                 " Use natural everyday spoken Kannada idioms rather than literal word-for-word phrasing "
                 "(for example, say 'ಊಟ ಆದ್ಮೇಲೆ' for 'after lunch' or 'after eating', not 'ಊಟದ ಮೇಲೆ')."
+            )
+        if digit_hint:
+            extra += (
+                f" CRITICAL: Preserve these EXACT ASCII digits unchanged in the output: "
+                f"{', '.join(digit_hint)}. Do NOT spell them out as words or omit any digit."
             )
         return (
             f"You are a literal speech-to-speech translator from {src_name} to natural, warm, "
@@ -254,6 +259,7 @@ class StreamingLLMTranslator:
         *,
         on_clause: Callable[[str, float], Awaitable[None]],
         use_glossary: bool = True,
+        digit_hint: List[str] | None = None,
         note: str = "",
     ) -> Tuple[str, float, float, List[str]]:
         """Stream translated clauses to `on_clause(clause, first_clause_ms)`.
@@ -276,7 +282,7 @@ class StreamingLLMTranslator:
             self._check_rpm()
             prepared = prepare_for_translate(cleaned, src_lang, tgt_lang) if use_glossary else None
             payload_text = prepared.text if prepared else cleaned
-            sys_prompt = self._system_prompt(src_lang, tgt_lang)
+            sys_prompt = self._system_prompt(src_lang, tgt_lang, digit_hint=digit_hint)
 
             payload = {
                 "model": FAST_LLM_MODEL,
@@ -438,7 +444,53 @@ class StreamingLLMTranslator:
             # If the winner failed (e.g. LLM error), fall back cleanly to mayura.
             return await self.fallback.translate(cleaned, src_lang, tgt_lang, use_glossary=use_glossary, note=f"{note}:fb")
         out, ms, notes, _src = winner.result()
-        return out, ms, notes
+        return await self._apply_number_guard(cleaned, src_lang, tgt_lang, out, ms, notes, use_glossary=use_glossary, note=note)
+
+    async def _apply_number_guard(
+        self,
+        src_text: str,
+        src_lang: str,
+        tgt_lang: str,
+        out_text: str,
+        ms: float,
+        notes: List[str],
+        *,
+        use_glossary: bool,
+        note: str,
+    ) -> Tuple[str, float, List[str]]:
+        """If source digits are missing/altered in translation, retry once with an explicit digit hint."""
+        check = check_number_preservation(src_text, out_text)
+        if check.ok or not check.src_digits:
+            return out_text, ms, notes
+
+        best_out, best_score = out_text, len(check.missing) + len(check.extra)
+        collected: List[str] = []
+
+        async def _noop(_clause: str, _ms: float) -> None:
+            collected.append(_clause)
+
+        try:
+            retry_out, retry_ms, _tot, _rnotes = await self.stream_clauses(
+                src_text,
+                src_lang,
+                tgt_lang,
+                on_clause=_noop,
+                use_glossary=use_glossary,
+                digit_hint=check.src_digits,
+                note=f"{note}:num_retry",
+            )
+            retry_check = check_number_preservation(src_text, retry_out)
+            retry_score = len(retry_check.missing) + len(retry_check.extra)
+            if retry_score < best_score:
+                best_out = retry_out
+                best_score = retry_score
+                ms += retry_ms
+                if retry_check.ok:
+                    return best_out, ms, notes + ["number_guard:fixed_retry"]
+                return best_out, ms, notes + [f"number_guard:partial_retry:missing={','.join(retry_check.missing)}"]
+        except Exception:
+            pass
+        return best_out, ms, notes + [f"number_guard:unresolved:missing={','.join(check.missing)}"]
 
 
 class PersistentTTSStream:
@@ -703,9 +755,12 @@ class PremiumTTSClient:
         timeout_s: float = PREMIUM_TTS_TIMEOUT_S,
     ) -> None:
         self.settings = settings
+        # Circuit breaker: beta access can be revoked (it ends with the hackathon). After an
+        # access error, stop trying for this process and go straight to flash.
+        self.disabled_reason = ""
         self._owns_http = http_client is None
         self._http = http_client or httpx.AsyncClient(
-            timeout=httpx.Timeout(timeout_s, connect=10.0),
+            timeout=httpx.Timeout(timeout_s, connect=5.0),
             limits=httpx.Limits(max_keepalive_connections=4, max_connections=6),
         )
 
@@ -719,7 +774,8 @@ class PremiumTTSClient:
         except ValueError:
             return False
         return bool(
-            self.settings.sarvam_api_key
+            not self.disabled_reason
+            and self.settings.sarvam_api_key
             and self.settings.premium_tts_model
             and spec.code in PREMIUM_TTS_SPEAKERS
         )
@@ -775,6 +831,8 @@ class PremiumTTSClient:
                     },
                     json=payload,
                 )
+                if resp.status_code in (401, 403, 422):
+                    self.disabled_reason = f"http {resp.status_code}"
                 if resp.status_code >= 400:
                     logger.warning(
                         "Latest TTS REST unavailable (status=%s, lang=%s); falling back to flash WS.",

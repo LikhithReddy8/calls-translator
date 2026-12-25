@@ -144,6 +144,31 @@ class TestPremiumTTSHelpers(unittest.TestCase):
             self.assertNotIn("PREMIUM_TTS_MODEL", src, fname)
 
 
+class TestPremiumTTSCircuitBreaker(unittest.TestCase):
+    def test_access_error_disables_further_attempts(self):
+        async def run():
+            with tempfile.TemporaryDirectory() as td:
+                cfg = _make_settings(td)
+                calls = {"n": 0}
+
+                def handler(request: httpx.Request) -> httpx.Response:
+                    calls["n"] += 1
+                    return httpx.Response(422, json={"error": "beta not enabled"})
+
+                http = httpx.AsyncClient(transport=httpx.MockTransport(handler))
+                client = sarvam_client.PremiumTTSClient(cfg, http_client=http)
+                try:
+                    self.assertIsNone(await client.synthesize_wav("Hello there.", "en-IN"))
+                    self.assertTrue(client.disabled_reason)
+                    self.assertFalse(client.is_available_for("en-IN"))
+                    self.assertIsNone(await client.synthesize_wav("Hello again.", "en-IN"))
+                    self.assertEqual(calls["n"], 1)
+                finally:
+                    await http.aclose()
+
+        asyncio.run(run())
+
+
 class TestPremiumTTSClientMocked(unittest.TestCase):
     def test_happy_path_single_and_chunked_plus_usage_sanitized(self):
         async def run():
