@@ -10,7 +10,7 @@ Draft answers for the Sarvam Year-End Hackathon submission form (Dec 25–29, 20
 - **Tagline (one line):** *Talk to anyone in their language: sub-second two-way voice translation for Indian languages, exact on medicines and numbers, with a keypad-phone leg built and mock-tested.*
 - **Track:** Resolution 06 — **Call Family More**
 - **Public Repo:** `https://github.com/LikhithReddy8/calls-translator`
-- **Demo Video (draft v3, 59.0 s, `800×968`, burnt-in English subtitles):** `docs/video/demo_draft.mp4` *(final 90–120 s real-phone cut follows `docs/VIDEO_SCRIPT.md`)*
+- **Demo Video (v4, 57 s, burnt-in English subtitles):** `docs/video/demo_v4.mp4` *(final 90–120 s real-phone cut follows `docs/VIDEO_SCRIPT.md`)*
 - **Interactive Pitch Deck:** `docs/deck/index.html` *(10 slides, arrow keys, printable to PDF)*
 - **Team:** Likhith Reddy (solo builder)
 
@@ -32,6 +32,8 @@ Unlike generic translators, we protect what matters on family calls: a **number 
 | **`sarvam-105b`** (`sarvam-105b-conversations`) | Streaming translation (**263 ms p50** first clause, **1.8%** of call cost) + bilingual Call Memory summarization & care-item extraction |
 | **`mayura:v1`** | Parallel **350 ms hedge** for tail-latency spikes & fallback translator (`modern-colloquial`) |
 | **`bulbul:v4-flash`** (warm WS TTS) | Live call translated voice (**95–101 ms TTFA** on persistent sockets; `bulbul:v3` auto-fallback for `ml-IN` / `od-IN`) |
+| **Token Factory (Gemma 4)** | Translation for `Indian↔Indian` + `en→od`, picked by `calls_translator/model_router.py` |
+| **Voice cloning (WS)** | Opt-in per person (~6 s speech, in memory only, deleted at hang-up) |
 | **Sarvam's latest TTS model** | Optional env-configured REST upgrade for non-live audio (Call Memory voice recaps, Auto-Talk messages, demo narration), with automatic fallback to `bulbul:v4-flash` |
 
 *(Zero third-party LLM APIs at runtime — 100% Sarvam AI.)*
@@ -72,7 +74,8 @@ Unlike generic translators, we protect what matters on family calls: a **number 
 | **Translation cost** | `sarvam-105b-conversations` share | **1.8%** of total call cost | `docs/COST_PER_MIN.md` |
 | **Load test (3 rooms / 6 legs)** | `1003`/`429` errors · p50/p95 `vad_end` · footprint | **`0` errors** · `en→kn` `393/473 ms` · `kn→en` `173/189 ms` · **`7.00 MB` RSS/room** · `MAX_CONCURRENT_ROOMS=4` | `docs/LOAD_TEST.md` (M22) |
 | **Elder-first callee UX** | Incoming-call screen + 10-lang i18n + greetings | Answer/Decline `≥112 px`, Web Audio ringtone, 10 cached Indic greetings, AA contrast, `prefers-reduced-motion` | M23 (`web/i18n.js`) |
-| **Automated tests** | Zero-credit unit + mock + Playwright mobile | **92 / 92 PASS** | `tests/` |
+| **MT harness (70 utt. × 2 runs)** | Meaning / perfect / added / in-law family words | **4.94 / 5** · **63 / 70** perfect · **2.5 / 70** added · **27 / 30** family words | `evals/mt_harness_rule2b_r2_oracle.json` |
+| **Automated tests** | Zero-credit unit + mock + Playwright mobile | **162 / 162 PASS** | `tests/` |
 
 ---
 
@@ -93,7 +96,7 @@ Every file in `app/` was written fresh starting **Dec 25, 2026** (an external pr
 
 1. **One laptop (fastest, ~30 s):** Open **`/try`**, click **Start session**, then click **▶ Play sample line** on Caller and Callee (no microphone needed) — watch bilingual captions, translated audio, and **⚡ ms** badges on both sides.
 2. **Two real phones:** Open `/`, pick languages, click **Start call**, open the invite link on phone #2 (over HTTPS/tunnel), talk naturally.
-3. **Locally with zero API credits:** Run the **92** unit/mock/Playwright tests or inspect `docs/video/demo_draft.mp4` (`59.0 s`, burnt-in subtitles).
+3. **Locally with zero API credits:** Run the **162** unit/mock/Playwright tests or inspect `docs/video/demo_v4.mp4` (`57 s`, burnt-in subtitles).
 
 ## Current Limitations (Honest)
 

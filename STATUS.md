@@ -1,7 +1,16 @@
 # Calls Translator — Build Status
 
-Updated: **2026-12-25 00:15 IST**
+Updated: **2026-12-26 00:10 IST**
 Repo: `https://github.com/LikhithReddy8/calls-translator` (`origin/main`)
+
+## Latest Sync (M57)
+- **Tests:** `162/162` unit/mock/Playwright tests pass (`requirements-dev.txt`, Python 3.13-safe `audio_codec.py`).
+- **MT Harness & Router:** `63/70` perfect (`4.94/5` meaning, `2.5/70` added), `27/30` family words exact match; Gemma 4 routes `Indian↔Indian + en→od`.
+- **Demo Video:** `docs/video/demo_v4.mp4` (`57 s`, real app, burnt-in subtitles).
+
+---
+
+*(Earlier M8 snapshot below)*
 
 ## Milestone 8 — Twilio Mock PSTN, Callee i18n/a11y, Extended Kinship, 3-Lang Matrix & Judge Limits (`COMPLETE — local commit`)
 - **M7 review fixes:** verified `README.md` uses repo-relative `docs/screens/...`; updated `docs/posts/day1.md` to say `"next: keypad-phone calls (PSTN adapter built & mock-tested)"` (no premature basic-phone claim).

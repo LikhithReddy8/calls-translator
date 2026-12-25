@@ -1,5 +1,8 @@
 # Morning summary (Claude, overnight log; newest first)
 
+## 00:10 IST: M57 doc number sync (by Antigravity, committed locally)
+- Synced `docs/SUBMISSION.md`, `docs/deck/index.html`, `docs/VIDEO_SCRIPT.md`, `STATUS.md`, and `MORNING.md` to current `README.md` numbers: `162/162` tests, `63/70` perfect (`4.94/5` meaning, `2.5/70` added), `27/30` family words, Gemma 4 = `Indian↔Indian + en→od`, demo v4 `57 s` (`docs/video/demo_v4.mp4`). `0` beta model IDs, `0` `'pro'`.
+
 ## 18:34 IST: M27.1 two-line VTT cues across all 5 languages (by Antigravity, committed locally — HOLDING for user phone test)
 - Split `line1`/`line2` onto separate lines in cues 1–6 across `docs/video/subs/demo.{en,kn,hi,te,ta}.vtt` (`0` live calls, cached), updated `scripts/generate_video_subs.py` to join with `\n`, added `white-space: pre-line` in `docs/video/index.html`, and re-muxed `demo_multilang.mp4` (`1,108 KB`, 5 `mov_text` tracks). `0` foreign Indic chars; `0` secrets.
 
