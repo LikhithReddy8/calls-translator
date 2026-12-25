@@ -7,7 +7,7 @@ Draft answers for the Sarvam Year-End Hackathon submission form (Dec 25–29, 20
 ## Form Fields (Ready to Paste)
 
 - **Project Title:** Calls Translator
-- **Tagline (one line):** *Talk to anyone in their language — sub-second two-way voice translation across all 11 Sarvam languages, exact on medicines and numbers, and ready for even a ₹1,500 keypad phone.*
+- **Tagline (one line):** *Talk to anyone in their language: sub-second two-way voice translation for Indian languages, exact on medicines and numbers, with a keypad-phone leg built and mock-tested.*
 - **Track:** Resolution 06 — **Call Family More**
 - **Public Repo:** `https://github.com/LikhithReddy8/calls-translator`
 - **Demo Video (draft v2, 52.8 s):** `docs/video/demo_draft.mp4` *(final 90–120 s real-phone cut follows `docs/VIDEO_SCRIPT.md`)*
@@ -15,7 +15,7 @@ Draft answers for the Sarvam Year-End Hackathon submission form (Dec 25–29, 20
 - **Team:** Likhith Reddy (solo builder)
 
 ### Short Description (50 words)
-Calls Translator is a zero-install PWA that translates live two-way phone calls across all 11 Sarvam-supported Indian languages plus auto-detect in ~0.2–0.7 seconds. It protects medicines, doses, and BP readings with a live number/unit guard, runs at ₹2.05/min, saves bilingual Call Memories with care reminders, and includes a mock-tested Twilio keypad-phone adapter.
+Calls Translator is a zero-install PWA that translates live two-way calls in ~0.2–0.7 seconds. It supports all 11 Sarvam languages plus auto-detect (6 measured live so far: en, kn, hi, te, ta, and auto-detect for hi/te). It protects medicines, doses, and BP readings with a live number/unit guard, runs at ₹2.05/min, saves bilingual Call Memories with care reminders, and includes a mock-tested Twilio keypad-phone adapter.
 
 ### Full Description (150 words)
 Families across India often don't share a comfortable spoken language with grandparents or elders — and flagship call translators miss Kannada, Telugu, and Tamil while locking out basic phones. **Calls Translator** is a real-time, two-way voice translation bridge built fresh on Sarvam AI. Two people talk simultaneously over a browser link (zero app install): `saaras:v4` streams speech recognition (`mode=translate` skips `/translate` for `X→en`), `sarvam-105b-conversations` streams natural colloquial translations hedged by `mayura:v1`, and `bulbul:v4-flash` speaks back in ~95 ms TTFA.
