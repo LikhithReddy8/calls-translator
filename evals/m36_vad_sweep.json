@@ -1,0 +1,232 @@
+{
+  "trimmed_trailing_sil_ms": {
+    "en_removed_ms": 149,
+    "kn_removed_ms": 132,
+    "hi_removed_ms": 0
+  },
+  "runs_per_dir": 2,
+  "credits_delta": 1.4446,
+  "usage_line": "usage (2026-12-25): today=79.2951/120 (4302 calls) | total=79.2951 | remaining=1020.7049/1100",
+  "recommended_vad_silence_ms": 200,
+  "sweep": [
+    {
+      "vad_silence_ms": 200,
+      "overall_clip_p50": 734.7,
+      "overall_clip_p95": 929.0,
+      "overall_lag_p50": 402.1,
+      "overall_lag_p95": 451.2,
+      "directions": {
+        "en-IN->kn-IN": {
+          "n": 2,
+          "clip_p50": 796.8,
+          "clip_p95": 816.4,
+          "lag_p50": 377.2,
+          "lag_p95": 377.4,
+          "vad_p50": 419.5,
+          "runs": [
+            {
+              "clip_eos_to_first_audio_ms": 777.1,
+              "vad_end_to_first_audio_ms": 400.0,
+              "vad_detect_lag_ms": 377.1,
+              "stt_final_ms": 79.0,
+              "translate_ms": 224.0,
+              "tts_ttfa_ms": 92.0,
+              "speculative_hit": false,
+              "audio_bytes": 61600,
+              "tgt_text": "ನೀವು ಊಟ ಮಾಡಿದ್ರಾ, ರಾಜಿ?"
+            },
+            {
+              "clip_eos_to_first_audio_ms": 816.4,
+              "vad_end_to_first_audio_ms": 439.0,
+              "vad_detect_lag_ms": 377.4,
+              "stt_final_ms": 82.0,
+              "translate_ms": 255.0,
+              "tts_ttfa_ms": 102.0,
+              "speculative_hit": false,
+              "audio_bytes": 57200,
+              "tgt_text": "ಊಟ ಆದ್ತಾಜ್ಜಿ?"
+            }
+          ]
+        },
+        "kn-IN->en-IN": {
+          "n": 2,
+          "clip_p50": 645.5,
+          "clip_p95": 676.2,
+          "lag_p50": 438.4,
+          "lag_p95": 451.2,
+          "vad_p50": 207.0,
+          "runs": [
+            {
+              "clip_eos_to_first_audio_ms": 614.7,
+              "vad_end_to_first_audio_ms": 189.0,
+              "vad_detect_lag_ms": 425.7,
+              "stt_final_ms": 88.0,
+              "translate_ms": 0.0,
+              "tts_ttfa_ms": 101.0,
+              "speculative_hit": false,
+              "audio_bytes": 61600,
+              "tgt_text": "Yes child, I ate now."
+            },
+            {
+              "clip_eos_to_first_audio_ms": 676.2,
+              "vad_end_to_first_audio_ms": 225.0,
+              "vad_detect_lag_ms": 451.2,
+              "stt_final_ms": 122.0,
+              "translate_ms": 0.0,
+              "tts_ttfa_ms": 103.0,
+              "speculative_hit": false,
+              "audio_bytes": 68200,
+              "tgt_text": "Yes child, I ate now."
+            }
+          ]
+        },
+        "hi-IN->ta-IN": {
+          "n": 2,
+          "clip_p50": 810.6,
+          "clip_p95": 929.0,
+          "lag_p50": 402.1,
+          "lag_p95": 405.3,
+          "vad_p50": 408.5,
+          "runs": [
+            {
+              "clip_eos_to_first_audio_ms": 692.3,
+              "vad_end_to_first_audio_ms": 287.0,
+              "vad_detect_lag_ms": 405.3,
+              "stt_final_ms": 129.0,
+              "translate_ms": 171.0,
+              "tts_ttfa_ms": 115.0,
+              "speculative_hit": true,
+              "audio_bytes": 66000,
+              "tgt_text": "மருமகளே நீங்க சாப்பிட்டீங்களா"
+            },
+            {
+              "clip_eos_to_first_audio_ms": 929.0,
+              "vad_end_to_first_audio_ms": 530.0,
+              "vad_detect_lag_ms": 399.0,
+              "stt_final_ms": 124.0,
+              "translate_ms": 425.0,
+              "tts_ttfa_ms": 102.0,
+              "speculative_hit": true,
+              "audio_bytes": 70400,
+              "tgt_text": "மருமகளே நீங்க சாப்பிட்டீங்களா"
+            }
+          ]
+        }
+      },
+      "elderly_pause": {
+        "fragments": 1,
+        "captions": [
+          {
+            "src": "Grandma, did you take your BP tablet?",
+            "tgt": "ಅಜ್ಜಿ, ನೀವು ಬಿಪಿ ಮಾತ್ರೆ ತಗೊಂಡ್ರಾ?"
+          }
+        ],
+        "audio_bytes": 101200
+      }
+    },
+    {
+      "vad_silence_ms": 160,
+      "overall_clip_p50": 774.8,
+      "overall_clip_p95": 885.8,
+      "overall_lag_p50": 335.5,
+      "overall_lag_p95": 382.6,
+      "directions": {
+        "en-IN->kn-IN": {
+          "n": 2,
+          "clip_p50": 797.2,
+          "clip_p95": 819.6,
+          "lag_p50": 297.2,
+          "lag_p95": 300.8,
+          "vad_p50": 500.0,
+          "runs": [
+            {
+              "clip_eos_to_first_audio_ms": 774.8,
+              "vad_end_to_first_audio_ms": 474.0,
+              "vad_detect_lag_ms": 300.8,
+              "stt_final_ms": 104.0,
+              "translate_ms": 239.0,
+              "tts_ttfa_ms": 131.0,
+              "speculative_hit": false,
+              "audio_bytes": 46200,
+              "tgt_text": "ಊಟ ಆದ್ವಾ, ರಾಜಿ?"
+            },
+            {
+              "clip_eos_to_first_audio_ms": 819.6,
+              "vad_end_to_first_audio_ms": 526.0,
+              "vad_detect_lag_ms": 293.6,
+              "stt_final_ms": 143.0,
+              "translate_ms": 267.0,
+              "tts_ttfa_ms": 117.0,
+              "speculative_hit": false,
+              "audio_bytes": 66000,
+              "tgt_text": "ಊಟ ಆದ್ತಾ, ರಾಜಿ?"
+            }
+          ]
+        },
+        "kn-IN->en-IN": {
+          "n": 2,
+          "clip_p50": 716.7,
+          "clip_p95": 885.8,
+          "lag_p50": 369.7,
+          "lag_p95": 382.6,
+          "vad_p50": 347.0,
+          "runs": [
+            {
+              "clip_eos_to_first_audio_ms": 885.8,
+              "vad_end_to_first_audio_ms": 529.0,
+              "vad_detect_lag_ms": 356.8,
+              "stt_final_ms": 347.0,
+              "translate_ms": 0.0,
+              "tts_ttfa_ms": 182.0,
+              "speculative_hit": false,
+              "audio_bytes": 70400,
+              "tgt_text": "Yes child, I ate now."
+            },
+            {
+              "clip_eos_to_first_audio_ms": 547.6,
+              "vad_end_to_first_audio_ms": 165.0,
+              "vad_detect_lag_ms": 382.6,
+              "stt_final_ms": 65.0,
+              "translate_ms": 0.0,
+              "tts_ttfa_ms": 99.0,
+              "speculative_hit": false,
+              "audio_bytes": 72600,
+              "tgt_text": "Yes child, I ate now."
+            }
+          ]
+        },
+        "hi-IN->ta-IN": {
+          "n": 1,
+          "clip_p50": 698.5,
+          "clip_p95": 698.5,
+          "lag_p50": 335.5,
+          "lag_p95": 335.5,
+          "vad_p50": 363.0,
+          "runs": [
+            {
+              "clip_eos_to_first_audio_ms": 698.5,
+              "vad_end_to_first_audio_ms": 363.0,
+              "vad_detect_lag_ms": 335.5,
+              "stt_final_ms": 83.0,
+              "translate_ms": 191.0,
+              "tts_ttfa_ms": 170.0,
+              "speculative_hit": true,
+              "audio_bytes": 72600,
+              "tgt_text": "மருமகளே நீங்க சாப்பிட்டீங்களா"
+            }
+          ]
+        }
+      },
+      "elderly_pause": {
+        "fragments": 1,
+        "captions": [
+          {
+            "src": "Grandma, did you take your BP tablet.",
+            "tgt": "ಅಜ್ಜಿ, ನೀವು ಬಿಪಿ ಮಾತ್ರೆ ತಗೊಂಡ್ರಾ."
+          }
+        ],
+        "audio_bytes": 101200
+      }
+    }
+  ]
+}
