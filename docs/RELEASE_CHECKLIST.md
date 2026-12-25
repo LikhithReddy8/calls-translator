@@ -41,4 +41,5 @@ Status as of Dec 25, 2026, 20:45 IST. ✅ = done and tested, ⬜ = still to do.
 - ⬜ Move from the Mac plus quick tunnel to an always-on server in India (low latency), with a named domain and HTTPS.
 - ⬜ Rotate `ACCESS_KEY` and the Sarvam key before going public. Use a separate key with its own spending cap for the public demo.
 - ⬜ Monitoring: alert when the credits or error rate crosses a threshold.
-- ⬜ Privacy page: what's sent to Sarvam (audio, text, optional voice clip), what's kept (memories on the server, voice clips never), and how to delete it.
+- ✅ Privacy page (`/privacy`, linked from the home and call screens): what's sent to Sarvam, what's kept and where, cookies, and how to delete it. Each statement was checked against the code.
+- ⬜ A delete button for saved memories, reminders and Auto-Talk messages (today only the server owner can remove them).
