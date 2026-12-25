@@ -101,6 +101,23 @@ label {
   font-size: .82rem;
   color: var(--muted);
 }
+label.check-row {
+  flex-direction: row;
+  align-items: flex-start;
+  gap: .6rem;
+  min-height: 48px;
+  margin: .75rem 0;
+  cursor: pointer;
+  font-weight: 500;
+  line-height: 1.4;
+}
+label.check-row input[type="checkbox"] {
+  flex: 0 0 auto;
+  width: 24px;
+  height: 24px;
+  margin: .1rem 0 0;
+  accent-color: var(--accent, #0f6b6b);
+}
 select, input[type="text"] {
   width: 100%;
   font-size: 1rem;
