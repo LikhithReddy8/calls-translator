@@ -74,6 +74,7 @@ class Settings:
     # Optional env-only override for Sarvam's latest TTS model (non-live REST audio only).
     premium_tts_model: str = ""
     enable_noise_filter: bool = True
+    max_concurrent_rooms: int = 4
 
     @classmethod
     def from_env(cls, env_path: Path | None = None) -> "Settings":
@@ -97,4 +98,5 @@ class Settings:
             cache_dir=Path(os.environ.get("CACHE_DIR", str(APP_ROOT / "caches"))),
             premium_tts_model=os.environ.get("PREMIUM_TTS_MODEL", "").strip(),
             enable_noise_filter=_env_bool("ENABLE_NOISE_FILTER", True),
+            max_concurrent_rooms=_env_int("MAX_CONCURRENT_ROOMS", 4),
         )

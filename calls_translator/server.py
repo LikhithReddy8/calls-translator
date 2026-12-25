@@ -141,7 +141,8 @@ def create_app(settings: Settings | None = None) -> web.Application:
                     "translate": cfg.target_translate_ms,
                     "tts_ttfa": cfg.target_tts_ttfa_ms,
                 },
-                "active_rooms": sum(1 for r in manager.rooms.values() if not r.ended),
+                "active_rooms": manager.active_count(),
+                "max_concurrent_rooms": cfg.max_concurrent_rooms,
                 "usage": {
                     "today_credits": usage.today_credits,
                     "remaining_credits": usage.remaining_credits,
@@ -151,6 +152,16 @@ def create_app(settings: Settings | None = None) -> web.Application:
         )
 
     async def api_create_room(request: web.Request) -> web.Response:
+        if not manager.can_accept_room():
+            return web.json_response(
+                {
+                    "error": (
+                        f"All {cfg.max_concurrent_rooms} live call slots are busy right now. "
+                        "Please try again in a minute."
+                    )
+                },
+                status=503,
+            )
         allowed, reason = limiter.check_and_allow(_client_ip(request))
         if not allowed:
             return web.json_response({"error": reason}, status=429)

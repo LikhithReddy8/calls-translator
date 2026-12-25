@@ -12,6 +12,7 @@ import re
 import time
 from typing import AsyncIterator, Awaitable, Callable, List, Optional, Tuple
 import wave
+import weakref
 import httpx
 import websockets
 
@@ -37,6 +38,37 @@ TTS_REST_URL = "https://api.sarvam.ai/text-to-speech"
 TRANSLATE_URL = "https://api.sarvam.ai/translate"
 CHAT_URL = "https://api.sarvam.ai/v1/chat/completions"
 FAST_LLM_MODEL = "sarvam-105b-conversations"
+WS_OPEN_MIN_SPACING_S = 0.150
+
+
+class _WsOpenPacer:
+    """Global per-event-loop semaphore + spacing guard to avoid Sarvam WS burst 1003 closes."""
+
+    def __init__(self, min_spacing_s: float = WS_OPEN_MIN_SPACING_S) -> None:
+        self.min_spacing_s = max(0.0, min_spacing_s)
+        self.sem = asyncio.Semaphore(1)
+        self.last_open_ts = 0.0
+
+    async def acquire(self) -> None:
+        async with self.sem:
+            now = time.monotonic()
+            wait = self.min_spacing_s - (now - self.last_open_ts)
+            if wait > 0:
+                await asyncio.sleep(wait)
+            self.last_open_ts = time.monotonic()
+
+
+_WS_PACERS: "weakref.WeakKeyDictionary[asyncio.AbstractEventLoop, _WsOpenPacer]" = weakref.WeakKeyDictionary()
+
+
+async def acquire_ws_open_slot(min_spacing_s: float = WS_OPEN_MIN_SPACING_S) -> None:
+    """Serialize and space outbound Sarvam WS opens (>=150 ms) to prevent 1003 burst drops."""
+    loop = asyncio.get_running_loop()
+    pacer = _WS_PACERS.get(loop)
+    if pacer is None or pacer.min_spacing_s != min_spacing_s:
+        pacer = _WsOpenPacer(min_spacing_s)
+        _WS_PACERS[loop] = pacer
+    await pacer.acquire()
 
 # Non-live REST TTS settings for Sarvam's latest TTS model (model id comes strictly from env).
 PREMIUM_TTS_MAX_CHARS = 500
@@ -596,6 +628,7 @@ class PersistentTTSStream:
         if self._ws is not None and self._ws.state.name == "OPEN":
             return
         url = f"{TTS_WS_BASE}?model={self.model}&send_completion_event=true"
+        await acquire_ws_open_slot()
         self._ws = await websockets.connect(
             url,
             additional_headers={"Api-Subscription-Key": self.settings.sarvam_api_key},
@@ -1009,6 +1042,7 @@ class PersistentSTTStream:
     async def connect(self) -> None:
         if self._ws is not None and self._ws.state.name == "OPEN":
             return
+        await acquire_ws_open_slot()
         self._ws = await websockets.connect(
             self.build_url(),
             additional_headers={"API-SUBSCRIPTION-KEY": self.settings.sarvam_api_key},

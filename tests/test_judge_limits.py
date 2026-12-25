@@ -46,6 +46,7 @@ def _make_cfg(td: str, *, max_daily: int = 20, max_ip: int = 10, max_sec: int = 
         demo_disabled=disabled,
         usage_path=Path(td) / "usage.jsonl",
         cache_dir=Path(td) / "cache",
+        max_concurrent_rooms=30,
     )
 
 

@@ -1,0 +1,113 @@
+{
+  "summary": {
+    "rooms": 3,
+    "participants": 6,
+    "wall_s": 15.03,
+    "live_api_calls": 18,
+    "api_counts": {
+      "llm": 6,
+      "tts": 6,
+      "stt": 6
+    },
+    "est_rpm_at_peak": {
+      "llm": 24.0,
+      "tts": 24.0,
+      "stt": 24.0
+    },
+    "limits_rpm": {
+      "stt": 150,
+      "tts": 150,
+      "llm": 50,
+      "translate": 60
+    },
+    "errors_1003_429_other": [],
+    "cap_check": {
+      "room_4_status": 201,
+      "room_5_status": 503
+    },
+    "en_to_kn_clip_p50_p95_ms": [
+      699,
+      761
+    ],
+    "kn_to_en_clip_p50_p95_ms": [
+      504,
+      518
+    ],
+    "en_to_kn_vad_p50_p95_ms": [
+      393,
+      473
+    ],
+    "kn_to_en_vad_p50_p95_ms": [
+      173,
+      189
+    ],
+    "rss_before_mb": 53.34,
+    "rss_after_mb": 74.33,
+    "rss_delta_mb_per_room": 7.0,
+    "cpu_delta_s_total": 1.622,
+    "cpu_s_per_room": 0.541,
+    "usage": "usage (2026-12-25): today=20.4725/120 (518 calls) | total=20.4725 | remaining=1079.5275/1100"
+  },
+  "rooms": [
+    {
+      "room": 1,
+      "room_id": "6NhP1FdS",
+      "en_to_kn": {
+        "clip_eos_ms": 665,
+        "vad_end_ms": 377,
+        "tts_ttfa_ms": 85,
+        "audio_bytes": 88000,
+        "tgt": "ಊಟ ಆದ್ಮೇಲೆ Dolo 650 ತಗೊಂಡ್ರಾ?",
+        "errors": []
+      },
+      "kn_to_en": {
+        "clip_eos_ms": 518,
+        "vad_end_ms": 189,
+        "tts_ttfa_ms": 104,
+        "audio_bytes": 90200,
+        "tgt": "Yes child, I just ate, BP is good.",
+        "errors": []
+      }
+    },
+    {
+      "room": 2,
+      "room_id": "l9CQQF67",
+      "en_to_kn": {
+        "clip_eos_ms": 761,
+        "vad_end_ms": 473,
+        "tts_ttfa_ms": 99,
+        "audio_bytes": 101200,
+        "tgt": "ಊಟ ಆದ್ಮೇಲೆ ನಿಮ್ಮ Dolo 650 ತಗೊಂಡ್ರಾ?",
+        "errors": []
+      },
+      "kn_to_en": {
+        "clip_eos_ms": 499,
+        "vad_end_ms": 170,
+        "tts_ttfa_ms": 96,
+        "audio_bytes": 99000,
+        "tgt": "Yes child, I just ate, BP is good.",
+        "errors": []
+      }
+    },
+    {
+      "room": 3,
+      "room_id": "--qmKJ1y",
+      "en_to_kn": {
+        "clip_eos_ms": 699,
+        "vad_end_ms": 393,
+        "tts_ttfa_ms": 103,
+        "audio_bytes": 101200,
+        "tgt": "ಊಟ ಆದ್ಮೇಲೆ Dolo 650 ತಗೊಂಡ್ರಾ?",
+        "errors": []
+      },
+      "kn_to_en": {
+        "clip_eos_ms": 504,
+        "vad_end_ms": 173,
+        "tts_ttfa_ms": 97,
+        "audio_bytes": 103400,
+        "tgt": "Yes child, I just ate, BP is good.",
+        "errors": []
+      }
+    }
+  ]
+}

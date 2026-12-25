@@ -789,3 +789,9 @@ class RoomManager:
 
     def get(self, room_id: str) -> Optional[CallRoom]:
         return self.rooms.get(room_id)
+
+    def active_count(self) -> int:
+        return sum(1 for r in self.rooms.values() if not r.ended)
+
+    def can_accept_room(self) -> bool:
+        return self.active_count() < max(1, self.settings.max_concurrent_rooms)
