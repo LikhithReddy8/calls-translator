@@ -1,0 +1,654 @@
+{
+  "version": 1,
+  "generated": "2026-12-25T20:28:21+05:30",
+  "routes": {
+    "en-IN>kn-IN": {
+      "order": [
+        "gemma4",
+        "sarvam-105b-conversations"
+      ],
+      "scores": {
+        "sarvam-105b-conversations": {
+          "meaning": 4.67,
+          "added": 1,
+          "p50_ms": 223.0
+        },
+        "gemma4": {
+          "meaning": 4.67,
+          "added": 1,
+          "p50_ms": 182.0
+        }
+      }
+    },
+    "kn-IN>en-IN": {
+      "order": [
+        "sarvam-105b-conversations",
+        "gemma4"
+      ],
+      "scores": {
+        "sarvam-105b-conversations": {
+          "meaning": 4.83,
+          "added": 0,
+          "p50_ms": 164.2
+        },
+        "gemma4": {
+          "meaning": 4.83,
+          "added": 0,
+          "p50_ms": 194.6
+        }
+      }
+    },
+    "en-IN>hi-IN": {
+      "order": [
+        "gemma4",
+        "sarvam-105b-conversations"
+      ],
+      "scores": {
+        "sarvam-105b-conversations": {
+          "meaning": 4.67,
+          "added": 0,
+          "p50_ms": 235.5
+        },
+        "gemma4": {
+          "meaning": 5.0,
+          "added": 0,
+          "p50_ms": 181.4
+        }
+      }
+    },
+    "hi-IN>en-IN": {
+      "order": [
+        "gemma4",
+        "sarvam-105b-conversations"
+      ],
+      "scores": {
+        "sarvam-105b-conversations": {
+          "meaning": 4.67,
+          "added": 0,
+          "p50_ms": 183.3
+        },
+        "gemma4": {
+          "meaning": 5.0,
+          "added": 0,
+          "p50_ms": 303.8
+        }
+      }
+    },
+    "en-IN>te-IN": {
+      "order": [
+        "gemma4",
+        "sarvam-105b-conversations"
+      ],
+      "scores": {
+        "sarvam-105b-conversations": {
+          "meaning": 4.67,
+          "added": 1,
+          "p50_ms": 187.3
+        },
+        "gemma4": {
+          "meaning": 4.83,
+          "added": 0,
+          "p50_ms": 190.4
+        }
+      }
+    },
+    "te-IN>en-IN": {
+      "order": [
+        "sarvam-105b-conversations",
+        "gemma4"
+      ],
+      "scores": {
+        "sarvam-105b-conversations": {
+          "meaning": 5.0,
+          "added": 0,
+          "p50_ms": 183.3
+        },
+        "gemma4": {
+          "meaning": 4.0,
+          "added": 3,
+          "p50_ms": 204.5
+        }
+      }
+    },
+    "en-IN>ta-IN": {
+      "order": [
+        "gemma4",
+        "sarvam-105b-conversations"
+      ],
+      "scores": {
+        "sarvam-105b-conversations": {
+          "meaning": 4.83,
+          "added": 0,
+          "p50_ms": 186.1
+        },
+        "gemma4": {
+          "meaning": 5.0,
+          "added": 0,
+          "p50_ms": 220.2
+        }
+      }
+    },
+    "ta-IN>en-IN": {
+      "order": [
+        "sarvam-105b-conversations",
+        "gemma4"
+      ],
+      "scores": {
+        "sarvam-105b-conversations": {
+          "meaning": 5.0,
+          "added": 0,
+          "p50_ms": 179.9
+        },
+        "gemma4": {
+          "meaning": 5.0,
+          "added": 0,
+          "p50_ms": 181.9
+        }
+      }
+    },
+    "en-IN>ml-IN": {
+      "order": [
+        "sarvam-105b-conversations",
+        "gemma4"
+      ],
+      "scores": {
+        "sarvam-105b-conversations": {
+          "meaning": 5.0,
+          "added": 0,
+          "p50_ms": 194.4
+        },
+        "gemma4": {
+          "meaning": 4.67,
+          "added": 2,
+          "p50_ms": 169.5
+        }
+      }
+    },
+    "ml-IN>en-IN": {
+      "order": [
+        "sarvam-105b-conversations",
+        "gemma4"
+      ],
+      "scores": {
+        "sarvam-105b-conversations": {
+          "meaning": 5.0,
+          "added": 0,
+          "p50_ms": 189.0
+        },
+        "gemma4": {
+          "meaning": 4.83,
+          "added": 1,
+          "p50_ms": 308.8
+        }
+      }
+    },
+    "en-IN>mr-IN": {
+      "order": [
+        "gemma4",
+        "sarvam-105b-conversations"
+      ],
+      "scores": {
+        "sarvam-105b-conversations": {
+          "meaning": 4.67,
+          "added": 2,
+          "p50_ms": 182.8
+        },
+        "gemma4": {
+          "meaning": 5.0,
+          "added": 0,
+          "p50_ms": 237.9
+        }
+      }
+    },
+    "mr-IN>en-IN": {
+      "order": [
+        "sarvam-105b-conversations",
+        "gemma4"
+      ],
+      "scores": {
+        "sarvam-105b-conversations": {
+          "meaning": 5.0,
+          "added": 0,
+          "p50_ms": 193.2
+        },
+        "gemma4": {
+          "meaning": 5.0,
+          "added": 0,
+          "p50_ms": 232.7
+        }
+      }
+    },
+    "en-IN>bn-IN": {
+      "order": [
+        "gemma4",
+        "sarvam-105b-conversations"
+      ],
+      "scores": {
+        "sarvam-105b-conversations": {
+          "meaning": 5.0,
+          "added": 0,
+          "p50_ms": 193.1
+        },
+        "gemma4": {
+          "meaning": 5.0,
+          "added": 0,
+          "p50_ms": 182.7
+        }
+      }
+    },
+    "bn-IN>en-IN": {
+      "order": [
+        "sarvam-105b-conversations",
+        "gemma4"
+      ],
+      "scores": {
+        "sarvam-105b-conversations": {
+          "meaning": 5.0,
+          "added": 0,
+          "p50_ms": 197.1
+        },
+        "gemma4": {
+          "meaning": 5.0,
+          "added": 0,
+          "p50_ms": 283.4
+        }
+      }
+    },
+    "en-IN>gu-IN": {
+      "order": [
+        "sarvam-105b-conversations",
+        "gemma4"
+      ],
+      "scores": {
+        "sarvam-105b-conversations": {
+          "meaning": 5.0,
+          "added": 0,
+          "p50_ms": 200.2
+        },
+        "gemma4": {
+          "meaning": 4.67,
+          "added": 2,
+          "p50_ms": 258.2
+        }
+      }
+    },
+    "gu-IN>en-IN": {
+      "order": [
+        "gemma4",
+        "sarvam-105b-conversations"
+      ],
+      "scores": {
+        "sarvam-105b-conversations": {
+          "meaning": 4.67,
+          "added": 1,
+          "p50_ms": 195.9
+        },
+        "gemma4": {
+          "meaning": 5.0,
+          "added": 0,
+          "p50_ms": 325.7
+        }
+      }
+    },
+    "en-IN>pa-IN": {
+      "order": [
+        "gemma4",
+        "sarvam-105b-conversations"
+      ],
+      "scores": {
+        "sarvam-105b-conversations": {
+          "meaning": 5.0,
+          "added": 0,
+          "p50_ms": 191.5
+        },
+        "gemma4": {
+          "meaning": 5.0,
+          "added": 0,
+          "p50_ms": 179.0
+        }
+      }
+    },
+    "pa-IN>en-IN": {
+      "order": [
+        "gemma4",
+        "sarvam-105b-conversations"
+      ],
+      "scores": {
+        "sarvam-105b-conversations": {
+          "meaning": 5.0,
+          "added": 0,
+          "p50_ms": 186.2
+        },
+        "gemma4": {
+          "meaning": 5.0,
+          "added": 0,
+          "p50_ms": 182.6
+        }
+      }
+    },
+    "en-IN>od-IN": {
+      "order": [
+        "gemma4",
+        "sarvam-105b-conversations"
+      ],
+      "scores": {
+        "sarvam-105b-conversations": {
+          "meaning": 4.67,
+          "added": 1,
+          "p50_ms": 186.6
+        },
+        "gemma4": {
+          "meaning": 5.0,
+          "added": 0,
+          "p50_ms": 170.5
+        }
+      }
+    },
+    "od-IN>en-IN": {
+      "order": [
+        "sarvam-105b-conversations",
+        "gemma4"
+      ],
+      "scores": {
+        "sarvam-105b-conversations": {
+          "meaning": 5.0,
+          "added": 0,
+          "p50_ms": 184.7
+        },
+        "gemma4": {
+          "meaning": 5.0,
+          "added": 0,
+          "p50_ms": 225.8
+        }
+      }
+    },
+    "hi-IN>ta-IN": {
+      "order": [
+        "gemma4",
+        "sarvam-105b-conversations"
+      ],
+      "scores": {
+        "sarvam-105b-conversations": {
+          "meaning": 3.0,
+          "added": 2,
+          "p50_ms": 184.4
+        },
+        "gemma4": {
+          "meaning": 5.0,
+          "added": 0,
+          "p50_ms": 186.1
+        }
+      }
+    },
+    "ta-IN>hi-IN": {
+      "order": [
+        "sarvam-105b-conversations",
+        "gemma4"
+      ],
+      "scores": {
+        "sarvam-105b-conversations": {
+          "meaning": 4.67,
+          "added": 0,
+          "p50_ms": 204.4
+        },
+        "gemma4": {
+          "meaning": 4.67,
+          "added": 1,
+          "p50_ms": 268.6
+        }
+      }
+    },
+    "hi-IN>kn-IN": {
+      "order": [
+        "gemma4",
+        "sarvam-105b-conversations"
+      ],
+      "scores": {
+        "sarvam-105b-conversations": {
+          "meaning": 4.67,
+          "added": 1,
+          "p50_ms": 197.3
+        },
+        "gemma4": {
+          "meaning": 5.0,
+          "added": 0,
+          "p50_ms": 169.6
+        }
+      }
+    },
+    "kn-IN>hi-IN": {
+      "order": [
+        "gemma4",
+        "sarvam-105b-conversations"
+      ],
+      "scores": {
+        "sarvam-105b-conversations": {
+          "meaning": 3.17,
+          "added": 2,
+          "p50_ms": 181.4
+        },
+        "gemma4": {
+          "meaning": 4.33,
+          "added": 2,
+          "p50_ms": 192.9
+        }
+      }
+    },
+    "hi-IN>te-IN": {
+      "order": [
+        "gemma4",
+        "sarvam-105b-conversations"
+      ],
+      "scores": {
+        "sarvam-105b-conversations": {
+          "meaning": 4.83,
+          "added": 0,
+          "p50_ms": 188.1
+        },
+        "gemma4": {
+          "meaning": 5.0,
+          "added": 0,
+          "p50_ms": 177.5
+        }
+      }
+    },
+    "te-IN>hi-IN": {
+      "order": [
+        "gemma4",
+        "sarvam-105b-conversations"
+      ],
+      "scores": {
+        "sarvam-105b-conversations": {
+          "meaning": 4.83,
+          "added": 0,
+          "p50_ms": 190.3
+        },
+        "gemma4": {
+          "meaning": 5.0,
+          "added": 0,
+          "p50_ms": 164.5
+        }
+      }
+    },
+    "ta-IN>te-IN": {
+      "order": [
+        "gemma4",
+        "sarvam-105b-conversations"
+      ],
+      "scores": {
+        "sarvam-105b-conversations": {
+          "meaning": 5.0,
+          "added": 0,
+          "p50_ms": 181.8
+        },
+        "gemma4": {
+          "meaning": 5.0,
+          "added": 0,
+          "p50_ms": 162.7
+        }
+      }
+    },
+    "te-IN>ta-IN": {
+      "order": [
+        "sarvam-105b-conversations",
+        "gemma4"
+      ],
+      "scores": {
+        "sarvam-105b-conversations": {
+          "meaning": 5.0,
+          "added": 0,
+          "p50_ms": 241.1
+        },
+        "gemma4": {
+          "meaning": 4.0,
+          "added": 1,
+          "p50_ms": 188.6
+        }
+      }
+    },
+    "kn-IN>te-IN": {
+      "order": [
+        "sarvam-105b-conversations",
+        "gemma4"
+      ],
+      "scores": {
+        "sarvam-105b-conversations": {
+          "meaning": 5.0,
+          "added": 0,
+          "p50_ms": 185.4
+        },
+        "gemma4": {
+          "meaning": 4.17,
+          "added": 2,
+          "p50_ms": 172.9
+        }
+      }
+    },
+    "te-IN>kn-IN": {
+      "order": [
+        "gemma4",
+        "sarvam-105b-conversations"
+      ],
+      "scores": {
+        "sarvam-105b-conversations": {
+          "meaning": 4.5,
+          "added": 1,
+          "p50_ms": 193.8
+        },
+        "gemma4": {
+          "meaning": 5.0,
+          "added": 0,
+          "p50_ms": 174.6
+        }
+      }
+    },
+    "mr-IN>gu-IN": {
+      "order": [
+        "sarvam-105b-conversations",
+        "gemma4"
+      ],
+      "scores": {
+        "sarvam-105b-conversations": {
+          "meaning": 5.0,
+          "added": 0,
+          "p50_ms": 180.3
+        },
+        "gemma4": {
+          "meaning": 4.83,
+          "added": 0,
+          "p50_ms": 207.6
+        }
+      }
+    },
+    "gu-IN>mr-IN": {
+      "order": [
+        "gemma4",
+        "sarvam-105b-conversations"
+      ],
+      "scores": {
+        "sarvam-105b-conversations": {
+          "meaning": 4.33,
+          "added": 0,
+          "p50_ms": 180.3
+        },
+        "gemma4": {
+          "meaning": 5.0,
+          "added": 0,
+          "p50_ms": 170.9
+        }
+      }
+    },
+    "pa-IN>hi-IN": {
+      "order": [
+        "gemma4",
+        "sarvam-105b-conversations"
+      ],
+      "scores": {
+        "sarvam-105b-conversations": {
+          "meaning": 4.5,
+          "added": 1,
+          "p50_ms": 194.2
+        },
+        "gemma4": {
+          "meaning": 4.5,
+          "added": 0,
+          "p50_ms": 173.9
+        }
+      }
+    },
+    "hi-IN>pa-IN": {
+      "order": [
+        "gemma4",
+        "sarvam-105b-conversations"
+      ],
+      "scores": {
+        "sarvam-105b-conversations": {
+          "meaning": 4.67,
+          "added": 1,
+          "p50_ms": 192.9
+        },
+        "gemma4": {
+          "meaning": 5.0,
+          "added": 0,
+          "p50_ms": 171.9
+        }
+      }
+    },
+    "bn-IN>hi-IN": {
+      "order": [
+        "gemma4",
+        "sarvam-105b-conversations"
+      ],
+      "scores": {
+        "sarvam-105b-conversations": {
+          "meaning": 4.33,
+          "added": 2,
+          "p50_ms": 192.8
+        },
+        "gemma4": {
+          "meaning": 5.0,
+          "added": 0,
+          "p50_ms": 169.3
+        }
+      }
+    },
+    "hi-IN>bn-IN": {
+      "order": [
+        "gemma4",
+        "sarvam-105b-conversations"
+      ],
+      "scores": {
+        "sarvam-105b-conversations": {
+          "meaning": 4.83,
+          "added": 1,
+          "p50_ms": 186.6
+        },
+        "gemma4": {
+          "meaning": 5.0,
+          "added": 0,
+          "p50_ms": 216.2
+        }
+      }
+    }
+  }
+}
