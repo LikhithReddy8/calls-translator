@@ -680,6 +680,16 @@ def _script_base_for(cp: int) -> Optional[int]:
     return None
 
 
+_DEVANAGARI_RARE_TRANS = str.maketrans({"ऩ": "न", "ऱ": "र", "ऴ": "ळ"})
+
+
+def normalize_devanagari_rare(text: str, tgt_lang: str) -> str:
+    """Map Tamil/Dravidian-only Devanagari transliteration letters to everyday hi/mr chars."""
+    if not text or tgt_lang not in ("hi-IN", "mr-IN"):
+        return text
+    return text.translate(_DEVANAGARI_RARE_TRANS)
+
+
 def find_foreign_indic_chars(text: str, tgt_lang: str) -> List[str]:
     """Return unique Indic-script chars outside `tgt_lang`'s own Unicode block."""
     if tgt_lang == "en-IN" and text:

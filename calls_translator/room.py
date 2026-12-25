@@ -16,7 +16,7 @@ from typing import Callable, Deque, Dict, List, Optional, Tuple
 from aiohttp import web
 
 from .config import Settings
-from .glossary import fix_stt_direct_kinship, format_caption_with_guards, normalize_source_kinship
+from .glossary import fix_stt_direct_kinship, format_caption_with_guards, normalize_devanagari_rare, normalize_source_kinship
 from .languages import normalize_gender, normalize_lang, uses_direct_stt_translate, voice_for
 from .pipeline import (
     AdaptivePauseModel,
@@ -487,12 +487,12 @@ class CallRoom:
                     await self.broadcast_json({"type": "latency", "hud": self.latency.snapshot()})
                 await self.send_audio(peer, chunk)
 
-            final_text = prebuilt_text if prebuilt_text is not None else text_for_caption
+            final_text = normalize_devanagari_rare(prebuilt_text if prebuilt_text is not None else text_for_caption, tgt_lang)
             final_notes = list(glossary_notes or [])
             try:
                 if prebuilt_text is not None:
                     seg_bytes, _ = await tts.stream_text(
-                        prebuilt_text,
+                        final_text,
                         on_chunk,
                         note=f"room:{self.room_id}:{role}",
                     )
@@ -503,7 +503,7 @@ class CallRoom:
                         if first_tr_ms == 0.0:
                             first_tr_ms = tr_clause_ms
                         await tts.stream_text(
-                            clause,
+                            normalize_devanagari_rare(clause, tgt_lang),
                             on_chunk,
                             clause_streaming=False,
                             note=f"room:{self.room_id}:{role}:clause",
@@ -517,12 +517,13 @@ class CallRoom:
                         speaker_gender=self.voices.get(role),
                         note=f"room:{self.room_id}:{role}",
                     )
+                    final_text = normalize_devanagari_rare(final_text, tgt_lang)
                 else:
                     translated, tr_ms, final_notes = await self.translator.translate(
                         src_text, src_lang, tgt_lang, note=f"room:{self.room_id}:{role}"
                     )
                     first_tr_ms = tr_ms
-                    final_text = translated
+                    final_text = normalize_devanagari_rare(translated, tgt_lang)
                     seg_bytes, _ = await tts.stream_text(
                         final_text,
                         on_chunk,
