@@ -22,6 +22,7 @@ Status as of Dec 26, 2026, 05:06 IST (`226 passed, 1 xfailed`, `90%` coverage). 
 - ✅ **Voice samples stay in memory only** and are deleted when the call ends. Nothing is written to disk.
 - ✅ **A person's voice is cloned only from their own microphone**, never from the other person's audio.
 - ✅ **Falls back to a gender-matched voice** if cloning fails.
+- ✅ **Listeners always see an "AI voice" label** (localized in all 11 languages; switches to "AI copy of their voice" when own-voice cloning is active) on live calls, Auto-Talk audio, and saved voice recaps (`web/i18n.js`, `web/call.html`, `web/autotalk.html`, `web/memory.html`).
 - ⬜ Add an "AI voice" watermark check using Sarvam's clip-detection endpoint for any shared recordings.
 
 ## Quality
