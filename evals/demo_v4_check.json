@@ -4,8 +4,8 @@
   "source": "real_app_pages_playwright",
   "resolution": "800x968",
   "fps": 25,
-  "total_duration_s": 56.7,
-  "file_size_kb": 4264,
+  "total_duration_s": 56.64,
+  "file_size_kb": 3976,
   "longest_silence_s": 0.34,
   "longest_frozen_frame_s": 0.52,
   "end_card_text": {
@@ -94,5 +94,13 @@
   },
   "browser_js_errors": [],
   "credits_delta": 1.9439,
-  "usage_line": "usage (2026-12-25): today=69.4520/120 (3327 calls) | total=69.4520 | remaining=1030.5480/1100"
+  "usage_line": "usage (2026-12-25): today=71.3266/120 (3612 calls) | total=71.3266 | remaining=1028.6734/1100",
+  "scene4_prompt_commit": "7a9ad3f",
+  "scene4_memory_id": "F7qAarc",
+  "scene4_memory_summary_a": "The grandmother confirmed that she ate after lunch and mentioned her BP is good. She did not explicitly confirm taking Dolo 650, only that she had eaten.",
+  "scene4_memory_summary_b": "ಅಜ್ಜಿ ಅವರು ಊಟ ಮಾಡಿದ್ದಾಗಿ ತಿಳಿಸಿದರು ಮತ್ತು ತಮ್ಮ ಬಿಪಿ ಚೆನ್ನಾಗಿದೆ ಎಂದು ಹೇಳಿದರು. ಡೋಲೋ 650 ತಗೊಂಡಿದ್ದನ್ನು ಸ್ಪಷ್ಟವಾಗಿ ಖಚಿತಪಡಿಸಲಿಲ್ಲ.",
+  "scene4_reminders": [
+    "BP is good"
+  ],
+  "scene4_credits_delta": 0.3117
 }
