@@ -693,6 +693,7 @@ class PersistentTTSStream:
         model: str | None = None,
         sample_rate: int | None = None,
         encoding: str = "linear16",
+        pace: float = 1.0,
     ) -> None:
         spec = get_language(lang_code)
         self.settings = settings
@@ -701,6 +702,7 @@ class PersistentTTSStream:
         self.speaker = speaker or spec.chat_speaker
         self.sample_rate = sample_rate or settings.sample_rate
         self.encoding = encoding
+        self.pace = max(0.5, min(2.0, float(pace)))
         self._ws = None
         self._lock = asyncio.Lock()
         self._keepalive_task: Optional[asyncio.Task] = None
@@ -716,19 +718,15 @@ class PersistentTTSStream:
             additional_headers={"Api-Subscription-Key": self.settings.sarvam_api_key},
             ping_interval=None,
         )
-        await self._ws.send(
-            json.dumps(
-                {
-                    "type": "config",
-                    "data": {
-                        "language_code": self.lang_code,
-                        "speaker": self.speaker,
-                        "output_audio_codec": self.encoding,
-                        "speech_sample_rate": str(self.sample_rate),
-                    },
-                }
-            )
-        )
+        cfg_data = {
+            "language_code": self.lang_code,
+            "speaker": self.speaker,
+            "output_audio_codec": self.encoding,
+            "speech_sample_rate": str(self.sample_rate),
+        }
+        if abs(self.pace - 1.0) > 1e-3:
+            cfg_data["pace"] = self.pace
+        await self._ws.send(json.dumps({"type": "config", "data": cfg_data}))
         if self._keepalive_task is None or self._keepalive_task.done():
             self._keepalive_task = asyncio.create_task(self._keepalive_loop())
 

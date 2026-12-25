@@ -82,6 +82,7 @@ class CallRoom:
         self._on_turn_outcome = on_turn_outcome
         self.transliterator = transliterator
         self.roman_enabled: set[str] = set()
+        self.slow_voice: set[str] = set()
         self._caption_seq: int = 0
         # Own-voice translation is *offered* per room; each person must say yes on their own
         # screen before ~6 s of their clear speech is used to speak their translation in their voice.
@@ -203,12 +204,21 @@ class CallRoom:
         await self.broadcast_json({"type": "barge_in", "by": listener_role, "count": self.barge_in_count})
         return True
 
-    async def ensure_tts(self, lang_code: str, speaker_role: str | None = None) -> PersistentTTSStream:
-        """Warm TTS in the listener's language, in a voice matching the *speaker's* gender."""
+    SLOW_VOICE_PACE = 0.85
+
+    async def ensure_tts(
+        self,
+        lang_code: str,
+        speaker_role: str | None = None,
+        *,
+        listener_role: str | None = None,
+    ) -> PersistentTTSStream:
+        """Warm TTS in the listener's language, matching speaker gender and listener pace."""
         gender = self.voices.get(speaker_role) if speaker_role else None
+        pace = self.SLOW_VOICE_PACE if (listener_role and listener_role in self.slow_voice) else 1.0
         ref = (self.voice_refs.get(speaker_role)
                if (speaker_role and self.clone_voice and speaker_role in self.voice_consent) else None)
-        if ref is not None and speaker_role not in self.clone_failed:
+        if ref is not None and speaker_role not in self.clone_failed and pace == 1.0:
             ckey = f"{lang_code}|clone:{speaker_role}"
             cstream = self.tts_streams.get(ckey)
             if cstream is not None:
@@ -222,14 +232,25 @@ class CallRoom:
             except Exception:
                 # Cloning unavailable (beta access, network): keep the gender-matched voice.
                 self.clone_failed.add(speaker_role)
-        key = f"{lang_code}|{gender or 'default'}"
+        pace_tag = f"|pace:{pace:.2f}" if pace != 1.0 else ""
+        key = f"{lang_code}|{gender or 'default'}{pace_tag}"
         stream = self.tts_streams.get(key)
         if stream is None:
             model, speaker = voice_for(lang_code, gender)
-            stream = PersistentTTSStream(self.settings, lang_code, speaker=speaker, model=model)
+            extra = {"pace": pace} if pace != 1.0 else {}
+            stream = PersistentTTSStream(self.settings, lang_code, speaker=speaker, model=model, **extra)
             await stream.connect()
             self.tts_streams[key] = stream
         return stream
+
+    async def _prewarm_slow_tts(self, listener_role: str) -> None:
+        """Pre-warm the slow TTS socket in the background so toggling never stalls Turn 1."""
+        try:
+            speaker_role = self.peer_role(listener_role)
+            _, tgt = self.leg_languages(speaker_role)
+            await self.ensure_tts(tgt, speaker_role, listener_role=listener_role)
+        except Exception:
+            pass
 
     async def set_own_voice(self, role: str, enabled: bool) -> None:
         """A person's own yes/no to having their voice cloned. Changeable at any time."""
@@ -431,7 +452,7 @@ class CallRoom:
             if cur_task is not None:
                 self.active_tts_tasks[peer] = cur_task
                 self.barge_in_guards[peer].on_tts_start()
-            tts = await self.ensure_tts(tgt_lang, role)
+            tts = await self.ensure_tts(tgt_lang, role, listener_role=peer)
             if self.gate_mode == "aec+gate":
                 peer_gate.trigger_playback(0.6)
 
@@ -925,6 +946,12 @@ class CallRoom:
                             self.roman_enabled.add(role)
                         else:
                             self.roman_enabled.discard(role)
+                    elif ctype == "slow_voice":
+                        if bool(ctrl.get("enabled", False)):
+                            self.slow_voice.add(role)
+                            self._tasks.append(asyncio.create_task(self._prewarm_slow_tts(role)))
+                        else:
+                            self.slow_voice.discard(role)
                     elif ctype == "ping":
                         await self.send_json(role, {"type": "pong"})
         finally:

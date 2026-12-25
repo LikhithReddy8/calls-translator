@@ -450,6 +450,26 @@
     });
   }
 
+  const SLOW_KEY = 'ct_slow_voice';
+  let slowVoiceEnabled = false;
+  try { slowVoiceEnabled = localStorage.getItem(SLOW_KEY) === '1'; } catch (_) {}
+  function applySlowVoiceToggle() {
+    document.body.classList.toggle('slow-voice', slowVoiceEnabled);
+    const btn = $('slowVoiceToggle');
+    if (btn) btn.setAttribute('aria-pressed', slowVoiceEnabled ? 'true' : 'false');
+  }
+  applySlowVoiceToggle();
+  if ($('slowVoiceToggle')) {
+    $('slowVoiceToggle').addEventListener('click', () => {
+      slowVoiceEnabled = !slowVoiceEnabled;
+      try { localStorage.setItem(SLOW_KEY, slowVoiceEnabled ? '1' : '0'); } catch (_) {}
+      applySlowVoiceToggle();
+      if (ws && ws.readyState === WebSocket.OPEN) {
+        ws.send(JSON.stringify({ type: 'slow_voice', enabled: slowVoiceEnabled }));
+      }
+    });
+  }
+
   function updateHud(hud) {
     if (!hud) return;
     if (hud.last) {
@@ -571,6 +591,9 @@
     ws.onopen = () => {
       if (romanEnabled && ws.readyState === WebSocket.OPEN) {
         ws.send(JSON.stringify({ type: 'roman_captions', enabled: true }));
+      }
+      if (slowVoiceEnabled && ws.readyState === WebSocket.OPEN) {
+        ws.send(JSON.stringify({ type: 'slow_voice', enabled: true }));
       }
       if (pingId) clearInterval(pingId);
       pingId = setInterval(() => {

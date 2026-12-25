@@ -522,18 +522,29 @@ body.callee-a11y #devStatsToggle { display: none; }
   opacity: .82;
 }
 #captions[data-roman="1"] .bubble-roman { display: block; }
-.roman-toggle {
+.caption-toggles {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: .5rem;
+  width: 100%;
+}
+.roman-toggle,
+.slow-voice-toggle {
   min-height: 48px;
   min-width: 48px;
   width: 100%;
-  font-size: .9rem;
+  font-size: .86rem;
+  padding: .35rem .5rem;
 }
-.roman-toggle[aria-pressed="true"] {
+.roman-toggle[aria-pressed="true"],
+.slow-voice-toggle[aria-pressed="true"] {
   border-color: var(--primary);
   background: #e8f4f2;
   color: var(--primary);
   font-weight: 700;
 }
+body.slow-voice .bubble-primary { font-size: 1.38rem; line-height: 1.5; }
+body.slow-voice .bubble-sub { font-size: 1.04rem; }
 .incoming-actions {
   width: 100%;
   display: grid;
