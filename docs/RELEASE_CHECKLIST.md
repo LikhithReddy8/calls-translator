@@ -47,7 +47,7 @@ Status as of Dec 25, 2026, 20:45 IST. ✅ = done and tested, ⬜ = still to do.
 ## Release hardening & verification (M43–M48)
 - ✅ **WebSocket hardening:** malformed JSON, unknown control types, wrong field types, >1 MB frames, pre-join/odd-byte binary frames, rapid join/leave x50, and duplicate role joins handled cleanly without crashing (`tests/test_ws_robustness.py`).
 - ✅ **Per-IP rate limits (60 req/min):** in-memory token bucket on `/api/*` and `/ws` join, with `X-Forwarded-For` trusted only from `127.0.0.1` (`tests/test_limits.py`).
-- ✅ **Oversized body `413` fix:** voice-message and memory endpoints cleanly return `413` on oversized uploads instead of `500` (`tests/test_limits.py`).
+- ✅ **Oversized body `413` fix:** voice-message and memory endpoints cleanly return `413` on oversized uploads instead of a generic `400` (`tests/test_limits.py`).
 - ✅ **Elderly accessibility (`a11y`) audit:** `axe-core` audit across all pages at 390 px and 1280 px (`0` violations), `aria-live` on captions/own-voice prompt, `>=48 px` tap targets (`tests/test_a11y_static.py`, `tests/test_m23_callee_a11y_pw.py`).
 - ✅ **Soak test & leak fixes:** simulated 10-min call (200 turns) + 20 short calls (`2.45 s` wall); asyncio tasks (`1→6→1`), open TTS streams (`0→4→0`), rooms (`0→1→0`), and `spec_inflight` (`0`) all return to baseline (`tests/test_soak.py`, `evals/M47_SOAK.md`).
 - ✅ **Post-refactor live smoke:** 2 real calls (`en-IN⇄kn-IN`, `hi-IN⇄ta-IN`), `4/4` turns ok, Roman + slow voice ok, memory saved, `0` errors, `0.51` cr (`evals/M48_SMOKE.md`).
