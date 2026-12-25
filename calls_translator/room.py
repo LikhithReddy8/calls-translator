@@ -74,8 +74,10 @@ class CallRoom:
         clone_voice: bool = False,
     ) -> None:
         self.room_id = room_id
-        # Opt-in: after ~6 s of a person's clear speech, their translation is spoken in *their* voice.
+        # Own-voice translation is *offered* per room; each person must say yes on their own
+        # screen before ~6 s of their clear speech is used to speak their translation in their voice.
         self.clone_voice = bool(clone_voice)
+        self.voice_consent: set[str] = set()
         self.voice_samples: Dict[str, bytearray] = {"caller": bytearray(), "callee": bytearray()}
         self.voice_refs: Dict[str, bytes] = {}
         self.clone_failed: set[str] = set()
@@ -195,7 +197,8 @@ class CallRoom:
     async def ensure_tts(self, lang_code: str, speaker_role: str | None = None) -> PersistentTTSStream:
         """Warm TTS in the listener's language, in a voice matching the *speaker's* gender."""
         gender = self.voices.get(speaker_role) if speaker_role else None
-        ref = self.voice_refs.get(speaker_role) if (speaker_role and self.clone_voice) else None
+        ref = (self.voice_refs.get(speaker_role)
+               if (speaker_role and self.clone_voice and speaker_role in self.voice_consent) else None)
         if ref is not None and speaker_role not in self.clone_failed:
             ckey = f"{lang_code}|clone:{speaker_role}"
             cstream = self.tts_streams.get(ckey)
@@ -219,12 +222,31 @@ class CallRoom:
             self.tts_streams[key] = stream
         return stream
 
+    async def set_own_voice(self, role: str, enabled: bool) -> None:
+        """A person's own yes/no to having their voice cloned. Changeable at any time."""
+        if role not in ("caller", "callee"):
+            return
+        if enabled and self.clone_voice:
+            self.voice_consent.add(role)
+            self.clone_failed.discard(role)
+            await self.broadcast_json({"type": "own_voice", "role": role, "status": "consented"})
+            return
+        self.voice_consent.discard(role)
+        self.clone_failed.add(role)
+        self.voice_refs.pop(role, None)
+        self.voice_samples[role].clear()
+        for key in [k for k in self.tts_streams if k.endswith(f"|clone:{role}")]:
+            stream = self.tts_streams.pop(key)
+            await stream.close()
+        await self.broadcast_json({"type": "own_voice", "role": role, "status": "off"})
+
     CLONE_SAMPLE_SECONDS = 6.0
     _VOICED_RMS = 600.0
 
     def collect_voice_sample(self, role: str, frame: bytes) -> Optional[bytes]:
         """Keep clear speech frames; return a WAV once enough is collected (once per role)."""
-        if not self.clone_voice or role in self.voice_refs or role in self.clone_failed or len(frame) < 2:
+        if (not self.clone_voice or role not in self.voice_consent or role in self.voice_refs
+                or role in self.clone_failed or len(frame) < 2):
             return None
         n = len(frame) // 2
         samples = struct.unpack(f"<{n}h", frame[: n * 2])
@@ -315,6 +337,8 @@ class CallRoom:
                 "tgt_label": tgt_meta.native_name if tgt_meta else tgt_lang,
                 "direct_translate": direct_mode,
                 "gate_mode": self.gate_mode,
+                "own_voice_offered": self.clone_voice,
+                "own_voice_consent": role in self.voice_consent,
                 "max_call_seconds": self.settings.max_call_seconds,
                 "targets_ms": {
                     "direct": self.settings.target_direct_ms,
@@ -824,15 +848,7 @@ class CallRoom:
                         await stt.finish()
                         break
                     elif ctype == "own_voice":
-                        # Either person can refuse to have their own voice cloned, at any time.
-                        if not bool(ctrl.get("enabled", True)):
-                            self.clone_failed.add(role)
-                            self.voice_refs.pop(role, None)
-                            self.voice_samples[role].clear()
-                            for key in [k for k in self.tts_streams if k.endswith(f"|clone:{role}")]:
-                                stream = self.tts_streams.pop(key)
-                                await stream.close()
-                            await self.broadcast_json({"type": "own_voice", "role": role, "status": "off"})
+                        await self.set_own_voice(role, bool(ctrl.get("enabled", False)))
                     elif ctype == "ping":
                         await self.send_json(role, {"type": "pong"})
         finally:

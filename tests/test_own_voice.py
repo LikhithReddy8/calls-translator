@@ -8,9 +8,12 @@ from calls_translator import room as room_mod
 from calls_translator.config import Settings
 
 
-def _room(clone=True):
-    return room_mod.CallRoom("r", "en-IN", "kn-IN", Settings.from_env(), None,
-                             caller_voice="male", callee_voice="female", clone_voice=clone)
+def _room(clone=True, consent=("caller", "callee")):
+    r = room_mod.CallRoom("r", "en-IN", "kn-IN", Settings.from_env(), None,
+                          caller_voice="male", callee_voice="female", clone_voice=clone)
+    if clone:
+        r.voice_consent.update(consent)
+    return r
 
 
 def _frame(amp, n=320):
@@ -72,3 +75,39 @@ async def test_voice_samples_deleted_when_call_ends():
     r.voice_samples["callee"].extend(b"\x01\x02")
     await r.close()
     assert r.voice_refs == {} and not r.voice_samples["callee"]
+
+
+def test_no_clone_until_that_person_says_yes():
+    r = _room(consent=("caller",))
+    for _ in range(2000):
+        assert r.collect_voice_sample("callee", _frame(3000)) is None  # offered, but callee never agreed
+    assert any(r.collect_voice_sample("caller", _frame(3000)) for _ in range(2000))
+
+
+@pytest.mark.asyncio
+async def test_consent_and_withdrawal(monkeypatch):
+    r = _room(consent=())
+    sent = []
+
+    async def fake_broadcast(msg):
+        sent.append(msg)
+
+    monkeypatch.setattr(r, "broadcast_json", fake_broadcast)
+    await r.set_own_voice("callee", True)
+    assert "callee" in r.voice_consent
+    r.voice_refs["callee"] = b"RIFF"
+    await r.set_own_voice("callee", False)
+    assert "callee" not in r.voice_consent and "callee" not in r.voice_refs
+    assert [m["status"] for m in sent] == ["consented", "off"]
+
+
+@pytest.mark.asyncio
+async def test_consent_ignored_when_room_did_not_offer_it(monkeypatch):
+    r = _room(clone=False)
+
+    async def fake_broadcast(msg):
+        pass
+
+    monkeypatch.setattr(r, "broadcast_json", fake_broadcast)
+    await r.set_own_voice("caller", True)
+    assert r.voice_consent == set()

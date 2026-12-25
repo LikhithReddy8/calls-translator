@@ -439,12 +439,16 @@
     const proto = location.protocol === 'https:' ? 'wss' : 'ws';
     ws = new WebSocket(`${proto}://${location.host}/ws/call/${encodeURIComponent(roomId)}/${encodeURIComponent(role)}`);
     ws.binaryType = 'arraybuffer';
+    const sendOwnVoice = (enabled) => {
+      if (ws && ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify({ type: 'own_voice', enabled }));
+      $('ownVoiceAsk').classList.add('hidden');
+    };
     const ownOff = $('ownVoiceOff');
     if (ownOff && !ownOff.dataset.bound) {
       ownOff.dataset.bound = '1';
-      ownOff.addEventListener('click', () => {
-        if (ws && ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify({ type: 'own_voice', enabled: false }));
-      });
+      ownOff.addEventListener('click', () => sendOwnVoice(false));
+      $('ownVoiceYes').addEventListener('click', () => sendOwnVoice(true));
+      $('ownVoiceNo').addEventListener('click', () => sendOwnVoice(false));
     }
 
     ws.onmessage = (ev) => {
@@ -464,15 +468,21 @@
         $('activeControls').classList.remove('hidden');
         setStatus(ui.listening || 'Listening', 'live');
         if (!timerId) startTimer();
+        // Ask this person (on their own screen) before their voice is ever cloned.
+        $('ownVoiceAsk').classList.toggle('hidden', !(msg.own_voice_offered && !msg.own_voice_consent));
       } else if (msg.type === 'own_voice') {
         const note = $('ownVoiceNote');
         if (note) {
           const mine = msg.role === role;
-          $('ownVoiceText').textContent = msg.status === 'on'
-            ? (mine ? 'The other person now hears your translation in your own (AI-cloned) voice.'
-                    : 'You now hear their translation in their own (AI-cloned) voice.')
-            : (mine ? 'Your voice is no longer cloned.' : 'They turned off their cloned voice.');
-          $('ownVoiceOff').classList.toggle('hidden', !(mine && msg.status === 'on'));
+          const text = {
+            consented: mine ? 'Your voice will be used once you have talked for a few seconds.'
+                            : 'They agreed to use their own voice.',
+            on: mine ? 'The other person now hears your translation in your own (AI-cloned) voice.'
+                     : 'You now hear their translation in their own (AI-cloned) voice.',
+            off: mine ? 'Your voice is not cloned. A standard voice is used.' : 'They chose a standard voice.',
+          };
+          $('ownVoiceText').textContent = text[msg.status] || text.off;
+          $('ownVoiceOff').classList.toggle('hidden', !(mine && msg.status !== 'off'));
           note.classList.remove('hidden');
         }
       } else if (msg.type === 'hearing') {

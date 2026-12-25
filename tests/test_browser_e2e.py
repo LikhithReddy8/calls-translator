@@ -168,6 +168,16 @@ async def main() -> int:
                     await asyncio.sleep(0.4)
                     await p_callee.click("#answerBtn")
 
+                    # 2b. Own voice is only offered: each person answers on their own screen.
+                    await p_caller.wait_for_selector("#ownVoiceAsk:not(.hidden)", timeout=8000)
+                    await p_callee.wait_for_selector("#ownVoiceAsk:not(.hidden)", timeout=8000)
+                    await p_caller.click("#ownVoiceYes")
+                    await p_callee.click("#ownVoiceNo")
+                    await p_callee.wait_for_function(
+                        "document.getElementById('ownVoiceText').textContent.includes('agreed')", timeout=5000)
+                    assert await p_caller.is_hidden("#ownVoiceAsk") and await p_callee.is_hidden("#ownVoiceAsk")
+                    print("[OWN_VOICE_CONSENT] caller=yes callee=no, prompts closed")
+
                     # 3. Wait for BOTH sides to receive caption + audio + latency chip
                     await wait_for_turn(p_callee, callee_stats, "CALLEE_RECV_EN_TO_KN", timeout_s=18.0)
                     await wait_for_turn(p_caller, caller_stats, "CALLER_RECV_KN_TO_EN", timeout_s=22.0)
