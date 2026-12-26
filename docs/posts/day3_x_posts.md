@@ -35,3 +35,22 @@ Honest eval note: en→mr sometimes turns "Amma" (mother) into "आजी" (gran
 #SarvamYearEndHackathon @SarvamForDevs
 
 Source: `e258a95`, `evals/M119_RELATION_RULE_AB.md`, `evals/m120_amma.json`, `docs/FEEDBACK.md` #21
+
+
+---
+
+## 5_one_tap_link
+
+Caught a real bug before sharing our live demo: the callee link didn't carry the unlock, so a second phone would hit a private page. Fixed for both live calls & Auto-Talk — one tap unlocks and strips it from the URL into an HttpOnly cookie.
+#SarvamYearEndHackathon @SarvamForDevs
+
+Source: `4e8bff6`, `a5ffa2a`, `calls_translator/access.py`, `calls_translator/server.py`, `tests/test_m205_key_link_pw.py`
+
+---
+
+## 6_pronunciation_dict
+
+Honest test: wired Sarvam's TTS pronunciation dictionary for medicine & acronym terms, then ran a live A/B on a Kannada line with BP + Dolo. Speech-to-text heard the same words both ways, so it stays off by default.
+#SarvamYearEndHackathon @SarvamForDevs
+
+Source: `e08b676`, `e45b533`, `calls_translator/pronunciation_dict.py`, `docs/proposals/PRONUNCIATION_DICT.md`, `tests/test_m210_pronunciation_dict.py`
