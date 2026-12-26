@@ -61,7 +61,7 @@ What each file proves:
 - `tests/test_m256_all_endpoints_fuzz.py`: all 11 POST/DELETE routes in `server.py` return 4xx (never 500 or stack traces) on junk/100 KB inputs and unknown IDs.
 - `tests/test_m257_path_traversal_and_key_leak.py`: path-traversal variants return 400/403/404 and no response leaks `SARVAM_API_KEY`, `ACCESS_KEY`, file paths, or tracebacks.
 - `tests/test_m258_security_headers_and_cookies.py`: CSP (no `unsafe-eval`), `nosniff`, `Referrer-Policy`, `X-Frame-Options`, `Permissions-Policy`, `Cache-Control: no-store` on `/api/*`, and `HttpOnly`/`SameSite=Lax`/`Secure` on `ct_access`.
-- `tests/test_ws_close_codes.py`: server closes missing rooms with `4404` and replaced seats with `4000`.
+- `tests/test_ws_close_codes.py`: server closes missing rooms with `4404`, and the browser treats `1008`/`4000`/`4404` as final (no retry loop). The `4000` replaced-seat close itself is tested in `tests/test_ws_robustness.py`.
 - `tests/test_access_lock.py`: `ACCESS_KEY` 403/cookie unlock, `&key=` forwarding on invites, and loopback health-check bypass.
 - `tests/test_m240_turn_cue_pw.py`: speakerphone `waitTurn` cue during playback (hidden in `aec_only` headphones mode).
 - `tests/test_m241_resume_audio_pw.py`: localized `#resumeAudioBtn` appears when mobile `AudioContext` stays suspended and resumes on tap.
