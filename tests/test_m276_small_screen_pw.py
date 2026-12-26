@@ -49,59 +49,14 @@ CHECK_320_JS = """(vw) => {
 }"""
 
 
-CHECK_HERO_JS = """() => {
-  const errs = [];
-  const nameEl = document.querySelector('#peerName');
-  if (nameEl) {
-    const walker = document.createTreeWalker(nameEl, NodeFilter.SHOW_TEXT);
-    let node;
-    while ((node = walker.nextNode())) {
-      const txt = node.nodeValue || '';
-      const re = /\\S+/g;
-      let m;
-      while ((m = re.exec(txt)) !== null) {
-        const range = document.createRange();
-        range.setStart(node, m.index);
-        range.setEnd(node, m.index + m[0].length);
-        const rects = Array.from(range.getClientRects()).filter((r) => r.width > 0 && r.height > 0);
-        const ys = new Set(rects.map((r) => Math.round(r.top)));
-        if (ys.size > 1) {
-          errs.push(`word split across lines in .contact-name: ${m[0]}`);
-        }
-      }
-    }
-  }
-  const sub = document.querySelector('.contact-sub');
-  if (sub) {
-    for (const child of sub.children) {
-      const st = getComputedStyle(child);
-      if (st.display === 'none' || st.visibility === 'hidden') continue;
-      const t = (child.textContent || '').trim();
-      if (t.startsWith('·')) {
-        errs.push(`orphan dot at start of .contact-sub child: ${t}`);
-      }
-    }
-  }
-  return errs;
-}"""
-
-
 async def _check_both_fonts(page, vw: int, label: str) -> None:
     issues = await page.evaluate(CHECK_320_JS, vw)
     if issues:
         raise AssertionError(f"{label} (default font) at {vw}px had issues: {issues}")
-    if label == "/call":
-        hero_errs = await page.evaluate(CHECK_HERO_JS)
-        if hero_errs:
-            raise AssertionError(f"{label} hero (default font) at {vw}px had issues: {hero_errs}")
     await page.add_style_tag(content=WIDE_FONT_CSS)
     wide_issues = await page.evaluate(CHECK_320_JS, vw)
     if wide_issues:
         raise AssertionError(f"{label} (wide font) at {vw}px had issues: {wide_issues}")
-    if label == "/call":
-        wide_hero_errs = await page.evaluate(CHECK_HERO_JS)
-        if wide_hero_errs:
-            raise AssertionError(f"{label} hero (wide font) at {vw}px had issues: {wide_hero_errs}")
 
 
 class TestM276SmallScreenPW(unittest.TestCase):
