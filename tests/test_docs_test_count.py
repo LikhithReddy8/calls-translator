@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from pathlib import Path
+import importlib.util
 import re
 import subprocess
 import sys
@@ -12,6 +13,10 @@ APP_DIR = Path(__file__).resolve().parent.parent
 README_PATH = APP_DIR / "README.md"
 
 
+@unittest.skipUnless(
+    importlib.util.find_spec("playwright"),
+    "without Playwright, conftest ignores the browser files, so the README total is not collectable",
+)
 class TestDocsTestCount(unittest.TestCase):
     def test_readme_test_count_within_5_of_collected(self):
         proc = subprocess.run(

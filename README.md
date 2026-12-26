@@ -188,7 +188,7 @@ Open `http://localhost:8000` (or run **`./scripts/tunnel.sh`** for a `cloudflare
 **Zero-credit unit & mock tests (237 tests):** *(no `SARVAM_API_KEY` or `.env` needed)*
 ```bash
 pip install -r requirements-dev.txt
-python3 -m pytest -q        # 230 pass without Playwright; browser tests auto-skip unless Playwright is installed
+python3 -m pytest -q        # 228 pass without Playwright; browser tests auto-skip unless Playwright is installed
 ```
 [![Tests](https://github.com/LikhithReddy8/calls-translator/actions/workflows/tests.yml/badge.svg)](https://github.com/LikhithReddy8/calls-translator/actions/workflows/tests.yml) Runs on GitHub Actions on every push (Python 3.11 and 3.13; 1 test is skipped on 3.13 by design because stdlib `audioop` was removed — `test_matches_audioop_when_available`).
 

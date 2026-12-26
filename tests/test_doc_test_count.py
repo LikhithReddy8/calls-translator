@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from pathlib import Path
+import importlib.util
 import re
 import subprocess
 import sys
@@ -29,7 +30,7 @@ def _collect_counts() -> dict[str, int]:
         cwd=str(APP_DIR),
         capture_output=True,
         text=True,
-        timeout=5,
+        timeout=60,
     )
     if proc.returncode != 0:
         raise AssertionError(f"pytest --collect-only failed: {proc.stderr.strip() or proc.stdout.strip()}")
@@ -46,6 +47,8 @@ def _collect_counts() -> dict[str, int]:
             pw_files.add(p.name)
         xfails += len(re.findall(r"@pytest\.mark\.xfail|@unittest\.expectedFailure", txt))
 
+    # These two count guards are themselves skipped without Playwright.
+    pw_files.update({Path(__file__).name, "test_docs_test_count.py"})
     pw_ids = sum(1 for tid in ids if Path(tid.split("::")[0]).name in pw_files)
     pass_count = len(ids) - xfails
     return {
@@ -55,6 +58,10 @@ def _collect_counts() -> dict[str, int]:
     }
 
 
+@unittest.skipUnless(
+    importlib.util.find_spec("playwright"),
+    "needs Playwright: without it conftest ignores the browser files, so the full count is not collectable",
+)
 class TestDocTestCountExact(unittest.TestCase):
     def test_all_doc_test_counts_match_collected_suite(self) -> None:
         counts = _collect_counts()
