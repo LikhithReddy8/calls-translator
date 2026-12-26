@@ -9,6 +9,7 @@ import unittest
 APP_DIR = Path(__file__).resolve().parent.parent
 README_PATH = APP_DIR / "README.md"
 WHAT_WE_TRIED_PATH = APP_DIR / "docs" / "WHAT_WE_TRIED.md"
+SUBMISSION_PATH = APP_DIR / "docs" / "SUBMISSION.md"
 
 # Maps human claim label -> (evals JSON path, nested key path, formatter into expected README substring)
 CLAIMS = {
@@ -72,6 +73,19 @@ CLAIMS = {
         ("summary", "cpu_s_per_room"),
         lambda v: f"{v:.3f} s` CPU/room",
     ),
+    "cost_per_min_full_calls": (
+        "evals/cost_per_min_dec26.json",
+        ("cost_per_minute", "full_calls_inr_per_min"),
+        lambda v: f"₹{v:.2f} / min",
+    ),
+}
+
+SUBMISSION_CLAIMS = {
+    "cost_per_min_full_calls": (
+        "evals/cost_per_min_dec26.json",
+        ("cost_per_minute", "full_calls_inr_per_min"),
+        lambda v: f"₹{v:.2f} / min",
+    ),
 }
 
 WHAT_WE_TRIED_CLAIMS = {
@@ -119,6 +133,9 @@ class TestDocsNumbers(unittest.TestCase):
 
     def test_what_we_tried_numbers_match_eval_jsons(self):
         _check_doc_claims(self, WHAT_WE_TRIED_PATH, WHAT_WE_TRIED_CLAIMS)
+
+    def test_submission_numbers_match_eval_jsons(self):
+        _check_doc_claims(self, SUBMISSION_PATH, SUBMISSION_CLAIMS)
 
 
 if __name__ == "__main__":
