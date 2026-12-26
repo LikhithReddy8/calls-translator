@@ -500,4 +500,6 @@ async def main() -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(asyncio.run(main()))
+    from calls_translator.budget import credit_cap
+    with credit_cap(HARD_CAP_CREDITS, "mt_route_table"):
+        raise SystemExit(asyncio.run(main()))

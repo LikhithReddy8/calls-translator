@@ -135,4 +135,6 @@ async def main() -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(asyncio.run(main()))
+    from calls_translator.budget import credit_cap
+    with credit_cap(HARD_CAP_CREDITS, "bench_clone_m68"):
+        raise SystemExit(asyncio.run(main()))

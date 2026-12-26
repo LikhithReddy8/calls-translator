@@ -333,4 +333,6 @@ if __name__ == "__main__":
     args = ap.parse_args()
     if args.rescore:
         raise SystemExit(rescore_offline())
-    raise SystemExit(asyncio.run(main()))
+    from calls_translator.budget import credit_cap
+    with credit_cap(HARD_CAP_CREDITS, "eval_m46_stt_bias"):
+        raise SystemExit(asyncio.run(main()))

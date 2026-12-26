@@ -97,6 +97,8 @@ def record_usage(
     with _LOCK:
         with target.open("a", encoding="utf-8") as fh:
             fh.write(json.dumps(row, ensure_ascii=False) + "\n")
+    from .budget import add_spend
+    add_spend(est)
     return row
 
 

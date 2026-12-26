@@ -1,0 +1,133 @@
+"""M270 (zero API): Mocked unit tests for credit_cap() budget guard across clients and fallbacks."""
+
+from __future__ import annotations
+
+import asyncio
+from pathlib import Path
+import sys
+import tempfile
+import unittest
+from unittest.mock import AsyncMock, MagicMock
+
+APP_DIR = Path(__file__).resolve().parent.parent
+if str(APP_DIR) not in sys.path:
+    sys.path.insert(0, str(APP_DIR))
+
+from calls_translator import config  # noqa: E402
+from calls_translator.budget import BudgetExceeded, credit_cap  # noqa: E402
+from calls_translator.sarvam_client import (  # noqa: E402
+    SarvamAPIError,
+    StreamingLLMTranslator,
+    TranslateClient,
+)
+
+
+def _cfg(td: str) -> config.Settings:
+    return config.Settings(
+        sarvam_api_key="dummy",
+        host="127.0.0.1",
+        port=0,
+        vad_silence_ms=200,
+        echo_hangover_ms=250,
+        speculative_min_stable=2,
+        enable_speculative=False,
+        enable_clause_tts=True,
+        translator_engine="llm_stream",
+        utterance_merge_ms=600,
+        max_call_seconds=180,
+        max_daily_calls=20,
+        max_calls_per_ip_day=20,
+        demo_disabled=False,
+        usage_path=Path(td) / "usage.jsonl",
+        cache_dir=Path(td) / "caches",
+    )
+
+
+def _fake_http_resp(text: str) -> MagicMock:
+    resp = MagicMock()
+    resp.status_code = 200
+    resp.json.return_value = {"translated_text": text}
+    return resp
+
+
+class TestM270CreditCap(unittest.TestCase):
+    def test_spend_across_two_calls_trips_cap_before_third(self) -> None:
+        async def run() -> None:
+            with tempfile.TemporaryDirectory() as td:
+                cfg = _cfg(td)
+                tr = TranslateClient(cfg)
+                tr._http = MagicMock()
+                tr._http.post = AsyncMock(return_value=_fake_http_resp("ok"))
+                tr._http.aclose = AsyncMock()
+
+                # 15 chars -> 15 * 0.002 = 0.03 credits per call; cap 0.05 trips before 3rd call
+                with credit_cap(0.05, "two_calls"):
+                    await tr.translate("abcdefghijklmno", "en-IN", "kn-IN", use_glossary=False)
+                    await tr.translate("abcdefghijklmno", "en-IN", "kn-IN", use_glossary=False)
+                    with self.assertRaises(BudgetExceeded):
+                        await tr.translate("abcdefghijklmno", "en-IN", "kn-IN", use_glossary=False)
+
+                self.assertEqual(tr._http.post.await_count, 2)
+                await tr.close()
+
+        asyncio.run(run())
+
+    def test_fallback_to_mayura_counts_toward_cap(self) -> None:
+        async def run() -> None:
+            with tempfile.TemporaryDirectory() as td:
+                cfg = _cfg(td)
+                fb = TranslateClient(cfg)
+                fb._http = MagicMock()
+                fb._http.post = AsyncMock(return_value=_fake_http_resp("fallback_ok"))
+                fb._http.aclose = AsyncMock()
+                llm = StreamingLLMTranslator(cfg, fb)
+
+                class _FailStream:
+                    async def __aenter__(self):
+                        raise SarvamAPIError(500, "llm down")
+
+                    async def __aexit__(self, *_args):
+                        return False
+
+                llm._http = MagicMock()
+                llm._http.stream = MagicMock(return_value=_FailStream())
+
+                async def noop(_c, _ms):
+                    return None
+
+                # 30 chars fallback mayura -> 0.06 credits >= 0.05 cap -> next call blocked
+                with credit_cap(0.05, "fallback"):
+                    out, _f, _t, notes = await llm.stream_clauses(
+                        "x" * 30, "en-IN", "kn-IN", on_clause=noop, use_glossary=False
+                    )
+                    self.assertEqual(out, "fallback_ok")
+                    self.assertIn("fallback:mayura:v1", notes)
+                    with self.assertRaises(BudgetExceeded):
+                        await llm.stream_clauses(
+                            "hello", "en-IN", "kn-IN", on_clause=noop, use_glossary=False
+                        )
+
+                await fb.close()
+
+        asyncio.run(run())
+
+    def test_no_cap_leaves_behaviour_unchanged(self) -> None:
+        async def run() -> None:
+            with tempfile.TemporaryDirectory() as td:
+                cfg = _cfg(td)
+                tr = TranslateClient(cfg)
+                tr._http = MagicMock()
+                tr._http.post = AsyncMock(return_value=_fake_http_resp("ok"))
+                tr._http.aclose = AsyncMock()
+
+                for _ in range(4):
+                    out, _ms, _n = await tr.translate("x" * 50, "en-IN", "kn-IN", use_glossary=False)
+                    self.assertEqual(out, "ok")
+                self.assertEqual(tr._http.post.await_count, 4)
+                await tr.close()
+
+        asyncio.run(run())
+
+
+if __name__ == "__main__":
+    unittest.main()

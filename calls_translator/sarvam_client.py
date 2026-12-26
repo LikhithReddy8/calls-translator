@@ -30,6 +30,7 @@ from .model_router import get_router
 from .pronunciation_dict import dict_id_for_model, get_cached_dict_id
 from .spoken_numbers import verbalize_numbers_for_tts
 from .pipeline import split_clauses
+from .budget import check_budget
 from .usage import record_usage
 
 logger = logging.getLogger(__name__)
@@ -150,6 +151,7 @@ class TranslateClient:
             return cleaned, 0.0, []
         if not self.settings.sarvam_api_key:
             raise SarvamAPIError(401, "SARVAM_API_KEY is not configured.")
+        check_budget()
 
         self._check_rpm()
         prepared = prepare_for_translate(cleaned, src_lang, tgt_lang) if use_glossary else None
@@ -385,6 +387,7 @@ class StreamingLLMTranslator:
             return cleaned, 0.0, 0.0, []
         if not self.settings.sarvam_api_key:
             raise SarvamAPIError(401, "SARVAM_API_KEY is not configured.")
+        check_budget()
 
         if self.settings.translator_engine == "mayura":
             out, ms, notes = await self.fallback.translate(cleaned, src_lang, tgt_lang, use_glossary=use_glossary, note=note)
@@ -540,6 +543,7 @@ class StreamingLLMTranslator:
         cleaned = text.strip()
         if not cleaned or src_lang == tgt_lang:
             return cleaned, 0.0, []
+        check_budget()
         if self.settings.translator_engine == "mayura":
             return await self.fallback.translate(cleaned, src_lang, tgt_lang, use_glossary=use_glossary, note=note)
 
@@ -710,6 +714,7 @@ class PersistentTTSStream:
         self._closed = False
 
     async def connect(self) -> None:
+        check_budget()
         if self._ws is not None and self._ws.state.name == "OPEN":
             return
         url = f"{TTS_WS_BASE}?model={self.model}&send_completion_event=true"
@@ -822,6 +827,7 @@ class PersistentTTSStream:
         cleaned = verbalize_numbers_for_tts(cleaned, self.lang_code)
         if not cleaned:
             return 0, None
+        check_budget()
         use_clauses = self.settings.enable_clause_tts if clause_streaming is None else clause_streaming
         clauses = split_clauses(cleaned) if use_clauses else [cleaned]
 
@@ -951,6 +957,7 @@ class CloneTTSStream(PersistentTTSStream):
         self.model = "voice-clone"
 
     async def connect(self) -> None:
+        check_budget()
         if self._ws is not None and self._ws.state.name == "OPEN":
             return
         await acquire_ws_open_slot()
@@ -1178,6 +1185,7 @@ class PersistentSTTStream:
         )
 
     async def connect(self) -> None:
+        check_budget()
         if self._ws is not None and self._ws.state.name == "OPEN":
             return
         await acquire_ws_open_slot()

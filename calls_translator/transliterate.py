@@ -13,6 +13,7 @@ from typing import Tuple
 import httpx
 
 from .config import Settings
+from .budget import check_budget
 from .usage import record_usage
 
 TRANSLITERATE_URL = "https://api.sarvam.ai/transliterate"
@@ -56,6 +57,7 @@ class TransliterateClient:
             return ""
         if not self.settings.sarvam_api_key:
             return ""
+        check_budget()
         key = (src_lang, cleaned)
         cached = self._cache_get(key)
         if cached is not None:
