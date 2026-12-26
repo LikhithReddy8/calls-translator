@@ -33,6 +33,10 @@
   let lastLineChunks = [];
   let replaying = false;
   let replayResumeTimer = null;
+  let gateMode = 'aec+gate';
+  let inTurnHangover = false;
+  let turnCueTimer = null;
+  let lastServerState = null;
   let muted = false;
   let pcmRemainder = new Int16Array(0);
   let timerId = null;
@@ -431,6 +435,31 @@
     showToast(detail);
   }
 
+  function isSpeakerphoneTurnCueActive() {
+    if (!callActive || muted || gateMode !== 'aec+gate') return false;
+    if (activeSources.length > 0 || inTurnHangover) return true;
+    return Boolean(lastServerState && lastServerState.speaker !== role && lastServerState.status === 'playing');
+  }
+
+  function refreshTurnStatus() {
+    if (!callActive) return;
+    if (muted) {
+      setStatus(ui.muted || 'Muted', 'muted');
+    } else if (role === 'caller' && !peerEverJoined) {
+      setStatus(ui.waitingForPeer || 'Waiting for them to answer…', 'idle');
+    } else if (lastServerState && lastServerState.status === 'reconnecting') {
+      setStatus(ui.reconnecting || 'Reconnecting…', 'speaking');
+    } else if (isSpeakerphoneTurnCueActive()) {
+      setStatus(ui.waitTurn || "Wait — they're talking", 'speaking');
+    } else if (lastServerState && lastServerState.status === 'playing') {
+      setStatus(ui.speaking || 'Speaking…', 'speaking');
+    } else if (lastServerState && lastServerState.status === 'translating') {
+      setStatus(ui.translating || 'Translating…', 'speaking');
+    } else {
+      setStatus(ui.listening || 'Listening', 'live');
+    }
+  }
+
   function refreshReplayBtn() {
     const rb = $('replayBtn');
     if (!rb) return;
@@ -452,9 +481,24 @@
     node.start(startAt);
     nextPlayTime = startAt + buf.duration;
     activeSources.push(node);
+    if (turnCueTimer) { clearTimeout(turnCueTimer); turnCueTimer = null; }
+    inTurnHangover = false;
     refreshReplayBtn();
+    refreshTurnStatus();
     node.onended = () => {
       activeSources = activeSources.filter((s) => s !== node);
+      if (activeSources.length === 0 && gateMode === 'aec+gate' && callActive) {
+        if (turnCueTimer) clearTimeout(turnCueTimer);
+        inTurnHangover = true;
+        refreshTurnStatus();
+        turnCueTimer = setTimeout(() => {
+          turnCueTimer = null;
+          inTurnHangover = false;
+          refreshTurnStatus();
+        }, 250);
+      } else {
+        refreshTurnStatus();
+      }
       if (replaying && activeSources.length === 0) {
         if (replayResumeTimer) clearTimeout(replayResumeTimer);
         replayResumeTimer = setTimeout(() => {
@@ -470,11 +514,14 @@
 
   function cancelAudio() {
     if (replayResumeTimer) { clearTimeout(replayResumeTimer); replayResumeTimer = null; }
+    if (turnCueTimer) { clearTimeout(turnCueTimer); turnCueTimer = null; }
+    inTurnHangover = false;
     replaying = false;
     for (const node of activeSources) { try { node.stop(); } catch (_) {} }
     activeSources = [];
     if (playCtx) nextPlayTime = playCtx.currentTime;
     refreshReplayBtn();
+    refreshTurnStatus();
   }
 
   function replayLastLine() {
@@ -683,7 +730,8 @@
         }
         $('peerLang').dataset.resolved = '1';
         $('peerLang').textContent = msg.tgt_label || msg.tgt_lang;
-        $('gateToggle').checked = msg.gate_mode === 'aec+gate';
+        gateMode = msg.gate_mode || 'aec+gate';
+        $('gateToggle').checked = gateMode === 'aec+gate';
         $('joinBtn').classList.add('hidden');
         $('activeControls').classList.remove('hidden');
         if (muted) {
@@ -730,12 +778,8 @@
         updateHud(msg.hud);
       } else if (msg.type === 'state') {
         if (msg.status === 'translating') currentLineChunks = [];
-        if (muted) setStatus(ui.muted || 'Muted', 'muted');
-        else if (role === 'caller' && !peerEverJoined) setStatus(ui.waitingForPeer || 'Waiting for them to answer…', 'idle');
-        else if (msg.status === 'reconnecting') setStatus(ui.reconnecting || 'Reconnecting…', 'speaking');
-        else if (msg.status === 'playing') setStatus(ui.speaking || 'Speaking…', 'speaking');
-        else if (msg.status === 'translating') setStatus(ui.translating || 'Translating…', 'speaking');
-        else setStatus(ui.listening || 'Listening', 'live');
+        lastServerState = { speaker: msg.speaker, status: msg.status };
+        refreshTurnStatus();
       } else if (msg.type === 'participants') {
         const peerRole = role === 'caller' ? 'callee' : 'caller';
         const roles = Array.isArray(msg.roles) ? msg.roles : [];
@@ -1031,9 +1075,11 @@
     }
   };
   $('gateToggle').onchange = () => {
+    gateMode = $('gateToggle').checked ? 'aec+gate' : 'aec_only';
     if (ws && ws.readyState === WebSocket.OPEN) {
-      ws.send(JSON.stringify({ type: 'gate_mode', mode: $('gateToggle').checked ? 'aec+gate' : 'aec_only' }));
+      ws.send(JSON.stringify({ type: 'gate_mode', mode: gateMode }));
     }
+    refreshTurnStatus();
   };
   if ($('replayBtn')) $('replayBtn').onclick = replayLastLine;
   $('devStatsToggle').onclick = () => {

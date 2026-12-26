@@ -123,6 +123,7 @@ window.CT_I18N = {
     echoGateLabel: 'Using headphones? Turn off to talk over the translation.',
     sayAgain: '↻ Say that again',
     sayAgainAria: 'Say that again',
+    waitTurn: "Wait — they're talking",
   },
   'kn-IN': {
     htmlLang: 'kn',
@@ -248,6 +249,7 @@ window.CT_I18N = {
     echoGateLabel: 'ಹೆಡ್‌ಫೋನ್ ಬಳಸುತ್ತಿದ್ದೀರಾ? ಅನುವಾದದ ನಡುವೆಯೇ ಮಾತನಾಡಲು ಇದನ್ನು ಆಫ್ ಮಾಡಿ.',
     sayAgain: '↻ ಮತ್ತೊಮ್ಮೆ ಹೇಳಿ',
     sayAgainAria: 'ಮತ್ತೊಮ್ಮೆ ಕೇಳಿ',
+    waitTurn: 'ತಡೆಯಿರಿ — ಅವರು ಮಾತನಾಡುತ್ತಿದ್ದಾರೆ',
   },
   'hi-IN': {
     htmlLang: 'hi',
@@ -373,6 +375,7 @@ window.CT_I18N = {
     echoGateLabel: 'हेडफ़ोन लगा है? अनुवाद के बीच बोलने के लिए इसे बंद करें।',
     sayAgain: '↻ फिर से कहें',
     sayAgainAria: 'फिर से सुनें',
+    waitTurn: 'रुकें — वे बोल रहे हैं',
   },
   'te-IN': {
     htmlLang: 'te',
@@ -498,6 +501,7 @@ window.CT_I18N = {
     echoGateLabel: 'హెడ్‌ఫోన్స్ వాడుతున్నారా? అనువాదం మధ్యలోనే మాట్లాడటానికి దీన్ని ఆఫ్ చేయండి.',
     sayAgain: '↻ మళ్ళీ చెప్పండి',
     sayAgainAria: 'మళ్ళీ వినండి',
+    waitTurn: 'ఆగండి — వారు మాట్లాడుతున్నారు',
   },
   'ta-IN': {
     htmlLang: 'ta',
@@ -623,6 +627,7 @@ window.CT_I18N = {
     echoGateLabel: 'ஹெட்ஃபோன் போட்டுள்ளீர்களா? மொழிபெயர்ப்பின் போதே பேச இதை ஆஃப் செய்யவும்.',
     sayAgain: '↻ மீண்டும் சொல்லுங்கள்',
     sayAgainAria: 'மீண்டும் கேளுங்கள்',
+    waitTurn: 'பொறுங்கள் — அவர்கள் பேசுகிறார்கள்',
   },
   'ml-IN': {
     htmlLang: 'ml',
@@ -748,6 +753,7 @@ window.CT_I18N = {
     echoGateLabel: 'ഹെഡ്‌ഫോൺ ഉപയോഗിക്കുന്നുണ്ടോ? വിവർത്തനത്തിനിടയിൽ സംസാരിക്കാൻ ഇത് ഓഫ് ചെയ്യുക.',
     sayAgain: '↻ വീണ്ടും പറയൂ',
     sayAgainAria: 'വീണ്ടും കേൾക്കുക',
+    waitTurn: 'കാത്തിരിക്കൂ — അവർ സംസാരിക്കുകയാണ്',
   },
   'mr-IN': {
     htmlLang: 'mr',
@@ -873,6 +879,7 @@ window.CT_I18N = {
     echoGateLabel: 'हेडफोन वापरत आहात? भाषांतरादरम्यान बोलण्यासाठी हे बंद करा.',
     sayAgain: '↻ पुन्हा सांगा',
     sayAgainAria: 'पुन्हा ऐका',
+    waitTurn: 'थांबा — ते बोलत आहेत',
   },
   'bn-IN': {
     htmlLang: 'bn',
@@ -998,6 +1005,7 @@ window.CT_I18N = {
     echoGateLabel: 'হেডফোন ব্যবহার করছেন? অনুবাদের মাঝেই কথা বলতে এটি বন্ধ করুন।',
     sayAgain: '↻ আবার বলুন',
     sayAgainAria: 'আবার শুনুন',
+    waitTurn: 'থামুন — উনি কথা বলছেন',
   },
   'gu-IN': {
     htmlLang: 'gu',
@@ -1123,6 +1131,7 @@ window.CT_I18N = {
     echoGateLabel: 'હેડફોન વાપરો છો? અનુવાદની વચ્ચે બોલવા માટે આ બંધ કરો.',
     sayAgain: '↻ ફરીથી કહો',
     sayAgainAria: 'ફરીથી સાંભળો',
+    waitTurn: 'થોભો — તેઓ બોલી રહ્યા છે',
   },
   'pa-IN': {
     htmlLang: 'pa',
@@ -1248,6 +1257,7 @@ window.CT_I18N = {
     echoGateLabel: 'ਹੈੱਡਫੋਨ ਵਰਤ ਰਹੇ ਹੋ? ਅਨੁਵਾਦ ਦੇ ਦੌਰਾਨ ਬੋਲਣ ਲਈ ਇਸਨੂੰ ਬੰਦ ਕਰੋ।',
     sayAgain: '↻ ਦੁਬਾਰਾ ਕਹੋ',
     sayAgainAria: 'ਦੁਬਾਰਾ ਸੁਣੋ',
+    waitTurn: 'ਰੁਕੋ — ਉਹ ਬੋਲ ਰਹੇ ਹਨ',
   },
   'od-IN': {
     htmlLang: 'or',
@@ -1373,6 +1383,7 @@ window.CT_I18N = {
     echoGateLabel: 'ହେଡଫୋନ୍ ବ୍ୟବହାର କରୁଛନ୍ତି କି? ଅନୁବାଦ ମଝିରେ କଥା ହେବାକୁ ଏହାକୁ ବନ୍ଦ କରନ୍ତୁ।',
     sayAgain: '↻ ପୁଣି କୁହନ୍ତୁ',
     sayAgainAria: 'ପୁଣି ଶୁଣନ୍ତୁ',
+    waitTurn: 'ଅପେକ୍ଷା କରନ୍ତୁ — ସେ କହୁଛନ୍ତି',
   },
 };
 
