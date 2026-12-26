@@ -741,6 +741,13 @@
 
   function openSocket() {
     if (connectTimer) { clearTimeout(connectTimer); connectTimer = null; }
+    if (ws && (ws.readyState === WebSocket.CONNECTING || ws.readyState === WebSocket.OPEN)) {
+      const prev = ws;
+      prev.onopen = null;
+      prev.onmessage = null;
+      prev.onclose = null;
+      prev.close();
+    }
     const proto = location.protocol === 'https:' ? 'wss' : 'ws';
     ws = new WebSocket(`${proto}://${location.host}/ws/call/${encodeURIComponent(roomId)}/${encodeURIComponent(role)}`);
     ws.binaryType = 'arraybuffer';
@@ -1110,6 +1117,7 @@
     intentionalClose = true;
     callActive = false;
     releaseWakeLock();
+    if (connectTimer) { clearTimeout(connectTimer); connectTimer = null; }
     if (reconnectTimer) { clearTimeout(reconnectTimer); reconnectTimer = null; }
     if (resumeCheckTimer) { clearTimeout(resumeCheckTimer); resumeCheckTimer = null; }
     hideNoAnswerNudge();
@@ -1121,8 +1129,16 @@
     lastLineChunks = [];
     refreshReplayBtn();
     if (ws && ws.readyState === WebSocket.OPEN) {
-      ws.send(JSON.stringify({ type: 'hangup' }));
-      setTimeout(() => ws && ws.close(), 150);
+      const closingWs = ws;
+      ws = null;
+      closingWs.send(JSON.stringify({ type: 'hangup' }));
+      setTimeout(() => closingWs.close(), 150);
+    } else if (ws && ws.readyState === WebSocket.CONNECTING) {
+      ws.onopen = null;
+      ws.onmessage = null;
+      ws.onclose = null;
+      ws.close();
+      ws = null;
     }
     if (processor) { processor.disconnect(); processor = null; }
     if (source) { source.disconnect(); source = null; }
