@@ -126,6 +126,8 @@ window.CT_I18N = {
     waitTurn: "Wait — they're talking",
     tapToResume: '🔊 Tap to hear the call',
     lang_en: 'English',
+    movedToAnotherScreen: 'This call is open on another screen.',
+    callLinkEnded: 'This call link has ended.',
   },
   'kn-IN': {
     htmlLang: 'kn',
@@ -254,6 +256,8 @@ window.CT_I18N = {
     waitTurn: 'ತಡೆಯಿರಿ — ಅವರು ಮಾತನಾಡುತ್ತಿದ್ದಾರೆ',
     tapToResume: '🔊 ಕರೆ ಕೇಳಲು ಇಲ್ಲಿ ಒತ್ತಿ',
     lang_en: 'ಇಂಗ್ಲಿಷ್',
+    movedToAnotherScreen: 'ಈ ಕರೆ ಬೇರೆ ಪರದೆಯಲ್ಲಿ ತೆರೆದಿದೆ.',
+    callLinkEnded: 'ಈ ಕರೆ ಲಿಂಕ್ ಮುಗಿದಿದೆ.',
   },
   'hi-IN': {
     htmlLang: 'hi',
@@ -382,6 +386,8 @@ window.CT_I18N = {
     waitTurn: 'रुकें — वे बोल रहे हैं',
     tapToResume: '🔊 कॉल सुनने के लिए यहां दबाएं',
     lang_en: 'अंग्रेज़ी',
+    movedToAnotherScreen: 'यह कॉल दूसरी स्क्रीन पर खुला है।',
+    callLinkEnded: 'यह कॉल लिंक समाप्त हो गया है।',
   },
   'te-IN': {
     htmlLang: 'te',
@@ -510,6 +516,8 @@ window.CT_I18N = {
     waitTurn: 'ఆగండి — వారు మాట్లాడుతున్నారు',
     tapToResume: '🔊 కాల్ వినడానికి ఇక్కడ నొక్కండి',
     lang_en: 'ఇంగ్లీష్',
+    movedToAnotherScreen: 'ఈ కాల్ మరొక స్క్రీన్‌లో తెరిచి ఉంది.',
+    callLinkEnded: 'ఈ కాల్ లింక్ ముగిసింది.',
   },
   'ta-IN': {
     htmlLang: 'ta',
@@ -638,6 +646,8 @@ window.CT_I18N = {
     waitTurn: 'பொறுங்கள் — அவர்கள் பேசுகிறார்கள்',
     tapToResume: '🔊 அழைப்பைக் கேட்க இங்கே தட்டவும்',
     lang_en: 'ஆங்கிலம்',
+    movedToAnotherScreen: 'இந்த அழைப்பு வேறு திரையில் திறந்துள்ளது.',
+    callLinkEnded: 'இந்த அழைப்பு இணைப்பு முடிந்தது.',
   },
   'ml-IN': {
     htmlLang: 'ml',
@@ -766,6 +776,8 @@ window.CT_I18N = {
     waitTurn: 'കാത്തിരിക്കൂ — അവർ സംസാരിക്കുകയാണ്',
     tapToResume: '🔊 കോൾ കേൾക്കാൻ ഇവിടെ തൊടുക',
     lang_en: 'ഇംഗ്ലീഷ്',
+    movedToAnotherScreen: 'ഈ കോൾ മറ്റൊരു സ്ക്രീനിൽ തുറന്നിട്ടുണ്ട്.',
+    callLinkEnded: 'ഈ കോൾ ലിങ്ക് അവസാനിച്ചു.',
   },
   'mr-IN': {
     htmlLang: 'mr',
@@ -894,6 +906,8 @@ window.CT_I18N = {
     waitTurn: 'थांबा — ते बोलत आहेत',
     tapToResume: '🔊 कॉल ऐकण्यासाठी येथे दाबा',
     lang_en: 'इंग्रजी',
+    movedToAnotherScreen: 'हा कॉल दुसऱ्या स्क्रीनवर सुरू आहे.',
+    callLinkEnded: 'ही कॉल लिंक संपली आहे.',
   },
   'bn-IN': {
     htmlLang: 'bn',
@@ -1022,6 +1036,8 @@ window.CT_I18N = {
     waitTurn: 'থামুন — উনি কথা বলছেন',
     tapToResume: '🔊 কল শুনতে এখানে চাপুন',
     lang_en: 'ইংরেজি',
+    movedToAnotherScreen: 'এই কলটি অন্য স্ক্রিনে খোলা আছে।',
+    callLinkEnded: 'এই কলের লিংক শেষ হয়েছে।',
   },
   'gu-IN': {
     htmlLang: 'gu',
@@ -1150,6 +1166,8 @@ window.CT_I18N = {
     waitTurn: 'થોભો — તેઓ બોલી રહ્યા છે',
     tapToResume: '🔊 કોલ સાંભળવા અહીં દબાવો',
     lang_en: 'અંગ્રેજી',
+    movedToAnotherScreen: 'આ કોલ બીજી સ્ક્રીન પર ખુલ્લો છે.',
+    callLinkEnded: 'આ કોલ લિંક સમાપ્ત થઈ ગઈ છે.',
   },
   'pa-IN': {
     htmlLang: 'pa',
@@ -1278,6 +1296,8 @@ window.CT_I18N = {
     waitTurn: 'ਰੁਕੋ — ਉਹ ਬੋਲ ਰਹੇ ਹਨ',
     tapToResume: '🔊 ਕਾਲ ਸੁਣਨ ਲਈ ਇੱਥੇ ਦਬਾਓ',
     lang_en: 'ਅੰਗਰੇਜ਼ੀ',
+    movedToAnotherScreen: 'ਇਹ ਕਾਲ ਦੂਜੀ ਸਕ੍ਰੀਨ ’ਤੇ ਖੁੱਲ੍ਹੀ ਹੈ।',
+    callLinkEnded: 'ਇਹ ਕਾਲ ਲਿੰਕ ਖਤਮ ਹੋ ਗਿਆ ਹੈ।',
   },
   'od-IN': {
     htmlLang: 'or',
@@ -1406,6 +1426,8 @@ window.CT_I18N = {
     waitTurn: 'ଅପେକ୍ଷା କରନ୍ତୁ — ସେ କହୁଛନ୍ତି',
     tapToResume: '🔊 କଲ୍ ଶୁଣିବାକୁ ଏଠାରେ ଦବାନ୍ତୁ',
     lang_en: 'ଇଂରାଜୀ',
+    movedToAnotherScreen: 'ଏହି କଲ୍ ଅନ୍ୟ ଏକ ସ୍କ୍ରିନ୍‌ରେ ଖୋଲା ଅଛି।',
+    callLinkEnded: 'ଏହି କଲ୍ ଲିଙ୍କ୍ ଶେଷ ହୋଇଛି।',
   },
 };
 

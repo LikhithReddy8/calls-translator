@@ -923,10 +923,25 @@
       stopTimer();
       $('activeControls').classList.add('hidden');
       if (!intentionalClose && stream) {
-        setStatus(ui.connectionLost || 'Connection lost', 'idle');
-        showToast(ui.connectionLostToast || 'Connection lost. Tap Start speaking to rejoin.');
-        $('joinBtn').disabled = false;
-        $('joinBtn').classList.remove('hidden');
+        const code = ev && ev.code;
+        if (code === 4000) {
+          const msg = ui.movedToAnotherScreen || 'This call is open on another screen.';
+          setStatus(msg, 'idle');
+          showToast(msg);
+          $('joinBtn').disabled = true;
+          $('joinBtn').classList.add('hidden');
+        } else if (code === 4404) {
+          const msg = ui.callLinkEnded || 'This call link has ended.';
+          setStatus(msg, 'idle');
+          showToast(msg);
+          $('joinBtn').disabled = true;
+          $('joinBtn').classList.add('hidden');
+        } else {
+          setStatus(ui.connectionLost || 'Connection lost', 'idle');
+          showToast(ui.connectionLostToast || 'Connection lost. Tap Start speaking to rejoin.');
+          $('joinBtn').disabled = false;
+          $('joinBtn').classList.remove('hidden');
+        }
       } else {
         setStatus(ui.ended || 'Call ended', 'idle');
       }
