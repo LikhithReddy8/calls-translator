@@ -105,6 +105,48 @@ class TestM253ListenerLeftCredits(unittest.TestCase):
 
         asyncio.run(run())
 
+    def test_leaving_cancels_their_tts_without_counting_a_barge_in(self) -> None:
+        from aiohttp import WSMsgType
+
+        class _FakeSTT:
+            def __init__(self, *_a, **_kw):
+                self._ws = object()
+            async def connect(self): return None
+            async def send_audio(self, _pcm): return None
+            async def finish(self): return None
+            def flush_usage(self, **_kw): return None
+            async def close(self, **_kw): return None
+            async def events(self):
+                await asyncio.sleep(0.2)
+                if False:
+                    yield {}
+
+        class _LeavingWS:
+            closed = False
+            def __init__(self): self.sent = []
+            async def send_json(self, p): self.sent.append(p)
+            async def send_bytes(self, _b): return None
+            async def close(self): self.closed = True
+            def __aiter__(self): return self
+            async def __anext__(self): raise StopAsyncIteration  # hangs up at once
+
+        async def run() -> None:
+            with tempfile.TemporaryDirectory() as td, patch("calls_translator.room.PersistentSTTStream", _FakeSTT):
+                room = CallRoom("r_left", "en-IN", "kn-IN", _make_settings(td), MagicMock())
+                stayer = _LeavingWS()
+                room.sockets["caller"] = stayer  # the caller stays on the line
+                tts = asyncio.create_task(asyncio.sleep(10))  # voice still being made for the callee
+                room.active_tts_tasks["callee"] = tts
+                await room.handle_participant("callee", _LeavingWS())  # type: ignore[arg-type]
+                await asyncio.sleep(0)
+                self.assertTrue(tts.cancelled())
+                self.assertNotIn("callee", room.active_tts_tasks)
+                self.assertEqual(room.barge_in_count, 0)
+                self.assertFalse(any(m.get("type") == "barge_in" for m in stayer.sent))
+                await room.close()
+
+        asyncio.run(run())
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -1109,7 +1109,10 @@ class CallRoom:
             await stt.close(note=f"room:{self.room_id}:{role}")
             if self.sockets.get(role) is ws:  # a reconnect may already own this seat
                 self.sockets.pop(role, None)
-                await self.barge_in(role, force=True)
+                # They left: stop the voice still being made for them (not a barge-in, so no count/broadcast).
+                tts_task = self.active_tts_tasks.pop(role, None)
+                if tts_task is not None and not tts_task.done():
+                    tts_task.cancel()
             await self.broadcast_json({"type": "participants", "roles": sorted(self.sockets.keys())})
             if not self.sockets:
                 await self.close()
