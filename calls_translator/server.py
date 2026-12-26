@@ -270,7 +270,10 @@ def create_app(settings: Settings | None = None) -> web.Application:
     async def privacy_page(_request: web.Request) -> web.FileResponse:
         return web.FileResponse(WEB_DIR / "privacy.html")
 
-    async def call_page(_request: web.Request) -> web.FileResponse:
+    async def call_page(request: web.Request) -> web.StreamResponse:
+        room = request.match_info.get("room", "")
+        if ".." in room or "/" in room or "\\" in room:
+            return web.Response(status=404, text="Not found")
         return web.FileResponse(WEB_DIR / "call.html")
 
     async def manifest(_request: web.Request) -> web.FileResponse:
