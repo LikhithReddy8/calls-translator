@@ -11,7 +11,7 @@ Source: `4ed7a2a`, `80d8d6b`, `349cf5d`, `tests/test_all_routes_ok.py`, `tests/t
 
 ## 2_ci_docker
 
-Every push now runs 3 CI jobs: pytest on Python 3.11 and 3.13 (1 expected audioop skip on 3.13), plus a Docker build that boots the container and checks /api/status and /sw.js return 200. 232 tests, 90% coverage.
+Every push now runs 3 CI jobs: pytest on Python 3.11 and 3.13 (1 expected audioop skip on 3.13), plus a Docker build that boots the container and checks /api/status and /sw.js return 200. 233 tests, 90% coverage.
 #SarvamYearEndHackathon @SarvamForDevs
 
 Source: `.github/workflows/tests.yml`, `91eeefa`, `0f29ac2`, `463212b`, `docs/COVERAGE.md`
@@ -31,7 +31,7 @@ Source: `c811848`, `5cb70f2`, `web/i18n.js`, `tests/test_ai_voice_badge_pw.py`
 
 ## 4_amma_variance
 
-Honest eval note: en→mr sometimes turns "Amma" (mother) into "आजी" (grandmother): 3/4 live calls, 1/9 direct calls. A general prompt rule didn't beat noise on our harness, so we reverted it and reported it to Sarvam.
+Honest eval note: en→mr sometimes turns "Amma" (mother) into "आजी" (grandmother): 3/4 live calls, 1/9 direct calls. A general prompt rule didn't clear our harness's win bar, so we reverted it and reported it to Sarvam.
 #SarvamYearEndHackathon @SarvamForDevs
 
 Source: `e258a95`, `evals/M119_RELATION_RULE_AB.md`, `evals/m120_amma.json`, `docs/FEEDBACK.md` #21
