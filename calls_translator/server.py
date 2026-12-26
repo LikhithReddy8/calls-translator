@@ -423,9 +423,16 @@ def create_app(settings: Settings | None = None) -> web.Application:
             return web.json_response({"error": reason}, status=429)
         return None
 
+    def _at_dict(msg) -> dict:
+        """Auto-talk message dict; with ACCESS_KEY set, the share link carries the one-tap unlock."""
+        d = msg.to_dict()
+        if access_key and d.get("share_url"):
+            d["share_url"] += f"?key={urllib.parse.quote(access_key, safe='')}"
+        return d
+
     async def api_autotalk_list(request: web.Request) -> web.Response:
         msgs = autotalk_store.list_all(owner=_owner(request))
-        return web.json_response({"messages": [m.to_dict() for m in msgs]})
+        return web.json_response({"messages": [_at_dict(m) for m in msgs]})
 
     async def api_autotalk_create(request: web.Request) -> web.Response:
         try:
@@ -447,7 +454,7 @@ def create_app(settings: Settings | None = None) -> web.Application:
                 audio_b64=str(body.get("audio_b64", "")),
                 owner=_owner(request),
             )
-            return web.json_response(msg.to_dict(), status=201)
+            return web.json_response(_at_dict(msg), status=201)
         except ValueError as exc:
             return web.json_response({"error": str(exc)}, status=400)
         except Exception as exc:
@@ -457,7 +464,7 @@ def create_app(settings: Settings | None = None) -> web.Application:
         msg = autotalk_store.get(request.match_info["msg_id"])
         if msg is None:
             return web.json_response({"error": "Message not found."}, status=404)
-        return web.json_response(msg.to_dict())
+        return web.json_response(_at_dict(msg))
 
     async def api_autotalk_delete(request: web.Request) -> web.Response:
         msg_id = request.match_info["msg_id"]
@@ -489,7 +496,7 @@ def create_app(settings: Settings | None = None) -> web.Application:
                 text=str(body.get("text", "")),
                 audio_b64=str(body.get("audio_b64", "")),
             )
-            return web.json_response(msg.to_dict())
+            return web.json_response(_at_dict(msg))
         except web.HTTPException:
             raise
         except KeyError:
