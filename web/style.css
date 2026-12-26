@@ -38,6 +38,7 @@ body {
   flex-direction: column;
   gap: 1rem;
 }
+.shell > * { min-width: 0; overflow-wrap: anywhere; }
 
 .shell.call-shell {
   padding: .9rem .9rem 1.1rem;
@@ -379,7 +380,7 @@ a.pill {
 }
 .hud {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: .45rem;
 }
 @media (min-width: 440px) {
@@ -392,7 +393,10 @@ a.pill {
   display: flex;
   flex-direction: column;
   gap: .1rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
+.hud-cell > * { min-width: 0; overflow-wrap: anywhere; }
 .hud-label { font-size: .64rem; color: #9db4bc; text-transform: uppercase; letter-spacing: .04em; }
 .hud-cell strong { font-size: .9rem; font-variant-numeric: tabular-nums; color: #fff; }
 .hud-cell strong.good { color: #6ce9a6; }

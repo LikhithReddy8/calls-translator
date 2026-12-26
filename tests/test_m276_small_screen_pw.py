@@ -1,4 +1,4 @@
-"""M276 (zero API): Playwright check at 320x640 and 390x844 with 200% text on /call and /privacy."""
+"""M276/M277 (zero API): Playwright check at 320x640 and 390x844 with 200% text + wide-font pass."""
 
 from __future__ import annotations
 
@@ -6,6 +6,7 @@ import asyncio
 from pathlib import Path
 import sys
 import tempfile
+import time
 import unittest
 
 from aiohttp import web
@@ -15,8 +16,11 @@ APP_DIR = Path(__file__).resolve().parent.parent
 if str(APP_DIR) not in sys.path:
     sys.path.insert(0, str(APP_DIR))
 
-from calls_translator import config, server  # noqa: E402
+from calls_translator import autotalk, config, server  # noqa: E402
+from calls_translator.memory import CallMemory, CareReminder  # noqa: E402
 from test_m247_large_text_pw import MOCK_INIT  # noqa: E402
+
+WIDE_FONT_CSS = '* { font-family: Verdana, "DejaVu Sans", sans-serif !important; letter-spacing: .02em !important; }'
 
 CHECK_320_JS = """(vw) => {
   const issues = [];
@@ -45,6 +49,16 @@ CHECK_320_JS = """(vw) => {
 }"""
 
 
+async def _check_both_fonts(page, vw: int, label: str) -> None:
+    issues = await page.evaluate(CHECK_320_JS, vw)
+    if issues:
+        raise AssertionError(f"{label} (default font) at {vw}px had issues: {issues}")
+    await page.add_style_tag(content=WIDE_FONT_CSS)
+    wide_issues = await page.evaluate(CHECK_320_JS, vw)
+    if wide_issues:
+        raise AssertionError(f"{label} (wide font) at {vw}px had issues: {wide_issues}")
+
+
 class TestM276SmallScreenPW(unittest.TestCase):
     def test_call_and_privacy_no_overflow_at_320px_and_390px_200pct(self) -> None:
         async def run() -> None:
@@ -68,6 +82,27 @@ class TestM276SmallScreenPW(unittest.TestCase):
                     cache_dir=Path(td) / "caches",
                 )
                 app = server.create_app(cfg)
+                at_svc = app[server.AUTOTALK_KEY]
+                mem_store = app[server.MEMORY_KEY].store
+                msg = autotalk.AutoTalkMessage(
+                    msg_id="m277_kn_replied_1",
+                    owner="owner-m277-1",
+                    lang_a="en-IN",
+                    lang_b="kn-IN",
+                    status="replied",
+                    created_at=10.0,
+                    caller_text="Did you take your tablet?",
+                    outgoing_text="ನೀವು ಮಾತ್ರೆ ತಗೊಂಡ್ರಾ?",
+                    outgoing_audio_ready=True,
+                    outgoing_latency_ms=812,
+                    reply_text="Yes, I took it.",
+                    reply_audio_ready=True,
+                    reply_latency_ms=645,
+                )
+                at_svc.store.put(msg)
+                at_svc.store.save_audio(msg.msg_id, "outgoing", b"RIFF" + b"\x00" * 44)
+                at_svc.store.save_audio(msg.msg_id, "reply", b"RIFF" + b"\x00" * 44)
+
                 runner = web.AppRunner(app)
                 await runner.setup()
                 site = web.TCPSite(runner, "127.0.0.1", 0)
@@ -89,6 +124,33 @@ class TestM276SmallScreenPW(unittest.TestCase):
                                     rid = (await r.json())["room_id"]
 
                                     page = await ctx.new_page()
+                                    # Seed memory + reminder for this browser's ct_owner cookie
+                                    await page.goto(f"{base}/memories?lang=kn-IN", wait_until="domcontentloaded")
+                                    cookies = await ctx.cookies()
+                                    owner = next((c["value"] for c in cookies if c["name"] == "ct_owner"), "")
+                                    self.assertTrue(owner, "ct_owner cookie should be set")
+                                    mem_store.put_memory(CallMemory(
+                                        memory_id=f"m277_mem_{vw}",
+                                        room_id="r277",
+                                        date_ist="2026-12-27",
+                                        created_at=time.time(),
+                                        lang_a="en-IN",
+                                        lang_b="kn-IN",
+                                        source="call",
+                                        summary_a="Discussed BP tablets.",
+                                        summary_b="ಬಿಪಿ ಮಾತ್ರೆ ಬಗ್ಗೆ ಮಾತನಾಡಿದೆವು.",
+                                        used_llm=True,
+                                        owner=owner,
+                                    ))
+                                    mem_store.add_reminder(CareReminder(
+                                        reminder_id=f"m277_rem_{vw}",
+                                        memory_id=f"m277_mem_{vw}",
+                                        text="Take BP tablet after lunch",
+                                        category="health",
+                                        owner=owner,
+                                    ))
+
+                                    # 1. /call in-call
                                     await page.goto(
                                         f"{base}/call/{rid}?role=callee&lang=kn-IN",
                                         wait_until="domcontentloaded",
@@ -103,13 +165,27 @@ class TestM276SmallScreenPW(unittest.TestCase):
                                       }) });
                                       window.__ws.onmessage({ data: JSON.stringify({ type: 'state', speaker: 'caller', status: 'playing' }) });
                                     }""")
-                                    call_issues = await page.evaluate(CHECK_320_JS, vw)
-                                    self.assertEqual(call_issues, [], f"/call at {vw}px had issues: {call_issues}")
+                                    await _check_both_fonts(page, vw, "/call")
 
+                                    # 2. /autotalk callee
+                                    await page.goto(
+                                        f"{base}/autotalk/{msg.msg_id}?for=callee&lang=kn-IN",
+                                        wait_until="domcontentloaded",
+                                    )
+                                    await page.wait_for_selector("#detailCard:not(.hidden)", timeout=5000)
+                                    await page.evaluate("() => { document.documentElement.style.fontSize = '200%'; }")
+                                    await _check_both_fonts(page, vw, "/autotalk")
+
+                                    # 3. /memories?lang=kn-IN
+                                    await page.goto(f"{base}/memories?lang=kn-IN", wait_until="domcontentloaded")
+                                    await page.wait_for_selector("#memList .card", timeout=5000)
+                                    await page.evaluate("() => { document.documentElement.style.fontSize = '200%'; }")
+                                    await _check_both_fonts(page, vw, "/memories")
+
+                                    # 4. /privacy?lang=kn-IN
                                     await page.goto(f"{base}/privacy?lang=kn-IN", wait_until="domcontentloaded")
                                     await page.evaluate("() => { document.documentElement.style.fontSize = '200%'; }")
-                                    priv_issues = await page.evaluate(CHECK_320_JS, vw)
-                                    self.assertEqual(priv_issues, [], f"/privacy at {vw}px had issues: {priv_issues}")
+                                    await _check_both_fonts(page, vw, "/privacy")
                                 finally:
                                     await ctx.close()
                         finally:
