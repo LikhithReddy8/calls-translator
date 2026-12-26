@@ -10,11 +10,11 @@
 4. **Optional Care Reminder:** Prompts *"Save these medicines as Care Reminders?"* — if confirmed, writes `CareReminder` items into `MemoryStore` (`calls_translator/memory.py`) scoped to the device's `ct_owner` cookie.
 
 ## 2. Sarvam Document AI Endpoint, Limits & Pricing
-- **Docs:** `https://docs.sarvam.ai/api-reference-docs/document-ai` · Pricing: `https://docs.sarvam.ai/api-reference-docs/pricing`
-- **Endpoints (async jobs):**
+- **Docs:** `https://docs.sarvam.ai/doc-ai/getting-started/overview.md` · Pricing: `https://docs.sarvam.ai/api-reference-docs/pricing`
+- **Endpoints (async jobs, verified in https://docs.sarvam.ai/openapi/apis.json):**
   - **Parse** (`POST /doc-ai/v1/job/parse`): full-page OCR to Markdown/JSON keeping tables/layout (**`₹0.50` / page**, Pay-as-you-go).
   - **Extract** (`POST /doc-ai/v1/job/extract`): schema-driven JSON extraction (**`₹1.00` / page** Basic, **`₹2.50` / page** Advanced).
-- **Input limits:** `.pdf`, `.png`, `.jpg`/`.jpeg`, `.tif`/`.tiff`, `.docx`; up to `~100 MiB` via `file` (`512 MiB` via `/doc-ai/v1/job/upload`); 22 Indian languages + English.
+- **Input formats/limits:** check the Parse docs before building (https://docs.sarvam.ai/doc-ai/parse/overview.md); not verified here.
 
 ## 3. Reuse of Existing `Calls Translator` Guards
 - **Number & Unit/Magnitude Guard (`calls_translator/glossary.py`):** Verifies every dose (`Dolo 650`, `5 ml`, `500 mg`) in the translated text matches the OCR-extracted source digits and units across all 11 languages; flags any mismatch with a script-neutral `⚠ [...]` warning.
