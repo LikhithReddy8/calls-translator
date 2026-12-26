@@ -14,3 +14,9 @@
 | **Unit economics:** `₹1.69/min` (`6` calls `≥30s`, `~₹8.45/5-min`), `₹2.34/min` (`130` rooms), `3.1%` LLM (`₹1.12/₹36.35`), TTS `51%`, STT `43%`, `mayura:v1` `2.8%`, `~₹99` of `₹1,100` by Dec 26 | `evals/cost_per_min_dec26.json`, `docs/COST_PER_MIN.md`, `calls_translator/usage.py:30` | OK |
 | **Limits & Twilio:** `3-min` max call, `20` calls/day, `60/min` per-IP limit, `DEMO_DISABLED=1`, `500-char`/`60-s` Auto-Talk caps, `twilio_bridge.py` (`8 kHz ↔ 16 kHz`) | `calls_translator/config.py:78,101-104`, `calls_translator/twilio_bridge.py`, `tests/test_limits.py` | OK |
 | **Load, tests, coverage, CI, MT harness:** `3` rooms (`0` errors, `7.00 MB` RSS/room, `MAX_CONCURRENT_ROOMS=4`), `331` tests, `92%` coverage, CI (`3.11`/`3.13`, Chromium, Docker = 4 jobs), `27/30` family words, `63/70` perfect (`4.94/5`) | `docs/LOAD_TEST.md`, `docs/COVERAGE.md`, `.github/workflows/tests.yml`, `evals/mt_harness_rule2b_r2_oracle.json`, `pytest -q` | OK |
+
+
+## Claude review (Dec 27)
+- TrueSay: official site lists Tamil, Telugu, Kannada; other side joins by browser link (https://truesayai.com/). Verified.
+- TaiTalk: Google Play listing says 70 languages incl. Kannada/Tamil/Telugu, calls between two TaiTalk users (https://play.google.com/store/apps/details?id=com.taitalk.app). Verified.
+- Sources added under the PITCH.md competitor table.

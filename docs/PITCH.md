@@ -26,6 +26,8 @@
 | **TaiTalk** | 70 langs incl. `kn`, `ta`, `te` | Yes (app-to-app) | No | Not documented | No |
 | **Calls Translator** | **All 11 Sarvam langs + auto-detect** | **Zero-install PWA** | **Twilio adapter ready** | **Yes (100% live)** | **Yes (bilingual + voice recap)** |
 
+Sources (checked Dec 27): [TrueSay](https://truesayai.com/), [TaiTalk on Google Play](https://play.google.com/store/apps/details?id=com.taitalk.app); Apple/Pixel/Samsung sources are in `docs/SUBMISSION.md`.
+
 ### Slide 4 — Live Demo Flow
 - Two real phones (or two browser tabs): Caller (`en-IN`) ⇄ Callee (`kn-IN` with localized big-font accessible UI).
 - **4-turn family demo:** Dolo 650 check-in → BP status → Metformin tomorrow → Sunday call promise.
