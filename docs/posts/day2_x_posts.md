@@ -29,6 +29,8 @@ Tested Saaras v4 keyterms & prompt on 10 medicine clips: 21/22 on clean audio in
 
 Source: `evals/M46_STT_BIAS.md`
 
+[POSTED 16:15 IST: https://x.com/NoQuietCode/status/2136774771417444417, wall submitted]
+
 ---
 
 ## 4_router (20:47)
