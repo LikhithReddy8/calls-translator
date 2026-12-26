@@ -49,6 +49,7 @@ flowchart LR
    - PCM audio chunks stream over the peer WebSocket (`room.py:488`), followed by the `caption` JSON (`room.py:558`) and `latency` HUD update (`0.0 ms` local server/guard residual p50, `evals/M35_LATENCY.md`).
    - If the listener enabled *"Show in English letters"*, `TransliterateClient` runs **asynchronously after** the caption and audio are already sent (`room.py:324, 587`), sending a `caption_roman` patch without delaying speech.
    - On hang-up, `CallRoom.close()` clears `voice_samples` and `voice_refs` (`room.py:354`). If a participant clicks *Save memory*, `MemoryService.create_memory` (`memory.py:444`) summarizes `room.transcript_log` into a bilingual card + care reminders + optional cached voice recap (`0.51` cr for 2 full smoke calls + memory save in `evals/M48_SMOKE.md`).
+   - Listeners always see a localized **"AI voice"** label (or **"AI copy of their voice"** when own-voice cloning is active) via `updateAiVoiceBadge` (`web/app.js:459`), with matching labels on Auto-Talk audio and saved voice recaps.
 
 ## What Is Kept in Memory vs Disk
 
@@ -59,3 +60,5 @@ flowchart LR
 | Saved Call Memories, Care Reminders, recap WAVs | **Disk** (`CACHE_DIR/memories/`, `memory.py`) | Scoped per `ct_owner` cookie; 96-bit share IDs; owner can delete (`DELETE /api/memories/{id}`). |
 | Auto-Talk voice messages & translated WAVs | **Disk** (`CACHE_DIR/autotalk/`, `autotalk.py`) | Scoped per `ct_owner`; 96-bit share IDs; owner can delete (`DELETE /api/autotalk/{id}`). |
 | Per-call API credit usage log | **Disk** (`USAGE_PATH` `usage.jsonl`, `usage.py`) | Local cost accounting (`₹2.05/min` in `docs/COST_PER_MIN.md`), no audio or keys. |
+
+- **API input guard:** mutating JSON endpoints parse bodies through `_json_object` (`server.py:201`), returning `400` on non-object JSON instead of `500`/`502`.
