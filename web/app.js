@@ -37,6 +37,7 @@
   let targets = { direct: 500, translate: 800, tts_ttfa: 120 };
   let slowVoiceEnabled = false;
   let peerOwnVoiceActive = false;
+  let lastOwnVoiceMsg = null;
   let ui = (window.CT_GET_LOCALE && window.CT_GET_LOCALE('en-IN')) || (window.CT_I18N && window.CT_I18N['en-IN']) || {};
   let peerDisplayName = rawPeerParam || (role === 'caller' ? (ui.guestDefault || 'Guest') : (ui.callerDefault || 'Caller'));
 
@@ -107,6 +108,16 @@
     if ($('micAndroidTip')) $('micAndroidTip').textContent = ui.micAndroidTip || '';
     if ($('micHttpsTip')) $('micHttpsTip').textContent = ui.micHttpsTip || '';
     if ($('retryMicBtn')) $('retryMicBtn').textContent = ui.retryMic || '';
+    if ($('captions')) $('captions').setAttribute('aria-label', ui.captionsAria || 'Call captions');
+    if ($('ownVoiceAskText')) $('ownVoiceAskText').textContent = ui.ownVoiceAsk || 'Speak your translation in your own voice? After a few seconds of you talking, a short clip of your voice is sent to Sarvam to make an AI copy for this call only. It is deleted when the call ends.';
+    if ($('ownVoiceYes')) $('ownVoiceYes').textContent = ui.ownVoiceYes || 'Yes, use my voice';
+    if ($('ownVoiceNo')) $('ownVoiceNo').textContent = ui.ownVoiceNo || 'No, use a standard voice';
+    if ($('ownVoiceOff')) $('ownVoiceOff').textContent = ui.ownVoiceOff || "Don't use my voice";
+    if ($('romanToggle')) $('romanToggle').textContent = ui.romanToggle || 'Show in English letters';
+    if ($('slowVoiceToggle')) $('slowVoiceToggle').textContent = ui.slowVoiceToggle || 'Slower, clearer voice';
+    if ($('slowVoiceCloneNote')) $('slowVoiceCloneNote').textContent = ui.slowVoiceCloneNote || 'Slower voice uses a standard voice, not their own.';
+    if ($('privacyLink')) $('privacyLink').textContent = ui.privacyLink || 'Privacy';
+    if (lastOwnVoiceMsg) renderOwnVoiceNote(lastOwnVoiceMsg);
     updateAiVoiceBadge();
     refreshPeerIdentity();
   }
@@ -511,6 +522,30 @@
     $('hudTr').textContent = fmt(hud.translate);
   }
 
+  function renderOwnVoiceNote(msg) {
+    const note = $('ownVoiceNote');
+    if (!note) return;
+    const mine = msg.role === role;
+    const text = {
+      consented: mine
+        ? (ui.ownVoiceMineConsented || 'Your voice will be used once you have talked for a few seconds.')
+        : (ui.ownVoicePeerConsented || 'They agreed to use their own voice.'),
+      on: mine
+        ? (ui.ownVoiceMineOn || 'The other person now hears your translation in your own (AI-cloned) voice.')
+        : (ui.ownVoicePeerOn || 'You now hear their translation in their own (AI-cloned) voice.'),
+      off: mine
+        ? (ui.ownVoiceMineOff || 'Your voice is not cloned. A standard voice is used.')
+        : (ui.ownVoicePeerOff || 'They chose a standard voice.'),
+    };
+    $('ownVoiceText').textContent = text[msg.status] || text.off;
+    $('ownVoiceOff').classList.toggle('hidden', !(mine && msg.status !== 'off'));
+    note.classList.remove('hidden');
+    if (!mine) {
+      peerOwnVoiceActive = msg.status === 'consented' || msg.status === 'on';
+      applySlowVoiceToggle();
+    }
+  }
+
   function openSocket() {
     const proto = location.protocol === 'https:' ? 'wss' : 'ws';
     ws = new WebSocket(`${proto}://${location.host}/ws/call/${encodeURIComponent(roomId)}/${encodeURIComponent(role)}`);
@@ -547,24 +582,8 @@
         // Ask this person (on their own screen) before their voice is ever cloned.
         $('ownVoiceAsk').classList.toggle('hidden', !(msg.own_voice_offered && !msg.own_voice_consent));
       } else if (msg.type === 'own_voice') {
-        const note = $('ownVoiceNote');
-        if (note) {
-          const mine = msg.role === role;
-          const text = {
-            consented: mine ? 'Your voice will be used once you have talked for a few seconds.'
-                            : 'They agreed to use their own voice.',
-            on: mine ? 'The other person now hears your translation in your own (AI-cloned) voice.'
-                     : 'You now hear their translation in their own (AI-cloned) voice.',
-            off: mine ? 'Your voice is not cloned. A standard voice is used.' : 'They chose a standard voice.',
-          };
-          $('ownVoiceText').textContent = text[msg.status] || text.off;
-          $('ownVoiceOff').classList.toggle('hidden', !(mine && msg.status !== 'off'));
-          note.classList.remove('hidden');
-          if (!mine) {
-            peerOwnVoiceActive = msg.status === 'consented' || msg.status === 'on';
-            applySlowVoiceToggle();
-          }
-        }
+        lastOwnVoiceMsg = msg;
+        renderOwnVoiceNote(msg);
       } else if (msg.type === 'hearing') {
         const bar = $('hearingBar');
         bar.textContent = `${ui.hearingPrefix || 'Listening… '}${msg.text}`;
