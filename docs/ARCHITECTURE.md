@@ -45,6 +45,8 @@ flowchart LR
 | `Indic ↔ Indic` (62 unmeasured pairs) | `gemma4` | `sarvam-105b-conversations`, `mayura:v1` (`350 ms` hedge) | `ModelRouter.default_order` (`model_router.py`) |
 | `X → en-IN` direct STT mode | `saaras:v4` (`mode=translate`) | — (direct audio→English) | `evals/M35_LATENCY.md` (`CallRoom` direct mode) |
 
+*Note: 12 more `Indic ↔ Indic` directions measured Dec 26 (`n=6`, below the `MIN_ITEMS=12` bar, no switch; `0746b9d`).*
+
 4. **Guards & script normaliser (`sarvam_client.py:602`, `glossary.py:642, 686`):**
    - `_apply_number_guard` (`sarvam_client.py:602`) checks exact digit preservation (`100%` on 27 digit items in `docs/FIDELITY_EVAL.md`).
    - `normalize_devanagari_rare` (`glossary.py:686`) maps Tamil/Dravidian-only Devanagari letters (`ऩ→न`, `ऱ→र`, `ऴ→ळ`) for `hi-IN`/`mr-IN` before both TTS and captions.
