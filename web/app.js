@@ -643,7 +643,8 @@
         endCall();
       } else if (msg.type === 'error') {
         if (msg.message) console.error('call server error:', msg.message);
-        showToast(ui.callError || 'Something went wrong. Please try again.');
+        // The caller (family member, English UI) keeps the server's specific reason; the elder gets a plain localized line.
+        showToast(role === 'caller' && msg.message ? msg.message : (ui.callError || 'Something went wrong. Please try again.'));
       }
     };
 
