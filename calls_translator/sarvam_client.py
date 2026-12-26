@@ -574,20 +574,19 @@ class StreamingLLMTranslator:
 
         llm_task = asyncio.create_task(run_llm())
         hedge_task = asyncio.create_task(run_hedge())
-        done, pending = await asyncio.wait({llm_task, hedge_task}, return_when=asyncio.FIRST_COMPLETED)
-        winner = next(iter(done))
-        if winner is hedge_task and not hedge_task.cancelled() and hedge_task.exception() is None and hedge_task.result() is None:
-            # Hedge stood down because LLM already emitted a token -> wait for LLM to finish.
-            winner = llm_task
-            await asyncio.wait({llm_task})
-            pending = set()
-        for p in pending:
-            p.cancel()
-        for p in pending:
-            try:
-                await p
-            except (asyncio.CancelledError, Exception):
-                pass
+        try:
+            done, _ = await asyncio.wait({llm_task, hedge_task}, return_when=asyncio.FIRST_COMPLETED)
+            winner = next(iter(done))
+            if winner is hedge_task and not hedge_task.cancelled() and hedge_task.exception() is None and hedge_task.result() is None:
+                winner = llm_task
+                await asyncio.wait({llm_task})
+        finally:
+            for t in (llm_task, hedge_task):
+                if not t.done(): t.cancel()
+            for t in (llm_task, hedge_task):
+                if t.cancelled() or not t.done():
+                    try: await t
+                    except (asyncio.CancelledError, Exception): pass
         if winner.exception() is not None:
             # If the winner failed (e.g. LLM error), fall back cleanly to mayura.
             return await self.fallback.translate(cleaned, src_lang, tgt_lang, use_glossary=use_glossary, note=f"{note}:fb")

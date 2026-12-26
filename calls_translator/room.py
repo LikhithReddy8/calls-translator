@@ -322,6 +322,8 @@ class CallRoom:
 
     async def _prewarm_clone(self, role: str) -> None:
         """Open the cloned-voice socket in the background so the next reply has no setup delay."""
+        if self.ended or self.peer_role(role) not in self.sockets:
+            return
         try:
             _, tgt = self.leg_languages(role)
             await self.ensure_tts(tgt, role)
@@ -459,6 +461,8 @@ class CallRoom:
             prebuilt_tr_ms: float = 0.0,
             glossary_notes: List[str] | None = None,
         ) -> None:
+            if self.ended or peer not in self.sockets:
+                return
             src_text = normalize_source_kinship(src_text, src_lang)
             text_for_caption = normalize_source_kinship(text_for_caption, src_lang)
             peer_gate = self.echo_gates[peer]
@@ -1105,6 +1109,7 @@ class CallRoom:
             await stt.close(note=f"room:{self.room_id}:{role}")
             if self.sockets.get(role) is ws:  # a reconnect may already own this seat
                 self.sockets.pop(role, None)
+                await self.barge_in(role, force=True)
             await self.broadcast_json({"type": "participants", "roles": sorted(self.sockets.keys())})
             if not self.sockets:
                 await self.close()
