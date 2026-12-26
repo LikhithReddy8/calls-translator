@@ -148,9 +148,80 @@ class TestRoomBranches(unittest.TestCase):
                         raise StopAsyncIteration
 
                 ws = _FakeWS()
+                room.sockets["callee"] = MagicMock(closed=False)  # the other person is on the call
                 await room.handle_participant("caller", ws)  # type: ignore[arg-type]
                 self.assertEqual(room.echo_gates["caller"].dropped_frames, 1)
                 self.assertEqual(len(sent_audio), 1)
+                await room.close()
+
+        asyncio.run(run())
+
+    def test_audio_is_not_processed_while_alone_in_room(self):
+        async def run():
+            sent_audio = []
+
+            class _FakeSTT:
+                def __init__(self, *_a, **_kw):
+                    self._ws = object()
+
+                async def connect(self):
+                    return None
+
+                async def send_audio(self, pcm):
+                    sent_audio.append(pcm)
+
+                async def finish(self):
+                    return None
+
+                def flush_usage(self, **_kw):
+                    return None
+
+                async def close(self, **_kw):
+                    return None
+
+                async def events(self):
+                    await asyncio.sleep(0.2)
+                    if False:
+                        yield {}
+
+            with tempfile.TemporaryDirectory() as td, \
+                 patch("calls_translator.room.PersistentSTTStream", _FakeSTT):
+                cfg = _cfg(td)
+                room = CallRoom("r_alone", "en-IN", "kn-IN", cfg, MagicMock())
+
+                class _FakeWS:
+                    def __init__(self):
+                        self.closed = False
+                        self.sent = []
+                        self._msgs = [
+                            MagicMock(type=WSMsgType.TEXT, data='{"type":"gate_mode","mode":"aec_only"}'),
+                            MagicMock(type=WSMsgType.TEXT, data='{"type":"mute","value":true}'),
+                            MagicMock(type=WSMsgType.BINARY, data=b"\x01\x02" * 160),
+                            MagicMock(type=WSMsgType.TEXT, data='{"type":"mute","value":false}'),
+                            MagicMock(type=WSMsgType.BINARY, data=b"\x03\x04" * 160),
+                        ]
+
+                    async def send_json(self, p):
+                        self.sent.append(p)
+
+                    async def send_bytes(self, _b):
+                        return None
+
+                    async def close(self):
+                        self.closed = True
+
+                    def __aiter__(self):
+                        return self
+
+                    async def __anext__(self):
+                        if self._msgs:
+                            return self._msgs.pop(0)
+                        await asyncio.sleep(0.1)
+                        raise StopAsyncIteration
+
+                ws = _FakeWS()
+                await room.handle_participant("caller", ws)  # type: ignore[arg-type]
+                self.assertEqual(sent_audio, [])  # alone in the room: no STT, no credits
                 await room.close()
 
         asyncio.run(run())

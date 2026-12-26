@@ -122,7 +122,11 @@ class TestM252ElderAnswersFirstPW(unittest.TestCase):
                                 self.assertEqual((await page.locator("#stateText").text_content() or "").strip(), kn["waitingForJoin"])
                                 self.assertNotEqual((await page.locator("#stateText").text_content() or "").strip(), kn["listening"])
 
-                                # Mic must not stream to an empty room
+                                # Mic must not stream to an empty room (wait until the mic pipeline exists; it is async)
+                                for _ in range(100):
+                                    if await page.evaluate("() => !!window.__processor"):
+                                        break
+                                    await asyncio.sleep(0.05)
                                 await page.evaluate("""() => {
                                   const inp = new Float32Array(320).fill(0.2);
                                   window.__processor.onaudioprocess({ inputBuffer: { getChannelData: () => inp } });

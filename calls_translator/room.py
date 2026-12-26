@@ -945,6 +945,10 @@ class CallRoom:
                 if ws_msg.type == web.WSMsgType.BINARY:
                     if len(ws_msg.data) < 2 or (len(ws_msg.data) % 2) != 0:
                         continue
+                    if self.peer_role(role) not in self.sockets:
+                        # Nobody to hear it yet: don't spend STT/translate/TTS credits on an empty room.
+                        self.preroll_buffers[role].clear()
+                        continue
                     gate = self.echo_gates[role]
                     preroll = self.preroll_buffers[role]
                     if self.gate_mode == "aec+gate" and not gate.allow():
