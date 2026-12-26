@@ -177,8 +177,9 @@
             <li><strong><code>saaras:v4</code> WS:</strong> direct <code>mode=translate</code> for <code>X→en</code> (skips <code>/translate</code>); <code>mode=transcribe</code> for <code>lang_a→lang_b</code> (<code>fast</code>, 200 ms VAD).</li>
             <li><strong><code>sarvam-105b-conversations</code>:</strong> streaming translation (<strong>263 ms p50</strong> first clause) + Call Memory cards.</li>
             <li><strong><code>mayura:v1</code>:</strong> 350 ms parallel hedge for tail spikes + fallback.</li>
-            <li><strong><code>bulbul:v4-flash</code> WS:</strong> warm persistent voice socket (<strong>95–101 ms TTFA</strong>; <code>bulbul:v3</code> for <code>ml</code>/<code>od</code>).</li>
+            <li><strong><code>bulbul:v4-flash</code> WS:</strong> warm persistent voice socket (<strong>95–101 ms TTFA</strong>; <code>bulbul:v3</code> for <code>ml</code>/<code>od</code> and female <code>ta</code>/<code>pa</code>).</li>
             <li><strong>Sarvam’s latest TTS model:</strong> optional env-configured REST upgrade for non-live recaps &amp; Auto-Talk with flash fallback.</li>
+            <li><strong>Also wired:</strong> <strong>Gemma 4</strong> (Token Factory, <code>Indian↔Indian + en→od</code>), opt-in <strong>voice cloning</strong> (in memory only), and <strong><code>/transliterate</code></strong> captions.</li>
           </ul>
           <div class="card">
             <h3>Zero Third-Party LLMs</h3>
@@ -186,7 +187,7 @@
           </div>
         </div>
       </div>
-      <div class="foot"><span>All 4 Sarvam APIs integrated</span><span>5 / 10</span></div>
+      <div class="foot"><span>8 Sarvam products, each cited to a code line in docs/SUBMISSION.md</span><span>5 / 10</span></div>
     </section>
 
     <!-- Slide 6 -->
@@ -246,7 +247,7 @@
           <div class="kpi"><div class="num good">₹2.05</div><div class="lbl">Per real 2-leg call minute</div></div>
           <div class="kpi"><div class="num">₹10.25</div><div class="lbl">Per 5-min family call (~$0.12)</div></div>
           <div class="kpi"><div class="num good">1.8%</div><div class="lbl">LLM translate share of total cost</div></div>
-          <div class="kpi"><div class="num">₹1,076</div><div class="lbl">Remaining of ₹1,100 budget</div></div>
+          <div class="kpi"><div class="num">~₹99</div><div class="lbl">About ₹99 of the ₹1,100 credits used by Dec 26 07:00 IST (build, evals and live tests)</div></div>
         </div>
         <div class="card" style="display:flex;flex-direction:column;gap:.65rem">
           <div class="bar-row"><span><strong>TTS</strong> (<code>bulbul:v4-flash</code>)</span><div class="bar-track"><div class="bar-fill" style="width:47.5%"></div></div><span><strong>47.5%</strong></span></div>
@@ -266,11 +267,11 @@
         <div class="three-col">
           <div class="card">
             <h3>Privacy by Default</h3>
-            <p class="lead" style="font-size:.92rem">Per-device anonymous <code>HttpOnly</code> cookie isolates Call Memories &amp; Auto-Talk lists. Keys never leave the server; optional <code>ACCESS_KEY</code> lock for private testing.</p>
+            <p class="lead" style="font-size:.9rem">Per-device <code>HttpOnly</code> cookie, <code>/privacy</code> + delete-your-own-data, opt-in own-voice cloning (in memory only), and a localized AI-voice label. Keys stay server-side; optional <code>ACCESS_KEY</code> lock.</p>
           </div>
           <div class="card">
             <h3>Credit Protection</h3>
-            <p class="lead" style="font-size:.92rem">3-min max call, 20 calls/day, per-IP limit, kill switch (<code>DEMO_DISABLED=1</code>), 500-char / 60-s Auto-Talk caps, 1 memory/call, 1 reply/message.</p>
+            <p class="lead" style="font-size:.9rem">3-min max call, 20 calls/day, <code>60/min</code> per-IP limit, kill switch (<code>DEMO_DISABLED=1</code>), 500-char / 60-s Auto-Talk caps, 1 memory/call, 1 reply/message.</p>
           </div>
           <div class="card">
             <h3>Twilio PSTN Adapter</h3>
@@ -288,7 +289,7 @@
         <h2>Built fresh Dec 25, 2026 — ready to scale.</h2>
         <div class="two-col">
           <ul class="clean">
-            <li><strong>Shipped:</strong> PWA live call (all 11 langs live + auto), Gemma 4 router (<code>Indian↔Indian + en→od</code>), <code>27/30</code> family words, <code>63/70</code> perfect (<code>4.94/5</code>), elder-first incoming-call screen (10-lang i18n, cached greetings), <code>/try</code> judge mode, Auto-Talk, Call Memory + reminders + streak, number/unit/script guards, <code>&lt;0.14 ms</code> noise filter, 3-room load test (<code>0</code> errors, <code>7.0 MB</code>/room), Docker-ready, <strong>228</strong> tests.</li>
+            <li><strong>Shipped:</strong> PWA live call (all 11 langs live + auto), Gemma 4 router (<code>Indian↔Indian + en→od</code>), <code>27/30</code> family words, <code>63/70</code> perfect (<code>4.94/5</code>), elder-first incoming-call screen (10-lang i18n, cached greetings), AI-voice label, <code>/try</code> judge mode, Auto-Talk, Call Memory + reminders + streak, number/unit/script guards, <code>&lt;0.14 ms</code> noise filter, 3-room load test (<code>0</code> errors, <code>7.0 MB</code>/room), Docker-ready, <strong>228</strong> tests, <strong>90%</strong> coverage, CI (<code>3.11</code>/<code>3.13</code>).</li>
             <li><strong>Next:</strong> India-region hosted judge demo, live Twilio PSTN number for ₹1,500 keypad phones, native-speaker fidelity review, WhatsApp/SMS care nudges.</li>
           </ul>
           <div class="card">
