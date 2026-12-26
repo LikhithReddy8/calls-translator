@@ -14,7 +14,7 @@
   "390x844 /call/axe-room?role=callee&lang=kn-IN": {
    "version": "4.10.2",
    "violations": [],
-   "passes": 20
+   "passes": 19
   },
   "390x844 /try": {
    "version": "4.10.2",
@@ -59,7 +59,7 @@
   "1280x800 /call/axe-room?role=callee&lang=kn-IN": {
    "version": "4.10.2",
    "violations": [],
-   "passes": 20
+   "passes": 19
   },
   "1280x800 /try": {
    "version": "4.10.2",
