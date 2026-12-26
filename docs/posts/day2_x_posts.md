@@ -20,7 +20,7 @@ Source: `evals/axe_audit.json` (axe-core 4.10.2, WCAG A/AA, 6 pages x 2 sizes), 
 
 ## 3_saaras_honest (16:23)
 
-Tested Saaras v4 keyterms & prompt on 10 medicine clips: 16/22 clean on Latin-only, 21/22 with native-script scoring either way (prompt worse in noise: 12/22 Latin-only). No gain, so not wired in; it wrote डोलो 650 in the speaker's script.
+Tested Saaras v4 keyterms & prompt on 10 medicine clips: 21/22 with native-script scoring in every mode; in noise keyterms +1 word, prompt worse. No clear gain, so not wired in. It wrote डोलो 650 in the speaker's script.
 #SarvamYearEndHackathon @SarvamForDevs
 
 Source: `evals/M46_STT_BIAS.md`
