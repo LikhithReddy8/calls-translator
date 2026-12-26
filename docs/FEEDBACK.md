@@ -101,6 +101,6 @@ Even with `connect()` + `ref_audio` config sent before timing, `CloneTTSStream` 
 
 ## 21. `sarvam-105b-conversations` is unstable on an Indian kinship word inside English (en→mr)
 - **Input:** `Thatha, Amma said she will bring metformin tomorrow morning.` (en-IN → mr-IN, `temperature=0.1`, same prompt every time).
-- **Seen (9 direct calls, M120):** `Amma` became `आई` (mother, correct) 6/9, `आजी` (grandmother) 1/9, and was copied as `अम्माने` 2/9, although the prompt says never to copy a relation word. Live calls showed `आजी` in 2 of 5 runs.
+- **Seen (9 direct calls, M120):** `Amma` became `आई` (mother, correct) 6/9, `आजी` (grandmother) 1/9, and was copied as `अम्माने` 2/9, although the prompt says never to copy a relation word. Live calls with this exact sentence showed `आजी` in 3 of 4 runs (M71, M118, M120).
 - **Why it matters:** in a family call, "mother" becoming "grandmother" changes who is meant. A more deterministic choice for the same input would help (e.g. a seed option, or more stable decoding at low temperature).
 - **Evidence:** `evals/m120_amma.json`, `evals/M119_RELATION_RULE_AB.md`.
