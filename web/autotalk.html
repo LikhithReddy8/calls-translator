@@ -151,7 +151,7 @@ function renderDetail(m) {
   if (m.outgoing_audio_url) $('outAudio').src = m.outgoing_audio_url;
   $('copyShare').onclick = async () => {
     const shareSep = m.share_url.includes('?') ? '&' : '?';
-    await navigator.clipboard.writeText(`${location.origin}${m.share_url}${shareSep}for=callee`);
+    await navigator.clipboard.writeText(`${location.origin}${m.share_url}${shareSep}for=callee&lang=${encodeURIComponent(m.lang_b)}`);
     $('copyShare').textContent = tr ? tr.get('atCopied', 'Copied!') : 'Copied!';
     setTimeout(() => ($('copyShare').textContent = tr ? tr.get('atCopyLink', 'Copy Callee Link') : 'Copy Callee Link'), 1400);
   };

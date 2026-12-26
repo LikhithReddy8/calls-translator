@@ -130,6 +130,19 @@ class TestAutoTalkI18nM160PW(unittest.TestCase):
                                     (await page.locator("#deleteMsgBtn").text_content() or "").strip(),
                                     "Delete",
                                 )
+
+                                # Bad id with ?for=callee&lang=kn-IN shows localized not-found error before load
+                                await page.goto(
+                                    f"{base}/autotalk/does_not_exist_m171?for=callee&lang=kn-IN",
+                                    wait_until="domcontentloaded",
+                                )
+                                await page.locator("#errBox").wait_for(state="visible", timeout=5000)
+                                self.assertEqual(
+                                    await page.evaluate("() => document.documentElement.lang"),
+                                    "kn",
+                                )
+                                err_txt = (await page.locator("#errBox").text_content() or "").strip()
+                                self.assertEqual(err_txt, kn["atNotFound"])
                                 await page.close()
                             finally:
                                 await ctx.close()

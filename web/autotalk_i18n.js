@@ -2,18 +2,27 @@
   let ui = (window.CT_GET_LOCALE && window.CT_GET_LOCALE('en-IN'))
     || (window.CT_I18N && window.CT_I18N['en-IN']) || {};
 
-  function get(key, fallback) {
-    return (ui && ui[key]) || fallback;
-  }
-
-  function applyRecipientLocale(msg) {
-    const lang = msg && msg.lang_b;
+  function setLocale(lang) {
+    if (!lang) return;
     const dict = (window.CT_GET_LOCALE && window.CT_GET_LOCALE(lang))
       || (window.CT_I18N && window.CT_I18N['en-IN']);
     if (dict) {
       ui = dict;
       if (dict.htmlLang) document.documentElement.lang = dict.htmlLang;
     }
+  }
+
+  const initParams = new URLSearchParams(location.search);
+  if (initParams.get('for') === 'callee' && initParams.get('lang')) {
+    setLocale(initParams.get('lang').trim());
+  }
+
+  function get(key, fallback) {
+    return (ui && ui[key]) || fallback;
+  }
+
+  function applyRecipientLocale(msg) {
+    setLocale(msg && msg.lang_b);
     const setText = (id, key, fb) => {
       const el = document.getElementById(id);
       if (el) el.textContent = get(key, fb);
