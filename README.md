@@ -13,7 +13,7 @@
   <img src="docs/screens/try_mobile.png" width="150" alt="One-Laptop Judge Mode (/try)">
 </p>
 
-> **Try it in 30 s:** Zero-credit path: ▶ [Watch the 57 s demo](docs/video/demo_v4.mp4) (real app, real Sarvam output) · zero-credit proof: 296 tests, 92% code coverage ([`docs/COVERAGE.md`](docs/COVERAGE.md)). Live path (uses your `SARVAM_API_KEY` in `.env`): `pip install -r requirements.txt && cp .env.example .env && python3 -m calls_translator.server`, open **`http://localhost:8000/try`**, click **Start session**, then **▶ Play sample (English)** / **▶ Play sample (Kannada)**.
+> **Try it in 30 s:** Zero-credit path: ▶ [Watch the 57 s demo](docs/video/demo_v4.mp4) (real app, real Sarvam output) · zero-credit proof: 299 tests, 92% code coverage ([`docs/COVERAGE.md`](docs/COVERAGE.md)). Live path (uses your `SARVAM_API_KEY` in `.env`): `pip install -r requirements.txt && cp .env.example .env && python3 -m calls_translator.server`, open **`http://localhost:8000/try`**, click **Start session**, then **▶ Play sample (English)** / **▶ Play sample (Kannada)**.
 
 **A live call, not voice notes.** You take turns, like a normal call: while your phone plays the translation, its mic pauses so it doesn't translate its own speaker (with headphones, the caller can switch that off). The other person hears your words in their language **~0.2–0.7 s after you stop speaking** (typical, median of 5 runs: kn→en 502 ms, en→kn 730 ms, from end of speech to first translated audio; [`docs/LANG_MATRIX.md`](docs/LANG_MATRIX.md)).
 
@@ -29,7 +29,7 @@ Built fresh during the **Sarvam Year-End Hackathon (Dec 25–29, 2026)**. Demo s
 ---
 
 > **⏱ How to judge in 2 minutes**
-> 1. **Zero-credit path (no key needed):** Watch the **57 s** demo recorded on the real app (burnt-in English subtitles). Run the **296** unit/mock tests below (`273` without Playwright; browser tests auto-skip).
+> 1. **Zero-credit path (no key needed):** Watch the **57 s** demo recorded on the real app (burnt-in English subtitles). Run the **299** unit/mock tests below (`275` without Playwright; browser tests auto-skip).
 > 2. **One laptop (no mic, needs your `SARVAM_API_KEY` in `.env`):** `pip install -r requirements.txt && cp .env.example .env`, start `python3 -m calls_translator.server`, open **`http://localhost:8000/try`**, click **Start session**, then **▶ Play sample (English)** on Caller and **▶ Play sample (Kannada)** on Callee — see live captions, translated audio, and **⚡ ms** badges.
 > 3. **Two phones (HTTPS + `SARVAM_API_KEY`):** Open **`/`**, pick languages, tap **Start call**, **Copy** the invite link for phone #2, tap **Join my side** → **Start speaking** on phone #1, and tap **Answer** on phone #2.
 > 4. **Honest status:** Live PWA calls (11 langs + auto-detect), Auto-Talk, Call Memory, number/unit guards, live noise filter, and `/try` are **live & verified**; the **Twilio keypad-phone (PSTN) adapter** is **built + mock-tested** (awaits live +91 Twilio creds).
@@ -185,10 +185,10 @@ python3 -m calls_translator.server
 
 Open `http://localhost:8000` (or run **`./scripts/tunnel.sh`** for a `cloudflared` HTTPS link so two phones can join with mobile microphone permissions). Live calls require `SARVAM_API_KEY` in `.env` (optional: `ACCESS_KEY` to lock remote access, `PREMIUM_TTS_MODEL` for non-live recaps).
 
-**Zero-credit unit & mock tests (296 tests):** *(no `SARVAM_API_KEY` or `.env` needed)*
+**Zero-credit unit & mock tests (299 tests):** *(no `SARVAM_API_KEY` or `.env` needed)*
 ```bash
 pip install -r requirements-dev.txt
-python3 -m pytest -q        # 273 pass without Playwright; browser tests auto-skip unless Playwright is installed
+python3 -m pytest -q        # 275 pass without Playwright; browser tests auto-skip unless Playwright is installed
 ```
 [![Tests](https://github.com/LikhithReddy8/calls-translator/actions/workflows/tests.yml/badge.svg)](https://github.com/LikhithReddy8/calls-translator/actions/workflows/tests.yml) Runs on GitHub Actions on every push (Python 3.11 and 3.13; 1 test is skipped on 3.13 by design because stdlib `audioop` was removed — `test_matches_audioop_when_available`).
 

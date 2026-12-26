@@ -37,6 +37,7 @@
   let inTurnHangover = false;
   let turnCueTimer = null;
   let lastServerState = null;
+  let resumeCheckTimer = null;
   let muted = false;
   let pcmRemainder = new Int16Array(0);
   let timerId = null;
@@ -150,6 +151,10 @@
     if ($('replayBtn')) {
       $('replayBtn').textContent = ui.sayAgain || '↻ Say that again';
       $('replayBtn').setAttribute('aria-label', ui.sayAgainAria || ui.sayAgain || 'Say that again');
+    }
+    if ($('resumeAudioBtn')) {
+      $('resumeAudioBtn').textContent = ui.tapToResume || '🔊 Tap to hear the call';
+      $('resumeAudioBtn').setAttribute('aria-label', ui.tapToResume || 'Tap to hear the call');
     }
     if ($('privacyLink')) {
       $('privacyLink').textContent = ui.privacyLink || 'Privacy';
@@ -383,6 +388,30 @@
     pcmRemainder = merged.slice(offset);
   }
 
+  function syncResumeAudioBtn() {
+    const btn = $('resumeAudioBtn');
+    if (!btn) return;
+    if (!callActive || !playCtx || playCtx.state !== 'suspended') {
+      btn.classList.add('hidden');
+    } else {
+      btn.classList.remove('hidden');
+    }
+  }
+
+  function checkPlayCtxSuspended() {
+    if (!playCtx || playCtx.state !== 'suspended') {
+      syncResumeAudioBtn();
+      return;
+    }
+    playCtx.resume().catch(() => {});
+    if (!resumeCheckTimer) {
+      resumeCheckTimer = setTimeout(() => {
+        resumeCheckTimer = null;
+        syncResumeAudioBtn();
+      }, 600);
+    }
+  }
+
   function ensurePlayCtx() {
     if (!AudioCtx) return;
     if (!playCtx) {
@@ -391,8 +420,12 @@
       } catch (_) {
         playCtx = new AudioCtx();
       }
+      if (playCtx && typeof playCtx.addEventListener === 'function') {
+        playCtx.addEventListener('statechange', syncResumeAudioBtn);
+      }
     }
-    if (playCtx.state === 'suspended') playCtx.resume().catch(() => {});
+    if (playCtx.state === 'suspended') checkPlayCtxSuspended();
+    else syncResumeAudioBtn();
   }
 
   function unlockAudioOnGesture() {
@@ -989,6 +1022,8 @@
     callActive = false;
     releaseWakeLock();
     if (reconnectTimer) { clearTimeout(reconnectTimer); reconnectTimer = null; }
+    if (resumeCheckTimer) { clearTimeout(resumeCheckTimer); resumeCheckTimer = null; }
+    if ($('resumeAudioBtn')) $('resumeAudioBtn').classList.add('hidden');
     if (pingId) { clearInterval(pingId); pingId = null; }
     stopTimer();
     cancelAudio();
@@ -1034,11 +1069,13 @@
 
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState !== 'visible' || !callActive || intentionalClose) return;
-    if (playCtx && playCtx.state === 'suspended') playCtx.resume().catch(() => {});
+    if (playCtx && playCtx.state === 'suspended') checkPlayCtxSuspended();
     if (capCtx && capCtx.state === 'suspended') capCtx.resume().catch(() => {});
     requestWakeLock();
     if ((!ws || ws.readyState === WebSocket.CLOSED) && stream && reconnectAttempts < 5) {
       if (reconnectTimer) { clearTimeout(reconnectTimer); reconnectTimer = null; }
+    if (resumeCheckTimer) { clearTimeout(resumeCheckTimer); resumeCheckTimer = null; }
+    if ($('resumeAudioBtn')) $('resumeAudioBtn').classList.add('hidden');
       reconnectAttempts += 1;
       openSocket();
     }
@@ -1048,6 +1085,8 @@
     if (!callActive || intentionalClose || !stream) return;
     if ((!ws || ws.readyState === WebSocket.CLOSED || ws.readyState === WebSocket.CLOSING) && reconnectAttempts < 5) {
       if (reconnectTimer) { clearTimeout(reconnectTimer); reconnectTimer = null; }
+    if (resumeCheckTimer) { clearTimeout(resumeCheckTimer); resumeCheckTimer = null; }
+    if ($('resumeAudioBtn')) $('resumeAudioBtn').classList.add('hidden');
       reconnectAttempts += 1;
       setStatus(ui.reconnecting || 'Reconnecting…', 'speaking');
       openSocket();
@@ -1087,6 +1126,18 @@
     refreshTurnStatus();
   };
   if ($('replayBtn')) $('replayBtn').onclick = replayLastLine;
+  if ($('resumeAudioBtn')) {
+    $('resumeAudioBtn').onclick = () => {
+      if (resumeCheckTimer) { clearTimeout(resumeCheckTimer); resumeCheckTimer = null; }
+      if (playCtx) {
+        Promise.resolve(playCtx.resume()).then(() => syncResumeAudioBtn()).catch(() => {});
+      }
+      if (capCtx && capCtx.state === 'suspended') {
+        Promise.resolve(capCtx.resume()).catch(() => {});
+      }
+      syncResumeAudioBtn();
+    };
+  }
   $('devStatsToggle').onclick = () => {
     const open = $('devDrawer').classList.toggle('hidden') === false;
     $('devStatsToggle').classList.toggle('active', open);

@@ -124,6 +124,7 @@ window.CT_I18N = {
     sayAgain: '↻ Say that again',
     sayAgainAria: 'Say that again',
     waitTurn: "Wait — they're talking",
+    tapToResume: '🔊 Tap to hear the call',
   },
   'kn-IN': {
     htmlLang: 'kn',
@@ -250,6 +251,7 @@ window.CT_I18N = {
     sayAgain: '↻ ಮತ್ತೊಮ್ಮೆ ಹೇಳಿ',
     sayAgainAria: 'ಮತ್ತೊಮ್ಮೆ ಕೇಳಿ',
     waitTurn: 'ತಡೆಯಿರಿ — ಅವರು ಮಾತನಾಡುತ್ತಿದ್ದಾರೆ',
+    tapToResume: '🔊 ಕರೆ ಕೇಳಲು ಇಲ್ಲಿ ಒತ್ತಿ',
   },
   'hi-IN': {
     htmlLang: 'hi',
@@ -376,6 +378,7 @@ window.CT_I18N = {
     sayAgain: '↻ फिर से कहें',
     sayAgainAria: 'फिर से सुनें',
     waitTurn: 'रुकें — वे बोल रहे हैं',
+    tapToResume: '🔊 कॉल सुनने के लिए यहां दबाएं',
   },
   'te-IN': {
     htmlLang: 'te',
@@ -502,6 +505,7 @@ window.CT_I18N = {
     sayAgain: '↻ మళ్ళీ చెప్పండి',
     sayAgainAria: 'మళ్ళీ వినండి',
     waitTurn: 'ఆగండి — వారు మాట్లాడుతున్నారు',
+    tapToResume: '🔊 కాల్ వినడానికి ఇక్కడ నొక్కండి',
   },
   'ta-IN': {
     htmlLang: 'ta',
@@ -628,6 +632,7 @@ window.CT_I18N = {
     sayAgain: '↻ மீண்டும் சொல்லுங்கள்',
     sayAgainAria: 'மீண்டும் கேளுங்கள்',
     waitTurn: 'பொறுங்கள் — அவர்கள் பேசுகிறார்கள்',
+    tapToResume: '🔊 அழைப்பைக் கேட்க இங்கே தட்டவும்',
   },
   'ml-IN': {
     htmlLang: 'ml',
@@ -754,6 +759,7 @@ window.CT_I18N = {
     sayAgain: '↻ വീണ്ടും പറയൂ',
     sayAgainAria: 'വീണ്ടും കേൾക്കുക',
     waitTurn: 'കാത്തിരിക്കൂ — അവർ സംസാരിക്കുകയാണ്',
+    tapToResume: '🔊 കോൾ കേൾക്കാൻ ഇവിടെ തൊടുക',
   },
   'mr-IN': {
     htmlLang: 'mr',
@@ -880,6 +886,7 @@ window.CT_I18N = {
     sayAgain: '↻ पुन्हा सांगा',
     sayAgainAria: 'पुन्हा ऐका',
     waitTurn: 'थांबा — ते बोलत आहेत',
+    tapToResume: '🔊 कॉल ऐकण्यासाठी येथे दाबा',
   },
   'bn-IN': {
     htmlLang: 'bn',
@@ -1006,6 +1013,7 @@ window.CT_I18N = {
     sayAgain: '↻ আবার বলুন',
     sayAgainAria: 'আবার শুনুন',
     waitTurn: 'থামুন — উনি কথা বলছেন',
+    tapToResume: '🔊 কল শুনতে এখানে চাপুন',
   },
   'gu-IN': {
     htmlLang: 'gu',
@@ -1132,6 +1140,7 @@ window.CT_I18N = {
     sayAgain: '↻ ફરીથી કહો',
     sayAgainAria: 'ફરીથી સાંભળો',
     waitTurn: 'થોભો — તેઓ બોલી રહ્યા છે',
+    tapToResume: '🔊 કોલ સાંભળવા અહીં દબાવો',
   },
   'pa-IN': {
     htmlLang: 'pa',
@@ -1258,6 +1267,7 @@ window.CT_I18N = {
     sayAgain: '↻ ਦੁਬਾਰਾ ਕਹੋ',
     sayAgainAria: 'ਦੁਬਾਰਾ ਸੁਣੋ',
     waitTurn: 'ਰੁਕੋ — ਉਹ ਬੋਲ ਰਹੇ ਹਨ',
+    tapToResume: '🔊 ਕਾਲ ਸੁਣਨ ਲਈ ਇੱਥੇ ਦਬਾਓ',
   },
   'od-IN': {
     htmlLang: 'or',
@@ -1384,6 +1394,7 @@ window.CT_I18N = {
     sayAgain: '↻ ପୁଣି କୁହନ୍ତୁ',
     sayAgainAria: 'ପୁଣି ଶୁଣନ୍ତୁ',
     waitTurn: 'ଅପେକ୍ଷା କରନ୍ତୁ — ସେ କହୁଛନ୍ତି',
+    tapToResume: '🔊 କଲ୍ ଶୁଣିବାକୁ ଏଠାରେ ଦବାନ୍ତୁ',
   },
 };
 
