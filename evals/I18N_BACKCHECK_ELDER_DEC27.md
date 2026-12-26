@@ -27,3 +27,7 @@
 |---|---|---|---|---|
 | `ownVoiceMineOn` | `kn-IN` | `ನಿಮ್ಮ ಧ್ವನಿಯ (AI ನಕಲು) ಮೂಲಕ ಇನ್ನೊಬ್ಬರಿಗೆ ಈಗ ನಿಮ್ಮ ಅನುವಾದ ಕೇಳಿಸುತ್ತದೆ.` | Now their translation is being heard in your AI voice. | **CHECK** ("their translation" instead of "your translation") |
 | `micBlockedDesc` | `kn-IN` | `ಇನ್ನೊಬ್ಬರಿಗೆ ನಿಮ್ಮ ಅನುವಾದ ಕೇಳಿಸಲು ಮೈಕ್ ಅನುಮತಿ ನೀಡಿ:` | Another person, allow the mic to hear your translation: | **CHECK** (reads as addressing "Another person" instead of "so the other person can hear") |
+
+## Review (Claude, 02:00 IST Dec 27)
+- Both CHECK rows are back-translation errors, not text errors: `ownVoiceMineOn` (`ನಿಮ್ಮ ಅನುವಾದ` = "your translation") and `micBlockedDesc` ("allow the mic so the other person can hear your translation") read correctly in Kannada. No change.
+- Why M269 overshot its cap: the LLM calls cost about 0.01 each, but one batch failed the translator's sanity check and fell back to `mayura:v1`, billed per character (571 chars = 1.142 credits). The back-check stops here (403/890 rows checked, 0 real issues in the 403); the rest is not worth the credits.
