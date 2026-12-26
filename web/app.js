@@ -909,7 +909,8 @@
     ws.onclose = (ev) => {
       if (connectTimer) { clearTimeout(connectTimer); connectTimer = null; }
       if (pingId) { clearInterval(pingId); pingId = null; }
-      const terminalCode = ev && (ev.code === 1008 || ev.code === 4004 || ev.code === 4404);
+      // 1008 bad role, 4000 another tab took this seat (retrying would kick it off), 4404 no such room.
+      const terminalCode = ev && (ev.code === 1008 || ev.code === 4000 || ev.code === 4404);
       if (!intentionalClose && stream && reconnectAttempts < 5 && !terminalCode) {
         reconnectAttempts += 1;
         const delayMs = Math.min(8000, 500 * (2 ** (reconnectAttempts - 1)));

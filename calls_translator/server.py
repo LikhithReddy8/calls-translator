@@ -412,7 +412,7 @@ def create_app(settings: Settings | None = None) -> web.Application:
         await ws.prepare(request)
         if room is None:
             await ws.send_json({"type": "error", "message": "Room not found."})
-            await ws.close()
+            await ws.close(code=4404, message=b"room not found")  # client treats 4404 as final
             return ws
         if limiter.disabled:
             await ws.send_json({"type": "error", "message": "Demo is temporarily paused."})
