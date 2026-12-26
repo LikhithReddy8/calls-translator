@@ -16,7 +16,7 @@ Yes — Sarvam officially offers a **Pronunciation Dictionary** API for Text-to-
   - `DELETE /text-to-speech/pronunciation-dictionary?dict_id={dict_id}` — delete dictionary
 - **TTS usage:** Pass `dict_id` in TTS requests across REST, HTTP streaming, and WebSockets.
 - **Supported models:** `bulbul:v3` and `bulbul:v4-flash` (matches both TTS models used by Calls Translator).
-- **Limits:** Max `10` dictionaries per user, `100` words per dictionary, `1 MB` `.json` file size.
+- **Limits:** Max `10` dictionaries per user, `100` entries per language block, `1 MB` `.json` file size, `1` dictionary per TTS request. On WebSocket, `dict_id` goes in the `config` message (verified on the official guide, Dec 26).
 
 ## 2. Comparison Against Our Current Guards
 
@@ -31,4 +31,4 @@ Today we protect numbers, units, and scripts with three functions:
 
 ## 3. Recommendation
 
-Keep `_apply_number_guard`, `format_caption_with_guards`, and `normalize_devanagari_rare` as-is for translation/caption fidelity. Post-hackathon, upload a small per-language medical/acronym pronunciation JSON (`<= 100` terms) and pass `dict_id` on our Bulbul TTS WebSocket/REST calls so brand/acronym audio reads match native pronunciation while captions stay unchanged.
+Keep `_apply_number_guard`, `format_caption_with_guards`, and `normalize_devanagari_rare` as-is for translation/caption fidelity. Post-hackathon, upload a small per-language medical/acronym pronunciation JSON (`<= 100` terms per language) and pass `dict_id` on our Bulbul TTS WebSocket/REST calls so brand/acronym audio reads match native pronunciation while captions stay unchanged.
