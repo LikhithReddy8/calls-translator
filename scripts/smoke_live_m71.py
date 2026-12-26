@@ -84,11 +84,40 @@ def check_caption_clean(tgt_text: str, tgt_lang: str) -> List[str]:
     return errs
 
 
+def _new_translate_models(usage_path: Path, start_line: int) -> tuple[List[str], int]:
+    """Return (models logged for llm/translate since start_line, new line count)."""
+    if not usage_path.is_file():
+        return [], start_line
+    lines = usage_path.read_text(encoding="utf-8").splitlines()
+    models: List[str] = []
+    for raw in lines[start_line:]:
+        try:
+            rec = json.loads(raw)
+        except json.JSONDecodeError:
+            continue
+        if rec.get("api") in ("llm", "translate"):
+            m = str(rec.get("model", ""))
+            if m and m not in models:
+                models.append(m)
+    return models, len(lines)
+
+
+def _usage_line_count(usage_path: Path) -> int:
+    if not usage_path.is_file():
+        return 0
+    return len(usage_path.read_text(encoding="utf-8").splitlines())
+
+
 async def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--base", default=BASE_URL, help="Base server URL")
     ap.add_argument("--out", default=str(OUT_MD), help="Output path (.json or .md)")
-    ap.add_argument("--only", default="", choices=["", "mr"], help="mr = IL18 + 4 punctuation-less clips only")
+    ap.add_argument(
+        "--only",
+        default="",
+        choices=["", "mr", "amma"],
+        help="mr = IL18 + 4 punctuation-less clips; amma = 3 en->mr Amma setups",
+    )
     args = ap.parse_args()
     base_url = args.base.rstrip("/")
     out_path = Path(args.out)
@@ -162,6 +191,86 @@ async def main() -> int:
                     print(
                         f"  [{clip_label}] {la}→{lb}: turns={1 + extra_caps} clip={res['clip_eos_ms']}ms "
                         f"src={res['src_text']!r} -> tgt={res['tgt_text']!r}",
+                        flush=True,
+                    )
+                finally:
+                    for ws in (ws_a, ws_b):
+                        if not ws.closed:
+                            await ws.send_json({"type": "hangup"})
+                            await ws.close()
+                    await asyncio.sleep(0.25)
+        elif args.only == "amma":
+            # demo_03_caller_en.wav has a 300 ms pause at 0.66-0.96 s right after "Thatha,"
+            # Slice at 0.86 s (100 ms clean lead-in silence before "Amma").
+            en_no_thatha = clips["en_2"][int(0.86 * RATE * BPS) :]
+            setups = (
+                ("fresh_with_thatha", "en-IN", "mr-IN", None, clips["en_2"]),
+                ("after_mr_il18", "mr-IN", "en-IN", clips["mr_1"], clips["en_2"]),
+                ("fresh_no_thatha", "en-IN", "mr-IN", None, en_no_thatha),
+            )
+            for label, la, lb, warmup_pcm, target_pcm in setups:
+                _guard(label)
+                async with sess.post(f"{base_url}/api/rooms", json={"lang_a": la, "lang_b": lb}) as r:
+                    assert r.status == 201, f"{label} create failed: {r.status}"
+                    room_id = (await r.json())["room_id"]
+                ws_a = await sess.ws_connect(f"{base_url}/ws/call/{room_id}/caller")
+                await ws_a.receive()
+                await asyncio.sleep(0.3)
+                ws_b = await sess.ws_connect(f"{base_url}/ws/call/{room_id}/callee")
+                await ws_b.receive()
+                await asyncio.sleep(0.3)
+                await drain_ws(ws_a)
+                await drain_ws(ws_b)
+                try:
+                    if warmup_pcm is not None:
+                        wres = await stream_turn(ws_a, ws_b, warmup_pcm)
+                        await asyncio.sleep(max(0.8, wres["audio_bytes"] / float(RATE * BPS) + 0.5))
+                        await drain_ws(ws_a)
+                        await drain_ws(ws_b)
+                        send_ws, recv_ws = ws_b, ws_a
+                    else:
+                        send_ws, recv_ws = ws_a, ws_b
+
+                    u_start = _usage_line_count(cfg.usage_path)
+                    res = await stream_turn(send_ws, recv_ws, target_pcm)
+                    extra_caps = 0
+                    extra_tgts: List[str] = []
+                    glossary_notes: List[str] = []
+                    speculative = False
+                    for _ in range(12):
+                        try:
+                            msg = await asyncio.wait_for(recv_ws.receive(), timeout=0.1)
+                            if msg.type == aiohttp.WSMsgType.TEXT:
+                                d = json.loads(msg.data)
+                                if d.get("type") == "caption":
+                                    extra_caps += 1
+                                    extra_tgts.append(d.get("tgt_text", ""))
+                                    glossary_notes.extend(d.get("glossary_notes") or [])
+                                    speculative = speculative or bool(d.get("speculative"))
+                        except asyncio.TimeoutError:
+                            break
+                    models, _ = _new_translate_models(cfg.usage_path, u_start)
+                    issues = check_caption_clean(res["tgt_text"], "mr-IN")
+                    if res["audio_bytes"] <= 0:
+                        issues.append("no_audio")
+                    caption_frames = 1 + extra_caps
+                    turn_rows.append({
+                        "leg": label,
+                        "dir": "en-IN→mr-IN",
+                        **res,
+                        "models": models,
+                        "caption_frames": caption_frames,
+                        "in_clauses": caption_frames > 1,
+                        "extra_caps": extra_caps,
+                        "extra_tgts": extra_tgts,
+                        "glossary_notes": glossary_notes,
+                        "speculative": speculative,
+                        "issues": issues,
+                    })
+                    print(
+                        f"  [{label}] models={models} caption_frames={caption_frames} "
+                        f"in_clauses={caption_frames > 1} src={res['src_text']!r} "
+                        f"-> tgt={res['tgt_text']!r} extra={extra_tgts} notes={glossary_notes}",
                         flush=True,
                     )
                 finally:
@@ -249,7 +358,7 @@ async def main() -> int:
     delta = round(end_usage.today_credits - start_cr, 4)
 
     all_issues = [f"{r['leg']}:{','.join(r['issues'])}" for r in turn_rows if r["issues"]]
-    if args.only != "mr":
+    if not args.only:
         assert len(mem_id) == 16, f"Expected 16-char 96-bit memory_id, got {mem_id!r}"
         assert owner_listed and not other_listed, f"Owner scoping failed: owner={owner_listed}, other={other_listed}"
     assert gzip_ok, "Expected gzip Content-Encoding on GET /"
