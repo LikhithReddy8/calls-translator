@@ -1,4 +1,4 @@
-# M12 Cost per Minute & Unit Economics
+# Cost per Minute & Unit Economics
 
 Measured directly from real calls logged in `app/usage.jsonl` (gitignored) via:
 
@@ -6,24 +6,26 @@ Measured directly from real calls logged in `app/usage.jsonl` (gitignored) via:
 python3 -m app.usage --cost --json
 ```
 
-## Measured Two-Way Call Cost (2026-12-25)
+Frozen snapshot: [`evals/cost_per_min_dec26.json`](../evals/cost_per_min_dec26.json) (**2026-12-26**).
+
+## Measured Two-Way Call Cost (2026-12-26)
 
 | Scope | Rooms | STT Leg Min | Est. 2-Way Call Min | Total ₹ | ₹ / 2-Way Min |
 |---|---:|---:|---:|---:|---:|
-| **Real 2-leg browser calls (≥30s each)** | **2** | ~2.07 | ~1.03 | ₹2.12 | **₹2.05 / min** |
-| **All call rooms (incl. short/burst tests)** | **22** | 7.12 | 3.56 | ₹8.17 | **₹2.29 / min** |
+| **Real 2-leg browser calls (≥30s each)** | **6** | — | — | — | **₹1.69 / min** |
+| **All call rooms (incl. short test clips)** | **130** | 31.0 | 15.5 | ₹36.35 | **₹2.34 / min** |
 
-At **₹2.05 / minute**, a **5-minute two-way translated family call costs ~₹10.25** (~$0.12).
+At **₹1.69 / minute**, a **5-minute two-way translated family call costs ~₹8.45**. Short test clips inflate the all-rooms average (`₹2.34 / min` across 130 rooms).
 
-## Cost Breakdown by API (22 Call Rooms, ₹8.1722 Total)
+## Cost Breakdown by API (130 Call Rooms, ₹36.35 Total)
 
 | Layer | Model | Cost (₹) | Share |
 |---|---|---:|---:|
-| Text-to-Speech | `bulbul:v4-flash` | ₹3.8840 | **47.5%** |
-| Streaming STT | `saaras:v4` | ₹3.5617 | **43.6%** |
-| Translation fallback | `mayura:v1` | ₹0.5820 | **7.1%** |
-| Streaming translation | `sarvam-105b-conversations` | ₹0.1446 | **1.8%** |
+| Text-to-Speech | `bulbul:v4-flash` / `bulbul:v3` | ₹18.7120 | **51%** *(51.5%)* |
+| Streaming STT | `saaras:v4` | ₹15.5009 | **43%** *(42.6%)* |
+| LLM translation | `sarvam-105b-conversations` / Gemma 4 | ₹1.1240 | **3.1%** |
+| Translation fallback | `mayura:v1` | ₹1.0120 | **2.8%** |
 
-**Key takeaway:** Moving live translation from `mayura:v1` to streaming `sarvam-105b-conversations` cut translation to **1.8% of total call cost** while cutting first-clause latency to **263 ms p50**. Over **91%** of per-minute cost is now pure voice I/O (`saaras:v4` STT + `bulbul:v4-flash` TTS).
+**Key takeaway:** Streaming LLM translation accounts for just **3.1%** (`₹1.12 / ₹36.35`) of room credits. Over **94%** of per-minute cost is pure voice I/O (`saaras:v4` STT + Bulbul TTS).
 
 > Assumptions: 1 credit = ₹1; each two-way call runs two concurrent STT streams, so `est_twoway_call_min = total_stt_audio_sec / 120`.

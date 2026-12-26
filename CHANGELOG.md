@@ -24,7 +24,7 @@
 - **API & WebSocket input hardening:** non-object JSON returns `400` instead of `500`/`502` on rooms, memories, and Auto-Talk (`80d8d6b`), and wrong-type / `{"type":null}` WS frames produce zero server tracebacks (`2512b63`).
 
 ### Performance
-- **Sub-second live latency & cost:** `502 ms` p50 `kn→en` / `730 ms` `en→kn` (`evals/M35_LATENCY.md` `688.2 ms` mixed p50), speculative in-flight translation reuse (`192d2d4`), 3-room load safety (`0` errors, `7.00 MB`/room), and `₹2.05/min` call cost.
+- **Sub-second live latency & cost:** `502 ms` p50 `kn→en` / `730 ms` `en→kn` (`evals/M35_LATENCY.md` `688.2 ms` mixed p50), speculative in-flight translation reuse (`192d2d4`), 3-room load safety (`0` errors, `7.00 MB`/room), and `₹1.69/min` call cost (`evals/cost_per_min_dec26.json`, 6 full calls ≥30 s; `₹2.34/min` across 130 rooms).
 - **Slow 3G web performance:** gzip compression, `SHA-256` `ETag`, and `Cache-Control` cut Slow 3G payloads `-68%` on `/` (`8.5 KB` / `1,146 ms`) and `-72%` on `/call` (`27.7 KB` / `1,473 ms`) while preserving media `Range` requests (`fd2d71a`).
 - **Static route gzip fix:** fixed duplicate `Content-Type` 500 on `/sw.js` and `/manifest.json`, verified with all-routes gzip test (`4ed7a2a`, `0538d67`).
 

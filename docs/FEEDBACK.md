@@ -3,7 +3,7 @@
 > Ready for Likhith to paste directly into the **official product feedback form** on the hackathon site (earns leaderboard points). Do not post from automation.
 > Every item below was reproduced live on **2026-12-24/25** while building [Calls Translator](https://github.com/LikhithReddy8/calls-translator) (`saaras:v4` WS, `sarvam-105b-conversations`, `mayura:v1`, `bulbul:v4-flash` / `bulbul:v3` WS, plus Sarvam's latest TTS model).
 
-**Highlights that worked brilliantly:** `bulbul:v4-flash` warm WS TTFA **95–101 ms**, `saaras:v4` `mode=translate` direct `X→en` (`kn→en` **502 ms p50** / `vad_end` **189 ms**), and `sarvam-105b-conversations` streaming first token in **~150–180 ms** (**263 ms p50** first clause, **1.8%** of call cost). Total 2-leg call cost measured at **₹2.05/min**.
+**Highlights that worked brilliantly:** `bulbul:v4-flash` warm WS TTFA **95–101 ms**, `saaras:v4` `mode=translate` direct `X→en` (`kn→en` **502 ms p50** / `vad_end` **189 ms**), and `sarvam-105b-conversations` streaming first token in **~150–180 ms** (**263 ms p50** first clause, **3.1%** of room credits). Total 2-leg call cost measured at **₹1.69/min** (`evals/cost_per_min_dec26.json`, 6 calls ≥30 s).
 
 ---
 

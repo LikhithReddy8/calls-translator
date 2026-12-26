@@ -15,7 +15,7 @@ Draft answers for the Sarvam Year-End Hackathon submission form (Dec 25–29, 20
 - **Team:** Likhith Reddy (solo builder)
 
 ### Short Description (50 words)
-Calls Translator is a zero-install PWA that translates live two-way calls in ~0.2–0.7 seconds across all 11 Sarvam-supported Indian languages (all 11 measured live, plus `kn⇄hi` and auto-detect). It protects medicines, doses, and BP readings with a live number/unit guard, runs at ₹2.05/min, saves bilingual Call Memories with care reminders, and includes a mock-tested Twilio keypad-phone adapter.
+Calls Translator is a zero-install PWA that translates live two-way calls in ~0.2–0.7 seconds across all 11 Sarvam-supported Indian languages (all 11 measured live, plus `kn⇄hi` and auto-detect). It protects medicines, doses, and BP readings with a live number/unit guard, runs at ₹1.69/min, saves bilingual Call Memories with care reminders, and includes a mock-tested Twilio keypad-phone adapter.
 
 ### Full Description (150 words)
 Families across India often don't share a comfortable spoken language with grandparents or elders — and flagship call translators miss Kannada, Telugu, and Tamil while locking out basic phones. **Calls Translator** is a real-time, two-way voice translation bridge built fresh on Sarvam AI. Two people talk simultaneously over a browser link (zero app install): `saaras:v4` streams speech recognition (`mode=translate` skips `/translate` for `X→en`), `sarvam-105b-conversations` streams natural colloquial translations hedged by `mayura:v1`, and `bulbul:v4-flash` speaks back in ~95 ms TTFA.
@@ -29,7 +29,7 @@ Unlike generic translators, we protect what matters on family calls: a **number 
 | Product | Role | Code (`file:line`) |
 |---|---|---|
 | **`saaras:v4`** (realtime WS STT) | `mode=translate` fast path for `X→en` (skips HTTP `/translate`); `mode=transcribe` for `lang_a→lang_b`; auto-detect supported (`stream_type=fast`, `vad_silence_ms=200`) | `calls_translator/sarvam_client.py:1158` |
-| **`sarvam-105b`** (`sarvam-105b-conversations`) | Streaming translation (**263 ms p50** first clause, **1.8%** of call cost) + bilingual Call Memory summarization & care-item extraction | `calls_translator/model_router.py:30`, `sarvam_client.py:40, 363`, `memory.py:330` |
+| **`sarvam-105b`** (`sarvam-105b-conversations`) | Streaming translation (**263 ms p50** first clause, **3.1%** of room credits) + bilingual Call Memory summarization & care-item extraction | `calls_translator/model_router.py:30`, `sarvam_client.py:40, 363`, `memory.py:330` |
 | **`mayura:v1`** | Parallel **350 ms hedge** for tail-latency spikes & fallback translator (`modern-colloquial`) | `calls_translator/sarvam_client.py:160, 181, 570` |
 | **`bulbul:v4-flash`** (warm WS TTS) | Live call translated voice (**95–101 ms TTFA** on persistent sockets; `bulbul:v3` auto-fallback for `ml-IN` / `od-IN` and female `ta`/`pa` voices) | `calls_translator/sarvam_client.py:713`, `languages.py:136-146` |
 | **Token Factory (Gemma 4)** | Translation for `Indian↔Indian` + `en→od`, picked by `ModelRouter` | `calls_translator/model_router.py:31, 36, 127`, `sarvam_client.py:45` |
@@ -60,8 +60,8 @@ Unlike generic translators, we protect what matters on family calls: a **number 
 
 | Dimension | Metric | Value | Source |
 |---|---|---|---|
-| **Latency** | `kn→en` EOS → 1st audio (p50 / p95) | **502 / 542 ms** (best `487 ms`) | `README.md` |
-| **Latency** | `en→kn` EOS → 1st audio (p50 / p95) | **730 / 749 ms** (down from `1431 ms`) | `README.md` |
+| **Latency** | `kn→en` EOS → 1st audio (p50 / p95) | **502 / 542 ms** (best `487 ms`) | `README.md`, `evals/m35_latency.json` (`491 ms` p50) |
+| **Latency** | `en→kn` EOS → 1st audio (p50 / p95) | **730 / 749 ms** (down from `1431 ms`) | `README.md`, `evals/m35_latency.json` (`729 ms` p50) |
 | **6-way core matrix** | `ta/hi/te→en` & `en→te/hi/ta` | **375–698 ms** (all `<700 ms`) | `docs/LANG_MATRIX.md` (M8) |
 | **Extended 6 langs + `kn⇄hi`** | `ml/mr/bn/gu/pa/od` + `kn⇄hi` | **184–505 ms `vad_end`** (`13/14` legs `4–5/5`; `ml`/`od` `bulbul:v3` OK; M21 fixed `mr→en` → `'Me took Dolo 650 in the afternoon.'` & `en→pa` → `foreign=[]`) | `docs/LANG_MATRIX.md` (M20–M21) |
 | **Fidelity (40 utt.)** | Exact-number preservation | **96.3% → 100.0%** (27/27; `N08` rescued live) | `docs/FIDELITY_EVAL.md` |
@@ -71,8 +71,8 @@ Unlike generic translators, we protect what matters on family calls: a **number 
 | **Noise — 10 dB SNR** | Fan / traffic / whistle / TV babble | **4.65 / 5** meaning · **100%** semantic # (`95 ms`) | `docs/NOISE_EVAL.md` |
 | **Noise — 5 dB SNR** | Fan / traffic / whistle / TV babble | **4.58 / 5** meaning · **92.3%** semantic # (`88 ms`) | `docs/NOISE_EVAL.md` |
 | **Live DSP filter** | CPU cost / rumble / whistle cut | **0.112 ms/frame** · **−10.5 dB** / **−192.6 dB** | M18 (`pipeline.py`) |
-| **Cost per minute** | Real 2-leg calls (≥30 s, `usage.jsonl`) | **₹2.05 / min** (~₹10.25 / 5-min call) | `docs/COST_PER_MIN.md` |
-| **Translation cost** | `sarvam-105b-conversations` share | **1.8%** of total call cost | `docs/COST_PER_MIN.md` |
+| **Cost per minute** | Real 2-leg calls (≥30 s, `n=6`) | **₹1.69 / min** (~₹8.45 / 5-min call; `₹2.34/min` across 130 rooms) | `evals/cost_per_min_dec26.json`, `docs/COST_PER_MIN.md` |
+| **Translation cost** | LLM share of room credits (`₹1.12/₹36.35`) | **3.1%** (TTS `51%`, STT `43%`) | `evals/cost_per_min_dec26.json`, `docs/COST_PER_MIN.md` |
 | **Load test (3 rooms / 6 legs)** | `1003`/`429` errors · p50/p95 `vad_end` · footprint | **`0` errors** · `en→kn` `393/473 ms` · `kn→en` `173/189 ms` · **`7.00 MB` RSS/room** · `MAX_CONCURRENT_ROOMS=4` | `docs/LOAD_TEST.md` (M22) |
 | **Elder-first callee UX** | Incoming-call screen + 10-lang i18n + greetings | Answer/Decline `≥112 px`, Web Audio ringtone, 10 cached Indic greetings, AA contrast, `prefers-reduced-motion` | M23 (`web/i18n.js`) |
 | **MT harness (70 utt. × 2 runs)** | Meaning / perfect / added / in-law family words | **4.94 / 5** · **63 / 70** perfect · **2.5 / 70** added · **27 / 30** family words | `evals/mt_harness_rule2b_r2_oracle.json` |
@@ -83,14 +83,14 @@ Unlike generic translators, we protect what matters on family calls: a **number 
 ## What's New vs Existing Products
 
 - **vs Apple / Samsung / Pixel:** Zero flagship hardware needed, covers **all 11 Sarvam languages** (not just Hindi/Gujarati), adds number/unit safety guards + Call Memory + care reminders.
-- **vs TrueSay / TaiTalk / generic apps:** Open-source verifiable sub-second latency, **100% live exact-number fidelity**, **`5 ml → 5000 liters` dose/unit safety guard**, **noisy-home DSP (<0.14 ms/frame)**, **keypad-phone PSTN adapter built + mock-tested**, and **₹2.05/min** unit economics.
+- **vs TrueSay / TaiTalk / generic apps:** Open-source verifiable sub-second latency, **100% live exact-number fidelity**, **`5 ml → 5000 liters` dose/unit safety guard**, **noisy-home DSP (<0.14 ms/frame)**, **keypad-phone PSTN adapter built + mock-tested**, and **₹1.69/min** unit economics (`evals/cost_per_min_dec26.json`).
 
 ## Built Fresh During the Hackathon (Git Log: `2026-12-25`)
 
 Every file in `app/` was written fresh starting **Dec 25, 2026** (an external pre-hackathon `spikes/` folder was used solely for API research and baseline benchmarks, not shipped):
 - **M1–M7 (`2026-12-25`):** dual-leg WS bridge, streaming `sarvam-105b-conversations` + `350 ms` `mayura:v1` hedge, adaptive pause merging, Auto-Talk, Call Memory + reminders + streak, Demo Mode, consumer PWA UI, auto-detect, reconnect, Playwright E2E.
 - **M8–M9.1 (`2026-12-25`):** Twilio PSTN mock adapter (`twilio_bridge.py`), localized big-font callee UI (`web/i18n.js`), 6-way matrix (`<700 ms`), Docker + `DEPLOY.md`, automated demo video, per-device `HttpOnly` privacy + credit caps (`9d8ddc3`).
-- **M10–M12.1 (`2026-12-25`):** Sarvam's latest TTS model REST client w/ fallback (`51feb71`, `b1b2e70`), 40-utterance fidelity eval + number guard (`6354057`), ₹2.05/min meter + barge-in + sanity-guard fix (`68f1f2b`), hardened `BargeInGuard` + pitch outline (`8045fa0`).
+- **M10–M12.1 (`2026-12-25`):** Sarvam's latest TTS model REST client w/ fallback (`51feb71`, `b1b2e70`), 40-utterance fidelity eval + number guard (`6354057`), ₹1.69/min meter (`evals/cost_per_min_dec26.json`, originally M12) + barge-in + sanity-guard fix (`68f1f2b`), hardened `BargeInGuard` + pitch outline (`8045fa0`).
 - **M25–M129 (`2026-12-25` → `2026-12-26`):** see `CHANGELOG.md` (`v1.0.0`) for the full release log, including `demo_v4.mp4`, CI, AI-voice disclosure, and overnight hardening.
 
 ## How Judges Can Test

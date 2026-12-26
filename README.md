@@ -147,14 +147,14 @@ Tested across `numbers/BP/doses`, `medicines`, `times/dates`, `kinship`, and `co
 
 ### Real Call Cost per Minute ([`docs/COST_PER_MIN.md`](docs/COST_PER_MIN.md))
 
-Measured from `usage.jsonl` via `python3 -m calls_translator.usage --cost`:
+Measured from `usage.jsonl` (frozen snapshot: [`evals/cost_per_min_dec26.json`](evals/cost_per_min_dec26.json)):
 
 | Scope | Rooms | Est. 2-Way Min | ₹ / 2-Way Min | 5-Min Call |
 |---|---:|---:|---:|---:|
-| **Real 2-leg browser calls (≥30s each)** | **2** | ~1.03 | **₹2.05 / min** | **~₹10.25** |
-| **All call rooms (incl. burst tests)** | **22** | 3.56 | **₹2.29 / min** | ~₹11.45 |
+| **Real 2-leg browser calls (≥30s each)** | **6** | — | **₹1.69 / min** | **~₹8.45** |
+| **All call rooms (incl. short test clips)** | **130** | 15.5 | **₹2.34 / min** | ~₹11.70 |
 
-API cost share (22 rooms, ₹8.17 total): **TTS `47.5%`** · **STT `43.6%`** · **`mayura:v1` fallback `7.1%`** · **`sarvam-105b-conversations` translate `1.8%`**.
+API cost share (130 rooms, ₹36.35 total): **TTS `51%`** · **STT `43%`** · **`mayura:v1` fallback `2.8%`** · **LLM translate `3.1%`** (`₹1.12 / ₹36.35`).
 
 Pitch deck outline: **[`docs/PITCH.md`](docs/PITCH.md)** (10 slides) · Load test: **[`docs/LOAD_TEST.md`](docs/LOAD_TEST.md)** · Feedback for Sarvam: **[`docs/FEEDBACK.md`](docs/FEEDBACK.md)**.
 
@@ -165,7 +165,7 @@ Pitch deck outline: **[`docs/PITCH.md`](docs/PITCH.md)** (10 slides) · Load tes
 | Product | Role |
 |---|---|
 | **`saaras:v4`** | Realtime streaming STT (`mode=translate` fast path for `X→en`, `mode=transcribe` for `lang_a→lang_b`, auto-detect supported) |
-| **`sarvam-105b`** (`sarvam-105b-conversations`) | Streaming translation (**263 ms p50** first clause, **1.8%** of call cost) + bilingual Call Memory summarization |
+| **`sarvam-105b`** (`sarvam-105b-conversations`) | Streaming translation (**263 ms p50** first clause, **3.1%** of room credits) + bilingual Call Memory summarization |
 | **`mayura:v1`** | Parallel **350 ms hedge** for tail-latency spikes & deterministic fallback translator (`modern-colloquial`) |
 | **`bulbul:v4-flash`** | Warm persistent WS voice synthesis for live calls (**95–101 ms TTFA**), with a man's or woman's voice matched to each speaker; `bulbul:v3` for `ml`/`od` and the female Tamil/Punjabi voices |
 | **Token Factory (Gemma 4)** | Translation between two Indian languages (and English→Odia, where it measured better), picked by the model router (`calls_translator/model_router.py`) |

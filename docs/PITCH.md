@@ -58,10 +58,10 @@
   - **Safety & noise guards:** XML `<source_text>` delimiters, word-boundary sanity check (`K07`: `754 ms` → **`364 ms`**), **unit/magnitude dose guard** (`ml↔l`, `mg↔g`, `×1000`, BP), **10-script purity guard**, **600 ms hangover pre-roll** (`1/3→3/3` first-word retention), **`LiveNoiseFilter`** (`0.112 ms/frame`, **5.00 / 4.65 / 4.58** meaning at 15 / 10 / 5 dB SNR).
 
 ### Slide 8 — Unit Economics (Real `usage.jsonl` Data)
-- Measured directly via `python3 -m calls_translator.usage --cost`:
-  - **Full 2-leg real browser calls (≥30s, n=2):** **`₹2.05 / min`** (**~₹10.25 per 5-minute call**, ~$0.12).
-  - **All 22 call rooms average:** `₹2.29 / min` (`₹1.15 / STT-leg-min`).
-  - **Cost breakdown (`₹8.17` across 22 rooms):** TTS `47.5%` · STT `43.6%` · `mayura:v1` fallback `7.1%` · **`sarvam-105b-conversations` streaming translate `1.8%`**.
+- Measured directly via `python3 -m calls_translator.usage --cost` (frozen: `evals/cost_per_min_dec26.json`):
+  - **Full 2-leg real browser calls (≥30s, n=6):** **`₹1.69 / min`** (**~₹8.45 per 5-minute call**).
+  - **All 130 call rooms (short test clips inflate it):** `₹2.34 / min` (`₹1.17 / STT-leg-min`).
+  - **Cost breakdown (`₹36.35` across 130 rooms):** TTS `51%` · STT `43%` · **LLM translate `3.1%`** (`₹1.12/₹36.35`) · `mayura:v1` fallback `2.8%`.
   - Switching translation to `sarvam-105b-conversations` keeps translation cost negligible while halving latency.
 
 ### Slide 9 — Privacy, Safeguards & Keypad-Phone Leg

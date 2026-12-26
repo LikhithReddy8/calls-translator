@@ -59,6 +59,6 @@ flowchart LR
 | Active call sockets, `transcript_log`, `spec_inflight`, `ModelRouter` health | **RAM only** (`CallRoom` / `ModelRouter`) | Pruned `600 s` after call end (`evals/M47_SOAK.md`). |
 | Saved Call Memories, Care Reminders, recap WAVs | **Disk** (`CACHE_DIR/memories/`, `memory.py`) | Scoped per `ct_owner` cookie; 96-bit share IDs; owner can delete (`DELETE /api/memories/{id}`). |
 | Auto-Talk voice messages & translated WAVs | **Disk** (`CACHE_DIR/autotalk/`, `autotalk.py`) | Scoped per `ct_owner`; 96-bit share IDs; owner can delete (`DELETE /api/autotalk/{id}`). |
-| Per-call API credit usage log | **Disk** (`USAGE_PATH` `usage.jsonl`, `usage.py`) | Local cost accounting (`₹2.05/min` in `docs/COST_PER_MIN.md`), no audio or keys. |
+| Per-call API credit usage log | **Disk** (`USAGE_PATH` `usage.jsonl`, `usage.py`) | Local cost accounting (`₹1.69/min` over 6 full calls, `evals/cost_per_min_dec26.json`), no audio or keys. |
 
 - **API input guard:** mutating JSON endpoints parse bodies through `_json_object` (`server.py:201`), returning `400` on non-object JSON instead of `500`/`502`.
