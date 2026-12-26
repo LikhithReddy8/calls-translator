@@ -14,7 +14,7 @@ Source: `evals/M47_SOAK.md`, `docs/COVERAGE.md`
 Designing live voice calls for elders: 48px+ tap targets, captions read out by screen readers, "Show in English letters" & a 0.90x slower-voice toggle. Axe-core audit: 0 violations on mobile (390px) & desktop (1280px).
 #SarvamYearEndHackathon @SarvamForDevs
 
-Source: `evals/axe_audit.json` (axe-core 4.10.2, WCAG A/AA, 6 pages x 2 sizes), `tests/test_a11y_static.py`, `docs/RELEASE_CHECKLIST.md`
+Source: `evals/axe_audit.json` (axe-core 4.10.2, WCAG A/AA, 8 URLs x 2 sizes), `tests/test_a11y_static.py`, `docs/RELEASE_CHECKLIST.md`
 
 ---
 

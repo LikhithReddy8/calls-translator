@@ -11,6 +11,11 @@
    "violations": [],
    "passes": 20
   },
+  "390x844 /call/axe-room?role=callee&lang=kn-IN": {
+   "version": "4.10.2",
+   "violations": [],
+   "passes": 20
+  },
   "390x844 /try": {
    "version": "4.10.2",
    "violations": [],
@@ -31,12 +36,22 @@
    "violations": [],
    "passes": 11
   },
+  "390x844 /privacy?lang=kn-IN": {
+   "version": "4.10.2",
+   "violations": [],
+   "passes": 11
+  },
   "1280x800 /": {
    "version": "4.10.2",
    "violations": [],
    "passes": 19
   },
   "1280x800 /call/axe-room": {
+   "version": "4.10.2",
+   "violations": [],
+   "passes": 20
+  },
+  "1280x800 /call/axe-room?role=callee&lang=kn-IN": {
    "version": "4.10.2",
    "violations": [],
    "passes": 20
@@ -57,6 +72,11 @@
    "passes": 14
   },
   "1280x800 /privacy": {
+   "version": "4.10.2",
+   "violations": [],
+   "passes": 11
+  },
+  "1280x800 /privacy?lang=kn-IN": {
    "version": "4.10.2",
    "violations": [],
    "passes": 11
