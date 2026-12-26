@@ -1,9 +1,9 @@
 # Test Coverage (`calls_translator/`)
 
 Measured in a clean temporary venv (`/tmp/ct_nopw`, no Playwright, Dec 27, 2026):
-- **Without Playwright (`297` passed, `2` skipped, `1` xfailed — reproducible on fresh install):**
+- **Without Playwright (`300` passed, `2` skipped, `1` xfailed — reproducible on fresh install):**
   `coverage run --source=calls_translator -m pytest -q && coverage report --sort=cover`
-  → `4,498` statements, `337` missed, **`93%`** total coverage (every module ≥ `83%`).
+  → `4,498` statements, `312` missed, **`93%`** total coverage (every module ≥ `83%`).
 - **With Playwright:** skipped in this refresh (`coverage` is not installed in the system Python with Playwright). Prior M180 Playwright run was `92%` (`4,276` statements, `357` missed).
 
 ## History
@@ -16,10 +16,11 @@ Measured in a clean temporary venv (`/tmp/ct_nopw`, no Playwright, Dec 27, 2026)
 - **After M263 (Dec 27, 2026; `290` passed no-PW, `2` skipped, `1` xfailed):** `4,454` statements, `359` missed (**`92%`** no-PW).
 - **After M285 (Dec 27, 2026; `294` passed no-PW, `2` skipped, `1` xfailed):** `4,498` statements, `361` missed (**`92%`** no-PW).
 - **After M287 (Dec 27, 2026; `297` passed no-PW, `2` skipped, `1` xfailed):** `4,498` statements, `337` missed (**`93%`** no-PW; `room.py` `85% → 88%`).
+- **After M288 (Dec 27, 2026; `300` passed no-PW, `2` skipped, `1` xfailed):** `4,498` statements, `312` missed (**`93%`** no-PW; `room.py` `88% → 91%`).
 
 ## Per-Module Coverage (Dec 27, 2026)
 
-Table shows the reproducible **no-Playwright** run (`297` passed, `2` skipped, `1` xfailed, `23.93 s`).
+Table shows the reproducible **no-Playwright** run (`300` passed, `2` skipped, `1` xfailed, `24.40 s`).
 
 | Module | Stmts | Miss (no-PW) | Cover (no-PW) |
 |---|---:|---:|---:|
@@ -42,9 +43,9 @@ Table shows the reproducible **no-Playwright** run (`297` passed, `2` skipped, `
 | `calls_translator/glossary.py` | 378 | 25 | **93%** |
 | `calls_translator/server.py` | 497 | 39 | **92%** |
 | `calls_translator/sarvam_client.py` | 710 | 95 | **87%** |
-| `calls_translator/room.py` | 798 | 98 | **88%** |
+| `calls_translator/room.py` | 798 | 73 | **91%** |
 | `calls_translator/pronunciation_dict.py` | 76 | 13 | **83%** |
-| **TOTAL** | **4,498** | **337** | **93%** |
+| **TOTAL** | **4,498** | **312** | **93%** |
 
 ## Focused Live-Call Branch Tests
 - **M63 (`tests/test_live_turn_and_failover.py`):** `StreamingLLMTranslator.translate` hedge/failover + `CallRoom.handle_participant` live turn.
