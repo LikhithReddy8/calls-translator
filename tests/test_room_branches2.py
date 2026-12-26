@@ -807,7 +807,7 @@ class TestRoomBranches2(unittest.TestCase):
         room, tts, caller_msgs, callee_events = asyncio.run(run())
         self.assertIsInstance(tts, _FakeTTS)
         self.assertIn("caller", room.clone_failed)
-        expected = {"type": "own_voice", "role": "caller", "status": "off"}
+        expected = {"type": "own_voice", "role": "caller", "status": "off", "reason": "unavailable"}
         self.assertIn(expected, caller_msgs)
         self.assertIn(expected, callee_events)
 
@@ -902,7 +902,7 @@ class TestRoomBranches2(unittest.TestCase):
         self.assertNotIn("kn-IN|clone:caller", room.tts_streams)
         self.assertEqual(clone_closed["n"], 1)
         self.assertEqual(std_stream_calls["n"], 1)
-        expected_off = {"type": "own_voice", "role": "caller", "status": "off"}
+        expected_off = {"type": "own_voice", "role": "caller", "status": "off", "reason": "unavailable"}
         self.assertIn(expected_off, caller_msgs)
         self.assertIn(expected_off, peer_events)
         captions = [e.get("tgt_text") for e in peer_events if e.get("type") == "caption"]

@@ -40,7 +40,8 @@
   let targets = { direct: 500, translate: 800, tts_ttfa: 120 };
   let slowVoiceEnabled = false;
   let peerOwnVoiceActive = false;
-  let lastOwnVoiceMsg = null;
+  let myOwnVoiceMsg = null;
+  let peerOwnVoiceMsg = null;
   let ui = (window.CT_GET_LOCALE && window.CT_GET_LOCALE('en-IN')) || (window.CT_I18N && window.CT_I18N['en-IN']) || {};
   let peerDisplayName = rawPeerParam || (role === 'caller' ? (ui.guestDefault || 'Guest') : (ui.callerDefault || 'Caller'));
 
@@ -131,7 +132,8 @@
     if ($('callAgainShareBtn')) $('callAgainShareBtn').textContent = ui.shareLink || 'Share';
     if ($('callAgainJoinBtn')) $('callAgainJoinBtn').textContent = ui.joinNewCall || 'Join new call';
     if ($('afterCallHomeBtn')) $('afterCallHomeBtn').textContent = ui.goHome || '← Back to home';
-    if (lastOwnVoiceMsg) renderOwnVoiceNote(lastOwnVoiceMsg);
+    if (myOwnVoiceMsg) renderOwnVoiceNote(myOwnVoiceMsg);
+    if (peerOwnVoiceMsg) renderOwnVoiceNote(peerOwnVoiceMsg);
     updateAiVoiceBadge();
     refreshPeerIdentity();
   }
@@ -537,9 +539,10 @@
   }
 
   function renderOwnVoiceNote(msg) {
-    const note = $('ownVoiceNote');
-    if (!note) return;
     const mine = msg.role === role;
+    if (mine) myOwnVoiceMsg = msg;
+    else peerOwnVoiceMsg = msg;
+    const isUnavailable = msg.status === 'off' && msg.reason === 'unavailable';
     const text = {
       consented: mine
         ? (ui.ownVoiceMineConsented || 'Your voice will be used once you have talked for a few seconds.')
@@ -547,14 +550,25 @@
       on: mine
         ? (ui.ownVoiceMineOn || 'The other person now hears your translation in your own (AI-cloned) voice.')
         : (ui.ownVoicePeerOn || 'You now hear their translation in their own (AI-cloned) voice.'),
-      off: mine
-        ? (ui.ownVoiceMineOff || 'Your voice is not cloned. A standard voice is used.')
-        : (ui.ownVoicePeerOff || 'They chose a standard voice.'),
+      off: isUnavailable
+        ? (mine
+          ? (ui.ownVoiceMineUnavailable || 'Own voice not available right now, using a standard voice.')
+          : (ui.ownVoicePeerUnavailable || 'Their own voice is not available, using a standard voice.'))
+        : (mine
+          ? (ui.ownVoiceMineOff || 'Your voice is not cloned. A standard voice is used.')
+          : (ui.ownVoicePeerOff || 'They chose a standard voice.')),
     };
-    $('ownVoiceText').textContent = text[msg.status] || text.off;
-    $('ownVoiceOff').classList.toggle('hidden', !(mine && msg.status !== 'off'));
-    note.classList.remove('hidden');
-    if (!mine) {
+    if (mine) {
+      const note = $('ownVoiceNote');
+      if (!note) return;
+      $('ownVoiceText').textContent = text[msg.status] || text.off;
+      $('ownVoiceOff').classList.toggle('hidden', msg.status === 'off');
+      note.classList.remove('hidden');
+    } else {
+      const peerNote = $('peerOwnVoiceNote');
+      const peerText = $('peerOwnVoiceText');
+      if (peerText) peerText.textContent = text[msg.status] || text.off;
+      if (peerNote) peerNote.classList.remove('hidden');
       peerOwnVoiceActive = msg.status === 'consented' || msg.status === 'on';
       applySlowVoiceToggle();
     }
@@ -611,7 +625,6 @@
         // Ask this person (on their own screen) before their voice is ever cloned.
         $('ownVoiceAsk').classList.toggle('hidden', !(msg.own_voice_offered && !msg.own_voice_consent && !ownVoiceAnswered));
       } else if (msg.type === 'own_voice') {
-        lastOwnVoiceMsg = msg;
         renderOwnVoiceNote(msg);
       } else if (msg.type === 'hearing') {
         const bar = $('hearingBar');
@@ -853,6 +866,7 @@
     if ($('peerLeftBanner')) $('peerLeftBanner').classList.add('hidden');
     if ($('ownVoiceAsk')) $('ownVoiceAsk').classList.add('hidden');
     if ($('ownVoiceNote')) $('ownVoiceNote').classList.add('hidden');
+    if ($('peerOwnVoiceNote')) $('peerOwnVoiceNote').classList.add('hidden');
     if ($('afterCallHomeBtn')) $('afterCallHomeBtn').classList.remove('hidden');
     const mb = $('memoryBtn');
     if (mb) {
