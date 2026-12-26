@@ -1,9 +1,9 @@
 # Test Coverage (`calls_translator/`)
 
-Measured in a clean temporary venv (`/tmp/ct_nopw`, no Playwright):
-- **Without Playwright (`260` passed, `2` skipped, `1` xfailed — reproducible on fresh install):**
+Measured in a clean temporary venv (`/tmp/ct_nopw`, no Playwright, Dec 27, 2026):
+- **Without Playwright (`290` passed, `2` skipped, `1` xfailed — reproducible on fresh install):**
   `coverage run --source=calls_translator -m pytest -q && coverage report --sort=cover`
-  → `4,416` statements, `375` missed, **`92%`** total coverage (every module ≥ `83%`).
+  → `4,454` statements, `359` missed, **`92%`** total coverage (every module ≥ `83%`).
 - **With Playwright:** skipped in this refresh (`coverage` is not installed in the system Python with Playwright). Prior M180 Playwright run was `92%` (`4,276` statements, `357` missed).
 
 ## History
@@ -13,10 +13,11 @@ Measured in a clean temporary venv (`/tmp/ct_nopw`, no Playwright):
 - **After M99–M101 (`221` passed, `1` xfailed in `54.73 s`):** `4,255` statements, `439` missed, **`90%`** total coverage (every module ≥ `81%`).
 - **After M180 (`239` passed no-PW / `250` passed with Playwright, `1` xfailed):** `4,276` statements, `369` missed (**`91%`** no-PW) / `357` missed (**`92%`** with Playwright), every module ≥ `85%`.
 - **After M212 (`260` passed no-PW, `2` skipped, `1` xfailed):** `4,416` statements, `375` missed (**`92%`** no-PW).
+- **After M263 (Dec 27, 2026; `290` passed no-PW, `2` skipped, `1` xfailed):** `4,454` statements, `359` missed (**`92%`** no-PW).
 
-## Per-Module Coverage (After M212)
+## Per-Module Coverage (Dec 27, 2026)
 
-Table shows the reproducible **no-Playwright** run (`260` passed, `2` skipped, `1` xfailed, `22.86 s`).
+Table shows the reproducible **no-Playwright** run (`290` passed, `2` skipped, `1` xfailed, `23.63 s`).
 
 | Module | Stmts | Miss (no-PW) | Cover (no-PW) |
 |---|---:|---:|---:|
@@ -26,21 +27,21 @@ Table shows the reproducible **no-Playwright** run (`260` passed, `2` skipped, `
 | `calls_translator/audio_codec.py` | 90 | 1 | **99%** |
 | `calls_translator/autotalk.py` | 214 | 1 | **99%** |
 | `calls_translator/usage.py` | 150 | 1 | **99%** |
+| `calls_translator/languages.py` | 49 | 1 | **98%** |
 | `calls_translator/model_router.py` | 110 | 2 | **98%** |
-| `calls_translator/config.py` | 69 | 2 | **97%** |
+| `calls_translator/config.py` | 70 | 2 | **97%** |
 | `calls_translator/demo.py` | 174 | 5 | **97%** |
-| `calls_translator/languages.py` | 47 | 2 | **96%** |
-| `calls_translator/pipeline.py` | 492 | 21 | **96%** |
+| `calls_translator/pipeline.py` | 494 | 21 | **96%** |
 | `calls_translator/transliterate.py` | 50 | 2 | **96%** |
 | `calls_translator/twilio_bridge.py` | 77 | 4 | **95%** |
 | `calls_translator/memory.py` | 337 | 19 | **94%** |
 | `calls_translator/spoken_numbers.py` | 93 | 6 | **94%** |
 | `calls_translator/glossary.py` | 378 | 25 | **93%** |
-| `calls_translator/server.py` | 486 | 64 | **87%** |
-| `calls_translator/room.py` | 775 | 111 | **86%** |
-| `calls_translator/sarvam_client.py` | 703 | 96 | **86%** |
+| `calls_translator/server.py` | 497 | 39 | **92%** |
+| `calls_translator/sarvam_client.py` | 702 | 95 | **86%** |
+| `calls_translator/room.py` | 798 | 122 | **85%** |
 | `calls_translator/pronunciation_dict.py` | 76 | 13 | **83%** |
-| **TOTAL** | **4,416** | **375** | **92%** |
+| **TOTAL** | **4,454** | **359** | **92%** |
 
 ## Focused Live-Call Branch Tests
 - **M63 (`tests/test_live_turn_and_failover.py`):** `StreamingLLMTranslator.translate` hedge/failover + `CallRoom.handle_participant` live turn.
