@@ -95,7 +95,7 @@ Every file in `app/` was written fresh starting **Dec 25, 2026** (an external pr
 
 ## How Judges Can Test
 
-1. **One laptop (fastest, ~30 s):** Open **`/try`**, click **Start session**, then click **▶ Play sample line** on Caller and Callee (no microphone needed) — watch bilingual captions, translated audio, and **⚡ ms** badges on both sides.
+1. **One laptop (fastest, ~30 s):** Open **`/try`**, click **Start session**, then click **▶ Play sample (English)** on Caller and **▶ Play sample (Kannada)** on Callee (no microphone needed) — watch bilingual captions, translated audio, and **⚡ ms** badges on both sides.
 2. **Two real phones:** Open `/`, pick languages, click **Start call**, open the invite link on phone #2 (over HTTPS/tunnel), talk naturally.
 3. **Locally with zero API credits:** Run the **256** unit/mock/Playwright tests (`91%` coverage, CI on Python `3.11`/`3.13`, localized AI-voice label) or inspect `docs/video/demo_v4.mp4` (`57 s`, burnt-in subtitles).
 

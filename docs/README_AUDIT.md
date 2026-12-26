@@ -29,7 +29,7 @@ Audited every claim in `README.md` against current code, evals, and tests (0 API
 | 70-sentence harness, 2-run avg: `meaning 4.94/5`, `2.5/70` added words | 22 | `evals/mt_harness_rule2b_r2_oracle.json` (`mean_meaning: 4.94`, `added_content_n: 2.5`) | VERIFIED | — |
 | 70-sentence harness, 2-run avg: `65/70 perfect` | 22 | `evals/mt_harness_rule2b_r2_oracle.json` (`perfect_5_n: 63.0`) | STALE | Change `65/70 perfect` to `63/70 perfect` (after M34.1 strict relation-oracle grading). |
 | Slower voice (~16% slower) with bigger captions + "Show in English letters" + `/privacy` + delete own memories/messages | 23 | `calls_translator/room.py:214` (`SLOW_VOICE_PACE = 0.90`), `web/privacy.html`, `calls_translator/server.py` | VERIFIED | — |
-| `/try` judge mode instructions (`Start session`, `▶ Play sample line`, `⚡ ms`) | 28 | `web/try.html`, `calls_translator/server.py` | VERIFIED | — |
+| `/try` judge mode instructions (`Start session`, `▶ Play sample (English / Kannada)`, `⚡ ms`) | 28 | `web/try.html`, `calls_translator/server.py` | VERIFIED | — |
 | `162` unit/mock tests | 30, 182 | `python3 -m pytest -q` (`162 passed`) | VERIFIED | — |
 | `57 s` demo video `docs/video/demo_v4.mp4` + `demo_v4_sheet.png` + `demo_draft.mp4` + `docs/video/index.html` + `demo_multilang.mp4` | 30, 37 | `ffprobe docs/video/demo_v4.mp4` (`56.64 s`), `docs/video/*` | VERIFIED | — |
 | Twilio keypad-phone (PSTN) adapter built + mock-tested | 31, 52, 55 | `calls_translator/twilio_bridge.py:1-150`, `tests/test_twilio_mock.py:1-140` | VERIFIED | — |

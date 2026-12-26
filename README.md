@@ -13,7 +13,7 @@
   <img src="docs/screens/try_mobile.png" width="150" alt="One-Laptop Judge Mode (/try)">
 </p>
 
-> **Try it in 30 s:** ▶ [Watch the 57 s demo](docs/video/demo_v4.mp4) (real app, real Sarvam output) · or run it on one laptop with no mic: `python3 -m calls_translator.server`, open **`/try`**, click **Start session**, then **▶ Play sample line** · zero-credit proof: 256 tests, 91% code coverage ([`docs/COVERAGE.md`](docs/COVERAGE.md)).
+> **Try it in 30 s:** ▶ [Watch the 57 s demo](docs/video/demo_v4.mp4) (real app, real Sarvam output) · or run it on one laptop with no mic: `python3 -m calls_translator.server`, open **`/try`**, click **Start session**, then **▶ Play sample** · zero-credit proof: 256 tests, 91% code coverage ([`docs/COVERAGE.md`](docs/COVERAGE.md)).
 
 **A live call, not voice notes.** Both people talk at the same time, like a normal phone call. The other person hears your words in their language **~0.2–0.7 s after you stop speaking** (typical, median of 5 runs: kn→en 502 ms, en→kn 730 ms, from end of speech to first translated audio; [`docs/LANG_MATRIX.md`](docs/LANG_MATRIX.md)).
 
@@ -29,7 +29,7 @@ Built fresh during the **Sarvam Year-End Hackathon (Dec 25–29, 2026)**. Demo s
 ---
 
 > **⏱ How to judge in 2 minutes**
-> 1. **One laptop (no mic needed):** Start the server (`python3 -m calls_translator.server`), open **`/try`**, click **Start session**, then click **▶ Play sample line** on Caller and Callee — see live captions, translated audio, and **⚡ ms** badges on both sides.
+> 1. **One laptop (no mic needed):** Start the server (`python3 -m calls_translator.server`), open **`/try`**, click **Start session**, then click **▶ Play sample (English)** on Caller and **▶ Play sample (Kannada)** on Callee — see live captions, translated audio, and **⚡ ms** badges on both sides.
 > 2. **Two phones:** Open **`/`**, pick languages, tap **Start call**, open the invite link on phone #2 (HTTPS required for mobile mic).
 > 3. **Zero-credit verification:** Run the **256** unit/mock tests below (plus a live two-browser call test), or watch the **57 s** demo recorded on the real app (burnt-in English subtitles).
 > 4. **Honest status:** Live PWA calls (11 langs + auto-detect), Auto-Talk, Call Memory, number/unit guards, live noise filter, and `/try` are **live & verified**; the **Twilio keypad-phone (PSTN) adapter** is **built + mock-tested** (awaits live +91 Twilio creds).
