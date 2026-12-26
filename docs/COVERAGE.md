@@ -1,15 +1,25 @@
 # Test Coverage (`calls_translator/`)
 
-Measured with `coverage run --source=calls_translator -m pytest -q` (temporary `.venv_cov` deleted after).
+Measured in a clean temporary venv (deleted after):
+- **Without Playwright (`239` passed, `1` xfailed — reproducible on fresh install):**
+  `coverage run --source=calls_translator -m pytest -q && coverage report --sort=cover`
+  → `4,276` statements, `369` missed, **`91%`** total coverage (every module ≥ `85%`).
+- **With Playwright (`250` passed, `1` xfailed in `61.77 s`):**
+  `coverage run --source=app/calls_translator -m pytest -q app/tests && coverage report --sort=cover`
+  → `4,276` statements, `357` missed, **`92%`** total coverage (`server.py` rises `87%` → `89%`, `62` → `50` missed).
 
+## History
 - **M63 (`169` tests):** `4,218` statements, `813` missed, **`81%`** total coverage.
 - **After M92–M93 (`193` passed, `1` xfailed):** `4,255` statements, `683` missed, **`84%`** total coverage.
 - **After M95–M97 (`207` passed, `1` xfailed):** `4,255` statements, `529` missed, **`88%`** total coverage.
 - **After M99–M101 (`221` passed, `1` xfailed in `54.73 s`):** `4,255` statements, `439` missed, **`90%`** total coverage (every module ≥ `81%`).
+- **After M180 (`239` passed no-PW / `250` passed with Playwright, `1` xfailed):** `4,276` statements, `369` missed (**`91%`** no-PW) / `357` missed (**`92%`** with Playwright), every module ≥ `85%`.
 
-## Per-Module Coverage
+## Per-Module Coverage (After M180)
 
-| Module | Stmts | Miss | Cover |
+Table shows the reproducible **no-Playwright** run (`239` passed, `1` xfailed, `21.52 s`); the Playwright delta is noted for `server.py`.
+
+| Module | Stmts | Miss (no-PW) | Cover (no-PW) |
 |---|---:|---:|---:|
 | `calls_translator/__init__.py` | 1 | 0 | **100%** |
 | `calls_translator/access.py` | 30 | 0 | **100%** |
@@ -24,13 +34,13 @@ Measured with `coverage run --source=calls_translator -m pytest -q` (temporary `
 | `calls_translator/pipeline.py` | 492 | 21 | **96%** |
 | `calls_translator/transliterate.py` | 50 | 2 | **96%** |
 | `calls_translator/twilio_bridge.py` | 77 | 4 | **95%** |
+| `calls_translator/memory.py` | 337 | 19 | **94%** |
 | `calls_translator/spoken_numbers.py` | 93 | 6 | **94%** |
 | `calls_translator/glossary.py` | 378 | 25 | **93%** |
-| `calls_translator/server.py` | 453 | 61 | **87%** |
-| `calls_translator/room.py` | 735 | 113 | **85%** |
-| `calls_translator/memory.py` | 337 | 60 | **82%** |
-| `calls_translator/sarvam_client.py` | 692 | 132 | **81%** |
-| **TOTAL** | **4,255** | **439** | **90%** |
+| `calls_translator/server.py` | 470 | 62 | **87%** *(50 / **89%** w/ Playwright)* |
+| `calls_translator/room.py` | 739 | 112 | **85%** |
+| `calls_translator/sarvam_client.py` | 692 | 103 | **85%** |
+| **TOTAL** | **4,276** | **369** | **91%** *(357 / **92%** w/ Playwright)* |
 
 ## Focused Live-Call Branch Tests
 - **M63 (`tests/test_live_turn_and_failover.py`):** `StreamingLLMTranslator.translate` hedge/failover + `CallRoom.handle_participant` live turn.
@@ -42,3 +52,4 @@ Measured with `coverage run --source=calls_translator -m pytest -q` (temporary `
 - **M99–M100 (`tests/test_room_branches2.py`):** `room.py` (`79%` → `85%`, `< 1 s`) STT error/reconnect, `spec_inflight` hit/miss, `FRAGMENT_HOLD_ON_RESUME=1` hold/merge/max-hold.
 - **M100 (`tests/test_usage_branches.py`):** `usage.py` (`80%` → `99%`) `main(["--cost", "--json"])`, missing/corrupt JSONL, unknown API credit estimate, flags (temp files only).
 - **M101 (`tests/test_audio_codec.py`):** `audio_codec.py` (`79%` → `99%`) `16000 ↔ 22050` arbitrary-ratio resample round-trip + big-endian `byteswap` simulation.
+- **M180 (`tests/test_m180_coverage.py`):** `memory.py` (`82%` → `94%`) LLM summary valid/fenced/prose/invalid JSON, HTTP error, empty transcript, usage logging; `sarvam_client.py` (`81%` → `85%`) `TranslateClient.translate()` success/glossary/usage, 402/429/500, timeout, missing key.

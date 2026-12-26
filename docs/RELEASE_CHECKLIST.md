@@ -1,6 +1,6 @@
 # Release checklist: Calls Translator
 
-Status as of Dec 26, 2026, 07:05 IST (`250 passed, 1 xfailed`, `90%` coverage, CI green). ✅ = done and tested, ⬜ = still to do.
+Status as of Dec 26, 2026, 07:05 IST (`250 passed, 1 xfailed`, `91%` coverage, CI green). ✅ = done and tested, ⬜ = still to do.
 
 ## Security and privacy
 - ✅ **Private access lock:** set `ACCESS_KEY` and only devices that opened `/?key=…` once can use the app (30-day HttpOnly cookie, the key is removed from the URL). Requests from the same machine are exempt.
@@ -66,7 +66,7 @@ Status as of Dec 26, 2026, 07:05 IST (`250 passed, 1 xfailed`, `90%` coverage, C
 - ✅ **Security self-review (M61):** Bandit + manual audit (`SHA-256` ETag, cookie preservation, recap ID check, 96-bit share IDs, no path traversal or key leaks; `docs/SECURITY_REVIEW.md`, `tests/test_security_audit.py`).
 
 ## Overnight hardening (M65–M108)
-- ✅ **Coverage & suite (M92–M101):** `90%` total (`4,255` stmts, `439` missed, every module `>=81%`) across `226` tests (+`1` xfail) (`docs/COVERAGE.md`).
+- ✅ **Coverage & suite (M92–M180):** `91%` total no-PW (`4,276` stmts, `369` missed; `92%` w/ Playwright, every module `>=85%`) across `250` tests (+`1` xfail) (`docs/COVERAGE.md`).
 - ✅ **Static/gzip 500 fix & bad-body/WS hardening (M105–M108):** fixed `/sw.js` & `/manifest.json` 500 (`4ed7a2a`, `12/12` page check clean), non-object JSON → `400` (`80d8d6b`), WS wrong-type/null type → `0` tracebacks (`tests/test_all_routes_ok.py`, `tests/test_api_bad_bodies.py`, `tests/test_ws_robustness.py`).
 - ✅ **Dose/script & doc-drift guards (M65–M66, M77–M91):** `mg`/`ml` prefix audit, Devanagari `ऩ`/`ऱ`/`ऴ` normaliser, plus automated checks for README numbers, test count, walkthrough `#id`s, and `SUBMISSION.md` `file:line` cites.
 - ✅ **CI on GitHub Actions (M124–M125):** [![Tests](https://github.com/LikhithReddy8/calls-translator/actions/workflows/tests.yml/badge.svg)](https://github.com/LikhithReddy8/calls-translator/actions/workflows/tests.yml) runs on every push/PR to `main` (Python 3.11 + 3.13, `checkout@v6` + `setup-python@v6`; 1 test skipped on 3.13 by design for removed `audioop` comparison).
