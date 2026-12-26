@@ -121,6 +121,8 @@ window.CT_I18N = {
     memDeleteAria: 'Delete this memory',
     memDeleteConfirm: 'Delete this call memory, its reminders, and its recap audio?',
     echoGateLabel: 'Using headphones? Turn off to talk over the translation.',
+    sayAgain: '↻ Say that again',
+    sayAgainAria: 'Say that again',
   },
   'kn-IN': {
     htmlLang: 'kn',
@@ -244,6 +246,8 @@ window.CT_I18N = {
     memDeleteAria: 'ಈ ನೆನಪನ್ನು ಅಳಿಸಿ',
     memDeleteConfirm: 'ಈ ಕರೆ ನೆನಪು, ಜ್ಞಾಪನೆಗಳು ಮತ್ತು ಧ್ವನಿಯನ್ನು ಅಳಿಸಬೇಕೆ?',
     echoGateLabel: 'ಹೆಡ್‌ಫೋನ್ ಬಳಸುತ್ತಿದ್ದೀರಾ? ಅನುವಾದದ ನಡುವೆಯೇ ಮಾತನಾಡಲು ಇದನ್ನು ಆಫ್ ಮಾಡಿ.',
+    sayAgain: '↻ ಮತ್ತೊಮ್ಮೆ ಹೇಳಿ',
+    sayAgainAria: 'ಮತ್ತೊಮ್ಮೆ ಕೇಳಿ',
   },
   'hi-IN': {
     htmlLang: 'hi',
@@ -367,6 +371,8 @@ window.CT_I18N = {
     memDeleteAria: 'इस याद को हटाएं',
     memDeleteConfirm: 'क्या इस कॉल की याद, इसके रिमाइंडर और आवाज़ को हटाएं?',
     echoGateLabel: 'हेडफ़ोन लगा है? अनुवाद के बीच बोलने के लिए इसे बंद करें।',
+    sayAgain: '↻ फिर से कहें',
+    sayAgainAria: 'फिर से सुनें',
   },
   'te-IN': {
     htmlLang: 'te',
@@ -490,6 +496,8 @@ window.CT_I18N = {
     memDeleteAria: 'ఈ జ్ఞాపకాన్ని తొలగించు',
     memDeleteConfirm: 'ఈ కాల్ జ్ఞాపకం, గుర్తుచేసేవి మరియు వాయిస్‌ను తొలగించాలా?',
     echoGateLabel: 'హెడ్‌ఫోన్స్ వాడుతున్నారా? అనువాదం మధ్యలోనే మాట్లాడటానికి దీన్ని ఆఫ్ చేయండి.',
+    sayAgain: '↻ మళ్ళీ చెప్పండి',
+    sayAgainAria: 'మళ్ళీ వినండి',
   },
   'ta-IN': {
     htmlLang: 'ta',
@@ -613,6 +621,8 @@ window.CT_I18N = {
     memDeleteAria: 'இந்த நினைவை நீக்கு',
     memDeleteConfirm: 'இந்த அழைப்பு நினைவு, நினைவூட்டல்கள் மற்றும் குரலை நீக்கவா?',
     echoGateLabel: 'ஹெட்ஃபோன் போட்டுள்ளீர்களா? மொழிபெயர்ப்பின் போதே பேச இதை ஆஃப் செய்யவும்.',
+    sayAgain: '↻ மீண்டும் சொல்லுங்கள்',
+    sayAgainAria: 'மீண்டும் கேளுங்கள்',
   },
   'ml-IN': {
     htmlLang: 'ml',
@@ -736,6 +746,8 @@ window.CT_I18N = {
     memDeleteAria: 'ഈ ഓർമ്മ മായ്ക്കുക',
     memDeleteConfirm: 'ഈ കോൾ ഓർമ്മയും ഓർമ്മപ്പെടുത്തലുകളും ശബ്ദവും മായ്ക്കണോ?',
     echoGateLabel: 'ഹെഡ്‌ഫോൺ ഉപയോഗിക്കുന്നുണ്ടോ? വിവർത്തനത്തിനിടയിൽ സംസാരിക്കാൻ ഇത് ഓഫ് ചെയ്യുക.',
+    sayAgain: '↻ വീണ്ടും പറയൂ',
+    sayAgainAria: 'വീണ്ടും കേൾക്കുക',
   },
   'mr-IN': {
     htmlLang: 'mr',
@@ -859,6 +871,8 @@ window.CT_I18N = {
     memDeleteAria: 'ही आठवण हटवा',
     memDeleteConfirm: 'ही कॉल आठवण, सूचना आणि आवाज हटवायचा का?',
     echoGateLabel: 'हेडफोन वापरत आहात? भाषांतरादरम्यान बोलण्यासाठी हे बंद करा.',
+    sayAgain: '↻ पुन्हा सांगा',
+    sayAgainAria: 'पुन्हा ऐका',
   },
   'bn-IN': {
     htmlLang: 'bn',
@@ -982,6 +996,8 @@ window.CT_I18N = {
     memDeleteAria: 'এই স্মৃতি মুছে ফেলুন',
     memDeleteConfirm: 'এই কলের স্মৃতি, রিমাইন্ডার এবং অডিও মুছে ফেলবেন?',
     echoGateLabel: 'হেডফোন ব্যবহার করছেন? অনুবাদের মাঝেই কথা বলতে এটি বন্ধ করুন।',
+    sayAgain: '↻ আবার বলুন',
+    sayAgainAria: 'আবার শুনুন',
   },
   'gu-IN': {
     htmlLang: 'gu',
@@ -1105,6 +1121,8 @@ window.CT_I18N = {
     memDeleteAria: 'આ યાદ કાઢી નાખો',
     memDeleteConfirm: 'આ કોલની યાદ, રિમાઇન્ડર અને અવાજ કાઢી નાખવો છે?',
     echoGateLabel: 'હેડફોન વાપરો છો? અનુવાદની વચ્ચે બોલવા માટે આ બંધ કરો.',
+    sayAgain: '↻ ફરીથી કહો',
+    sayAgainAria: 'ફરીથી સાંભળો',
   },
   'pa-IN': {
     htmlLang: 'pa',
@@ -1228,6 +1246,8 @@ window.CT_I18N = {
     memDeleteAria: 'ਇਹ ਯਾਦ ਮਿਟਾਓ',
     memDeleteConfirm: 'ਕੀ ਇਸ ਕਾਲ ਦੀ ਯਾਦ, ਰਿਮਾਈਂਡਰ ਅਤੇ ਆਵਾਜ਼ ਮਿਟਾਉਣੀ ਹੈ?',
     echoGateLabel: 'ਹੈੱਡਫੋਨ ਵਰਤ ਰਹੇ ਹੋ? ਅਨੁਵਾਦ ਦੇ ਦੌਰਾਨ ਬੋਲਣ ਲਈ ਇਸਨੂੰ ਬੰਦ ਕਰੋ।',
+    sayAgain: '↻ ਦੁਬਾਰਾ ਕਹੋ',
+    sayAgainAria: 'ਦੁਬਾਰਾ ਸੁਣੋ',
   },
   'od-IN': {
     htmlLang: 'or',
@@ -1351,6 +1371,8 @@ window.CT_I18N = {
     memDeleteAria: 'ଏହି ସ୍ମୃତି ଲିଭାନ୍ତୁ',
     memDeleteConfirm: 'ଏହି କଲ୍ ସ୍ମୃତି, ରିମାଇଣ୍ଡର ଏବଂ ଅଡିଓ ଲିଭାଇବେ କି?',
     echoGateLabel: 'ହେଡଫୋନ୍ ବ୍ୟବହାର କରୁଛନ୍ତି କି? ଅନୁବାଦ ମଝିରେ କଥା ହେବାକୁ ଏହାକୁ ବନ୍ଦ କରନ୍ତୁ।',
+    sayAgain: '↻ ପୁଣି କୁହନ୍ତୁ',
+    sayAgainAria: 'ପୁଣି ଶୁଣନ୍ତୁ',
   },
 };
 

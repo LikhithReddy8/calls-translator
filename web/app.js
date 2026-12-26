@@ -29,6 +29,10 @@
   let roomLangs = null;
   let nextPlayTime = 0;
   let activeSources = [];
+  let currentLineChunks = [];
+  let lastLineChunks = [];
+  let replaying = false;
+  let replayResumeTimer = null;
   let muted = false;
   let pcmRemainder = new Int16Array(0);
   let timerId = null;
@@ -139,6 +143,10 @@
     if ($('gateToggleRow') && role === 'callee') $('gateToggleRow').classList.add('hidden');
     if ($('gateToggleText')) $('gateToggleText').textContent = ui.echoGateLabel || 'Using headphones? Turn off to talk over the translation.';
     if ($('gateToggle')) $('gateToggle').setAttribute('aria-label', ui.echoGateLabel || 'Using headphones? Turn off to talk over the translation.');
+    if ($('replayBtn')) {
+      $('replayBtn').textContent = ui.sayAgain || '↻ Say that again';
+      $('replayBtn').setAttribute('aria-label', ui.sayAgainAria || ui.sayAgain || 'Say that again');
+    }
     if ($('privacyLink')) {
       $('privacyLink').textContent = ui.privacyLink || 'Privacy';
       $('privacyLink').setAttribute('href', `/privacy?lang=${encodeURIComponent(effectiveLang)}`);
@@ -359,7 +367,7 @@
   }
 
   function pushPcmFrames(int16Chunk) {
-    if (!ws || ws.readyState !== WebSocket.OPEN || muted) return;
+    if (!ws || ws.readyState !== WebSocket.OPEN || muted || replaying) return;
     const merged = new Int16Array(pcmRemainder.length + int16Chunk.length);
     merged.set(pcmRemainder, 0);
     merged.set(int16Chunk, pcmRemainder.length);
@@ -423,6 +431,12 @@
     showToast(detail);
   }
 
+  function refreshReplayBtn() {
+    const rb = $('replayBtn');
+    if (!rb) return;
+    rb.disabled = lastLineChunks.length === 0 || activeSources.length > 0 || replaying || !callActive;
+  }
+
   function enqueuePcm16(arrayBuffer) {
     ensurePlayCtx();
     const int16 = new Int16Array(arrayBuffer);
@@ -438,15 +452,43 @@
     node.start(startAt);
     nextPlayTime = startAt + buf.duration;
     activeSources.push(node);
+    refreshReplayBtn();
     node.onended = () => {
       activeSources = activeSources.filter((s) => s !== node);
+      if (replaying && activeSources.length === 0) {
+        if (replayResumeTimer) clearTimeout(replayResumeTimer);
+        replayResumeTimer = setTimeout(() => {
+          replayResumeTimer = null;
+          replaying = false;
+          refreshReplayBtn();
+        }, 250);
+      } else {
+        refreshReplayBtn();
+      }
     };
   }
 
   function cancelAudio() {
+    if (replayResumeTimer) { clearTimeout(replayResumeTimer); replayResumeTimer = null; }
+    replaying = false;
     for (const node of activeSources) { try { node.stop(); } catch (_) {} }
     activeSources = [];
     if (playCtx) nextPlayTime = playCtx.currentTime;
+    refreshReplayBtn();
+  }
+
+  function replayLastLine() {
+    if (lastLineChunks.length === 0 || activeSources.length > 0 || replaying || !callActive) return;
+    if (replayResumeTimer) { clearTimeout(replayResumeTimer); replayResumeTimer = null; }
+    replaying = true;
+    refreshReplayBtn();
+    for (const chunk of lastLineChunks) {
+      enqueuePcm16(chunk);
+    }
+    if (activeSources.length === 0) {
+      replaying = false;
+      refreshReplayBtn();
+    }
   }
 
   function appendCaption({ primary, secondary, isPeer, captionId }) {
@@ -619,6 +661,10 @@
 
     ws.onmessage = (ev) => {
       if (ev.data instanceof ArrayBuffer) {
+        if (!replaying) {
+          currentLineChunks.push(ev.data.slice(0));
+          lastLineChunks = currentLineChunks;
+        }
         enqueuePcm16(ev.data);
         return;
       }
@@ -677,9 +723,13 @@
         attachRomanCaption(msg.caption_id, msg.roman);
       } else if (msg.type === 'cancel_audio') {
         cancelAudio();
+    currentLineChunks = [];
+    lastLineChunks = [];
+    refreshReplayBtn();
       } else if (msg.type === 'latency') {
         updateHud(msg.hud);
       } else if (msg.type === 'state') {
+        if (msg.status === 'translating') currentLineChunks = [];
         if (muted) setStatus(ui.muted || 'Muted', 'muted');
         else if (role === 'caller' && !peerEverJoined) setStatus(ui.waitingForPeer || 'Waiting for them to answer…', 'idle');
         else if (msg.status === 'reconnecting') setStatus(ui.reconnecting || 'Reconnecting…', 'speaking');
@@ -819,6 +869,9 @@
     callActive = false;
     releaseWakeLock();
     cancelAudio();
+    currentLineChunks = [];
+    lastLineChunks = [];
+    refreshReplayBtn();
     if (roomId) {
       fetch(`/api/rooms/${encodeURIComponent(roomId)}/decline`, { method: 'POST' }).catch(() => {});
     }
@@ -890,6 +943,9 @@
     if (pingId) { clearInterval(pingId); pingId = null; }
     stopTimer();
     cancelAudio();
+    currentLineChunks = [];
+    lastLineChunks = [];
+    refreshReplayBtn();
     if (ws && ws.readyState === WebSocket.OPEN) {
       ws.send(JSON.stringify({ type: 'hangup' }));
       setTimeout(() => ws && ws.close(), 150);
@@ -979,6 +1035,7 @@
       ws.send(JSON.stringify({ type: 'gate_mode', mode: $('gateToggle').checked ? 'aec+gate' : 'aec_only' }));
     }
   };
+  if ($('replayBtn')) $('replayBtn').onclick = replayLastLine;
   $('devStatsToggle').onclick = () => {
     const open = $('devDrawer').classList.toggle('hidden') === false;
     $('devStatsToggle').classList.toggle('active', open);
