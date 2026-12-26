@@ -30,3 +30,4 @@
 
 ### Accessibility
 - **Elder-first UI & mobile audit:** localized callee screen in 10 Indic languages (`0` English leaks), `>=112 px` Answer/Decline buttons, `>=48 px` tap targets across all pages (`934e6c7`, `fcc8f03`), `0` `axe-core` WCAG A/AA violations on all 6 pages (`scripts/axe_audit.py`, `evals/axe_audit.json`), and `aria-live` caption regions.
+- **Elder-side localisation (`88` keys × `11` languages, `web/i18n.js`):** call-screen consent dialog, toggles, `Privacy` link & captions `aria-label` (`933f576`, `1c86a9b`), localized 3-sentence `/privacy?lang=xx-IN` summary via CSP-safe `web/privacy.js` (`d90b0ed`, `8d42772`), and `/autotalk/{msg_id}?for=callee` recipient view via `web/autotalk_i18n.js` keeping sender view English (`4de1a64`, `ce9a566`); Playwright-verified (`tests/test_callee_i18n_m155_pw.py`, `tests/test_autotalk_i18n_m160_pw.py`).

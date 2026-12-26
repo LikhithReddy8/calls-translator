@@ -62,3 +62,4 @@ flowchart LR
 | Per-call API credit usage log | **Disk** (`USAGE_PATH` `usage.jsonl`, `usage.py`) | Local cost accounting (`₹1.69/min` over 6 full calls, `evals/cost_per_min_dec26.json`), no audio or keys. |
 
 - **API input guard:** mutating JSON endpoints parse bodies through `_json_object` (`server.py:201`), returning `400` on non-object JSON instead of `500`/`502`.
+- **Elder-side localisation (`web/i18n.js`, `88` keys × `11` languages):** `/call` consent/toggles/`#privacyLink`/`#captions` `aria-label` (`web/app.js applyLocale()`), `/privacy?lang=xx-IN` 3-sentence summary (`web/privacy.js`), and `/autotalk/{msg_id}?for=callee` recipient view (`web/autotalk_i18n.js`, sender stays English); covered by `tests/test_callee_i18n_m155_pw.py` and `tests/test_autotalk_i18n_m160_pw.py`.
