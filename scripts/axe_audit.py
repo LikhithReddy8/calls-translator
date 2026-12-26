@@ -12,7 +12,7 @@ from pathlib import Path
 
 from playwright.sync_api import sync_playwright
 
-PAGES = ["/", "/call/axe-room", "/call/axe-room?role=callee&lang=kn-IN", "/try", "/autotalk", "/memories", "/privacy", "/privacy?lang=kn-IN"]
+PAGES = ["/", "/call/axe-room", "/call/axe-room?role=callee&lang=kn-IN", "/try", "/autotalk", "/memories", "/memories?lang=kn-IN", "/privacy", "/privacy?lang=kn-IN"]
 VIEWPORTS = [(390, 844), (1280, 800)]
 RUN = "async()=>{const r=await axe.run(document,{runOnly:['wcag2a','wcag2aa']});" \
       "return {version: axe.version, violations: r.violations.map(v=>({id:v.id,impact:v.impact,nodes:v.nodes.length})), passes: r.passes.length}}"

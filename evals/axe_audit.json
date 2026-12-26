@@ -31,6 +31,11 @@
    "violations": [],
    "passes": 14
   },
+  "390x844 /memories?lang=kn-IN": {
+   "version": "4.10.2",
+   "violations": [],
+   "passes": 12
+  },
   "390x844 /privacy": {
    "version": "4.10.2",
    "violations": [],
@@ -70,6 +75,11 @@
    "version": "4.10.2",
    "violations": [],
    "passes": 14
+  },
+  "1280x800 /memories?lang=kn-IN": {
+   "version": "4.10.2",
+   "violations": [],
+   "passes": 12
   },
   "1280x800 /privacy": {
    "version": "4.10.2",
