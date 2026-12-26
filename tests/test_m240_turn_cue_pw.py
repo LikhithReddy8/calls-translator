@@ -147,6 +147,16 @@ class TestM240TurnCuePW(unittest.TestCase):
                                 }""")
                                 self.assertEqual((await page2.locator("#stateText").text_content() or "").strip(), en["speaking"])
                                 self.assertNotEqual((await page2.locator("#stateText").text_content() or "").strip(), en["waitTurn"])
+
+                                # 3. Room-wide gate_mode broadcast flips the cue live (both directions)
+                                await page2.evaluate("""() => {
+                                  window.__ws.onmessage({ data: JSON.stringify({ type: 'gate_mode', mode: 'aec+gate' }) });
+                                }""")
+                                self.assertEqual((await page2.locator("#stateText").text_content() or "").strip(), en["waitTurn"])
+                                await page2.evaluate("""() => {
+                                  window.__ws.onmessage({ data: JSON.stringify({ type: 'gate_mode', mode: 'aec_only' }) });
+                                }""")
+                                self.assertNotEqual((await page2.locator("#stateText").text_content() or "").strip(), en["waitTurn"])
                                 await page2.close()
                             finally:
                                 await ctx.close()

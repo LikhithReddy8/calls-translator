@@ -776,6 +776,11 @@
     refreshReplayBtn();
       } else if (msg.type === 'latency') {
         updateHud(msg.hud);
+      } else if (msg.type === 'gate_mode') {
+        // Room-wide mode change (the caller flipped the headphones switch): both screens follow it.
+        gateMode = msg.mode === 'aec_only' ? 'aec_only' : 'aec+gate';
+        if ($('gateToggle')) $('gateToggle').checked = gateMode === 'aec+gate';
+        refreshTurnStatus();
       } else if (msg.type === 'state') {
         if (msg.status === 'translating') currentLineChunks = [];
         lastServerState = { speaker: msg.speaker, status: msg.status };
