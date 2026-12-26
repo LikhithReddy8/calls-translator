@@ -21,6 +21,7 @@ DOC_PATTERNS = (
     ("docs/SUBMISSION.md", r"Run the \*\*(\d+)\*\* unit/mock/Playwright tests", "pass"),
     ("docs/PITCH.md", r"\*\*(\d+)\*\* tests pass", "pass"),
     ("docs/RELEASE_CHECKLIST.md", r"`(\d+) passed, \d+ xfailed`", "pass"),
+    ("docs/deck/index.html", r"<strong>(\d+)</strong> tests", "pass"),
 )
 
 

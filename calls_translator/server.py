@@ -316,6 +316,7 @@ def create_app(settings: Settings | None = None) -> web.Application:
         return web.json_response(
             {
                 "app": "Calls Translator",
+                "live_ready": bool(cfg.sarvam_api_key) and not cfg.demo_disabled,
                 "limits": limiter.status(),
                 "twilio_configured": twilio_configured(),
                 "targets_ms": {

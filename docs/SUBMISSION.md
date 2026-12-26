@@ -28,16 +28,16 @@ Unlike generic translators, we protect what matters on family calls: a **number 
 
 | Product | Role | Code (`file:line`) |
 |---|---|---|
-| **`saaras:v4`** (realtime WS STT) | `mode=translate` fast path for `X→en` (skips HTTP `/translate`); `mode=transcribe` for `lang_a→lang_b`; auto-detect supported (`stream_type=fast`, `vad_silence_ms=200`) | `calls_translator/sarvam_client.py:1175` |
-| **`sarvam-105b`** (`sarvam-105b-conversations`) | Streaming translation (**263 ms p50** first clause, **3.1%** of room credits) + bilingual Call Memory summarization & care-item extraction | `calls_translator/model_router.py:30`, `sarvam_client.py:40, 363`, `memory.py:330` |
+| **`saaras:v4`** (realtime WS STT) | `mode=translate` fast path for `X→en` (skips HTTP `/translate`; **`490.6 ms` end-to-end `clip_EOS→Audio` p50** in `evals/M35_LATENCY.md`); `mode=transcribe` for `lang_a→lang_b`; auto-detect supported (`stream_type=fast`, `vad_silence_ms=200`, **`79.5 ms` per-hop `vad_end→stt_final` p50**) | `calls_translator/sarvam_client.py:1175` |
+| **`sarvam-105b`** (`sarvam-105b-conversations`) | Streaming translation (**`210.5 ms` per-hop first-clause p50** across 22 turns in `evals/M35_LATENCY.md`, `263 ms` in M1; **3.1%** of room credits) + bilingual Call Memory summarization & care-item extraction | `calls_translator/model_router.py:30`, `sarvam_client.py:40, 363`, `memory.py:330` |
 | **`mayura:v1`** | Parallel **350 ms hedge** for tail-latency spikes & fallback translator (`modern-colloquial`) | `calls_translator/sarvam_client.py:160, 181, 570` |
-| **`bulbul:v4-flash`** (warm WS TTS) | Live call translated voice (**95–101 ms TTFA** on persistent sockets; `bulbul:v3` auto-fallback for `ml-IN` / `od-IN` and female `ta`/`pa` voices) | `calls_translator/sarvam_client.py:713`, `languages.py:136-146` |
+| **`bulbul:v4-flash`** (warm WS TTS) | Live call translated voice (**`104.5 ms` per-hop TTFA p50** in `evals/M35_LATENCY.md`, `95–101 ms` in M1; `bulbul:v3` auto-fallback for `ml-IN` / `od-IN` and female `ta`/`pa` voices) | `calls_translator/sarvam_client.py:713`, `languages.py:136-146` |
 | **Token Factory (Gemma 4)** | Translation for `Indian↔Indian` + `en→od`, picked by `ModelRouter` | `calls_translator/model_router.py:31, 36, 127`, `sarvam_client.py:45` |
 | **Voice cloning (WS)** | Opt-in per person (~6 s speech, in memory only, deleted at hang-up) | `calls_translator/sarvam_client.py:938, 959` |
 | **`/transliterate`** | Optional async Roman-script captions under Indic captions (*"Show in English letters"*) | `calls_translator/transliterate.py:18, 52`, `room.py:328` |
 | **Sarvam's latest TTS model** | Optional env-configured REST upgrade (`PREMIUM_TTS_MODEL`) for non-live audio (Call Memory voice recaps, Auto-Talk messages, greetings), with automatic fallback to `bulbul:v4-flash` | `calls_translator/sarvam_client.py:979`, `config.py:104` |
 
-*(Zero third-party LLM APIs at runtime — 100% Sarvam AI.)*
+*(Zero third-party LLM APIs at runtime — 100% Sarvam AI. End-to-end `clip_EOS→first_audio` p50 across 22 mixed turns is **`688.2 ms`** in `evals/M35_LATENCY.md`, and **`502 ms` `kn→en` / `730 ms` `en→kn`** in `docs/LANG_MATRIX.md`.)*
 
 ---
 
@@ -76,7 +76,7 @@ Unlike generic translators, we protect what matters on family calls: a **number 
 | **Load test (3 rooms / 6 legs)** | `1003`/`429` errors · p50/p95 `vad_end` · footprint | **`0` errors** · `en→kn` `393/473 ms` · `kn→en` `173/189 ms` · **`7.00 MB` RSS/room** · `MAX_CONCURRENT_ROOMS=4` | `docs/LOAD_TEST.md` (M22) |
 | **Elder-first callee UX** | Incoming-call screen + 10-lang i18n + greetings | Answer/Decline `≥112 px`, Web Audio ringtone, 10 cached Indic greetings, AA contrast, `prefers-reduced-motion` | M23 (`web/i18n.js`) |
 | **MT harness (70 utt. × 2 runs)** | Meaning / perfect / added / in-law family words | **4.94 / 5** · **63 / 70** perfect · **2.5 / 70** added · **27 / 30** family words | `evals/mt_harness_rule2b_r2_oracle.json` |
-| **Automated tests** | Zero-credit unit + mock + Playwright mobile | **277 PASS** (+1 `xfail`), **92%** coverage, CI (`3.11`/`3.13` + headless Chromium + Docker), AI-voice label | `tests/`, `docs/COVERAGE.md`, `.github/workflows/tests.yml` |
+| **Automated tests** | Zero-credit unit + mock + Playwright mobile | **280 PASS** (+1 `xfail`), **92%** coverage, CI (`3.11`/`3.13` + headless Chromium + Docker), AI-voice label | `tests/`, `docs/COVERAGE.md`, `.github/workflows/tests.yml` |
 
 ---
 
@@ -97,7 +97,7 @@ Every file in `app/` was written fresh starting **Dec 25, 2026** (an external pr
 
 1. **One laptop (fastest, ~30 s):** Open **`/try`**, click **Start session**, then click **▶ Play sample (English)** on Caller and **▶ Play sample (Kannada)** on Callee (no microphone needed) — watch bilingual captions, translated audio, and **⚡ ms** badges on both sides.
 2. **Two real phones:** Open `/`, pick languages, click **Start call**, open the invite link on phone #2 (over HTTPS/tunnel), talk naturally.
-3. **Locally with zero API credits:** Run the **277** unit/mock/Playwright tests (`92%` coverage, CI on Python `3.11`/`3.13`, localized AI-voice label) or inspect `docs/video/demo_v4.mp4` (`57 s`, burnt-in subtitles).
+3. **Locally with zero API credits:** Run the **280** unit/mock/Playwright tests (`92%` coverage, CI on Python `3.11`/`3.13`, localized AI-voice label) or inspect `docs/video/demo_v4.mp4` (`57 s`, burnt-in subtitles).
 
 ## Security & Privacy
 

@@ -69,12 +69,21 @@
     if (dict.htmlLang) document.documentElement.lang = dict.htmlLang;
     if (dict.pageTitle) document.title = dict.pageTitle;
 
+    const effectiveLang = langCode && langCode !== 'unknown' && langCode !== 'auto' ? langCode : (calleeLangCode || 'en-IN');
     const homeLink = $('homeLink');
     if (homeLink) {
       homeLink.textContent = ui.home;
       homeLink.setAttribute('aria-label', ui.backAria || ui.home);
+      if (role === 'callee') homeLink.classList.add('hidden');
     }
-    if ($('declinedHomeBtn')) $('declinedHomeBtn').textContent = ui.home;
+    if ($('declinedHomeBtn')) {
+      if (role === 'callee') {
+        $('declinedHomeBtn').textContent = ui.memTitle || ui.home;
+        $('declinedHomeBtn').setAttribute('href', `/memories?lang=${encodeURIComponent(effectiveLang)}`);
+      } else {
+        $('declinedHomeBtn').textContent = ui.home;
+      }
+    }
     if ($('latencyChip')) $('latencyChip').setAttribute('aria-label', ui.latencyAria || 'Latency');
     if ($('callTimer')) $('callTimer').setAttribute('aria-label', ui.timerAria || 'Call duration');
     if ($('devStatsToggle')) {
@@ -126,7 +135,6 @@
     if ($('romanToggle')) $('romanToggle').textContent = ui.romanToggle || 'Show in English letters';
     if ($('slowVoiceToggle')) $('slowVoiceToggle').textContent = ui.slowVoiceToggle || 'Slower, clearer voice';
     if ($('slowVoiceCloneNote')) $('slowVoiceCloneNote').textContent = ui.slowVoiceCloneNote || 'Slower voice uses a standard voice, not their own.';
-    const effectiveLang = langCode && langCode !== 'unknown' && langCode !== 'auto' ? langCode : (calleeLangCode || 'en-IN');
     if ($('privacyLink')) {
       $('privacyLink').textContent = ui.privacyLink || 'Privacy';
       $('privacyLink').setAttribute('href', `/privacy?lang=${encodeURIComponent(effectiveLang)}`);

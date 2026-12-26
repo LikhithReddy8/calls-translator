@@ -57,6 +57,11 @@
       <span id="tryStatus" class="status-line" role="status" aria-live="polite" style="margin-left:auto">Press “Start session” to open both legs.</span>
     </div>
 
+    <div id="tryNoKeyBanner" class="alert hidden" role="status">
+      Live mode needs a Sarvam API key.
+      <a href="https://github.com/LikhithReddy8/calls-translator/blob/main/docs/video/demo_v4.mp4" class="chip-link" style="display:inline-flex;align-items:center;min-height:48px">Watch the demo video</a>
+      or <a href="/" class="chip-link" style="display:inline-flex;align-items:center;min-height:48px">run the offline demo / tests</a> instead.
+    </div>
     <div id="tryError" class="alert hidden" role="alert"></div>
 
     <section class="split-grid" aria-label="Live call legs">
@@ -455,6 +460,18 @@
     }
   };
 
+  async function checkLiveReady() {
+    try {
+      const r = await fetch('/api/status');
+      if (!r.ok) return;
+      const d = await r.json();
+      if (d && d.live_ready === false) {
+        $('tryNoKeyBanner').classList.remove('hidden');
+      }
+    } catch (_) {}
+  }
+
+  checkLiveReady();
   initLanguages();
 })();
 </script>
