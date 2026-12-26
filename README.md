@@ -13,7 +13,7 @@
   <img src="docs/screens/try_mobile.png" width="150" alt="One-Laptop Judge Mode (/try)">
 </p>
 
-> **Try it in 30 s:** ▶ [Watch the 57 s demo](docs/video/demo_v4.mp4) (real app, real Sarvam output) · or run it on one laptop with no mic: `python3 -m calls_translator.server`, open **`/try`**, click **Start session**, then **▶ Play sample line** · zero-credit proof: 240 tests, 90% code coverage ([`docs/COVERAGE.md`](docs/COVERAGE.md)).
+> **Try it in 30 s:** ▶ [Watch the 57 s demo](docs/video/demo_v4.mp4) (real app, real Sarvam output) · or run it on one laptop with no mic: `python3 -m calls_translator.server`, open **`/try`**, click **Start session**, then **▶ Play sample line** · zero-credit proof: 250 tests, 90% code coverage ([`docs/COVERAGE.md`](docs/COVERAGE.md)).
 
 **A live call, not voice notes.** Both people talk at the same time, like a normal phone call. The other person hears your words in their language **~0.2–0.7 s after you stop speaking** (typical, median of 5 runs: kn→en 502 ms, en→kn 730 ms, from end of speech to first translated audio; [`docs/LANG_MATRIX.md`](docs/LANG_MATRIX.md)).
 
@@ -31,7 +31,7 @@ Built fresh during the **Sarvam Year-End Hackathon (Dec 25–29, 2026)**. Demo s
 > **⏱ How to judge in 2 minutes**
 > 1. **One laptop (no mic needed):** Start the server (`python3 -m calls_translator.server`), open **`/try`**, click **Start session**, then click **▶ Play sample line** on Caller and Callee — see live captions, translated audio, and **⚡ ms** badges on both sides.
 > 2. **Two phones:** Open **`/`**, pick languages, tap **Start call**, open the invite link on phone #2 (HTTPS required for mobile mic).
-> 3. **Zero-credit verification:** Run the **240** unit/mock tests below (plus a live two-browser call test), or watch the **57 s** demo recorded on the real app (burnt-in English subtitles).
+> 3. **Zero-credit verification:** Run the **250** unit/mock tests below (plus a live two-browser call test), or watch the **57 s** demo recorded on the real app (burnt-in English subtitles).
 > 4. **Honest status:** Live PWA calls (11 langs + auto-detect), Auto-Talk, Call Memory, number/unit guards, live noise filter, and `/try` are **live & verified**; the **Twilio keypad-phone (PSTN) adapter** is **built + mock-tested** (awaits live +91 Twilio creds).
 
 ---
@@ -185,10 +185,10 @@ python3 -m calls_translator.server
 
 Open `http://localhost:8000` (or run **`./scripts/tunnel.sh`** for a `cloudflared` HTTPS link so two phones can join with mobile microphone permissions). Live calls require `SARVAM_API_KEY` in `.env` (optional: `ACCESS_KEY` to lock remote access, `PREMIUM_TTS_MODEL` for non-live recaps).
 
-**Zero-credit unit & mock tests (240 tests):** *(no `SARVAM_API_KEY` or `.env` needed)*
+**Zero-credit unit & mock tests (250 tests):** *(no `SARVAM_API_KEY` or `.env` needed)*
 ```bash
 pip install -r requirements-dev.txt
-python3 -m pytest -q        # 229 pass without Playwright; browser tests auto-skip unless Playwright is installed
+python3 -m pytest -q        # 239 pass without Playwright; browser tests auto-skip unless Playwright is installed
 ```
 [![Tests](https://github.com/LikhithReddy8/calls-translator/actions/workflows/tests.yml/badge.svg)](https://github.com/LikhithReddy8/calls-translator/actions/workflows/tests.yml) Runs on GitHub Actions on every push (Python 3.11 and 3.13; 1 test is skipped on 3.13 by design because stdlib `audioop` was removed — `test_matches_audioop_when_available`).
 
