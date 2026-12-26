@@ -25,6 +25,8 @@
   let wakeLock = null;
   let callActive = false;
   let peerEverJoined = false;
+  let peerPresentKnown = false;
+  let peerPresent = false;
   let ownVoiceAnswered = false;
   let roomLangs = null;
   let nextPlayTime = 0;
@@ -379,8 +381,15 @@
     return out;
   }
 
+  function waitingText() {
+    return role === 'callee'
+      ? (ui.waitingForJoin || 'Waiting for them to join…')
+      : (ui.waitingForPeer || 'Waiting for them to answer…');
+  }
+
   function pushPcmFrames(int16Chunk) {
     if (!ws || ws.readyState !== WebSocket.OPEN || muted || replaying) return;
+    if (peerPresentKnown && !peerPresent) return;
     const merged = new Int16Array(pcmRemainder.length + int16Chunk.length);
     merged.set(pcmRemainder, 0);
     merged.set(int16Chunk, pcmRemainder.length);
@@ -482,8 +491,6 @@
     if (!callActive) return;
     if (muted) {
       setStatus(ui.muted || 'Muted', 'muted');
-    } else if (role === 'caller' && !peerEverJoined) {
-      setStatus(ui.waitingForPeer || 'Waiting for them to answer…', 'idle');
     } else if (lastServerState && lastServerState.status === 'reconnecting') {
       setStatus(ui.reconnecting || 'Reconnecting…', 'speaking');
     } else if (isSpeakerphoneTurnCueActive()) {
@@ -492,6 +499,8 @@
       setStatus(ui.speaking || 'Speaking…', 'speaking');
     } else if (lastServerState && lastServerState.status === 'translating') {
       setStatus(ui.translating || 'Translating…', 'speaking');
+    } else if (!peerEverJoined) {
+      setStatus(waitingText(), 'idle');
     } else {
       setStatus(ui.listening || 'Listening', 'live');
     }
@@ -798,9 +807,9 @@
         $('activeControls').classList.remove('hidden');
         if (muted) {
           setStatus(ui.muted || 'Muted', 'muted');
-        } else if (role === 'caller' && !peerEverJoined) {
-          setStatus(ui.waitingForPeer || 'Waiting for them to answer…', 'idle');
-          scheduleNoAnswerNudge();
+        } else if (!peerEverJoined) {
+          setStatus(waitingText(), 'idle');
+          if (role === 'caller') scheduleNoAnswerNudge();
         } else {
           setStatus(ui.listening || 'Listening', 'live');
         }
@@ -845,6 +854,11 @@
         if ($('gateToggle')) $('gateToggle').checked = gateMode === 'aec+gate';
         refreshTurnStatus();
       } else if (msg.type === 'state') {
+        if (msg.speaker && msg.speaker !== role) {
+          peerEverJoined = true;
+          peerPresentKnown = true;
+          peerPresent = true;
+        }
         if (msg.status === 'translating') currentLineChunks = [];
         lastServerState = { speaker: msg.speaker, status: msg.status };
         refreshTurnStatus();
@@ -852,19 +866,21 @@
         const peerRole = role === 'caller' ? 'callee' : 'caller';
         const roles = Array.isArray(msg.roles) ? msg.roles : [];
         const peerHere = roles.includes(peerRole);
+        peerPresentKnown = true;
+        peerPresent = peerHere;
         const banner = $('peerLeftBanner');
         if (peerHere) {
           const justJoined = !peerEverJoined;
           peerEverJoined = true;
           hideNoAnswerNudge();
           if (banner) banner.classList.add('hidden');
-          if (role === 'caller' && justJoined && callActive && !muted) {
+          if (justJoined && callActive && !muted) {
             setStatus(ui.listening || 'Listening', 'live');
           }
         } else if (peerEverJoined && callActive && !intentionalClose) {
           if (banner) banner.classList.remove('hidden');
-        } else if (role === 'caller' && !peerEverJoined && callActive && !intentionalClose && !muted) {
-          setStatus(ui.waitingForPeer || 'Waiting for them to answer…', 'idle');
+        } else if (!peerEverJoined && callActive && !intentionalClose && !muted) {
+          setStatus(waitingText(), 'idle');
         }
       } else if (msg.type === 'declined') {
         if (role === 'caller') {
@@ -1218,8 +1234,8 @@
     $('muteLabel').textContent = muted ? (ui.unmute || 'Unmute') : (ui.mute || 'Mute');
     if (muted) {
       setStatus(ui.muted || 'Muted', 'muted');
-    } else if (role === 'caller' && !peerEverJoined) {
-      setStatus(ui.waitingForPeer || 'Waiting for them to answer…', 'idle');
+    } else if (!peerEverJoined) {
+      setStatus(waitingText(), 'idle');
     } else {
       setStatus(ui.listening || 'Listening', 'live');
     }

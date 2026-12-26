@@ -130,6 +130,7 @@ window.CT_I18N = {
     callLinkEnded: 'This call link has ended.',
     noAnswerYet: 'No answer yet. Send them the link again?',
     sendLinkAgain: 'Send link again',
+    waitingForJoin: 'Waiting for them to join…',
   },
   'kn-IN': {
     htmlLang: 'kn',
@@ -262,6 +263,7 @@ window.CT_I18N = {
     callLinkEnded: 'ಈ ಕರೆ ಲಿಂಕ್ ಮುಗಿದಿದೆ.',
     noAnswerYet: 'ಇನ್ನೂ ಉತ್ತರವಿಲ್ಲ. ಮತ್ತೆ ಲಿಂಕ್ ಕಳುಹಿಸಬೇಕೇ?',
     sendLinkAgain: 'ಮತ್ತೆ ಲಿಂಕ್ ಕಳುಹಿಸಿ',
+    waitingForJoin: 'ಅವರು ಸೇರಲು ಕಾಯುತ್ತಿದೆ…',
   },
   'hi-IN': {
     htmlLang: 'hi',
@@ -394,6 +396,7 @@ window.CT_I18N = {
     callLinkEnded: 'यह कॉल लिंक समाप्त हो गया है।',
     noAnswerYet: 'अभी तक कोई जवाब नहीं मिला। क्या लिंक फिर से भेजें?',
     sendLinkAgain: 'लिंक फिर भेजें',
+    waitingForJoin: 'उनके जुड़ने की प्रतीक्षा है…',
   },
   'te-IN': {
     htmlLang: 'te',
@@ -526,6 +529,7 @@ window.CT_I18N = {
     callLinkEnded: 'ఈ కాల్ లింక్ ముగిసింది.',
     noAnswerYet: 'ఇంకా స్పందన లేదు. మళ్లీ లింక్ పంపాలా?',
     sendLinkAgain: 'మళ్లీ లింక్ పంపండి',
+    waitingForJoin: 'వారు చేరడానికి వేచి ఉంది…',
   },
   'ta-IN': {
     htmlLang: 'ta',
@@ -658,6 +662,7 @@ window.CT_I18N = {
     callLinkEnded: 'இந்த அழைப்பு இணைப்பு முடிந்தது.',
     noAnswerYet: 'இன்னும் பதில் இல்லை. இணைப்பை மீண்டும் அனுப்பவா?',
     sendLinkAgain: 'இணைப்பை மீண்டும் அனுப்பு',
+    waitingForJoin: 'அவர்கள் இணையக் காத்திருக்கிறது…',
   },
   'ml-IN': {
     htmlLang: 'ml',
@@ -790,6 +795,7 @@ window.CT_I18N = {
     callLinkEnded: 'ഈ കോൾ ലിങ്ക് അവസാനിച്ചു.',
     noAnswerYet: 'ഇതുവരെ മറുപടിയില്ല. ലിങ്ക് വീണ്ടും അയക്കണോ?',
     sendLinkAgain: 'ലിങ്ക് വീണ്ടും അയക്കുക',
+    waitingForJoin: 'അവർ ചേരാൻ കാത്തിരിക്കുന്നു…',
   },
   'mr-IN': {
     htmlLang: 'mr',
@@ -922,6 +928,7 @@ window.CT_I18N = {
     callLinkEnded: 'ही कॉल लिंक संपली आहे.',
     noAnswerYet: 'अजून उत्तर नाही. लिंक पुन्हा पाठवायची का?',
     sendLinkAgain: 'लिंक पुन्हा पाठवा',
+    waitingForJoin: 'ते सामील होण्याची प्रतीक्षा आहे…',
   },
   'bn-IN': {
     htmlLang: 'bn',
@@ -1054,6 +1061,7 @@ window.CT_I18N = {
     callLinkEnded: 'এই কলের লিংক শেষ হয়েছে।',
     noAnswerYet: 'এখনো কোনো উত্তর নেই। আবার লিংক পাঠাবেন?',
     sendLinkAgain: 'আবার লিংক পাঠান',
+    waitingForJoin: 'উনি যোগ দেওয়ার অপেক্ষায়…',
   },
   'gu-IN': {
     htmlLang: 'gu',
@@ -1186,6 +1194,7 @@ window.CT_I18N = {
     callLinkEnded: 'આ કોલ લિંક સમાપ્ત થઈ ગઈ છે.',
     noAnswerYet: 'હજુ સુધી જવાબ મળ્યો નથી. લિંક ફરી મોકલવી છે?',
     sendLinkAgain: 'લિંક ફરી મોકલો',
+    waitingForJoin: 'તેઓ જોડાય તેની રાહ જોવાઈ રહી છે…',
   },
   'pa-IN': {
     htmlLang: 'pa',
@@ -1318,6 +1327,7 @@ window.CT_I18N = {
     callLinkEnded: 'ਇਹ ਕਾਲ ਲਿੰਕ ਖਤਮ ਹੋ ਗਿਆ ਹੈ।',
     noAnswerYet: 'ਅਜੇ ਤੱਕ ਕੋਈ ਜਵਾਬ ਨਹੀਂ। ਕੀ ਲਿੰਕ ਦੁਬਾਰਾ ਭੇਜੀਏ?',
     sendLinkAgain: 'ਲਿੰਕ ਦੁਬਾਰਾ ਭੇਜੋ',
+    waitingForJoin: 'ਉਨ੍ਹਾਂ ਦੇ ਜੁੜਨ ਦੀ ਉਡੀਕ ਹੈ…',
   },
   'od-IN': {
     htmlLang: 'or',
@@ -1450,6 +1460,7 @@ window.CT_I18N = {
     callLinkEnded: 'ଏହି କଲ୍ ଲିଙ୍କ୍ ଶେଷ ହୋଇଛି।',
     noAnswerYet: 'ଏପର୍ଯ୍ୟନ୍ତ ଉତ୍ତର ମିଳିନାହିଁ। ପୁଣି ଲିଙ୍କ୍ ପଠାଇବେ କି?',
     sendLinkAgain: 'ପੁଣି ଲିଙ୍କ୍ ପଠାନ୍ତୁ',
+    waitingForJoin: 'ସେମାନେ ଯୋଗ ଦେବାକୁ ଅପେକ୍ଷା କରିଛି…',
   },
 };
 
