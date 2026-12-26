@@ -803,7 +803,18 @@
     const btn = $('callAgainBtn');
     if (btn) btn.disabled = true;
     try {
-      const payload = roomLangs || { lang_a: 'en-IN', lang_b: 'kn-IN' };
+      let payload = roomLangs || { lang_a: 'en-IN', lang_b: 'kn-IN' };
+      // Prefer the room's own settings: keeps an auto-detect ('unknown') callee language, which
+      // the ready message reports as the resolved fallback.
+      try {
+        const info = await fetch(`/api/rooms/${encodeURIComponent(roomId)}`);
+        if (info.ok) {
+          const r = await info.json();
+          if (r && r.lang_a && r.lang_b) {
+            payload = { lang_a: r.lang_a, lang_b: r.lang_b, clone_voice: !!r.clone_voice, gate_mode: r.gate_mode || payload.gate_mode };
+          }
+        }
+      } catch (_) {}
       const resp = await fetch('/api/rooms', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
