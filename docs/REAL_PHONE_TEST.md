@@ -61,12 +61,12 @@ Use two phones in separate rooms (or far enough apart to avoid direct voice blee
 
 These fit inside the same ~10-minute test with no extra API calls beyond the run above:
 
-- [ ] **Turn cue on speakerphone (M240):** While Phone A's translation plays on Phone B's speaker, Phone B shows `ತಡೆಯಿರಿ — ಅವರು ಮಾತನಾಡುತ್ತಿದ್ದಾರೆ` (`waitTurn`).
+- [ ] **Turn cue on speakerphone (M240):** While Phone A's translation plays on Phone B's speaker, Phone B shows `ಸ್ವಲ್ಪ ಕಾಯಿರಿ — ಅವರು ಮಾತನಾಡುತ್ತಿದ್ದಾರೆ` (`waitTurn`).
 - [ ] **Tap-to-hear after screen lock (M241):** Lock and unlock Phone B mid-call; if mobile audio stays suspended, `🔊 ಕರೆ ಕೇಳಲು ಇಲ್ಲಿ ಒತ್ತಿ` (`tapToResume`) appears and tapping it resumes audio.
 - [ ] **Captions stay pinned (M242):** New lines keep `#captions` scrolled to the bottom and briefly highlight the newest peer bubble; scrolling up to reread does not yank you back down.
 - [ ] **Largest phone text size (M247):** Set Phone B's system text size to maximum; incoming buttons, toggles, and `/memories?lang=kn-IN` stay inside the screen with no horizontal scroll or clipped text.
 - [ ] **30 s Wi-Fi drop recovery (M248):** Turn Wi-Fi/data off for ~30 s; Phone B stops retrying after backoff and shows `ಸಂಪರ್ಕ ಕಡಿತವಾಗಿದೆ` (`connectionLost`) + toast `ಸಂಪರ್ಕ ಕಡಿತವಾಗಿದೆ. ಮತ್ತೆ ಸೇರಲು ಮಾತನಾಡಲು ಒತ್ತಿ.` (`connectionLostToast`), and tapping the big button rejoins.
 - [ ] **Second-screen takeover (M249):** Open the same invite link on a second phone while Phone B is in the call; Phone B shows `ಈ ಕರೆ ಬೇರೆ ಪರದೆಯಲ್ಲಿ ತೆರೆದಿದೆ.` (`movedToAnotherScreen`) with no retry button.
 - [ ] **Caller 45 s no-answer nudge (M250):** Wait 45 s on Phone A before Phone B answers; Phone A shows *"No answer yet. Send them the link again?"* (`noAnswerYet`) and a **Send link again** (`sendLinkAgain`) button that disappears once Phone B joins.
-- [ ] **Elder answers first (M252):** Have Phone B tap Answer before Phone A joins; Phone B shows `ಅವರು ಸೇರಲು ಕಾಯುತ್ತಿದೆ…` (`waitingForJoin`) and flips to `ಕೇಳುತ್ತಿದ್ದೇನೆ…` (`listening`) as soon as Phone A joins.
+- [ ] **Elder answers first (M252):** Have Phone B tap Answer before Phone A joins; Phone B shows `ಅವರು ಸೇರುವವರೆಗೆ ಕಾಯುತ್ತಿದ್ದೇವೆ…` (`waitingForJoin`) and flips to `ಕೇಳುತ್ತಿದ್ದೇನೆ…` (`listening`) as soon as Phone A joins.
 - [ ] **Caller hangs up mid-sentence (M261):** Close/hang up Phone A while speaking; Phone B still hears the end of the sentence, then shows `ಮತ್ತೊಬ್ಬರು ಕರೆ ಬಿಟ್ಟು ಹೋಗಿದ್ದಾರೆ.` (`peerLeft`) with `ಕರೆ ಮುಗಿಸಿ` (`peerLeftHangup`).

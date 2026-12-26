@@ -20,3 +20,7 @@
 | `waitingForJoin` | `kn-IN` | `ಅವರು ಸೇರಲು ಕಾಯುತ್ತಿದೆ…` | They are waiting to join… | **CHECK** (`ಕಾಯುತ್ತಿದೆ` ambiguous subject; back-translated as "They are waiting" instead of "Waiting for them") |
 
 *(Note: `mayura` merged lines 6–9 in the batch output into one paragraph and emitted line 10 separately; each sentence above is aligned to its source line.)*
+
+## Follow-up (Claude, 01:15 IST Dec 27)
+- Both CHECK rows fixed in `web/i18n.js` (and `docs/REAL_PHONE_TEST.md`): `waitTurn` → `ಸ್ವಲ್ಪ ಕಾಯಿರಿ — ಅವರು ಮಾತನಾಡುತ್ತಿದ್ದಾರೆ` ("please wait a moment — they are talking"); `waitingForJoin` → `ಅವರು ಸೇರುವವರೆಗೆ ಕಾಯುತ್ತಿದ್ದೇವೆ…` ("we are waiting until they join", same pattern as the existing `waitingForPeer`).
+- Cost lesson: `mayura:v1` is billed per character (231 chars = 0.462 credits), so it is NOT the cheap path for checks like this; one LLM call is about 0.004 credits. The other 9 languages are checked in M267 with the LLM path.
