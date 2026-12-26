@@ -89,5 +89,5 @@ Checked 00:15 Dec 27: verified 103/130 frames at 2s overlap and BARGEIN_DURING_P
 Built for real elder phone calls: a speakerphone wait cue during playback, tap-to-resume when mobile audio suspends, a clean retry instead of endless Reconnecting, and zero credits spent when a room is empty.
 #SarvamYearEndHackathon @SarvamForDevs
 
-Source: `61d9966`, `ec5c6b9`, `f5e0b4f`, `cb37134`, `3e8fe64`, `tests/test_m240_turn_cue_pw.py`, `tests/test_m241_resume_audio_pw.py`, `tests/test_m248_reconnect_drop_pw.py`, `tests/test_m252_elder_answers_first_pw.py`, `tests/test_m253_listener_left_credits.py`
+Source: `61d9966`, `ec5c6b9`, `f5e0b4f`, `cb37134`, `4e69aa1` (server drops audio while alone, `tests/test_room_branches.py::TestRoomBranches::test_audio_is_not_processed_while_alone_in_room`), `3e8fe64`, `tests/test_m240_turn_cue_pw.py`, `tests/test_m241_resume_audio_pw.py`, `tests/test_m248_reconnect_drop_pw.py`, `tests/test_m252_elder_answers_first_pw.py`, `tests/test_m253_listener_left_credits.py`
 Checked 00:15 Dec 27: drafted new backup post covering M240/M241/M248/M252/M253 with verified hashes and tests.
