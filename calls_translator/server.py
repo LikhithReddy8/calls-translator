@@ -372,9 +372,7 @@ def create_app(settings: Settings | None = None) -> web.Application:
             callee_voice=body.get("callee_voice"),
             clone_voice=bool(body.get("clone_voice", False)),
         )
-        callee_url = f"/call/{room.room_id}?role=callee"
-        if access_key:
-            callee_url += f"&key={urllib.parse.quote(access_key, safe='')}"
+        callee_url = _callee_url(room.room_id)
         return web.json_response(
             {
                 "room_id": room.room_id,
@@ -387,11 +385,19 @@ def create_app(settings: Settings | None = None) -> web.Application:
             status=201,
         )
 
+    def _callee_url(room_id: str) -> str:
+        # The one-tap link for the other person. It carries the access key so a locked demo still opens;
+        # every route that returns it is itself behind the access lock.
+        url = f"/call/{room_id}?role=callee"
+        if access_key:
+            url += f"&key={urllib.parse.quote(access_key, safe='')}"
+        return url
+
     async def api_get_room(request: web.Request) -> web.Response:
         room = manager.get(request.match_info["room"])
         if room is None:
             return web.json_response({"error": "Room not found."}, status=404)
-        return web.json_response(room.resolved_info())
+        return web.json_response({**room.resolved_info(), "callee_url": _callee_url(room.room_id)})
 
     async def api_decline_room(request: web.Request) -> web.Response:
         room = manager.get(request.match_info["room"])

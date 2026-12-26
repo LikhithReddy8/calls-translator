@@ -58,5 +58,19 @@ class TestAccessLock(unittest.TestCase):
         self._run(body_open, key="")
 
 
+    def test_room_info_share_link_keeps_key_and_stays_locked(self):
+        async def body(c):
+            await c.get("/?key=s3cret-key", headers=REMOTE)  # sets the access cookie
+            r = await c.post("/api/rooms", json={"lang_a": "en-IN", "lang_b": "kn-IN"}, headers=REMOTE)
+            self.assertEqual(r.status, 201)
+            room_id = (await r.json())["room_id"]
+            info = await (await c.get(f"/api/rooms/{room_id}", headers=REMOTE)).json()
+            self.assertEqual(info["callee_url"], f"/call/{room_id}?role=callee&key=s3cret-key")
+            c.session.cookie_jar.clear()
+            self.assertEqual((await c.get(f"/api/rooms/{room_id}", headers=REMOTE)).status, 403)
+
+        self._run(body)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -1024,16 +1024,23 @@
     }, delayMs);
   }
 
-  function currentCalleeUrl() {
-    const q = new URLSearchParams({ role: 'callee' });
-    if (roomLangs && roomLangs.lang_b) q.set('lang', roomLangs.lang_b);
-    const key = (params.get('key') || '').trim();
-    if (key) q.set('key', key);
-    return `${location.origin}/call/${encodeURIComponent(roomId)}?${q.toString()}`;
+  async function currentCalleeUrl() {
+    // Ask the server: its link carries the access key (the page URL has the key stripped).
+    let path = `/call/${encodeURIComponent(roomId)}?role=callee`;
+    try {
+      const r = await fetch(`/api/rooms/${encodeURIComponent(roomId)}`);
+      if (r.ok) {
+        const info = await r.json();
+        if (info && typeof info.callee_url === 'string' && info.callee_url.startsWith('/call/')) path = info.callee_url;
+      }
+    } catch (_) {}
+    const u = new URL(path, location.origin);
+    if (roomLangs && roomLangs.lang_b && !u.searchParams.has('lang')) u.searchParams.set('lang', roomLangs.lang_b);
+    return u.toString();
   }
 
-  async function shareCalleeUrl(url, triggerBtn) {
-    if (navigator.share) {
+  async function shareCalleeUrl(url, triggerBtn, copyOnly = false) {
+    if (navigator.share && !copyOnly) {
       try {
         await navigator.share({ title: ui.translatedCall || 'Join my translated call', url });
         return;
@@ -1081,7 +1088,7 @@
           if ($('callAgainJoinBtn')) $('callAgainJoinBtn').href = callerPath;
           const copyBtn = $('callAgainCopyBtn');
           if (copyBtn) {
-            copyBtn.onclick = () => shareCalleeUrl(fullCallee, copyBtn);
+            copyBtn.onclick = () => shareCalleeUrl(fullCallee, copyBtn, true);
           }
           const shareBtn = $('callAgainShareBtn');
           if (shareBtn && navigator.share) {
@@ -1180,7 +1187,7 @@
   if ($('callAgainBtn')) $('callAgainBtn').onclick = callAgain;
   if ($('noAnswerShareBtn')) {
     $('noAnswerShareBtn').onclick = async () => {
-      await shareCalleeUrl(currentCalleeUrl(), $('noAnswerShareBtn'));
+      await shareCalleeUrl(await currentCalleeUrl(), $('noAnswerShareBtn'));
       hideNoAnswerNudge();
       scheduleNoAnswerNudge();
     };

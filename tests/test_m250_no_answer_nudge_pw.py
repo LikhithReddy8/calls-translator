@@ -109,7 +109,11 @@ class TestM250NoAnswerNudgePW(unittest.TestCase):
 
                                 # Click share -> shares callee URL, hides nudge, then restarts timer
                                 await page.locator("#noAnswerShareBtn").click()
-                                shared = await page.evaluate("() => window.__shared")
+                                for _ in range(50):  # the link comes from the server first (it carries the access key)
+                                    shared = await page.evaluate("() => window.__shared")
+                                    if shared:
+                                        break
+                                    await asyncio.sleep(0.05)
                                 self.assertEqual(len(shared), 1)
                                 self.assertIn(f"/call/{rid}?role=callee", shared[0]["url"])
                                 await page.locator("#noAnswerNudge").wait_for(state="visible", timeout=5000)
