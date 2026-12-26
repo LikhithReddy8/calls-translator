@@ -11,7 +11,7 @@ Source: `4ed7a2a`, `80d8d6b`, `349cf5d`, `tests/test_all_routes_ok.py`, `tests/t
 
 ## 2_ci_docker
 
-Every push now runs 4 CI jobs: pytest on Python 3.11 and 3.13, the full suite in headless Chromium (incl. Kannada elder screens), and a Docker build that boots the container and checks /api/status and /sw.js return 200. 91% coverage.
+Every push runs 4 CI jobs: pytest (272 tests, Python 3.11 & 3.13), full suite in headless Chromium (incl. Kannada elder screens), and a Docker build checking /api/status and /sw.js return 200. 91% coverage.
 #SarvamYearEndHackathon @SarvamForDevs
 
 Source: `.github/workflows/tests.yml`, `91eeefa`, `0f29ac2`, `463212b`, `docs/COVERAGE.md`
