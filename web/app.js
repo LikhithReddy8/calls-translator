@@ -116,7 +116,10 @@
     if ($('romanToggle')) $('romanToggle').textContent = ui.romanToggle || 'Show in English letters';
     if ($('slowVoiceToggle')) $('slowVoiceToggle').textContent = ui.slowVoiceToggle || 'Slower, clearer voice';
     if ($('slowVoiceCloneNote')) $('slowVoiceCloneNote').textContent = ui.slowVoiceCloneNote || 'Slower voice uses a standard voice, not their own.';
-    if ($('privacyLink')) $('privacyLink').textContent = ui.privacyLink || 'Privacy';
+    if ($('privacyLink')) {
+      $('privacyLink').textContent = ui.privacyLink || 'Privacy';
+      $('privacyLink').setAttribute('href', `/privacy?lang=${encodeURIComponent(langCode && langCode !== 'unknown' && langCode !== 'auto' ? langCode : (calleeLangCode || 'en-IN'))}`);
+    }
     if (lastOwnVoiceMsg) renderOwnVoiceNote(lastOwnVoiceMsg);
     updateAiVoiceBadge();
     refreshPeerIdentity();

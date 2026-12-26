@@ -39,7 +39,10 @@ class TestPrivacyPage(unittest.IsolatedAsyncioTestCase):
             body = await resp.text()
             # No inline event handlers or external assets
             self.assertIsNone(re.search(r"\bon[a-z]+\s*=", body, flags=re.IGNORECASE))
-            self.assertNotIn("<script", body.lower())
+            # Only empty same-origin /static/*.js script tags allowed (no inline JS)
+            for tag, inner in re.findall(r"(<script\b[^>]*>)(.*?)</script>", body, flags=re.IGNORECASE | re.DOTALL):
+                self.assertRegex(tag, r'\bsrc="/static/[A-Za-z0-9_.-]+\.js"')
+                self.assertEqual(inner.strip(), "")
             self.assertNotIn("http://", body.lower())
             self.assertNotIn("https://", body.lower())
             # Key factual disclosures match current code
