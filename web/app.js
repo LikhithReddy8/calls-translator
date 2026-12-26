@@ -47,6 +47,7 @@
   let reconnectAttempts = 0;
   let reconnectTimer = null;
   let connectTimer = null;
+  let noAnswerTimer = null;
   let targets = { direct: 500, translate: 800, tts_ttfa: 120 };
   let slowVoiceEnabled = false;
   let peerOwnVoiceActive = false;
@@ -167,6 +168,8 @@
     if ($('callAgainBtn')) $('callAgainBtn').textContent = ui.callAgain || 'Call again';
     if ($('callAgainCopyBtn')) $('callAgainCopyBtn').textContent = ui.copyLink || 'Copy link';
     if ($('callAgainShareBtn')) $('callAgainShareBtn').textContent = ui.shareLink || 'Share';
+    if ($('noAnswerText') && ui.noAnswerYet) $('noAnswerText').textContent = ui.noAnswerYet;
+    if ($('noAnswerShareBtn') && ui.sendLinkAgain) $('noAnswerShareBtn').textContent = ui.sendLinkAgain;
     if ($('callAgainJoinBtn')) $('callAgainJoinBtn').textContent = ui.joinNewCall || 'Join new call';
     if ($('afterCallHomeBtn')) {
       $('afterCallHomeBtn').textContent = ui.goHome || '← Back to home';
@@ -790,6 +793,7 @@
           setStatus(ui.muted || 'Muted', 'muted');
         } else if (role === 'caller' && !peerEverJoined) {
           setStatus(ui.waitingForPeer || 'Waiting for them to answer…', 'idle');
+          scheduleNoAnswerNudge();
         } else {
           setStatus(ui.listening || 'Listening', 'live');
         }
@@ -845,6 +849,7 @@
         if (peerHere) {
           const justJoined = !peerEverJoined;
           peerEverJoined = true;
+          hideNoAnswerNudge();
           if (banner) banner.classList.add('hidden');
           if (role === 'caller' && justJoined && callActive && !muted) {
             setStatus(ui.listening || 'Listening', 'live');
@@ -856,6 +861,7 @@
         }
       } else if (msg.type === 'declined') {
         if (role === 'caller') {
+          hideNoAnswerNudge();
           const dc = $('peerDeclinedCard');
           if (dc) dc.classList.remove('hidden');
           endCall();
@@ -920,6 +926,7 @@
         return;
       }
       reconnectAttempts = 5;
+      hideNoAnswerNudge();
       stopTimer();
       $('activeControls').classList.add('hidden');
       if (!intentionalClose && stream) {
@@ -999,6 +1006,49 @@
     setDeclinedVisible(true);
   }
 
+  function hideNoAnswerNudge() {
+    if (noAnswerTimer) { clearTimeout(noAnswerTimer); noAnswerTimer = null; }
+    if ($('noAnswerNudge')) $('noAnswerNudge').classList.add('hidden');
+  }
+
+  function scheduleNoAnswerNudge() {
+    if (noAnswerTimer) { clearTimeout(noAnswerTimer); noAnswerTimer = null; }
+    if (role !== 'caller' || peerEverJoined || !callActive || intentionalClose) return;
+    const delayMs = (typeof window.__CT_NO_ANSWER_MS === 'number' && window.__CT_NO_ANSWER_MS > 0)
+      ? window.__CT_NO_ANSWER_MS
+      : 45000;
+    noAnswerTimer = setTimeout(() => {
+      if (role === 'caller' && !peerEverJoined && callActive && !intentionalClose && $('noAnswerNudge')) {
+        $('noAnswerNudge').classList.remove('hidden');
+      }
+    }, delayMs);
+  }
+
+  function currentCalleeUrl() {
+    const q = new URLSearchParams({ role: 'callee' });
+    if (roomLangs && roomLangs.lang_b) q.set('lang', roomLangs.lang_b);
+    const key = (params.get('key') || '').trim();
+    if (key) q.set('key', key);
+    return `${location.origin}/call/${encodeURIComponent(roomId)}?${q.toString()}`;
+  }
+
+  async function shareCalleeUrl(url, triggerBtn) {
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: ui.translatedCall || 'Join my translated call', url });
+        return;
+      } catch (_) {}
+    }
+    try {
+      await navigator.clipboard.writeText(url);
+    } catch (_) {}
+    if (triggerBtn) {
+      const prev = triggerBtn.textContent;
+      triggerBtn.textContent = ui.atCopied || 'Copied!';
+      setTimeout(() => { triggerBtn.textContent = prev; }, 1400);
+    }
+  }
+
   async function callAgain() {
     const btn = $('callAgainBtn');
     if (btn) btn.disabled = true;
@@ -1031,19 +1081,12 @@
           if ($('callAgainJoinBtn')) $('callAgainJoinBtn').href = callerPath;
           const copyBtn = $('callAgainCopyBtn');
           if (copyBtn) {
-            copyBtn.onclick = async () => {
-              try {
-                await navigator.clipboard.writeText(fullCallee);
-              } catch (_) {}
-              const prev = copyBtn.textContent;
-              copyBtn.textContent = ui.atCopied || 'Copied!';
-              setTimeout(() => { copyBtn.textContent = prev; }, 1400);
-            };
+            copyBtn.onclick = () => shareCalleeUrl(fullCallee, copyBtn);
           }
           const shareBtn = $('callAgainShareBtn');
           if (shareBtn && navigator.share) {
             shareBtn.classList.remove('hidden');
-            shareBtn.onclick = () => navigator.share({ title: ui.translatedCall || 'Join my translated call', url: fullCallee }).catch(() => {});
+            shareBtn.onclick = () => shareCalleeUrl(fullCallee, shareBtn);
           }
           if (btn) btn.classList.add('hidden');
           if ($('callAgainShare')) $('callAgainShare').classList.remove('hidden');
@@ -1062,6 +1105,7 @@
     releaseWakeLock();
     if (reconnectTimer) { clearTimeout(reconnectTimer); reconnectTimer = null; }
     if (resumeCheckTimer) { clearTimeout(resumeCheckTimer); resumeCheckTimer = null; }
+    hideNoAnswerNudge();
     if ($('resumeAudioBtn')) $('resumeAudioBtn').classList.add('hidden');
     if (pingId) { clearInterval(pingId); pingId = null; }
     stopTimer();
@@ -1134,6 +1178,13 @@
   if ($('retryMicBtn')) $('retryMicBtn').onclick = startCall;
   if ($('peerLeftHangupBtn')) $('peerLeftHangupBtn').onclick = endCall;
   if ($('callAgainBtn')) $('callAgainBtn').onclick = callAgain;
+  if ($('noAnswerShareBtn')) {
+    $('noAnswerShareBtn').onclick = async () => {
+      await shareCalleeUrl(currentCalleeUrl(), $('noAnswerShareBtn'));
+      hideNoAnswerNudge();
+      scheduleNoAnswerNudge();
+    };
+  }
   $('hangupBtn').onclick = endCall;
   $('muteBtn').onclick = () => {
     muted = !muted;

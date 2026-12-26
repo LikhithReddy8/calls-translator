@@ -128,6 +128,8 @@ window.CT_I18N = {
     lang_en: 'English',
     movedToAnotherScreen: 'This call is open on another screen.',
     callLinkEnded: 'This call link has ended.',
+    noAnswerYet: 'No answer yet. Send them the link again?',
+    sendLinkAgain: 'Send link again',
   },
   'kn-IN': {
     htmlLang: 'kn',
@@ -258,6 +260,8 @@ window.CT_I18N = {
     lang_en: 'ಇಂಗ್ಲಿಷ್',
     movedToAnotherScreen: 'ಈ ಕರೆ ಬೇರೆ ಪರದೆಯಲ್ಲಿ ತೆರೆದಿದೆ.',
     callLinkEnded: 'ಈ ಕರೆ ಲಿಂಕ್ ಮುಗಿದಿದೆ.',
+    noAnswerYet: 'ಇನ್ನೂ ಉತ್ತರವಿಲ್ಲ. ಮತ್ತೆ ಲಿಂಕ್ ಕಳುಹಿಸಬೇಕೇ?',
+    sendLinkAgain: 'ಮತ್ತೆ ಲಿಂಕ್ ಕಳುಹಿಸಿ',
   },
   'hi-IN': {
     htmlLang: 'hi',
@@ -388,6 +392,8 @@ window.CT_I18N = {
     lang_en: 'अंग्रेज़ी',
     movedToAnotherScreen: 'यह कॉल दूसरी स्क्रीन पर खुला है।',
     callLinkEnded: 'यह कॉल लिंक समाप्त हो गया है।',
+    noAnswerYet: 'अभी तक कोई जवाब नहीं मिला। क्या लिंक फिर से भेजें?',
+    sendLinkAgain: 'लिंक फिर भेजें',
   },
   'te-IN': {
     htmlLang: 'te',
@@ -518,6 +524,8 @@ window.CT_I18N = {
     lang_en: 'ఇంగ్లీష్',
     movedToAnotherScreen: 'ఈ కాల్ మరొక స్క్రీన్‌లో తెరిచి ఉంది.',
     callLinkEnded: 'ఈ కాల్ లింక్ ముగిసింది.',
+    noAnswerYet: 'ఇంకా స్పందన లేదు. మళ్లీ లింక్ పంపాలా?',
+    sendLinkAgain: 'మళ్లీ లింక్ పంపండి',
   },
   'ta-IN': {
     htmlLang: 'ta',
@@ -648,6 +656,8 @@ window.CT_I18N = {
     lang_en: 'ஆங்கிலம்',
     movedToAnotherScreen: 'இந்த அழைப்பு வேறு திரையில் திறந்துள்ளது.',
     callLinkEnded: 'இந்த அழைப்பு இணைப்பு முடிந்தது.',
+    noAnswerYet: 'இன்னும் பதில் இல்லை. இணைப்பை மீண்டும் அனுப்பவா?',
+    sendLinkAgain: 'இணைப்பை மீண்டும் அனுப்பு',
   },
   'ml-IN': {
     htmlLang: 'ml',
@@ -778,6 +788,8 @@ window.CT_I18N = {
     lang_en: 'ഇംഗ്ലീഷ്',
     movedToAnotherScreen: 'ഈ കോൾ മറ്റൊരു സ്ക്രീനിൽ തുറന്നിട്ടുണ്ട്.',
     callLinkEnded: 'ഈ കോൾ ലിങ്ക് അവസാനിച്ചു.',
+    noAnswerYet: 'ഇതുവരെ മറുപടിയില്ല. ലിങ്ക് വീണ്ടും അയക്കണോ?',
+    sendLinkAgain: 'ലിങ്ക് വീണ്ടും അയക്കുക',
   },
   'mr-IN': {
     htmlLang: 'mr',
@@ -908,6 +920,8 @@ window.CT_I18N = {
     lang_en: 'इंग्रजी',
     movedToAnotherScreen: 'हा कॉल दुसऱ्या स्क्रीनवर सुरू आहे.',
     callLinkEnded: 'ही कॉल लिंक संपली आहे.',
+    noAnswerYet: 'अजून उत्तर नाही. लिंक पुन्हा पाठवायची का?',
+    sendLinkAgain: 'लिंक पुन्हा पाठवा',
   },
   'bn-IN': {
     htmlLang: 'bn',
@@ -1038,6 +1052,8 @@ window.CT_I18N = {
     lang_en: 'ইংরেজি',
     movedToAnotherScreen: 'এই কলটি অন্য স্ক্রিনে খোলা আছে।',
     callLinkEnded: 'এই কলের লিংক শেষ হয়েছে।',
+    noAnswerYet: 'এখনো কোনো উত্তর নেই। আবার লিংক পাঠাবেন?',
+    sendLinkAgain: 'আবার লিংক পাঠান',
   },
   'gu-IN': {
     htmlLang: 'gu',
@@ -1168,6 +1184,8 @@ window.CT_I18N = {
     lang_en: 'અંગ્રેજી',
     movedToAnotherScreen: 'આ કોલ બીજી સ્ક્રીન પર ખુલ્લો છે.',
     callLinkEnded: 'આ કોલ લિંક સમાપ્ત થઈ ગઈ છે.',
+    noAnswerYet: 'હજુ સુધી જવાબ મળ્યો નથી. લિંક ફરી મોકલવી છે?',
+    sendLinkAgain: 'લિંક ફરી મોકલો',
   },
   'pa-IN': {
     htmlLang: 'pa',
@@ -1298,6 +1316,8 @@ window.CT_I18N = {
     lang_en: 'ਅੰਗਰੇਜ਼ੀ',
     movedToAnotherScreen: 'ਇਹ ਕਾਲ ਦੂਜੀ ਸਕ੍ਰੀਨ ’ਤੇ ਖੁੱਲ੍ਹੀ ਹੈ।',
     callLinkEnded: 'ਇਹ ਕਾਲ ਲਿੰਕ ਖਤਮ ਹੋ ਗਿਆ ਹੈ।',
+    noAnswerYet: 'ਅਜੇ ਤੱਕ ਕੋਈ ਜਵਾਬ ਨਹੀਂ। ਕੀ ਲਿੰਕ ਦੁਬਾਰਾ ਭੇਜੀਏ?',
+    sendLinkAgain: 'ਲਿੰਕ ਦੁਬਾਰਾ ਭੇਜੋ',
   },
   'od-IN': {
     htmlLang: 'or',
@@ -1428,6 +1448,8 @@ window.CT_I18N = {
     lang_en: 'ଇଂରାଜୀ',
     movedToAnotherScreen: 'ଏହି କଲ୍ ଅନ୍ୟ ଏକ ସ୍କ୍ରିନ୍‌ରେ ଖୋଲା ଅଛି।',
     callLinkEnded: 'ଏହି କଲ୍ ଲିଙ୍କ୍ ଶେଷ ହୋଇଛି।',
+    noAnswerYet: 'ଏପର୍ଯ୍ୟନ୍ତ ଉତ୍ତର ମିଳିନାହିଁ। ପୁଣି ଲିଙ୍କ୍ ପଠାଇବେ କି?',
+    sendLinkAgain: 'ପੁଣି ଲିଙ୍କ୍ ପଠାନ୍ତୁ',
   },
 };
 
