@@ -19,7 +19,7 @@ from pathlib import Path
 import sys
 import tempfile
 import unittest
-from unittest.mock import AsyncMock, MagicMock, patch
+from unittest.mock import patch
 
 from aiohttp import WSMsgType
 from aiohttp.test_utils import TestClient, TestServer

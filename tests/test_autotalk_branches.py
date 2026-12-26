@@ -43,7 +43,6 @@ def _cfg(td: str) -> config.Settings:
 class TestAutoTalkBranches(unittest.TestCase):
     def test_store_corrupt_load_invalid_kind_and_owner_isolation(self):
         with tempfile.TemporaryDirectory() as td:
-            cfg = _cfg(td)
             store = autotalk.AutoTalkStore(Path(td) / "autotalk")
             store.meta_path.write_text("{broken json", encoding="utf-8")
             autotalk.AutoTalkStore(Path(td) / "autotalk")  # must not raise on corrupt JSON

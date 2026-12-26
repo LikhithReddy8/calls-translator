@@ -160,7 +160,7 @@ class TestDeclineAndWaitM176PW(unittest.TestCase):
                                 # M178 (1): Call again shows new callee link + Copy button BEFORE navigating, carrying ?peer=Amma
                                 await caller.locator("#callAgainBtn").click()
                                 await caller.locator("#callAgainShare").wait_for(state="visible", timeout=5000)
-                                self.assertIn(f"/call/", caller.url)
+                                self.assertIn("/call/", caller.url)
                                 self.assertIn(rid, caller.url)  # has NOT navigated away yet
                                 copy_box = await caller.locator("#callAgainCopyBtn").bounding_box()
                                 self.assertGreaterEqual(copy_box["height"], 48)

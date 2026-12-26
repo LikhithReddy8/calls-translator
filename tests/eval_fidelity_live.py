@@ -139,7 +139,6 @@ async def main() -> int:
         await fallback.close()
 
     num_items = [r for r in results if r["has_src_digits"]]
-    term_items = [r for r in results if any(t for t in items[results.index(r)].get("must_keep", []))]
     by_cat: dict[str, dict] = {}
     for r in results:
         c = by_cat.setdefault(r["category"], {"count": 0, "num_items": 0, "base_num_ok": 0, "final_num_ok": 0, "term_ok": 0, "ms": []})

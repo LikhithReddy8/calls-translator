@@ -16,7 +16,6 @@ from __future__ import annotations
 import asyncio
 import json
 from pathlib import Path
-import re
 import statistics
 import sys
 import time

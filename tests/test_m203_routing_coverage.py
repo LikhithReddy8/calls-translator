@@ -63,7 +63,6 @@ class TestM203RoutingCoverage(unittest.TestCase):
 
     def test_benched_errors_fall_through_for_every_pair(self) -> None:
         now = [100.0]
-        router = ModelRouter(clock=lambda: now[0])
         for src, tgt in self._all_110_pairs():
             # Reset health per pair by using a fresh router or benching primary
             r = ModelRouter(clock=lambda: now[0])

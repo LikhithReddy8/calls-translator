@@ -19,7 +19,6 @@ from __future__ import annotations
 import asyncio
 import json
 from pathlib import Path
-import re
 import sys
 import time
 from typing import Dict, List, Optional, Tuple
@@ -197,7 +196,6 @@ async def synth_live_tts(
 
 def score_item(item: dict, stt_in: str, tgt_text: str, stt_back: str) -> dict:
     tgt_low = tgt_text.lower()
-    back_low = stt_back.lower()
     tgt_digits = extract_digits(tgt_text)
     stt_in_digits = extract_digits(stt_in)
     foreign_chars = find_foreign_indic_chars(tgt_text, item["tgt_lang"])
@@ -276,7 +274,7 @@ def write_markdown_report(summary: dict, rows: List[dict]) -> None:
     lines = [
         "# M28 Two-States In-Law Evaluation Report",
         "",
-        f"Live round-trip: `source TEXT → premium-TTS (fallback flash/v3) → saaras:v4 STT → sarvam-105b translate (mayura hedge) → live bulbul TTS → saaras:v4 STT-back`.",
+        "Live round-trip: `source TEXT → premium-TTS (fallback flash/v3) → saaras:v4 STT → sarvam-105b translate (mayura hedge) → live bulbul TTS → saaras:v4 STT-back`.",
         "",
         "## Summary",
         "",

@@ -16,7 +16,6 @@ import asyncio
 import json
 from pathlib import Path
 import resource
-import statistics
 import sys
 import time
 import wave

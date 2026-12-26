@@ -15,7 +15,6 @@ import asyncio
 from pathlib import Path
 import sys
 import tempfile
-import threading
 import time
 import wave
 from aiohttp import web
