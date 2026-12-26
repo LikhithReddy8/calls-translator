@@ -24,7 +24,7 @@ Source: `evals/axe_audit.json` (axe-core 4.10.2, WCAG A/AA, 8 URLs x 2 sizes), `
 
 ## 3_saaras_honest (16:23)
 
-Tested Saaras v4 keyterms & prompt on 10 medicine clips: 21/22 with native-script scoring clean; in noise keyterms 19/19 vs 18/19, prompt 15/16. No clear gain, so not wired in. It wrote डोलो 650 in the speaker's script.
+Tested Saaras v4 keyterms & prompt on 10 medicine clips: 21/22 on clean audio in every mode; in noise, keyterms 19/19 vs 18/19 baseline, prompt 15/16. No clear gain, so not wired in. It wrote डोलो 650 in the speaker's script.
 #SarvamYearEndHackathon @SarvamForDevs
 
 Source: `evals/M46_STT_BIAS.md`
@@ -33,7 +33,7 @@ Source: `evals/M46_STT_BIAS.md`
 
 ## 4_router (20:47)
 
-Live model router (all 110 pairs verified): Gemma 4 for 90 Indian↔Indian + en→od, Sarvam 105B for 19 en↔Indic pairs. 2 errors in 60 s or EWMA >900 ms sits out 60 s and fails over to the next model.
+Live model router (all 110 pairs verified): Gemma 4 for 90 Indian↔Indian + en→od, Sarvam 105B for 19 en↔Indic pairs. A model with 2 errors in 60 s or EWMA >900 ms sits out 60 s; the turn fails over to the next.
 #SarvamYearEndHackathon @SarvamForDevs
 
 Source: `docs/ARCHITECTURE.md`, `tests/test_m203_routing_coverage.py`, `docs/RELEASE_CHECKLIST.md`, `docs/README_AUDIT.md`
