@@ -470,9 +470,7 @@ class CallRoom:
             if cur_task is not None:
                 self.active_tts_tasks[peer] = cur_task
                 self.barge_in_guards[peer].on_tts_start()
-            tts = await self.ensure_tts(tgt_lang, role, listener_role=peer)
-            if self.gate_mode == "aec+gate":
-                peer_gate.trigger_playback(0.6)
+            tts = None
 
             async def on_chunk(chunk: bytes, ttfa_ms: Optional[float]) -> None:
                 nonlocal first_audio_recorded, first_ttfa_ms, total_bytes, active_turn_audio_sent
@@ -501,6 +499,10 @@ class CallRoom:
             final_text = normalize_devanagari_rare(prebuilt_text if prebuilt_text is not None else text_for_caption, tgt_lang)
             final_notes = list(glossary_notes or [])
             try:
+                # Inside the try so a voice-service connect failure gets the same recovery as a mid-turn one.
+                tts = await self.ensure_tts(tgt_lang, role, listener_role=peer)
+                if self.gate_mode == "aec+gate":
+                    peer_gate.trigger_playback(0.6)
                 if prebuilt_text is not None:
                     seg_bytes, _ = await tts.stream_text(
                         final_text,

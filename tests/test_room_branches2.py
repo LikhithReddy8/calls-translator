@@ -669,6 +669,102 @@ class TestRoomBranches2(unittest.TestCase):
         self.assertEqual(captions, ["TR(Second line.)"])
         self.assertEqual(outcomes, [(True, False), (False, False)])
 
+    def test_tts_connect_error_gets_same_recovery_and_next_turn_works(self):
+        peer_events: list[dict] = []
+        outcomes: list[tuple[bool, bool]] = []
+        tts_calls = {"n": 0}
+
+        class _TwoTurnSTT:
+            def __init__(self, *_a, **_kw) -> None:
+                self._ws = object()
+
+            async def connect(self) -> None:
+                return None
+
+            async def send_audio(self, _pcm) -> None:
+                return None
+
+            async def finish(self) -> None:
+                return None
+
+            def flush_usage(self, **_kw) -> None:
+                return None
+
+            async def close(self, **_kw) -> None:
+                return None
+
+            async def events(self):
+                yield {"event": "transcript.final", "text": "First line."}
+                await asyncio.sleep(0.05)
+                yield {"event": "transcript.final", "text": "Second line."}
+                await asyncio.sleep(0.05)
+                yield {"event": "session.end"}
+
+        class _FailOnceTTS:
+            def __init__(self, *_a, **_kw) -> None:
+                self._ws = object()
+
+            async def connect(self) -> None:
+                tts_calls["n"] += 1
+                # 1 = warm-up at join, 2 = first turn: both fail, so the turn itself hits a connect error.
+                if tts_calls["n"] <= 2:
+                    raise RuntimeError("tts connect boom")
+
+            async def stream_text(self, _text, on_chunk, **_kw):
+                await on_chunk(b"\x01\x02" * 80, 5.0)
+                return 160, 10.0
+
+            async def close(self, **_kw) -> None:
+                return None
+
+        llm = MagicMock()
+        llm.warm_route = AsyncMock()
+
+        async def fake_stream(src_text, _sl, _tl, *, on_clause, **_kw):
+            out = f"TR({src_text})"
+            await on_clause(out, 10.0)
+            return out, 10.0, 15.0, []
+
+        llm.stream_clauses = fake_stream
+
+        async def run():
+            callee_ws = MagicMock()
+            callee_ws.closed = False
+
+            async def _callee_send(payload: dict) -> None:
+                peer_events.append(payload)
+
+            callee_ws.send_json = AsyncMock(side_effect=_callee_send)
+            callee_ws.send_bytes = AsyncMock()
+            caller_ws = _FakeCallerWS(hold_s=0.18)
+
+            with tempfile.TemporaryDirectory() as td, \
+                 patch("calls_translator.room.PersistentSTTStream", _TwoTurnSTT), \
+                 patch("calls_translator.room.PersistentTTSStream", _FailOnceTTS):
+                cfg = _cfg(td)
+                room = CallRoom(
+                    "r_connect",
+                    "en-IN",
+                    "kn-IN",
+                    cfg,
+                    MagicMock(),
+                    llm_translator=llm,
+                    on_turn_outcome=lambda err, fb: outcomes.append((err, fb)),
+                )
+                room.sockets["callee"] = callee_ws
+                await room.handle_participant("caller", caller_ws)
+                return caller_ws.sent_json
+
+        caller_msgs = asyncio.run(run())
+        self.assertEqual(tts_calls["n"], 3)
+        peer_states = [e.get("status") for e in peer_events if e.get("type") == "state" and e.get("status") in ("playing", "listening")]
+        self.assertEqual(peer_states, ["playing", "listening", "playing", "listening"])
+        caller_errors = [m.get("message") for m in caller_msgs if m.get("type") == "error"]
+        self.assertEqual(caller_errors, ["TTS warmup error: tts connect boom", "Could not deliver that line. Please say it again."])
+        captions = [e.get("tgt_text") for e in peer_events if e.get("type") == "caption"]
+        self.assertEqual(captions, ["TR(Second line.)"])
+        self.assertEqual(outcomes, [(True, False), (True, False), (False, False)])  # warm-up fail, turn fail, turn ok
+
 
 if __name__ == "__main__":
     unittest.main()
