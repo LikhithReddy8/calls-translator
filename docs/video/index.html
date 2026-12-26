@@ -182,8 +182,8 @@
   <main class="wrap">
     <header>
       <div>
-        <h1>Calls Translator — Multilingual Demo Player</h1>
-        <p class="sub">66 s real Chrome-to-Chrome call · Switch soft subtitles across 5 languages (translated with <code>sarvam-105b-conversations</code>)</p>
+        <h1>Calls Translator — Demo &amp; Multilingual Player</h1>
+        <p class="sub">Default v4 demo (57 s) · Older v3 multilingual soft-subtitle tracks (66 s, translated with <code>sarvam-105b-conversations</code>)</p>
       </div>
       <a class="back-link" href="../../README.md">← Back to repo</a>
     </header>
@@ -198,8 +198,8 @@
     </div>
 
     <section class="player-card" aria-label="Demo video player">
-      <video id="demoVideo" controls preload="metadata" poster="demo_clean_poster.png" crossorigin="anonymous">
-        <source src="demo_clean.mp4" type="video/mp4">
+      <video id="demoVideo" controls preload="metadata" poster="demo_v4_sheet.png" crossorigin="anonymous">
+        <source src="demo_v4.mp4" type="video/mp4">
         <track id="tr-en" kind="subtitles" srclang="en" label="English" src="subs/demo.en.vtt" default>
         <track id="tr-kn" kind="subtitles" srclang="kn" label="ಕನ್ನಡ" src="subs/demo.kn.vtt">
         <track id="tr-hi" kind="subtitles" srclang="hi" label="हिन्दी" src="subs/demo.hi.vtt">
@@ -214,9 +214,10 @@ Big Answer and Decline buttons, no English on her screen</p>
       </div>
 
       <div class="downloads">
-        <a class="dl-link" href="demo_multilang.mp4" download>↓ MP4 w/ 5 embedded tracks (mov_text)</a>
-        <a class="dl-link" href="demo_clean.mp4" download>↓ Clean MP4 (no burnt-in text)</a>
-        <a class="dl-link" href="demo_draft.mp4" download>↓ Burnt-in English MP4</a>
+        <a class="dl-link" href="demo_v4.mp4" download>↓ Main v4 Demo MP4 (57 s)</a>
+        <a class="dl-link" href="demo_multilang.mp4" download>↓ v3 MP4 w/ 5 embedded tracks (66 s, mov_text)</a>
+        <a class="dl-link" href="demo_clean.mp4" download>↓ v3 Clean MP4 (66 s, no burnt-in text)</a>
+        <a class="dl-link" href="demo_draft.mp4" download>↓ v3 Burnt-in English MP4 (66 s)</a>
         <a class="dl-link" href="subs/demo.en.vtt" download>en.vtt</a>
         <a class="dl-link" href="subs/demo.kn.vtt" download>kn.vtt</a>
         <a class="dl-link" href="subs/demo.hi.vtt" download>hi.vtt</a>
@@ -225,10 +226,9 @@ Big Answer and Decline buttons, no English on her screen</p>
       </div>
 
       <p class="note">
-        This player uses <code>demo_clean.mp4</code> (zero burnt-in text) so only the language you pick is shown.
-        <code>demo_multilang.mp4</code> embeds all 5 selectable <code>mov_text</code> tracks (<code>eng</code>/<code>kan</code>/<code>hin</code>/<code>tel</code>/<code>tam</code>) on the clean video for VLC, QuickTime, and mobile players.
-        <code>demo_draft.mp4</code> keeps burnt-in English subtitles as the default README video.
-        Serve this folder over HTTP (e.g. GitHub Pages or <code>python3 -m http.server</code>) so browsers load external <code>.vtt</code> tracks cleanly.
+        This player defaults to <code>demo_v4.mp4</code> (57 s, main README demo).
+        Older v3 cuts (66 s): <code>demo_multilang.mp4</code> embeds 5 selectable <code>mov_text</code> tracks (<code>eng</code>/<code>kan</code>/<code>hin</code>/<code>tel</code>/<code>tam</code>) on <code>demo_clean.mp4</code>, and <code>demo_draft.mp4</code> has burnt-in English subtitles.
+        Serve this folder over HTTP (e.g. <code>python3 -m http.server</code>) so browsers load external <code>.vtt</code> tracks cleanly.
       </p>
     </section>
   </main>

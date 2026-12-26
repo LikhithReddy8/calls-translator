@@ -16,6 +16,12 @@
       <p class="subtitle">Record or type a voice message in <code>lang_a</code>. Your callee hears it in <code>lang_b</code>, taps to talk back, and you get the reply in voice + text.</p>
     </header>
 
+    <div id="atNoKeyBanner" class="alert hidden" role="status">
+      Live mode needs a Sarvam API key.
+      <a href="https://github.com/LikhithReddy8/calls-translator/blob/main/docs/video/demo_v4.mp4" class="chip-link" style="display:inline-flex;align-items:center;min-height:48px">Watch the demo video</a>
+      or <a href="/" class="chip-link" style="display:inline-flex;align-items:center;min-height:48px">run the offline demo / tests</a> instead.
+    </div>
+
     <section id="composerCard" class="card">
       <h2>Send an async translated message</h2>
       <div class="stack">
@@ -259,6 +265,13 @@ $('sendReplyBtn').onclick = async () => {
   renderDetail(data);
   loadInbox();
 };
+
+fetch('/api/status').then((r) => (r.ok ? r.json() : null)).then((d) => {
+  if (d && d.live_ready === false) {
+    if ($('atNoKeyBanner')) $('atNoKeyBanner').classList.remove('hidden');
+    if ($('sendOutBtn')) $('sendOutBtn').disabled = true;
+  }
+}).catch(() => {});
 
 init();
 </script>
