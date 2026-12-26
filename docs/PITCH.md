@@ -2,7 +2,7 @@
 
 **Track:** Sarvam Year-End Hackathon — Resolution 06 ("Call Family More")  
 **Repo:** `LikhithReddy8/calls-translator`  
-**Tagline:** *Talk to anyone in their language — sub-second, accurate on numbers and medicines, and built to reach even a ₹1,500 keypad phone.*
+**Tagline:** *Talk to anyone in their language — sub-second, accurate on numbers and medicines, and built to reach even a basic keypad phone.*
 
 ---
 
@@ -12,12 +12,12 @@
 - Generic platform: works for **any two people, any language pair**, not limited to one family or one language.
 
 ### Slide 2 — The Problem (with real numbers)
-- **Flagship lock-in:** Samsung Live Translate and Pixel Voice Translate require high-end smartphones — most elderly relatives in India use budget Androids or **₹1,500 keypad phones** with no app and no internet.
+- **Flagship lock-in:** Samsung Live Translate and Pixel Voice Translate require high-end smartphones — most elderly relatives in India use budget Androids or **basic keypad phones** with no app and no internet.
 - **Indic gap:** Even flagship OS call translators miss South Indian languages (**Kannada, Telugu, Tamil**).
 - **High-stakes calls:** Family calls carry BP readings (`140/90`), medicine doses (`Dolo 650`, `Metformin 500 mg`), appointment times (`4:30 PM Friday`), and kinship terms (`Thatha`, `Amma`, `Paati`, `Nanna`) — one dropped digit changes care.
 
 ### Slide 3 — Competitive Gap Table
-| Product | Indic call languages | Flagship / app needed? | ₹1,500 keypad phone (PSTN) | Exact-number guard | Family memory + care reminders |
+| Product | Indic call languages | Flagship / app needed? | Basic keypad phone (PSTN) | Exact-number guard | Family memory + care reminders |
 |---|---|---|---|---|---|
 | **Apple Live Translation** | None (0 Indian langs) | Yes (iPhone) | No | No | No |
 | **Samsung Live Translate** | Hindi, Gujarati | Yes (flagship Galaxy) | No | No | No |

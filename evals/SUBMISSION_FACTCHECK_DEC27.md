@@ -31,3 +31,6 @@
 - "3 CI jobs" was wrong: GitHub runs 4 jobs (`pytest (3.11)`, `pytest (3.13)`, `browser`, `docker`; the pytest matrix is 2 jobs). Restored to 4 with the job list.
 - `/privacy?lang=` is only partly localized (summary only, see `evals/I18N_HARDCODED_DEC27.md`); wording now says "summary".
 - `131` keys verified.
+- Competitor language counts: sourced (Apple support, Pixel help, Samsung newsroom; from research/live_translation_sota.md); links added inline.
+- "₹1,500 keypad phones": no source, changed to "basic keypad phones".
+- Real-phone video: reworded as planned, not yet recorded.

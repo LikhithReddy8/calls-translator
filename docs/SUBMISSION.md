@@ -11,7 +11,7 @@ Draft answers for the Sarvam Year-End Hackathon submission form (Dec 25–29, 20
 - **Track:** Resolution 06 — **Call Family More**
 - **Public Repo:** `https://github.com/LikhithReddy8/calls-translator`
 - **Live Link:** `LIVE LINK: <pending user approval>` *(one-tap `/?key=` unlock)*
-- **Demo Video (v4, 57 s, burnt-in English subtitles):** `docs/video/demo_v4.mp4` *(real Chrome-to-Chrome call; final 90–120 s real-phone cut follows `docs/VIDEO_SCRIPT.md`)*
+- **Demo Video (v4, 57 s, burnt-in English subtitles):** `docs/video/demo_v4.mp4` *(real Chrome-to-Chrome call; a real-phone cut is planned in `docs/VIDEO_SCRIPT.md`, not yet recorded)*
 - **Interactive Pitch Deck:** `docs/deck/index.html` *(10 slides, open locally: `open docs/deck/index.html`)*
 - **Name:** Likhith R (no team)
 
@@ -50,8 +50,8 @@ Unlike generic translators, we protect what matters on family calls: a **number 
 
 ## The Problem (with real numbers)
 
-- **Missing South Indian call languages:** Among Indian languages, Apple Live Translation supports **0**, Pixel Voice Translate supports **Hindi only**, and Samsung Live Translate supports **Hindi + Gujarati** (flagship Galaxy only). None translate **Kannada, Telugu, or Tamil** live calls.
-- **Device lock-in:** Most elderly relatives in India use budget Androids or **₹1,500 keypad phones** with no app store or reliable internet.
+- **Missing South Indian call languages:** Among Indian languages, Apple Live Translation supports **0**, Pixel Voice Translate supports **Hindi only**, and Samsung Live Translate supports **Hindi + Gujarati** (flagship Galaxy only). None translate **Kannada, Telugu, or Tamil** live calls. Sources: [Apple support](https://support.apple.com/guide/iphone/translate-messages-calls-and-conversations-iph22b72984d/26/ios/26), [Pixel help](https://support.google.com/pixelphone/answer/16477051?hl=en), [Samsung newsroom](https://news.samsung.com/global/samsung-expands-language-support-across-ai-experiences-on-galaxy).
+- **Device lock-in:** Most elderly relatives in India use budget Androids or **basic keypad phones** with no app store or reliable internet.
 - **High-stakes accuracy:** Family calls carry BP readings (`140/90`), doses (`Dolo 650`, `5 ml`), appointment times (`4:30 PM`), and kinship terms (`Thatha`, `Amma`, `Paati`, `Nanna`). One clipped word or unit error changes care.
 
 ## How It Works
@@ -125,7 +125,7 @@ Every file in `app/` was written fresh starting **Dec 25, 2026** (an external pr
 
 ## Roadmap
 
-1. Wire a live **+91 Twilio PSTN number** so grandparents on **₹1,500 keypad phones** answer a normal ring with zero internet.
+1. Wire a live **+91 Twilio PSTN number** so grandparents on **basic keypad phones** answer a normal ring with zero internet.
 2. Deploy on an **India-region host** for lowest RTT to Sarvam APIs (`docs/DEPLOY.md`).
 3. Add **WhatsApp / SMS care reminders** (meds, doctor visits, Sunday call streak nudges).
 4. Expand native-speaker fidelity benchmarks to all 11 Sarvam languages (`ml`, `mr`, `bn`, `gu`, `pa`, `od`).
