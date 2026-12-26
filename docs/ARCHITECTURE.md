@@ -4,28 +4,28 @@ This guide walks through what happens from the moment one person speaks into the
 
 ```mermaid
 flowchart LR
-    MIC["1. Phone Mic + Echo Gate\n(room.py:890, pipeline.py:355)"] --> STT["2. saaras:v4 STT\n(200 ms VAD, ~80 ms final)"]
+    MIC["1. Phone Mic + Echo Gate\n(room.py handle_participant, pipeline.py:355)"] --> STT["2. saaras:v4 STT\n(200 ms VAD, ~80 ms final)"]
     STT --> ROUTE["3. Model Router + LLM Stream\n(model_router.py:127, ~210 ms)"]
     ROUTE -.->|error / slow / >350 ms| FB["Failover: next model → mayura:v1"]
     ROUTE --> GUARD["4. Guards & Script Normaliser\n(glossary.py:642, 686)"]
-    GUARD --> TTS["5. bulbul TTS / Own-Voice Clone\n(room.py:494, ~100–190 ms TTFA)"]
+    GUARD --> TTS["5. bulbul TTS / Own-Voice Clone\n(room.py tts.stream_text, ~100–190 ms TTFA)"]
     TTS --> PEER["6. Peer Audio + Caption\n(+ async Roman follow-up)"]
 ```
 
 ## Step-by-Step Pipeline
 
-1. **Mic audio, echo gate & noise filter (`room.py:358, 890`, `pipeline.py:355`):**
-   - Browser sends `16 kHz` linear16 PCM frames (`20 ms` each) over `/ws/call/{room}/{role}` into `CallRoom.handle_participant` (`room.py:358`).
-   - When the speaker's phone is playing peer audio (plus a `250 ms` hangover tail, `config.py:88`), `EchoGate` buffers up to `600 ms` of pre-roll frames (`room.py:122`) so replies starting right after playback never clip their first word.
+1. **Mic audio, echo gate & noise filter (`room.py handle_participant()`, `pipeline.py:355`):**
+   - Browser sends `16 kHz` linear16 PCM frames (`20 ms` each) over `/ws/call/{room}/{role}` into `CallRoom.handle_participant` (`room.py handle_participant()`).
+   - When the speaker's phone is playing peer audio (plus a `250 ms` hangover tail, `config.py ECHO_HANGOVER_MS`), `EchoGate` buffers up to `600 ms` of pre-roll frames (`room.py:122`) so replies starting right after playback never clip their first word.
    - `LiveNoiseFilter.process` (`pipeline.py:355`) runs a 120 Hz high-pass filter + cooker-whistle notch (`0.112 ms/frame` CPU; `evals/M35_LATENCY.md` residual server/guard overhead `0.0 / 1.0 ms` p50/p95).
    - If the listener starts speaking while peer TTS is playing, `BargeInGuard` (`room.py:193, 818, 909`) cancels the active TTS task after `300 ms` grace + `>= 2` partial words or `>= 400 ms` speech.
 
 2. **Streaming speech recognition & `200 ms` VAD (`sarvam_client.py`, `pipeline.py:450`):**
-   - Audio streams over a warm `saaras:v4` WebSocket (`stream_type=fast`, `vad_silence_ms=200`, `config.py:87`).
+   - Audio streams over a warm `saaras:v4` WebSocket (`stream_type=fast`, `vad_silence_ms=200`, `config.py VAD_SILENCE_MS`).
    - **Why `200 ms` VAD:** `evals/M64_VAD.md` (`1.9278` cr) tested `200 / 160 / 120 ms` across `en`/`kn`/`hi`/`ta` + elder pauses: `200 ms` had **`0/6`** false cut-offs (`768.8 ms` p50 `clip_EOS→Audio`), whereas `160 ms` and `120 ms` each cut off **`2/6`** sentences mid-clause right after vocative comma pauses.
    - **Measured STT timing (`evals/M35_LATENCY.md`, 22 live turns):** `clip_EOS → vad_end` lag is `319.1 ms` p50 (`293.7 ms` `en→kn`, `406.6 ms` `hi→ta`), and `vad_end → stt_final` is **`79.5 ms` p50 / `106.0 ms` p95**.
    - On `X → en-IN` (`direct_mode`), `saaras:v4` (`mode=translate`) outputs English directly (`0 ms` translate step; `490.6 ms` p50 `clip_EOS→Audio` on `kn→en`, `evals/M35_LATENCY.md`).
-   - On `lang_a → lang_b`, `SpeculativeTracker.on_partial` (`pipeline.py:450`) can pre-translate stabilized partials in parallel; `on_final` (`pipeline.py:468`) commits cache hits or `handle_merged_final` (`room.py:607`) dispatches `speak_stream_to_peer` (`room.py:437`).
+   - On `lang_a → lang_b`, `SpeculativeTracker.on_partial` (`pipeline.py:450`) can pre-translate stabilized partials in parallel; `on_final` (`pipeline.py:468`) commits cache hits or `handle_merged_final` (`room.py handle_merged_final()`) dispatches `speak_stream_to_peer` (`room.py speak_stream_to_peer()`).
 
 3. **Model router & streaming translation (`model_router.py:127`, `sarvam_client.py:363, 527`):**
    - `ModelRouter.pick` (`model_router.py:127`) selects the best model per direction from `evals/routing_table.json` (`n >= 12` clear-win rule): `sarvam-105b-conversations` (`/v1`) for most `en ↔ Indic`, and `gemma4` on Token Factory (`/v2`) for `Indian ↔ Indian` + `en-IN → od-IN`.
@@ -40,13 +40,13 @@ flowchart LR
    - `normalize_devanagari_rare` (`glossary.py:686`) maps Tamil/Dravidian-only Devanagari letters (`ऩ→न`, `ऱ→र`, `ऴ→ळ`) for `hi-IN`/`mr-IN` before both TTS and captions.
    - `format_caption_with_guards` (`glossary.py:642`) runs number + unit/magnitude checks (`ml↔l`, `mg↔g` across all 11 languages) and appends a script-neutral `⚠ [...]` hint only if mismatched.
 
-5. **Voice synthesis (`room.py:494`, `sarvam_client.py`):**
+5. **Voice synthesis (`room.py tts.stream_text()`, `sarvam_client.py`):**
    - Each clause goes immediately into a warm `bulbul:v4-flash` WebSocket (`bulbul:v3` for `ml`/`od` and female `ta`/`pa` voices; `0.90×` pace when the listener enables Slower Voice).
    - If that speaker opted in to own-voice translation on their own screen, a `~6 s` in-memory voice sample drives `CloneTTSStream` instead.
    - **Measured TTS TTFA:** **`98.5–108 ms` p50** (`evals/M35_LATENCY.md`, `evals/M68_CLONE_TTFA.md`) on `bulbul:v4-flash`, and **`180–190 ms`** on `bulbul:v3` (`ml`/`od` in `docs/LANG_MATRIX.md`). Own-voice `CloneTTSStream` measured **`379.3 / 501.2 ms`** p50/p95 across 5 turns (`379–501 ms` on 1st turn per stream, **`313–345 ms`** steady-state on warm streams with `connect()` pre-warmed outside the timer; `evals/M68_CLONE_TTFA.md`).
 
-6. **Peer audio, bilingual caption, Roman follow-up & hang-up memory (`room.py:324, 558`, `memory.py:444`):**
-   - PCM audio chunks stream over the peer WebSocket (`room.py:488`), followed by the `caption` JSON (`room.py:558`) and `latency` HUD update (`0.0 ms` local server/guard residual p50, `evals/M35_LATENCY.md`).
+6. **Peer audio, bilingual caption, Roman follow-up & hang-up memory (`room.py:324, send_json()`, `memory.py:444`):**
+   - PCM audio chunks stream over the peer WebSocket (`room.py on_chunk()`), followed by the `caption` JSON (`room.py send_json()`) and `latency` HUD update (`0.0 ms` local server/guard residual p50, `evals/M35_LATENCY.md`).
    - If the listener enabled *"Show in English letters"*, `TransliterateClient` runs **asynchronously after** the caption and audio are already sent (`room.py:324, 587`), sending a `caption_roman` patch without delaying speech.
    - On hang-up, `CallRoom.close()` clears `voice_samples` and `voice_refs` (`room.py:354`). If a participant clicks *Save memory*, `MemoryService.create_memory` (`memory.py:444`) summarizes `room.transcript_log` into a bilingual card + care reminders + optional cached voice recap (`0.51` cr for 2 full smoke calls + memory save in `evals/M48_SMOKE.md`).
    - Listeners always see a localized **"AI voice"** label (or **"AI copy of their voice"** when own-voice cloning is active) via `updateAiVoiceBadge` (`web/app.js:459`), with matching labels on Auto-Talk audio and saved voice recaps.
@@ -55,7 +55,7 @@ flowchart LR
 
 | Data | Where stored | Lifetime / Scope |
 |---|---|---|
-| Own-voice cloning audio samples (`voice_samples`, `voice_refs`) | **RAM only** (`CallRoom`, `room.py:91-92`) | **Never written to disk**; cleared on hang-up (`room.py:354`). |
+| Own-voice cloning audio samples (`voice_samples`, `voice_refs`) | **RAM only** (`CallRoom`, `room.py voice_samples, voice_refs`) | **Never written to disk**; cleared on hang-up (`room.py:354`). |
 | Active call sockets, `transcript_log`, `spec_inflight`, `ModelRouter` health | **RAM only** (`CallRoom` / `ModelRouter`) | Pruned `600 s` after call end (`evals/M47_SOAK.md`). |
 | Saved Call Memories, Care Reminders, recap WAVs | **Disk** (`CACHE_DIR/memories/`, `memory.py`) | Scoped per `ct_owner` cookie; 96-bit share IDs; owner can delete (`DELETE /api/memories/{id}`). |
 | Auto-Talk voice messages & translated WAVs | **Disk** (`CACHE_DIR/autotalk/`, `autotalk.py`) | Scoped per `ct_owner`; 96-bit share IDs; owner can delete (`DELETE /api/autotalk/{id}`). |
