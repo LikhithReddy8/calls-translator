@@ -1,5 +1,7 @@
 # Calls Translator — Build Status
 
+> **Historical build log (Dec 25), kept as written.** Numbers below are superseded; current facts live in [`README.md`](README.md), [`CHANGELOG.md`](CHANGELOG.md), [`docs/COVERAGE.md`](docs/COVERAGE.md) and [`docs/RELEASE_CHECKLIST.md`](docs/RELEASE_CHECKLIST.md). The raw M1 latency runs (the source of the README's 502 ms / 730 ms) are in the M1 table below.
+
 Updated: **2026-12-26 00:10 IST**
 Repo: `https://github.com/LikhithReddy8/calls-translator` (`origin/main`)
 
