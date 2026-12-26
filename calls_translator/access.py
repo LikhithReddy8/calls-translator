@@ -16,7 +16,7 @@ ACCESS_COOKIE = "ct_access"
 _FORBIDDEN_HTML = (
     "<!doctype html><meta name=viewport content='width=device-width'>"
     "<title>Private</title><body style='font-family:system-ui;padding:2rem'>"
-    "<h2>This demo is private.</h2><p>Ask the owner for an access link.</p></body>"
+    "<h2>This demo is private.</h2><p>Ask the sender for the full link.</p></body>"
 )
 
 

@@ -6,9 +6,11 @@ from collections import deque
 import gzip
 import hashlib
 import mimetypes
+import os
 from pathlib import Path
 import secrets
 import time
+import urllib.parse
 from aiohttp import web
 
 from .autotalk import AutoTalkService, AutoTalkStore, check_input_size
@@ -226,12 +228,13 @@ def create_app(settings: Settings | None = None) -> web.Application:
     greeting_svc = GreetingService(cfg, premium_tts=premium_tts)
     saved_room_memories: dict[tuple[str, str], str] = {}
 
+    access_key = os.environ.get("ACCESS_KEY", "").strip()
     app = web.Application(
         client_max_size=4 * 1024 * 1024,
         middlewares=[
             security_headers_middleware,
             compression_and_cache_middleware,
-            make_access_middleware(),
+            make_access_middleware(access_key),
             owner_cookie_middleware,
             make_ip_rate_middleware(cfg.api_ip_rpm),
         ],
@@ -362,6 +365,9 @@ def create_app(settings: Settings | None = None) -> web.Application:
             callee_voice=body.get("callee_voice"),
             clone_voice=bool(body.get("clone_voice", False)),
         )
+        callee_url = f"/call/{room.room_id}?role=callee"
+        if access_key:
+            callee_url += f"&key={urllib.parse.quote(access_key, safe='')}"
         return web.json_response(
             {
                 "room_id": room.room_id,
@@ -369,7 +375,7 @@ def create_app(settings: Settings | None = None) -> web.Application:
                 "lang_b": room.lang_b,
                 "voices": dict(room.voices),
                 "caller_url": f"/call/{room.room_id}?role=caller",
-                "callee_url": f"/call/{room.room_id}?role=callee",
+                "callee_url": callee_url,
             },
             status=201,
         )
