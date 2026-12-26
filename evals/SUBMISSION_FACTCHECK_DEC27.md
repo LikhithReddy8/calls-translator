@@ -25,3 +25,9 @@
 | **Competitor claims:** Apple (`0` Indian langs), Pixel (`hi` only), Samsung (`hi`/`gu`), TrueSay (`ta`, `te`, `kn`), TaiTalk (`70` langs) | External product pages (no in-repo proof file) | **UNPROVEN** |
 | **`₹1,500` keypad phones** | General market figure (no in-repo proof file) | **UNPROVEN** |
 | **Final `90–120 s` real-phone video cut** | Planned in `docs/VIDEO_SCRIPT.md` (not yet recorded) | **UNPROVEN** |
+
+
+## Claude review (03:35 IST Dec 27)
+- "3 CI jobs" was wrong: GitHub runs 4 jobs (`pytest (3.11)`, `pytest (3.13)`, `browser`, `docker`; the pytest matrix is 2 jobs). Restored to 4 with the job list.
+- `/privacy?lang=` is only partly localized (summary only, see `evals/I18N_HARDCODED_DEC27.md`); wording now says "summary".
+- `131` keys verified.
