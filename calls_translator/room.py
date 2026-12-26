@@ -1059,6 +1059,30 @@ class CallRoom:
                     await asyncio.wait_for(stt_task, timeout=2.0)
                 except (asyncio.TimeoutError, asyncio.CancelledError):
                     stt_task.cancel()
+            if pending_flush_task is not None and not pending_flush_task.done():
+                pending_flush_task.cancel()
+            if pending_parts:
+                peer_ws = self.sockets.get(peer)
+                if peer_ws is not None and not peer_ws.closed and not self.ended:
+                    merged = pending_parts[0]
+                    for frag in pending_parts[1:]:
+                        merged = join_fragments(merged, frag)
+                    merged_src = " ".join(s for s in pending_direct_src if s).strip()
+                    pending_parts = []
+                    pending_direct_src = []
+                    last_fragment_at = None
+                    pending_hold_deadline = 0.0
+                    pending_hold_extended = False
+                    try:
+                        await asyncio.wait_for(
+                            handle_merged_final(merged, last_audio_at or time.perf_counter(), direct_src_text=merged_src),
+                            timeout=5.0,
+                        )
+                    except Exception:
+                        pass
+                else:
+                    pending_parts = []
+                    pending_direct_src = []
             await stt.close(note=f"room:{self.room_id}:{role}")
             if self.sockets.get(role) is ws:  # a reconnect may already own this seat
                 self.sockets.pop(role, None)

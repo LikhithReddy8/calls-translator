@@ -908,6 +908,70 @@ class TestRoomBranches2(unittest.TestCase):
         captions = [e.get("tgt_text") for e in peer_events if e.get("type") == "caption"]
         self.assertEqual(captions, ["TR(Second standard line.)"])
 
+    def test_pending_fragment_flushes_on_close_if_peer_connected_else_drops(self):
+        class _IncompleteThenEndSTT:
+            def __init__(self, *_a, **_kw) -> None:
+                self._ws = object()
+
+            async def connect(self) -> None:
+                return None
+
+            async def send_audio(self, _pcm) -> None:
+                return None
+
+            async def finish(self) -> None:
+                return None
+
+            def flush_usage(self, **_kw) -> None:
+                return None
+
+            async def close(self, **_kw) -> None:
+                return None
+
+            async def events(self):
+                # Incomplete fragment (<=2 words, no terminal punctuation) held past hold_s
+                yield {"event": "transcript.final", "text": "And take"}
+                await asyncio.sleep(0.02)
+                yield {"event": "session.end"}
+
+        llm = MagicMock()
+        llm.warm_route = AsyncMock()
+        translated: list[str] = []
+
+        async def fake_stream(src_text, _sl, _tl, *, on_clause, **_kw):
+            translated.append(src_text)
+            out = f"TR({src_text})"
+            await on_clause(out, 10.0)
+            return out, 10.0, 15.0, []
+
+        llm.stream_clauses = fake_stream
+
+        # Peer still connected -> fragment must flush on hangup
+        captions_open, _msgs, _room = asyncio.run(
+            _run_room(_IncompleteThenEndSTT, llm, utterance_merge_ms=1000, hold_s=0.05)
+        )
+        self.assertEqual(translated, ["And take"])
+        self.assertEqual([c.get("tgt_text") for c in captions_open], ["TR(And take)"])
+
+        # Peer already disconnected -> fragment must be dropped (no translate call)
+        translated.clear()
+
+        async def run_peer_closed():
+            peer_ws = MagicMock()
+            peer_ws.closed = True
+            peer_ws.send_json = AsyncMock()
+            peer_ws.send_bytes = AsyncMock()
+            caller_ws = _FakeCallerWS(hold_s=0.05)
+            with tempfile.TemporaryDirectory() as td, \
+                 patch("calls_translator.room.PersistentSTTStream", _IncompleteThenEndSTT), \
+                 patch("calls_translator.room.PersistentTTSStream", _FakeTTS):
+                room = CallRoom("r_m196_closed", "en-IN", "kn-IN", _cfg(td, utterance_merge_ms=1000), MagicMock(), llm_translator=llm)
+                room.sockets["callee"] = peer_ws
+                await room.handle_participant("caller", caller_ws)
+
+        asyncio.run(run_peer_closed())
+        self.assertEqual(translated, [])
+
 
 if __name__ == "__main__":
     unittest.main()
