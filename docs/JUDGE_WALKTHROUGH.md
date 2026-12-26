@@ -31,3 +31,40 @@ Walked through `http://127.0.0.1:8000` with Playwright at `390×844` (no live mi
 ## Fixes applied (`web/style.css`)
 - Added `min-height: 48px;` to `select, input[type="text"]` (`45 px → 48 px`).
 - Added `a.pill { min-height: 48px; padding: .6rem .95rem; }` so interactive back-pill links on `/autotalk` and `/memories` meet `>= 48 px` height (`24 px → 48 px`) without changing non-interactive badge pills.
+
+## Prove it in 2 minutes (no key needed)
+
+Run the credit-safety, security, and elder-edge-case tests in one command (`0` Sarvam API calls; the `*_pw.py` browser tests auto-skip if Playwright is not installed):
+
+```bash
+python3 -m pytest -q \
+  tests/test_room_branches.py tests/test_m253_listener_left_credits.py \
+  tests/test_m255_ws_rest_fuzz.py tests/test_m256_all_endpoints_fuzz.py \
+  tests/test_m257_path_traversal_and_key_leak.py tests/test_m258_security_headers_and_cookies.py \
+  tests/test_ws_close_codes.py tests/test_access_lock.py \
+  tests/test_m240_turn_cue_pw.py tests/test_m241_resume_audio_pw.py \
+  tests/test_m248_reconnect_drop_pw.py tests/test_m252_elder_answers_first_pw.py \
+  tests/test_two_browser_m198_pw.py
+```
+
+Observed output (with Playwright installed):
+
+```text
+.........................                                                [100%]
+25 passed in 14.42s
+```
+
+What each file proves:
+- `tests/test_room_branches.py`: own-voice toggle/fallback, mute gating, and audio dropped while alone in the room (`0` STT calls).
+- `tests/test_m253_listener_left_credits.py`: departing listener cancels their TTS without bumping `barge_in_count`, clone prewarm skips when peer is absent, and cancelled turns cancel the 350 ms hedge.
+- `tests/test_m255_ws_rest_fuzz.py`: WebSocket control handler and `POST /api/rooms` survive malformed JSON, wrong types, 1 MB text frames, odd/empty binary frames, and 500-ping bursts without 500s or STT/TTS calls.
+- `tests/test_m256_all_endpoints_fuzz.py`: all 11 POST/DELETE routes in `server.py` return 4xx (never 500 or stack traces) on junk/100 KB inputs and unknown IDs.
+- `tests/test_m257_path_traversal_and_key_leak.py`: path-traversal variants return 400/403/404 and no response leaks `SARVAM_API_KEY`, `ACCESS_KEY`, file paths, or tracebacks.
+- `tests/test_m258_security_headers_and_cookies.py`: CSP (no `unsafe-eval`), `nosniff`, `Referrer-Policy`, `X-Frame-Options`, `Permissions-Policy`, `Cache-Control: no-store` on `/api/*`, and `HttpOnly`/`SameSite=Lax`/`Secure` on `ct_access`.
+- `tests/test_ws_close_codes.py`: server closes missing rooms with `4404` and replaced seats with `4000`.
+- `tests/test_access_lock.py`: `ACCESS_KEY` 403/cookie unlock, `&key=` forwarding on invites, and loopback health-check bypass.
+- `tests/test_m240_turn_cue_pw.py`: speakerphone `waitTurn` cue during playback (hidden in `aec_only` headphones mode).
+- `tests/test_m241_resume_audio_pw.py`: localized `#resumeAudioBtn` appears when mobile `AudioContext` stays suspended and resumes on tap.
+- `tests/test_m248_reconnect_drop_pw.py`: failed reconnects stop cleanly after backoff with localized drop message + 48 px+ retry button (and immediate drop on `1008`).
+- `tests/test_m252_elder_answers_first_pw.py`: elder answering first sees `waitingForJoin` with `0` mic frames streamed until the caller joins.
+- `tests/test_two_browser_m198_pw.py`: end-to-end two-browser flows (consent/409/error split/clone fallback/drop flush, plus elder-first + speakerphone cue + speaker disconnect preserving the last sentence).
