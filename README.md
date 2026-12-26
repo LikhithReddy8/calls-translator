@@ -13,7 +13,7 @@
   <img src="docs/screens/try_mobile.png" width="150" alt="One-Laptop Judge Mode (/try)">
 </p>
 
-> **Try it in 30 s:** Zero-credit path: ▶ [Watch the 57 s demo](docs/video/demo_v4.mp4) (real app, real Sarvam output) · zero-credit proof: 277 tests, 91% code coverage ([`docs/COVERAGE.md`](docs/COVERAGE.md)). Live path (uses your `SARVAM_API_KEY` in `.env`): `pip install -r requirements.txt && cp .env.example .env && python3 -m calls_translator.server`, open **`http://localhost:8000/try`**, click **Start session**, then **▶ Play sample (English)** / **▶ Play sample (Kannada)**.
+> **Try it in 30 s:** Zero-credit path: ▶ [Watch the 57 s demo](docs/video/demo_v4.mp4) (real app, real Sarvam output) · zero-credit proof: 277 tests, 92% code coverage ([`docs/COVERAGE.md`](docs/COVERAGE.md)). Live path (uses your `SARVAM_API_KEY` in `.env`): `pip install -r requirements.txt && cp .env.example .env && python3 -m calls_translator.server`, open **`http://localhost:8000/try`**, click **Start session**, then **▶ Play sample (English)** / **▶ Play sample (Kannada)**.
 
 **A live call, not voice notes.** Both people talk at the same time, like a normal phone call. The other person hears your words in their language **~0.2–0.7 s after you stop speaking** (typical, median of 5 runs: kn→en 502 ms, en→kn 730 ms, from end of speech to first translated audio; [`docs/LANG_MATRIX.md`](docs/LANG_MATRIX.md)).
 
