@@ -14,3 +14,8 @@ docs
 scripts
 *.raw
 *.pcm
+.venv*
+*.jsonl
+.coverage
+evals
+!evals/routing_table.json

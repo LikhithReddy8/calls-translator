@@ -17,6 +17,8 @@ COPY calls_translator ./calls_translator
 COPY web ./web
 COPY demo_assets ./demo_assets
 COPY usage.py .
+# The model router reads its measured routing table from evals/; without it, it silently uses defaults.
+COPY evals/routing_table.json ./evals/routing_table.json
 
 RUN useradd --create-home --uid 10001 app \
     && mkdir -p /data/caches \
