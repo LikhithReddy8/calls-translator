@@ -1,0 +1,58 @@
+{
+  "pronunciations": {
+    "en-IN": {
+      "BP": "B P",
+      "ECG": "E C G",
+      "ICU": "I C U",
+      "OPD": "O P D",
+      "Dolo": "Doh-lo",
+      "Crocin": "Crow-sin",
+      "Ecosprin": "Eco-sprin"
+    },
+    "hi-IN": {
+      "BP": "बी पी",
+      "ECG": "ई सी जी",
+      "ICU": "आई सी यू",
+      "Dolo": "डोलो",
+      "Crocin": "क्रोसिन",
+      "Ecosprin": "इकोस्प्रिन",
+      "Metformin": "मेटफॉर्मिन"
+    },
+    "kn-IN": {
+      "BP": "ಬಿ ಪಿ",
+      "ECG": "ಇ ಸಿ ಜಿ",
+      "ICU": "ಐ ಸಿ ಯು",
+      "Dolo": "ಡೋಲೋ",
+      "Crocin": "ಕ್ರೋಸಿನ್",
+      "Ecosprin": "ಇಕೋಸ್ಪ್ರಿನ್",
+      "Metformin": "ಮೆಟ್‌ಫಾರ್ಮಿನ್"
+    },
+    "te-IN": {
+      "BP": "బి పి",
+      "ECG": "ఇ సి జి",
+      "ICU": "ఐ సి యు",
+      "Dolo": "డోలో",
+      "Crocin": "క్రోసిన్",
+      "Ecosprin": "ఇకోస్ప్రిన్",
+      "Metformin": "మెట్‌ఫార్మిన్"
+    },
+    "ta-IN": {
+      "BP": "பி பி",
+      "ECG": "இ சி ஜி",
+      "ICU": "ஐ சி யு",
+      "Dolo": "டோலோ",
+      "Crocin": "குரோசின்",
+      "Ecosprin": "ஈகோஸ்ப்ரின்",
+      "Metformin": "மெட்ஃபார்மின்"
+    },
+    "mr-IN": {
+      "BP": "बी पी",
+      "ECG": "ई सी जी",
+      "ICU": "आय सी यू",
+      "Dolo": "डोलो",
+      "Crocin": "क्रोसिन",
+      "Ecosprin": "इकोस्प्रिन",
+      "Metformin": "मेटफॉर्मिन"
+    }
+  }
+}

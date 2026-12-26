@@ -27,6 +27,7 @@ from .glossary import (
 )
 from .languages import get_language
 from .model_router import get_router
+from .pronunciation_dict import dict_id_for_model, get_cached_dict_id
 from .spoken_numbers import verbalize_numbers_for_tts
 from .pipeline import split_clauses
 from .usage import record_usage
@@ -693,6 +694,7 @@ class PersistentTTSStream:
         sample_rate: int | None = None,
         encoding: str = "linear16",
         pace: float = 1.0,
+        dict_id: str = "",
     ) -> None:
         spec = get_language(lang_code)
         self.settings = settings
@@ -702,6 +704,7 @@ class PersistentTTSStream:
         self.sample_rate = sample_rate or settings.sample_rate
         self.encoding = encoding
         self.pace = max(0.5, min(2.0, float(pace)))
+        self.dict_id = dict_id
         self._ws = None
         self._lock = asyncio.Lock()
         self._keepalive_task: Optional[asyncio.Task] = None
@@ -725,6 +728,12 @@ class PersistentTTSStream:
         }
         if abs(self.pace - 1.0) > 1e-3:
             cfg_data["pace"] = self.pace
+        raw_dict_id = self.dict_id or (
+            get_cached_dict_id(self.settings.cache_dir) if self.settings.tts_pronunciation_dict else ""
+        )
+        effective_dict_id = dict_id_for_model(self.model, raw_dict_id)
+        if effective_dict_id:
+            cfg_data["dict_id"] = effective_dict_id
         await self._ws.send(json.dumps({"type": "config", "data": cfg_data}))
         if self._keepalive_task is None or self._keepalive_task.done():
             self._keepalive_task = asyncio.create_task(self._keepalive_loop())
@@ -982,8 +991,10 @@ class PremiumTTSClient:
         *,
         http_client: httpx.AsyncClient | None = None,
         timeout_s: float = PREMIUM_TTS_TIMEOUT_S,
+        dict_id: str = "",
     ) -> None:
         self.settings = settings
+        self.dict_id = dict_id
         # Circuit breaker: beta access can be revoked (it ends with the hackathon). After an
         # access error, stop trying for this process and go straight to flash.
         self.disabled_reason = ""
@@ -1053,6 +1064,12 @@ class PremiumTTSClient:
                     "model": self.settings.premium_tts_model,
                     "speech_sample_rate": rate,
                 }
+                raw_dict_id = self.dict_id or (
+                    get_cached_dict_id(self.settings.cache_dir) if self.settings.tts_pronunciation_dict else ""
+                )
+                effective_dict_id = dict_id_for_model(self.settings.premium_tts_model, raw_dict_id)
+                if effective_dict_id:
+                    payload["dict_id"] = effective_dict_id
                 resp = await self._http.post(
                     TTS_REST_URL,
                     headers={

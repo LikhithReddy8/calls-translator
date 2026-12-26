@@ -22,6 +22,7 @@ from .greetings import GreetingService
 from .languages import normalize_lang, public_language_list
 from .memory import MemoryService, MemoryStore
 from .pipeline import JudgeLimiter
+from .pronunciation_dict import ensure_pronunciation_dict
 from .room import RoomManager
 from .sarvam_client import PremiumTTSClient, StreamingLLMTranslator, TranslateClient
 from .transliterate import TransliterateClient
@@ -256,6 +257,11 @@ def create_app(settings: Settings | None = None) -> web.Application:
         await llm_translator.close()
         await translator.close()
 
+    async def on_startup(_app: web.Application) -> None:
+        if cfg.tts_pronunciation_dict and cfg.sarvam_api_key:
+            await ensure_pronunciation_dict(cfg)
+
+    app.on_startup.append(on_startup)
     app.on_cleanup.append(on_cleanup)
 
     async def index(_request: web.Request) -> web.FileResponse:

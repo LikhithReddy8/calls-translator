@@ -80,6 +80,8 @@ class Settings:
     fragment_hold_on_resume: bool = False
     fragment_resume_probe_ms: int = 300
     fragment_max_hold_ms: int = 4000
+    # Optional TTS pronunciation dictionary (default OFF; uploads evals/pronunciations.json on startup)
+    tts_pronunciation_dict: bool = False
 
     @classmethod
     def from_env(cls, env_path: Path | None = None) -> "Settings":
@@ -107,4 +109,5 @@ class Settings:
             fragment_hold_on_resume=_env_bool("FRAGMENT_HOLD_ON_RESUME", False),
             fragment_resume_probe_ms=_env_int("FRAGMENT_RESUME_PROBE_MS", 300),
             fragment_max_hold_ms=_env_int("FRAGMENT_MAX_HOLD_MS", 4000),
+            tts_pronunciation_dict=_env_bool("TTS_PRONUNCIATION_DICT", False),
         )
