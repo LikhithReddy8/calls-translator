@@ -56,7 +56,7 @@ Unlike generic translators, we protect what matters on family calls: a **number 
 
 ## How It Works
 
-1. **Live Call (mobile-first PWA):** Asymmetric dual-leg raw WebSocket bridge (`aiohttp`). Both sides speak naturally; a **600 ms hangover-only pre-roll buffer** stops first-word clipping; a hardened **`BargeInGuard`** ignores coughs/echo (requires ≥2 words or ≥400 ms speech past 300 ms grace); a pure-stdlib **`LiveNoiseFilter`** runs a 120 Hz HPF + Goertzel-gated 2.55 kHz cooker-whistle notch (`0.112 ms/frame`).
+1. **Live Call (mobile-first PWA):** Asymmetric dual-leg raw WebSocket bridge (`aiohttp`). Turn-taking on speakerphone (headphone callers can toggle talk-over, or test `BARGEIN_DURING_PLAYBACK=1`); a **600 ms hangover-only pre-roll buffer** stops first-word clipping; a hardened **`BargeInGuard`** ignores coughs/echo (requires ≥2 words or ≥400 ms speech past 300 ms grace); a pure-stdlib **`LiveNoiseFilter`** runs a 120 Hz HPF + Goertzel-gated 2.55 kHz cooker-whistle notch (`0.112 ms/frame`).
 2. **Safety Guards:** XML `<source_text>` prompt-injection delimiters, kinship/vocative guard (`kn/hi/te/ta`, verified so third-person `"The baby is crying"` stays untouched), **exact-number guard**, and **unit/magnitude dose guard** (`ml↔l`, `mg↔g`, `×1000`, BP pairs).
 3. **Auto-Talk (async):** Record or type a voice message → recipient hears it translated → replies in their language → sender gets voice + text back.
 4. **Call Memory & Care Nudges:** Post-call bilingual card, cached voice recap, extracted health/follow-up reminders, and daily "Call More" streak.

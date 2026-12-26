@@ -18,7 +18,7 @@ flowchart LR
    - Browser sends `16 kHz` linear16 PCM frames (`20 ms` each) over `/ws/call/{room}/{role}` into `CallRoom.handle_participant` (`room.py handle_participant()`).
    - When the speaker's phone is playing peer audio (plus a `250 ms` hangover tail, `config.py ECHO_HANGOVER_MS`), `EchoGate` buffers up to `600 ms` of pre-roll frames (`room.py:122`) so replies starting right after playback never clip their first word.
    - `LiveNoiseFilter.process` (`pipeline.py:355`) runs a 120 Hz high-pass filter + cooker-whistle notch (`0.112 ms/frame` CPU; `evals/M35_LATENCY.md` residual server/guard overhead `0.0 / 1.0 ms` p50/p95).
-   - If the listener starts speaking while peer TTS is playing, `BargeInGuard` (`room.py:193, 818, 909`) cancels the active TTS task after `300 ms` grace + `>= 2` partial words or `>= 400 ms` speech.
+   - If the listener starts speaking while peer TTS is playing (with headphones `aec_only`, or experimental `BARGEIN_DURING_PLAYBACK=1`), `BargeInGuard` (`room.py:193, 818, 909`) cancels the active TTS task after `300 ms` grace + `>= 2` partial words or `>= 400 ms` speech.
 
 2. **Streaming speech recognition & `200 ms` VAD (`sarvam_client.py`, `pipeline.py:450`):**
    - Audio streams over a warm `saaras:v4` WebSocket (`stream_type=fast`, `vad_silence_ms=200`, `config.py VAD_SILENCE_MS`).
