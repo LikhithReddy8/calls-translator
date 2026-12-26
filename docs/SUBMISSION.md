@@ -51,7 +51,7 @@ Unlike generic translators, we protect what matters on family calls: a **number 
 ## The Problem (with real numbers)
 
 - **Missing South Indian call languages:** Among Indian languages, Apple Live Translation supports **0**, Pixel Voice Translate supports **Hindi only**, and Samsung Live Translate supports **Hindi + Gujarati** (flagship Galaxy only). None translate **Kannada, Telugu, or Tamil** live calls. Sources: [Apple support](https://support.apple.com/guide/iphone/translate-messages-calls-and-conversations-iph22b72984d/26/ios/26), [Pixel help](https://support.google.com/pixelphone/answer/16477051?hl=en), [Samsung newsroom](https://news.samsung.com/global/samsung-expands-language-support-across-ai-experiences-on-galaxy).
-- **Device lock-in:** Most elderly relatives in India use budget Androids or **basic keypad phones** with no app store or reliable internet.
+- **Device lock-in:** Many elderly relatives in India use budget Androids or **basic keypad phones** with no app store or reliable internet.
 - **High-stakes accuracy:** Family calls carry BP readings (`140/90`), doses (`Dolo 650`, `5 ml`), appointment times (`4:30 PM`), and kinship terms (`Thatha`, `Amma`, `Paati`, `Nanna`). One clipped word or unit error changes care.
 
 ## How It Works
