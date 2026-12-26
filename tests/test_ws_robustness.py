@@ -164,14 +164,19 @@ class TestWSRobustness(unittest.IsolatedAsyncioTestCase):
                 ws_b = await client.ws_connect(f"/ws/call/{rid}/callee")
                 await self._drain_until_type(ws_b, "ready")
 
-                # Send > 1 MB text frame from caller
-                await ws_a.send_str("x" * (1024 * 1024 + 1024))
-                # Expect offender socket to close (1009 Message Too Big)
-                msg = await asyncio.wait_for(ws_a.receive(), timeout=2.0)
-                while msg.type == WSMsgType.TEXT:
+                # Send > 1 MB text frame from caller. Newer aiohttp cuts the offender off while the
+                # frame is still being written, so a failed send also counts as "offender closed".
+                try:
+                    await ws_a.send_str("x" * (1024 * 1024 + 1024))
+                except ConnectionError:
+                    pass
+                else:
+                    # Expect offender socket to close (1009 Message Too Big)
                     msg = await asyncio.wait_for(ws_a.receive(), timeout=2.0)
-                self.assertIn(msg.type, (WSMsgType.CLOSE, WSMsgType.CLOSED, WSMsgType.ERROR))
-                self.assertTrue(ws_a.closed or msg.data == 1009)
+                    while msg.type == WSMsgType.TEXT:
+                        msg = await asyncio.wait_for(ws_a.receive(), timeout=2.0)
+                    self.assertIn(msg.type, (WSMsgType.CLOSE, WSMsgType.CLOSED, WSMsgType.ERROR))
+                    self.assertTrue(ws_a.closed or msg.data == 1009)
 
                 # Peer stays alive and healthy
                 await ws_b.send_json({"type": "ping"})
