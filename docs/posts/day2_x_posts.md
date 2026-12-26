@@ -2,7 +2,7 @@
 
 ## 1_soak (10:13)
 
-Overnight hardening: simulated a 10-min call (200 turns) + 20 short calls to hunt leaks. Fixed 3 cleanup bugs; now everything returns to baseline after hang-up (tasks 1→6→1, TTS streams 0→4→0). 221 tests, 90% coverage, 0 API calls.
+Overnight hardening: simulated a 10-min call (200 turns) + 20 short calls to hunt leaks. Fixed 3 cleanup bugs; now everything returns to baseline after hang-up (tasks 1→6→1, TTS streams 0→4→0). 233 tests, 90% coverage, 0 API calls.
 #SarvamYearEndHackathon @SarvamForDevs
 
 Source: `evals/M47_SOAK.md`, `docs/COVERAGE.md`
