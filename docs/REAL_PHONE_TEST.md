@@ -1,0 +1,53 @@
+# Real Two-Phone Test Script (10 Minutes)
+
+Use two phones in separate rooms (or far enough apart to avoid direct voice bleed), with **Phone B (elder/callee) on speakerphone**.
+
+- **Expected credit cost:** `₹1.69/min` on full calls ≥ 30 s (`₹2.34/min` average across 130 rooms; `evals/cost_per_min_dec26.json`). Two ~1-minute runs cost **~3.4–4.7 credits** total.
+
+---
+
+## Run 1: Default Flags (`BARGEIN_DURING_PLAYBACK=0`, `FRAGMENT_HOLD_ON_RESUME=0`)
+
+1. **Start HTTPS tunnel** (needed for mobile microphone permission):
+   ```bash
+   ./scripts/tunnel.sh
+   ```
+2. **Phone A (Caller, English):** Open `https://<tunnel-host>/?key=<ACCESS_KEY>` (one tap unlocks and strips `?key=`). Pick `English` → `ಕನ್ನಡ · Kannada`, tap **Start call**, tap **Copy** on the invite link, and send it to Phone B.
+3. **Phone B (Callee, Kannada, speakerphone):** Tap the invite link (already carries `&key=`). Confirm the screen is in Kannada (`ಕರೆ ಮಾಡುವವರು ಕರೆ ಮಾಡುತ್ತಿದ್ದಾರೆ`), then tap **Answer** (green).
+4. **Test lines to say (wait for translation audio to finish between turns 1–3):**
+   - **Turn 1 (Phone A, English):** *"Did you take your Dolo 650 after lunch?"*
+   - **Turn 2 (Phone B, Kannada):** *"ಹೌದು ಮಗೂ, ಈಗ ತಿಂದೆ. BP ಚೆನ್ನಾಗಿದೆ."*
+   - **Turn 3 (Phone A, slow pause test):** *"Amma said she will bring... [pause 400 ms] ...metformin tomorrow morning."*
+   - **Turn 4 (Phone B, barge-in test — start speaking *while* Phone A's translation is still playing on Phone B's speaker):** *"ಹೌದು ಮಗೂ, ಈಗ ತಿಂದೆ. BP ಚೆನ್ನಾಗಿದೆ."*
+5. **What to watch for:**
+   - Does `"Dolo 650"` stay `"Dolo 650"` in Kannada audio & captions?
+   - Does Turn 3 split into two fragments on the `400 ms` pause?
+   - On Turn 4 (speakerphone overlap), are the opening words (`"ಹೌದು ಮಗೂ…"`) dropped by the playback gate?
+   - Does any speakerphone echo loop back into Phone A's captions?
+6. **End call** on Phone B and check that `#afterCallHomeBtn` opens `/memories?lang=kn-IN` with no English home link.
+
+---
+
+## Run 2: Experimental Flags ON (`BARGEIN_DURING_PLAYBACK=1`, `FRAGMENT_HOLD_ON_RESUME=1`)
+
+1. **Restart the server with both flags enabled:**
+   ```bash
+   BARGEIN_DURING_PLAYBACK=1 FRAGMENT_HOLD_ON_RESUME=1 python3 -m calls_translator.server
+   ```
+2. **Repeat steps 2–6** on a fresh call with the exact same 4 turns (keeping Phone B on speakerphone).
+3. **Optional headphones check:** On Phone A, uncheck *"Using headphones? Turn off to talk over the translation."* (`aec_only`) only when both phones wear headphones.
+
+---
+
+## Results Table (Fill In After Both Runs)
+
+| Run | Turn | Heard correctly? | First words kept? | Split on pause? | Any echo loop? | Notes |
+|---|---|---|---|---|---|---|
+| **Run 1 (Default OFF)** | 1 (`en→kn`, Dolo 650) | | | — | | |
+| **Run 1 (Default OFF)** | 2 (`kn→en`, normal) | | | — | | |
+| **Run 1 (Default OFF)** | 3 (`en→kn`, 400 ms pause) | | | | | |
+| **Run 1 (Default OFF)** | 4 (`kn→en`, barge-in) | | | — | | |
+| **Run 2 (Flags ON)** | 1 (`en→kn`, Dolo 650) | | | — | | |
+| **Run 2 (Flags ON)** | 2 (`kn→en`, normal) | | | — | | |
+| **Run 2 (Flags ON)** | 3 (`en→kn`, 400 ms pause) | | | | | |
+| **Run 2 (Flags ON)** | 4 (`kn→en`, barge-in) | | | — | | |
