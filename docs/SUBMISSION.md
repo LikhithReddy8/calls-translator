@@ -13,7 +13,7 @@ Draft answers for the Sarvam Year-End Hackathon submission form (Dec 25–29, 20
 - **Live Link:** `LIVE LINK: <pending user approval>` *(one-tap `/?key=` unlock)*
 - **Demo Video (v4, 57 s, burnt-in English subtitles):** `docs/video/demo_v4.mp4` *(real Chrome-to-Chrome call; final 90–120 s real-phone cut follows `docs/VIDEO_SCRIPT.md`)*
 - **Interactive Pitch Deck:** `docs/deck/index.html` *(10 slides, open locally: `open docs/deck/index.html`)*
-- **Team:** Likhith Reddy (solo builder)
+- **Name:** Likhith R (no team)
 
 ### First-Screen Judge Summary (Problem → Product → 1-Minute Try → Proof)
 - **Problem:** Flagship call translators miss Kannada, Telugu, Tamil, and most Indian languages (`0` on Apple, `hi` only on Pixel, `hi`/`gu` on Samsung) and drop doses or kinship words on family calls.
@@ -25,7 +25,7 @@ Draft answers for the Sarvam Year-End Hackathon submission form (Dec 25–29, 20
 Calls Translator is a zero-install PWA that translates live two-way calls in ~0.2–0.7 seconds across all 11 Sarvam-supported Indian languages (all 11 measured live, plus `kn⇄hi` and auto-detect). It protects medicines, doses, and BP readings with a live number/unit guard, runs at ₹1.69/min, saves bilingual Call Memories with care reminders, and includes a mock-tested Twilio keypad-phone adapter.
 
 ### Full Description (150 words)
-Families across India often don't share a comfortable spoken language with grandparents or elders — and flagship call translators miss Kannada, Telugu, and Tamil while locking out basic phones. **Calls Translator** is a real-time, two-way voice translation bridge built fresh on Sarvam AI. Two people talk simultaneously over a browser link (zero app install): `saaras:v4` streams speech recognition (`mode=translate` skips `/translate` for `X→en`), `sarvam-105b-conversations` streams natural colloquial translations hedged by `mayura:v1`, and `bulbul:v4-flash` speaks back in ~95 ms TTFA.
+Families across India often don't share a comfortable spoken language with grandparents or elders — and flagship call translators miss Kannada, Telugu, and Tamil while locking out basic phones. **Calls Translator** is a real-time, two-way voice translation bridge built fresh on Sarvam AI. Two people talk over a browser link (zero app install; on speakerphone, one at a time — see Current Limitations): `saaras:v4` streams speech recognition (`mode=translate` skips `/translate` for `X→en`), `sarvam-105b-conversations` streams natural colloquial translations hedged by `mayura:v1`, and `bulbul:v4-flash` speaks back in ~95 ms TTFA.
 
 Unlike generic translators, we protect what matters on family calls: a **number + unit/magnitude guard** catches dropped digits or unit swaps (like `5 ml → 5000 liters` in loud rooms), a **<0.14 ms/frame noise filter** suppresses fan rumble and cooker whistles, a **600 ms hangover pre-roll** prevents first-word clipping, and **Call Memory** turns each call into a bilingual summary, voice recap, and care reminders.
 
