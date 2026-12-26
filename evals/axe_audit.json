@@ -96,12 +96,12 @@
   "390x844 /call/axe-room?role=callee": {
    "version": "4.10.2",
    "violations": [],
-   "passes": 19
+   "passes": 20
   },
   "1280x800 /call/axe-room?role=callee": {
    "version": "4.10.2",
    "violations": [],
-   "passes": 19
+   "passes": 20
   }
  }
 }

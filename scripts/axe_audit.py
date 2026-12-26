@@ -17,6 +17,15 @@ VIEWPORTS = [(390, 844), (1280, 800)]
 RUN = "async()=>{const r=await axe.run(document,{runOnly:['wcag2a','wcag2aa']});" \
       "return {version: axe.version, violations: r.violations.map(v=>({id:v.id,impact:v.impact,nodes:v.nodes.length})), passes: r.passes.length}}"
 CALL_STATES_SETUP = """() => {
+  // Same as setIncomingVisible(false) in web/app.js: the answered-call screen.
+  const inc = document.getElementById('incomingCallScreen');
+  if (inc) inc.classList.add('hidden');
+  for (const id of ['callHero', 'callControls', 'latencyChip']) {
+    const el = document.getElementById(id);
+    if (el) el.classList.remove('hidden');
+  }
+  const ai = document.getElementById('aiVoiceBadge');
+  if (ai && ai.parentElement) ai.parentElement.classList.remove('hidden');
   const btn = document.getElementById('resumeAudioBtn');
   if (btn) btn.classList.remove('hidden');
   const st = document.getElementById('stateText');
