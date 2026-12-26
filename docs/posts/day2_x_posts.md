@@ -33,3 +33,12 @@ Live model router: Gemma 4 for Indian↔Indian + en→od, Sarvam 105B for the ot
 #SarvamYearEndHackathon @SarvamForDevs
 
 Source: `docs/ARCHITECTURE.md`, `docs/RELEASE_CHECKLIST.md`, `docs/README_AUDIT.md`
+
+---
+
+## 5_ai_voice
+
+Every live call now tells the listener in their own language that the voice they hear is AI — or an AI copy of the caller's voice when cloned (11 languages). Auto-Talk messages and saved recaps carry the AI voice label too.
+#SarvamYearEndHackathon @SarvamForDevs
+
+Source: `web/i18n.js`, `tests/test_ai_voice_badge_pw.py`, `docs/RELEASE_CHECKLIST.md`
