@@ -774,8 +774,9 @@
             gate_mode: msg.gate_mode || 'aec+gate',
           };
         }
+        const tgtKey = 'lang_' + String(msg.tgt_lang || '').split('-')[0].toLowerCase();
         $('peerLang').dataset.resolved = '1';
-        $('peerLang').textContent = msg.tgt_label || msg.tgt_lang;
+        $('peerLang').textContent = (role === 'callee' && ui[tgtKey]) || msg.tgt_label || msg.tgt_lang;
         gateMode = msg.gate_mode || 'aec+gate';
         $('gateToggle').checked = gateMode === 'aec+gate';
         $('joinBtn').classList.add('hidden');

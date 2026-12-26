@@ -125,6 +125,7 @@ window.CT_I18N = {
     sayAgainAria: 'Say that again',
     waitTurn: "Wait — they're talking",
     tapToResume: '🔊 Tap to hear the call',
+    lang_en: 'English',
   },
   'kn-IN': {
     htmlLang: 'kn',
@@ -252,6 +253,7 @@ window.CT_I18N = {
     sayAgainAria: 'ಮತ್ತೊಮ್ಮೆ ಕೇಳಿ',
     waitTurn: 'ತಡೆಯಿರಿ — ಅವರು ಮಾತನಾಡುತ್ತಿದ್ದಾರೆ',
     tapToResume: '🔊 ಕರೆ ಕೇಳಲು ಇಲ್ಲಿ ಒತ್ತಿ',
+    lang_en: 'ಇಂಗ್ಲಿಷ್',
   },
   'hi-IN': {
     htmlLang: 'hi',
@@ -379,6 +381,7 @@ window.CT_I18N = {
     sayAgainAria: 'फिर से सुनें',
     waitTurn: 'रुकें — वे बोल रहे हैं',
     tapToResume: '🔊 कॉल सुनने के लिए यहां दबाएं',
+    lang_en: 'अंग्रेज़ी',
   },
   'te-IN': {
     htmlLang: 'te',
@@ -506,6 +509,7 @@ window.CT_I18N = {
     sayAgainAria: 'మళ్ళీ వినండి',
     waitTurn: 'ఆగండి — వారు మాట్లాడుతున్నారు',
     tapToResume: '🔊 కాల్ వినడానికి ఇక్కడ నొక్కండి',
+    lang_en: 'ఇంగ్లీష్',
   },
   'ta-IN': {
     htmlLang: 'ta',
@@ -633,6 +637,7 @@ window.CT_I18N = {
     sayAgainAria: 'மீண்டும் கேளுங்கள்',
     waitTurn: 'பொறுங்கள் — அவர்கள் பேசுகிறார்கள்',
     tapToResume: '🔊 அழைப்பைக் கேட்க இங்கே தட்டவும்',
+    lang_en: 'ஆங்கிலம்',
   },
   'ml-IN': {
     htmlLang: 'ml',
@@ -760,6 +765,7 @@ window.CT_I18N = {
     sayAgainAria: 'വീണ്ടും കേൾക്കുക',
     waitTurn: 'കാത്തിരിക്കൂ — അവർ സംസാരിക്കുകയാണ്',
     tapToResume: '🔊 കോൾ കേൾക്കാൻ ഇവിടെ തൊടുക',
+    lang_en: 'ഇംഗ്ലീഷ്',
   },
   'mr-IN': {
     htmlLang: 'mr',
@@ -887,6 +893,7 @@ window.CT_I18N = {
     sayAgainAria: 'पुन्हा ऐका',
     waitTurn: 'थांबा — ते बोलत आहेत',
     tapToResume: '🔊 कॉल ऐकण्यासाठी येथे दाबा',
+    lang_en: 'इंग्रजी',
   },
   'bn-IN': {
     htmlLang: 'bn',
@@ -1014,6 +1021,7 @@ window.CT_I18N = {
     sayAgainAria: 'আবার শুনুন',
     waitTurn: 'থামুন — উনি কথা বলছেন',
     tapToResume: '🔊 কল শুনতে এখানে চাপুন',
+    lang_en: 'ইংরেজি',
   },
   'gu-IN': {
     htmlLang: 'gu',
@@ -1141,6 +1149,7 @@ window.CT_I18N = {
     sayAgainAria: 'ફરીથી સાંભળો',
     waitTurn: 'થોભો — તેઓ બોલી રહ્યા છે',
     tapToResume: '🔊 કોલ સાંભળવા અહીં દબાવો',
+    lang_en: 'અંગ્રેજી',
   },
   'pa-IN': {
     htmlLang: 'pa',
@@ -1268,6 +1277,7 @@ window.CT_I18N = {
     sayAgainAria: 'ਦੁਬਾਰਾ ਸੁਣੋ',
     waitTurn: 'ਰੁਕੋ — ਉਹ ਬੋਲ ਰਹੇ ਹਨ',
     tapToResume: '🔊 ਕਾਲ ਸੁਣਨ ਲਈ ਇੱਥੇ ਦਬਾਓ',
+    lang_en: 'ਅੰਗਰੇਜ਼ੀ',
   },
   'od-IN': {
     htmlLang: 'or',
@@ -1395,6 +1405,7 @@ window.CT_I18N = {
     sayAgainAria: 'ପୁଣି ଶୁଣନ୍ତୁ',
     waitTurn: 'ଅପେକ୍ଷା କରନ୍ତୁ — ସେ କହୁଛନ୍ତି',
     tapToResume: '🔊 କଲ୍ ଶୁଣିବାକୁ ଏଠାରେ ଦବାନ୍ତୁ',
+    lang_en: 'ଇଂରାଜୀ',
   },
 };
 
@@ -1403,6 +1414,7 @@ window.CT_GET_LOCALE = function (code) {
   if (!code || code === 'unknown' || code === 'auto') return dict['en-IN'];
   if (dict[code]) return dict[code];
   const short = String(code).split('-')[0].toLowerCase();
+  if (short === 'or' && dict['od-IN']) return dict['od-IN'];
   const match = Object.keys(dict).find((k) => k.split('-')[0].toLowerCase() === short);
   return dict[match] || dict['en-IN'];
 };
