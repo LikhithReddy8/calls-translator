@@ -571,13 +571,25 @@
     }
   }
 
+  function isCaptionsAtBottom(box) {
+    return (box.scrollHeight - box.scrollTop - box.clientHeight) <= 40;
+  }
+
   function appendCaption({ primary, secondary, isPeer, captionId }) {
     const box = $('captions');
+    const wasAtBottom = isCaptionsAtBottom(box);
     const hint = box.querySelector('.empty-hint');
     if (hint) hint.remove();
     const card = document.createElement('div');
     card.className = `bubble ${isPeer ? 'peer' : 'self'}`;
     if (captionId) card.dataset.captionId = captionId;
+    if (isPeer) {
+      for (const prev of box.querySelectorAll('.bubble.peer.bubble-latest')) {
+        prev.classList.remove('bubble-latest');
+      }
+      card.classList.add('bubble-latest');
+      setTimeout(() => card.classList.remove('bubble-latest'), 2000);
+    }
     const p1 = document.createElement('p');
     p1.className = 'bubble-primary';
     p1.textContent = primary;
@@ -589,7 +601,7 @@
       card.appendChild(p2);
     }
     box.appendChild(card);
-    box.scrollTop = box.scrollHeight;
+    if (wasAtBottom) box.scrollTop = box.scrollHeight;
   }
 
   function attachRomanCaption(captionId, romanText) {
@@ -602,11 +614,12 @@
       if (b.dataset.captionId === captionId) target = b;
     }
     if (!target || target.querySelector('.bubble-roman')) return;
+    const wasAtBottom = isCaptionsAtBottom(box);
     const pr = document.createElement('p');
     pr.className = 'bubble-roman';
     pr.textContent = romanText;
     target.appendChild(pr);
-    box.scrollTop = box.scrollHeight;
+    if (wasAtBottom) box.scrollTop = box.scrollHeight;
   }
 
   const ROMAN_KEY = 'ct_roman_captions';

@@ -426,7 +426,9 @@ a.pill {
 }
 .bubble-primary { margin: 0; font-size: 1.06rem; line-height: 1.38; font-weight: 550; }
 .bubble-sub { margin: 0; font-size: .86rem; line-height: 1.35; opacity: .78; }
-.bubble.peer { align-self: flex-start; background: #e8f4f2; color: #0f2027; border-bottom-left-radius: 6px; }
+.bubble.peer { align-self: flex-start; background: #e8f4f2; color: #0f2027; border-bottom-left-radius: 6px; transition: background-color .6s ease, box-shadow .6s ease; }
+.bubble.peer.bubble-latest { background: #d6efe9; box-shadow: 0 0 0 2px rgba(13, 92, 99, .32); }
+@media (prefers-reduced-motion: reduce) { .bubble.peer { transition: none; } }
 .bubble.self { align-self: flex-end; background: var(--primary); color: #fff; border-bottom-right-radius: 6px; }
 .bubble.self .bubble-sub { color: #e8f5f6; opacity: 1; }
 
