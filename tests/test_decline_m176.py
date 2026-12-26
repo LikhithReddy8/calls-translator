@@ -127,6 +127,16 @@ class TestDeclineRoomM176(unittest.TestCase):
                     finally:
                         await ws.close()
 
+                    # Callee already answered -> 409, the live call is not touched
+                    r_c = await client.post("/api/rooms", json={"lang_a": "en-IN", "lang_b": "kn-IN"})
+                    rid2 = (await r_c.json())["room_id"]
+                    room2 = app[server.MANAGER_KEY].get(rid2)
+                    room2.sockets["callee"] = object()
+                    r_live = await client.post(f"/api/rooms/{rid2}/decline")
+                    self.assertEqual(r_live.status, 409)
+                    self.assertFalse(room2.declined)
+                    room2.sockets.pop("callee", None)
+
                     # Ended room -> 404
                     room = app[server.MANAGER_KEY].get(rid)
                     if room is not None:
