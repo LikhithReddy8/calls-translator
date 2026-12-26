@@ -154,7 +154,7 @@
     }
     if ($('resumeAudioBtn')) {
       $('resumeAudioBtn').textContent = ui.tapToResume || '🔊 Tap to hear the call';
-      $('resumeAudioBtn').setAttribute('aria-label', ui.tapToResume || 'Tap to hear the call');
+      $('resumeAudioBtn').setAttribute('aria-label', (ui.tapToResume || 'Tap to hear the call').replace(/^🔊\s*/u, ''));
     }
     if ($('privacyLink')) {
       $('privacyLink').textContent = ui.privacyLink || 'Privacy';
@@ -1074,8 +1074,6 @@
     requestWakeLock();
     if ((!ws || ws.readyState === WebSocket.CLOSED) && stream && reconnectAttempts < 5) {
       if (reconnectTimer) { clearTimeout(reconnectTimer); reconnectTimer = null; }
-    if (resumeCheckTimer) { clearTimeout(resumeCheckTimer); resumeCheckTimer = null; }
-    if ($('resumeAudioBtn')) $('resumeAudioBtn').classList.add('hidden');
       reconnectAttempts += 1;
       openSocket();
     }
@@ -1085,8 +1083,6 @@
     if (!callActive || intentionalClose || !stream) return;
     if ((!ws || ws.readyState === WebSocket.CLOSED || ws.readyState === WebSocket.CLOSING) && reconnectAttempts < 5) {
       if (reconnectTimer) { clearTimeout(reconnectTimer); reconnectTimer = null; }
-    if (resumeCheckTimer) { clearTimeout(resumeCheckTimer); resumeCheckTimer = null; }
-    if ($('resumeAudioBtn')) $('resumeAudioBtn').classList.add('hidden');
       reconnectAttempts += 1;
       setStatus(ui.reconnecting || 'Reconnecting…', 'speaking');
       openSocket();
