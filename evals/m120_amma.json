@@ -1,0 +1,71 @@
+{
+  "base": "http://127.0.0.1:8000",
+  "only": "amma",
+  "credits_delta": 0.6921,
+  "rows": [
+    {
+      "leg": "fresh_with_thatha",
+      "dir": "en-IN→mr-IN",
+      "src_text": "Thatha, Amma said she will bring metformin tomorrow morning.",
+      "tgt_text": "आजोबा, आई म्हणाली की ती उद्या सकाळी मेटफॉर्मिन घेऊन येईल.",
+      "roman": "",
+      "audio_bytes": 114400,
+      "clip_eos_ms": 736.0,
+      "vad_ms": 418,
+      "tts_ttfa_ms": 90,
+      "models": [
+        "sarvam-105b-conversations"
+      ],
+      "caption_frames": 1,
+      "in_clauses": false,
+      "extra_caps": 0,
+      "extra_tgts": [],
+      "glossary_notes": [],
+      "speculative": false,
+      "issues": []
+    },
+    {
+      "leg": "after_mr_il18",
+      "dir": "en-IN→mr-IN",
+      "src_text": "Thatha, Amma said she will bring metformin tomorrow morning.",
+      "tgt_text": "आजोबा, आजीने म्हटलंय की ती उद्या सकाळी मेटफॉर्मिन आणेल.",
+      "roman": "",
+      "audio_bytes": 123200,
+      "clip_eos_ms": 775.9,
+      "vad_ms": 457,
+      "tts_ttfa_ms": 90,
+      "models": [
+        "sarvam-105b-conversations"
+      ],
+      "caption_frames": 1,
+      "in_clauses": false,
+      "extra_caps": 0,
+      "extra_tgts": [],
+      "glossary_notes": [],
+      "speculative": false,
+      "issues": []
+    },
+    {
+      "leg": "fresh_no_thatha",
+      "dir": "en-IN→mr-IN",
+      "src_text": "Amma said she will bring metformin tomorrow morning.",
+      "tgt_text": "आई म्हणाली की ती उद्या सकाळी मेटफॉर्मिन आणेल.",
+      "roman": "",
+      "audio_bytes": 160600,
+      "clip_eos_ms": 630.4,
+      "vad_ms": 339,
+      "tts_ttfa_ms": 92,
+      "models": [
+        "sarvam-105b-conversations"
+      ],
+      "caption_frames": 1,
+      "in_clauses": false,
+      "extra_caps": 0,
+      "extra_tgts": [],
+      "glossary_notes": [],
+      "speculative": false,
+      "issues": []
+    }
+  ],
+  "usage_line": "usage (2026-12-26): today=15.6364/120 (615 calls) | total=99.8289 | remaining=1000.1711/1100"
+}

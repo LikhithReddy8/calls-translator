@@ -14,3 +14,8 @@
 
 ## 3. In-memory rate limits & single-process room state
 - Daily call caps (`20/day`, `10/IP/day`), per-IP `60/min` limits, `MAX_CONCURRENT_ROOMS=4`, and active `CallRoom` state (`calls_translator/pipeline.py`, `server.py`, `config.py`) live in process memory and reset on server restart.
+
+## 4. An Indian family word inside English can come out as the wrong relative (en→mr)
+- `"Thatha, Amma said …"` → Marathi gave `आई` (mother, correct) in 6 of 9 direct tries, but `आजी` (grandmother) once and copied `अम्मा` twice; live calls showed `आजी` in 2 of 5 runs.
+- Not caused by call context or the speaker's gender (`M120`: a fresh room is correct; gender on/off changes nothing consistently). It's the model's choice varying for the same input at `temperature=0.1`.
+- A general prompt rule was measured and didn't help (`evals/M119_RELATION_RULE_AB.md`). Reported to Sarvam as `docs/FEEDBACK.md` #21.

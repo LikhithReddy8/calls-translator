@@ -98,3 +98,9 @@ captions for elderly users need the sound kept; a wrong consonant changes the wo
 
 ## 20. Own-voice clone WS TTFA is ~3.3× slower than `bulbul:v4-flash` even when pre-warmed
 Even with `connect()` + `ref_audio` config sent before timing, `CloneTTSStream` took **379.3 / 501.2 ms** p50/p95 across 5 turns in `kn/hi/ta` (**313–345 ms** steady-state on warm 2nd turns) vs **98.5 / 110.1 ms** on warm `bulbul:v4-flash` (`+230 ms` steady-state, `+281 ms` overall). Caching the speaker embedding server-side (or returning a reusable `speaker_id`) would bring clone calls closer to flash latency. Data: `evals/M68_CLONE_TTFA.md`.
+
+## 21. `sarvam-105b-conversations` is unstable on an Indian kinship word inside English (en→mr)
+- **Input:** `Thatha, Amma said she will bring metformin tomorrow morning.` (en-IN → mr-IN, `temperature=0.1`, same prompt every time).
+- **Seen (9 direct calls, M120):** `Amma` became `आई` (mother, correct) 6/9, `आजी` (grandmother) 1/9, and was copied as `अम्माने` 2/9, although the prompt says never to copy a relation word. Live calls showed `आजी` in 2 of 5 runs.
+- **Why it matters:** in a family call, "mother" becoming "grandmother" changes who is meant. A more deterministic choice for the same input would help (e.g. a seed option, or more stable decoding at low temperature).
+- **Evidence:** `evals/m120_amma.json`, `evals/M119_RELATION_RULE_AB.md`.
