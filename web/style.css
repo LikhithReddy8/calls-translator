@@ -353,9 +353,11 @@ a.pill {
   100% { transform: scale(1.22); opacity: 0; }
 }
 .contact-meta { flex: 1 1 140px; min-width: 0; }
-.contact-name { font-size: 1.12rem; font-weight: 700; letter-spacing: -.01em; overflow-wrap: anywhere; }
+.contact-name { font-size: clamp(16px, 1.12rem, 20px); font-weight: 700; letter-spacing: -.01em; overflow-wrap: break-word; }
 .contact-sub { font-size: .86rem; color: var(--muted); display: flex; align-items: center; flex-wrap: wrap; gap: .4rem; margin-top: .15rem; }
 .contact-sub > span { min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
+.contact-sub > span[aria-hidden="true"]:not(.dot) { display: none; }
+#stateText::after { content: " ·"; }
 .dot { width: 7px; height: 7px; border-radius: 50%; background: #9ca3af; display: inline-block; }
 .dot.live { background: #10b981; }
 .dot.speaking { background: #f59e0b; }
@@ -483,7 +485,7 @@ a.pill {
 /* Elderly-friendly high-contrast, larger-font mode for callee */
 body.callee-a11y .bubble-primary { font-size: 1.24rem; line-height: 1.45; }
 body.callee-a11y .bubble-sub { font-size: .96rem; }
-body.callee-a11y .contact-name { font-size: 1.28rem; }
+body.callee-a11y .contact-name { font-size: clamp(18px, 1.28rem, 22px); }
 body.callee-a11y .round-btn { width: 76px; height: 76px; font-size: 1.55rem; }
 body.callee-a11y .round-btn.end { width: 82px; height: 82px; }
 body.callee-a11y .round-wrap { font-size: .88rem; color: var(--ink); }
