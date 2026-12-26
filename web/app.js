@@ -141,6 +141,8 @@
     if ($('afterCallHomeBtn')) {
       $('afterCallHomeBtn').textContent = ui.goHome || '← Back to home';
       if (role === 'callee') {
+        // The callee has no localized home page, so this goes to their memories; label it honestly.
+        if (ui.memTitle) $('afterCallHomeBtn').textContent = ui.memTitle;
         $('afterCallHomeBtn').setAttribute('href', `/memories?lang=${encodeURIComponent(effectiveLang)}`);
       }
     }

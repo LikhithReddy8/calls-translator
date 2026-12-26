@@ -98,7 +98,7 @@ class TestM200MemoryI18nPW(unittest.TestCase):
                                 await home_btn.wait_for(state="visible", timeout=5000)
                                 href = await home_btn.get_attribute("href")
                                 self.assertEqual(href, "/memories?lang=kn-IN")
-                                self.assertEqual((await home_btn.text_content() or "").strip(), kn["goHome"])
+                                self.assertEqual((await home_btn.text_content() or "").strip(), kn["memTitle"])
 
                                 # Follow the localized link to /memories?lang=kn-IN
                                 await home_btn.click()
