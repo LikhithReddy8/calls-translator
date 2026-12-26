@@ -9,6 +9,7 @@ import wave
 from collections import deque
 from dataclasses import dataclass
 import json
+import logging
 import re
 import secrets
 import time
@@ -36,6 +37,8 @@ from .pipeline import (
 )
 from .sarvam_client import CloneTTSStream, PersistentSTTStream, PersistentTTSStream, SarvamAPIError, StreamingLLMTranslator, TranslateClient
 from .transliterate import TransliterateClient
+
+logger = logging.getLogger(__name__)
 
 
 @dataclass
@@ -541,10 +544,14 @@ class CallRoom:
             except asyncio.CancelledError:
                 await self.broadcast_json({"type": "state", "speaker": role, "status": "listening"})
                 raise
-            except Exception:
+            except Exception as exc:
                 if self._on_turn_outcome is not None:
                     self._on_turn_outcome(True, False)
-                raise
+                # Never leave the listener stuck on "Speaking…": reset state and tell the speaker.
+                logger.warning("room %s: turn from %s failed: %s", self.room_id, role, type(exc).__name__)
+                await self.broadcast_json({"type": "state", "speaker": role, "status": "listening"})
+                await self.send_json(role, {"type": "error", "message": "Could not deliver that line. Please say it again."})
+                return
             finally:
                 if cur_task is not None and self.active_tts_tasks.get(peer) is cur_task:
                     self.active_tts_tasks.pop(peer, None)
