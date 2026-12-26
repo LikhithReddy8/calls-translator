@@ -9,7 +9,7 @@ Walked through `http://127.0.0.1:8000` with Playwright at `390×844` (no live mi
 - **Voice Messages (`/autotalk`)**: renders cleanly, `← Back to Live Calls` works; `/autotalk/{msg_id}?for=callee` localizes recipient controls in `msg.lang_b` via `web/autotalk_i18n.js` while sender view (no `?for=callee`) stays English (`tests/test_autotalk_i18n_m160_pw.py`).
 - **Memories & Care (`/memories`)**: renders cleanly, `← Back to Live Calls` works.
 - **Privacy (`/privacy`)**: renders cleanly, 2 home/back links work; `?lang=xx-IN` displays the localized 3-sentence `#privacySummary` via CSP-safe `web/privacy.js` (`#privacyLink` on `/call` passes the active locale).
-- **Elder-side i18n (`web/i18n.js`, `101` keys × `11` languages):** callee consent dialog, toggles, `Privacy` link, and `#captions` `aria-label` verified in `kn-IN` (`tests/test_callee_i18n_m155_pw.py`).
+- **Elder-side i18n (`web/i18n.js`, `120` keys × `11` languages):** callee consent dialog, toggles, `Privacy` link, and `#captions` `aria-label` verified in `kn-IN` (`tests/test_callee_i18n_m155_pw.py`).
 - **M105 page check (re-run after `/sw.js` + `/manifest.json` 500 fix):** `12/12` checks clean across `390×844` and `1280×800` (`0` console errors, `0` failed requests; `evals/m105_console.json`).
 
 ## Findings
