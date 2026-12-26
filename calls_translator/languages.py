@@ -83,8 +83,10 @@ _ALIAS_MAP: Dict[str, str] = {
 
 
 def normalize_lang(code: str, *, allow_auto: bool = False) -> str:
-    if not code:
+    if code is None or code == "":
         return AUTO_CODE if allow_auto else "en-IN"
+    if not isinstance(code, str):
+        raise ValueError("Language code must be a string.")
     key = code.strip().lower()
     if key in _ALIAS_MAP:
         norm = _ALIAS_MAP[key]
