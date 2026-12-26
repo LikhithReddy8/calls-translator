@@ -75,3 +75,12 @@ flowchart LR
 
 - **API input guard:** mutating JSON endpoints parse bodies through `_json_object` (`server.py:201`), returning `400` on non-object JSON instead of `500`/`502`.
 - **Elder-side localisation (`web/i18n.js`, `88` keys × `11` languages):** `/call` consent/toggles/`#privacyLink`/`#captions` `aria-label` (`web/app.js applyLocale()`), `/privacy?lang=xx-IN` 3-sentence summary (`web/privacy.js`), and `/autotalk/{msg_id}?for=callee` recipient view (`web/autotalk_i18n.js`, sender stays English); covered by `tests/test_callee_i18n_m155_pw.py` and `tests/test_autotalk_i18n_m160_pw.py`.
+
+## Credit safety
+
+- **Alone-in-room audio drop (`calls_translator/room.py:CallRoom.handle_participant`):** binary mic frames are dropped (`preroll.clear()`) while `peer not in self.sockets` (`tests/test_room_branches.py::TestRoomBranches::test_audio_is_not_processed_while_alone_in_room`).
+- **Listener-left TTS cancel & early return (`calls_translator/room.py:CallRoom.handle_participant`, `speak_stream_to_peer`):** on disconnect, `active_tts_tasks.pop(role, None)` cancels the departing listener's active TTS task directly without bumping `barge_in_count`, and `speak_stream_to_peer` returns early if `self.ended or peer not in self.sockets` (`tests/test_m253_listener_left_credits.py::TestM253ListenerLeftCredits::test_leaving_cancels_their_tts_without_counting_a_barge_in`).
+- **Clone prewarm skip (`calls_translator/room.py:CallRoom._prewarm_clone`):** returns early when `self.ended or self.peer_role(role) not in self.sockets` (`tests/test_m253_listener_left_credits.py::TestM253ListenerLeftCredits::test_prewarm_clone_skips_when_peer_absent`).
+- **350 ms Mayura hedge cleanup (`calls_translator/sarvam_client.py:StreamingLLMTranslator.translate`):** `try ... finally` cancels both `llm_task` and `hedge_task` if the outer turn is cancelled (`tests/test_m253_listener_left_credits.py::TestM253ListenerLeftCredits::test_hedge_does_not_fire_after_outer_turn_cancelled`).
+- **Client mic gated while alone (`web/app.js:pushPcmFrames`):** stops sending mic PCM frames while `peerPresentKnown && !peerPresent` (`tests/test_m252_elder_answers_first_pw.py::TestM252ElderAnswersFirstPW::test_callee_alone_shows_waiting_and_no_mic_stream_then_flips_to_listening_when_caller_arrives`).
+- **Room & rate limits (`calls_translator/config.py:Settings.from_env`, `calls_translator/server.py`):** `MAX_CALL_SECONDS=180`, `MAX_DAILY_CALLS=20`, `MAX_CALLS_PER_IP_DAY=10`, and `MAX_CONCURRENT_ROOMS=4` (`tests/test_limits.py`, `tests/test_judge_limits.py`).
