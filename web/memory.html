@@ -50,6 +50,7 @@ const ui = (rawLang && window.CT_GET_LOCALE && window.CT_GET_LOCALE(rawLang))
   || {};
 
 if (rawLang && ui.htmlLang) document.documentElement.lang = ui.htmlLang;
+if (rawLang) $('memBackLink').classList.add('hidden');
 if (ui.memPageTitle) document.title = ui.memPageTitle;
 if (ui.memBack) $('memBackLink').textContent = ui.memBack;
 if (ui.memTitle) $('memHeading').textContent = ui.memTitle;

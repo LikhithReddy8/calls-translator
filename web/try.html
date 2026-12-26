@@ -16,7 +16,6 @@
     .mic-btn:disabled { opacity: .6; cursor: not-allowed; }
     .try-select { width: auto; min-height: 48px; padding: .5rem .75rem; font-size: .92rem; }
     .split-grid { display: grid; grid-template-columns: 1fr 1fr; gap: .9rem; }
-    @media (max-width: 780px) { .split-grid { grid-template-columns: 1fr; } }
     .try-panel { background: var(--card); border: 1px solid var(--border); border-radius: 22px; padding: 1rem; display: flex; flex-direction: column; gap: .65rem; box-shadow: var(--shadow); min-height: 460px; }
     .try-panel.callee-panel .bubble-primary { font-size: 1.2rem; }
     .panel-head { display: flex; justify-content: space-between; align-items: center; gap: .5rem; }
@@ -24,6 +23,10 @@
     .panel-captions { flex: 1; min-height: 260px; max-height: 48dvh; overflow-y: auto; border: 1px solid var(--border); border-radius: 16px; padding: .8rem; background: #fafcfc; display: flex; flex-direction: column; gap: .6rem; }
     .sample-row { display: flex; flex-wrap: wrap; gap: .45rem; }
     .status-line { font-size: .88rem; color: var(--muted); }
+    @media (max-width: 780px) {
+      .split-grid { grid-template-columns: 1fr; }
+      .panel-captions { flex: none; height: 260px; min-height: 260px; max-height: 260px; }
+    }
   </style>
 </head>
 <body>
