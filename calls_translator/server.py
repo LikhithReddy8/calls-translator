@@ -84,10 +84,11 @@ def make_ip_rate_middleware(rpm: int = 30):
 
 
 OWNER_COOKIE = "ct_owner"
+OWNER_KEY = web.RequestKey("owner", str)
 
 
 def _owner(request: web.Request) -> str:
-    return request.get("owner", "")
+    return request.get(OWNER_KEY, "")
 
 
 # Pages use small inline scripts, so scripts allow 'unsafe-inline' but nothing off-site.
@@ -197,7 +198,7 @@ async def owner_cookie_middleware(request: web.Request, handler):
     fresh = not (8 <= len(token) <= 64 and token.replace("-", "").replace("_", "").isalnum())
     if fresh:
         token = secrets.token_urlsafe(16)
-    request["owner"] = token
+    request[OWNER_KEY] = token
     resp = await handler(request)
     if fresh and isinstance(resp, web.StreamResponse) and not resp.prepared:
         secure = request.secure or request.headers.get("X-Forwarded-Proto", "") == "https"

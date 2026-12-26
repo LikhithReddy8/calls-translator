@@ -47,6 +47,7 @@ class TestTwilioMock(unittest.TestCase):
             received_pcm = bytearray()
             stopped = []
             app = web.Application()
+            summary_box: dict = {}
 
             async def ws_handler(request):
                 ws = web.WebSocketResponse()
@@ -68,7 +69,7 @@ class TestTwilioMock(unittest.TestCase):
                 task = asyncio.create_task(echo_back_once())
                 summary = await bridge.run()
                 await task
-                app["summary"] = summary
+                summary_box.update(summary)
                 return ws
 
             app.router.add_get("/twilio/ws/mock", ws_handler)
@@ -106,9 +107,9 @@ class TestTwilioMock(unittest.TestCase):
 
             self.assertEqual(len(stopped), 1)
             self.assertGreater(len(received_pcm), 1000)
-            self.assertEqual(app["summary"]["stream_sid"], "MZ_TEST_1")
-            self.assertEqual(app["summary"]["media_in"], 2)
-            self.assertIn("reply_1", app["summary"]["marks_acked"])
+            self.assertEqual(summary_box["stream_sid"], "MZ_TEST_1")
+            self.assertEqual(summary_box["media_in"], 2)
+            self.assertIn("reply_1", summary_box["marks_acked"])
 
         asyncio.run(run())
 
