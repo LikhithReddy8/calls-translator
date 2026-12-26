@@ -380,6 +380,14 @@ def create_app(settings: Settings | None = None) -> web.Application:
             return web.json_response({"error": "Room not found."}, status=404)
         return web.json_response(room.resolved_info())
 
+    async def api_decline_room(request: web.Request) -> web.Response:
+        room = manager.get(request.match_info["room"])
+        if room is None or room.ended:
+            return web.json_response({"error": "Room not found."}, status=404)
+        room.declined = True
+        await room.send_json("caller", {"type": "declined"})
+        return web.json_response({"ok": True, "declined": True})
+
     async def ws_call(request: web.Request) -> web.WebSocketResponse:
         room_id = request.match_info["room"]
         role = request.match_info["role"]
@@ -652,6 +660,7 @@ def create_app(settings: Settings | None = None) -> web.Application:
     app.router.add_get("/api/status", api_status)
     app.router.add_post("/api/rooms", api_create_room)
     app.router.add_get("/api/rooms/{room}", api_get_room)
+    app.router.add_post("/api/rooms/{room}/decline", api_decline_room)
     app.router.add_post("/api/rooms/{room}/memory", api_room_memory)
     app.router.add_get("/api/autotalk", api_autotalk_list)
     app.router.add_post("/api/autotalk", api_autotalk_create)

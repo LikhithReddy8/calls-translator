@@ -105,6 +105,7 @@ class CallRoom:
         self.gate_mode = gate_mode
         self.created_at = time.time()
         self.started_at: Optional[float] = None
+        self.declined = False
         self.ended = False
 
         self.sockets: Dict[str, web.WebSocketResponse] = {}
@@ -165,6 +166,7 @@ class CallRoom:
             "preroll": {r: buf.snapshot() for r, buf in self.preroll_buffers.items()},
             "max_call_seconds": self.settings.max_call_seconds,
             "latency": self.latency.snapshot(),
+            "declined": self.declined,
             "ended": self.ended,
         }
 

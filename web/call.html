@@ -121,6 +121,10 @@
         <button id="slowVoiceToggle" type="button" class="btn ghost slow-voice-toggle" aria-pressed="false">Slower, clearer voice</button>
       </div>
       <p id="slowVoiceCloneNote" class="tiny hidden" role="status" style="margin:0;text-align:center">Slower voice uses a standard voice, not their own.</p>
+      <div id="peerDeclinedCard" class="card peer-left-banner hidden" role="status" aria-live="polite">
+        <p id="peerDeclinedText" style="margin:0 0 .65rem;font-weight:600">They could not take the call right now.</p>
+        <button id="callAgainBtn" type="button" class="btn primary big" style="width:100%;min-height:48px">Call again</button>
+      </div>
       <a id="memoryBtn" class="btn ghost hidden" href="/memories">Save memory &amp; view reminders →</a>
       <a id="afterCallHomeBtn" class="btn primary big hidden" href="/" style="min-height:48px;text-align:center">← Back to home</a>
       <p id="iosSilentHint" class="ios-silent-hint hidden">

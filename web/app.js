@@ -25,6 +25,7 @@
   let wakeLock = null;
   let callActive = false;
   let peerEverJoined = false;
+  let roomLangs = null;
   let nextPlayTime = 0;
   let activeSources = [];
   let muted = false;
@@ -123,6 +124,8 @@
     }
     if ($('peerLeftText')) $('peerLeftText').textContent = ui.peerLeft || 'The other person left the call.';
     if ($('peerLeftHangupBtn')) $('peerLeftHangupBtn').textContent = ui.peerLeftHangup || 'End call';
+    if ($('peerDeclinedText')) $('peerDeclinedText').textContent = ui.peerDeclined || 'They could not take the call right now.';
+    if ($('callAgainBtn')) $('callAgainBtn').textContent = ui.callAgain || 'Call again';
     if ($('afterCallHomeBtn')) $('afterCallHomeBtn').textContent = ui.goHome || '← Back to home';
     if (lastOwnVoiceMsg) renderOwnVoiceNote(lastOwnVoiceMsg);
     updateAiVoiceBadge();
@@ -579,12 +582,24 @@
         reconnectAttempts = 0;
         targets = msg.targets_ms || targets;
         if (role === 'callee') applyLocale(msg.src_lang);
+        if (role === 'caller') {
+          roomLangs = {
+            lang_a: msg.src_lang,
+            lang_b: msg.tgt_lang,
+            clone_voice: !!msg.own_voice_offered,
+            gate_mode: msg.gate_mode || 'aec+gate',
+          };
+        }
         $('peerLang').dataset.resolved = '1';
         $('peerLang').textContent = msg.tgt_label || msg.tgt_lang;
         $('gateToggle').checked = msg.gate_mode === 'aec+gate';
         $('joinBtn').classList.add('hidden');
         $('activeControls').classList.remove('hidden');
-        setStatus(ui.listening || 'Listening', 'live');
+        if (role === 'caller' && !peerEverJoined) {
+          setStatus(ui.waitingForPeer || 'Waiting for them to answer…', 'idle');
+        } else {
+          setStatus(ui.listening || 'Listening', 'live');
+        }
         if (!timerId) startTimer();
         // Ask this person (on their own screen) before their voice is ever cloned.
         $('ownVoiceAsk').classList.toggle('hidden', !(msg.own_voice_offered && !msg.own_voice_consent));
@@ -620,6 +635,7 @@
         updateHud(msg.hud);
       } else if (msg.type === 'state') {
         if (muted) setStatus(ui.muted || 'Muted', 'muted');
+        else if (role === 'caller' && !peerEverJoined) setStatus(ui.waitingForPeer || 'Waiting for them to answer…', 'idle');
         else if (msg.status === 'reconnecting') setStatus(ui.reconnecting || 'Reconnecting…', 'speaking');
         else if (msg.status === 'playing') setStatus(ui.speaking || 'Speaking…', 'speaking');
         else if (msg.status === 'translating') setStatus(ui.translating || 'Translating…', 'speaking');
@@ -630,10 +646,24 @@
         const peerHere = roles.includes(peerRole);
         const banner = $('peerLeftBanner');
         if (peerHere) {
+          const justJoined = !peerEverJoined;
           peerEverJoined = true;
           if (banner) banner.classList.add('hidden');
+          if (role === 'caller' && justJoined && callActive && !muted) {
+            setStatus(ui.listening || 'Listening', 'live');
+          }
         } else if (peerEverJoined && callActive && !intentionalClose) {
           if (banner) banner.classList.remove('hidden');
+        } else if (role === 'caller' && !peerEverJoined && callActive && !intentionalClose && !muted) {
+          setStatus(ui.waitingForPeer || 'Waiting for them to answer…', 'idle');
+        }
+      } else if (msg.type === 'declined') {
+        if (role === 'caller') {
+          const dc = $('peerDeclinedCard');
+          if (dc) dc.classList.remove('hidden');
+          endCall();
+          if ($('memoryBtn')) $('memoryBtn').classList.add('hidden');
+          setStatus(ui.callDeclined || 'Call declined', 'idle');
         }
       } else if (msg.type === 'gate') {
         $('gateMeta').textContent = `fwd ${msg.forwarded_frames} · drop ${msg.dropped_frames}`;
@@ -704,6 +734,7 @@
     reconnectAttempts = 0;
     $('joinBtn').disabled = true;
     if ($('micHelpCard')) $('micHelpCard').classList.add('hidden');
+    if ($('peerDeclinedCard')) $('peerDeclinedCard').classList.add('hidden');
     if ($('toast')) $('toast').classList.add('hidden');
     unlockAudioOnGesture();
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
@@ -739,7 +770,32 @@
     callActive = false;
     releaseWakeLock();
     cancelAudio();
+    if (roomId) {
+      fetch(`/api/rooms/${encodeURIComponent(roomId)}/decline`, { method: 'POST' }).catch(() => {});
+    }
     setDeclinedVisible(true);
+  }
+
+  async function callAgain() {
+    const btn = $('callAgainBtn');
+    if (btn) btn.disabled = true;
+    try {
+      const payload = roomLangs || { lang_a: 'en-IN', lang_b: 'kn-IN' };
+      const resp = await fetch('/api/rooms', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      if (resp.ok) {
+        const data = await resp.json();
+        if (data && data.caller_url) {
+          location.href = data.caller_url;
+          return;
+        }
+      }
+    } catch (_) {}
+    if (btn) btn.disabled = false;
+    showToast(ui.callError || 'Something went wrong. Please try again.');
   }
 
   function endCall() {
@@ -812,6 +868,7 @@
   $('joinBtn').onclick = startCall;
   if ($('retryMicBtn')) $('retryMicBtn').onclick = startCall;
   if ($('peerLeftHangupBtn')) $('peerLeftHangupBtn').onclick = endCall;
+  if ($('callAgainBtn')) $('callAgainBtn').onclick = callAgain;
   $('hangupBtn').onclick = endCall;
   $('muteBtn').onclick = () => {
     muted = !muted;
