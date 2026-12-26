@@ -71,6 +71,6 @@
 
 ### Slide 10 — Roadmap & Builder
 - **Today (shipped & verified):** PWA live calls (all 11 langs live + auto-detect), elder-first incoming-call screen (10-lang i18n, cached greetings, AA contrast), `/try` judge mode, Auto-Talk, Call Memory + reminders + streak, hardened barge-in, number/unit/script guards, `<0.14 ms/frame` noise filter, 3-room load test (`0` `1003`/`429` errors, `7.00 MB` RSS/room, `MAX_CONCURRENT_ROOMS=4`), **237** tests pass, **57 s** demo v4, Docker-ready (`docs/DEPLOY.md`), Twilio adapter.
-- **Overnight verification:** `90%` coverage, GitHub Actions CI (`3.11`/`3.13`), localized AI-voice label (11 languages), `27/30` family words, and `63/70` perfect (`4.94/5`).
+- **Overnight verification:** `90%` coverage, GitHub Actions CI (`3.11`/`3.13`, headless Chromium, Docker), localized AI-voice label (11 languages), `27/30` family words, and `63/70` perfect (`4.94/5`).
 - **Next:** India-region hosted judge demo, live Twilio PSTN number for feature-phone demos, native speaker review of fidelity scores, WhatsApp/SMS reminder delivery.
 - **Builder:** Solo build by Likhith Reddy (`LikhithReddy8/calls-translator`) for Sarvam Year-End Hackathon 2026. AI coding assistants disclosed in README; runtime uses **only Sarvam AI APIs**.

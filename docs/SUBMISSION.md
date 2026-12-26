@@ -76,7 +76,7 @@ Unlike generic translators, we protect what matters on family calls: a **number 
 | **Load test (3 rooms / 6 legs)** | `1003`/`429` errors · p50/p95 `vad_end` · footprint | **`0` errors** · `en→kn` `393/473 ms` · `kn→en` `173/189 ms` · **`7.00 MB` RSS/room** · `MAX_CONCURRENT_ROOMS=4` | `docs/LOAD_TEST.md` (M22) |
 | **Elder-first callee UX** | Incoming-call screen + 10-lang i18n + greetings | Answer/Decline `≥112 px`, Web Audio ringtone, 10 cached Indic greetings, AA contrast, `prefers-reduced-motion` | M23 (`web/i18n.js`) |
 | **MT harness (70 utt. × 2 runs)** | Meaning / perfect / added / in-law family words | **4.94 / 5** · **63 / 70** perfect · **2.5 / 70** added · **27 / 30** family words | `evals/mt_harness_rule2b_r2_oracle.json` |
-| **Automated tests** | Zero-credit unit + mock + Playwright mobile | **237 PASS** (+1 `xfail`), **90%** coverage, CI (`3.11`/`3.13`), AI-voice label | `tests/`, `docs/COVERAGE.md`, `.github/workflows/tests.yml` |
+| **Automated tests** | Zero-credit unit + mock + Playwright mobile | **237 PASS** (+1 `xfail`), **90%** coverage, CI (`3.11`/`3.13` + headless Chromium + Docker), AI-voice label | `tests/`, `docs/COVERAGE.md`, `.github/workflows/tests.yml` |
 
 ---
 
