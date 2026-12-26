@@ -60,8 +60,8 @@ class TestM270CreditCap(unittest.TestCase):
                 tr._http.post = AsyncMock(return_value=_fake_http_resp("ok"))
                 tr._http.aclose = AsyncMock()
 
-                # 15 chars -> 15 * 0.002 = 0.03 credits per call; cap 0.05 trips before 3rd call
-                with credit_cap(0.05, "two_calls"):
+                # 15 chars -> 15 * 0.002 = 0.03 credits per call; cap 0.07 allows 2 (0.06), blocks a 3rd (0.09)
+                with credit_cap(0.07, "two_calls"):
                     await tr.translate("abcdefghijklmno", "en-IN", "kn-IN", use_glossary=False)
                     await tr.translate("abcdefghijklmno", "en-IN", "kn-IN", use_glossary=False)
                     with self.assertRaises(BudgetExceeded):
@@ -95,8 +95,8 @@ class TestM270CreditCap(unittest.TestCase):
                 async def noop(_c, _ms):
                     return None
 
-                # 30 chars fallback mayura -> 0.06 credits >= 0.05 cap -> next call blocked
-                with credit_cap(0.05, "fallback"):
+                # 30 chars fallback mayura -> 0.06 credits; the next fallback (5 chars, 0.01) would pass 0.065 -> blocked
+                with credit_cap(0.065, "fallback"):
                     out, _f, _t, notes = await llm.stream_clauses(
                         "x" * 30, "en-IN", "kn-IN", on_clause=noop, use_glossary=False
                     )
@@ -124,6 +124,23 @@ class TestM270CreditCap(unittest.TestCase):
                     out, _ms, _n = await tr.translate("x" * 50, "en-IN", "kn-IN", use_glossary=False)
                     self.assertEqual(out, "ok")
                 self.assertEqual(tr._http.post.await_count, 4)
+                await tr.close()
+
+        asyncio.run(run())
+
+    def test_one_long_per_char_call_is_blocked_before_it_is_sent(self) -> None:
+        # 571 chars of mayura costs more than a 0.35 cap on its own (the Dec 27 overshoot): block it up front.
+        async def run() -> None:
+            with tempfile.TemporaryDirectory() as td:
+                cfg = _cfg(td)
+                tr = TranslateClient(cfg)
+                tr._http = MagicMock()
+                tr._http.post = AsyncMock(return_value=_fake_http_resp("ok"))
+                tr._http.aclose = AsyncMock()
+                with credit_cap(0.35, "long_batch"):
+                    with self.assertRaises(BudgetExceeded):
+                        await tr.translate("x" * 571, "en-IN", "kn-IN", use_glossary=False)
+                self.assertEqual(tr._http.post.await_count, 0)
                 await tr.close()
 
         asyncio.run(run())

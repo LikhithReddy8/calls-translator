@@ -32,9 +32,10 @@ def add_spend(credits: float) -> None:
         b.spent += float(credits)
 
 
-def check_budget() -> None:
+def check_budget(upcoming: float = 0.0) -> None:
+    """Raise if the cap is reached, or would be by a call whose cost is known up front (`upcoming`)."""
     b = _ACTIVE_BUDGET.get()
-    if b is not None and b.spent >= b.max_credits:
+    if b is not None and (b.spent >= b.max_credits or b.spent + max(0.0, upcoming) > b.max_credits):
         label = f" ({b.note})" if b.note else ""
         raise BudgetExceeded(
             f"Credit cap reached{label}: spent {b.spent:.4f} >= {b.max_credits:.4f} credits."

@@ -31,7 +31,7 @@ from .pronunciation_dict import dict_id_for_model, get_cached_dict_id
 from .spoken_numbers import verbalize_numbers_for_tts
 from .pipeline import split_clauses
 from .budget import check_budget
-from .usage import record_usage
+from .usage import estimate_credits, record_usage
 
 logger = logging.getLogger(__name__)
 
@@ -151,7 +151,8 @@ class TranslateClient:
             return cleaned, 0.0, []
         if not self.settings.sarvam_api_key:
             raise SarvamAPIError(401, "SARVAM_API_KEY is not configured.")
-        check_budget()
+        # mayura is billed per character, so its cost is known before the call (a long batch can be expensive).
+        check_budget(upcoming=estimate_credits("translate", chars=len(cleaned)))
 
         self._check_rpm()
         prepared = prepare_for_translate(cleaned, src_lang, tgt_lang) if use_glossary else None
