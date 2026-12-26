@@ -31,7 +31,7 @@ Built fresh during the **Sarvam Year-End Hackathon (Dec 25–29, 2026)**. Demo s
 > **⏱ How to judge in 2 minutes**
 > 1. **One laptop (no mic needed):** Start the server (`python3 -m calls_translator.server`), open **`/try`**, click **Start session**, then click **▶ Play sample line** on Caller and Callee — see live captions, translated audio, and **⚡ ms** badges on both sides.
 > 2. **Two phones:** Open **`/`**, pick languages, tap **Start call**, open the invite link on phone #2 (HTTPS required for mobile mic).
-> 3. **Zero-credit verification:** Run the **235** unit/mock tests below (plus a live two-browser call test), or watch the **57 s** demo recorded on the real app (burnt-in English subtitles).
+> 3. **Zero-credit verification:** Run the **236** unit/mock tests below (plus a live two-browser call test), or watch the **57 s** demo recorded on the real app (burnt-in English subtitles).
 > 4. **Honest status:** Live PWA calls (11 langs + auto-detect), Auto-Talk, Call Memory, number/unit guards, live noise filter, and `/try` are **live & verified**; the **Twilio keypad-phone (PSTN) adapter** is **built + mock-tested** (awaits live +91 Twilio creds).
 
 ---
@@ -185,7 +185,7 @@ python3 -m calls_translator.server
 
 Open `http://localhost:8000` (or run **`./scripts/tunnel.sh`** for a `cloudflared` HTTPS link so two phones can join with mobile microphone permissions). Live calls require `SARVAM_API_KEY` in `.env` (optional: `ACCESS_KEY` to lock remote access, `PREMIUM_TTS_MODEL` for non-live recaps).
 
-**Zero-credit unit & mock tests (235 tests):** *(no `SARVAM_API_KEY` or `.env` needed)*
+**Zero-credit unit & mock tests (236 tests):** *(no `SARVAM_API_KEY` or `.env` needed)*
 ```bash
 pip install -r requirements-dev.txt
 python3 -m pytest -q        # 229 pass without Playwright; browser tests auto-skip unless Playwright is installed
