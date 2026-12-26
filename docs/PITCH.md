@@ -32,7 +32,7 @@
 - Live **⚡ ms latency chip** + bilingual captions on both screens.
 - After hangup: **Call Memory** card + voice recap + auto-extracted care reminders + "Call More" streak.
 - Async fallback: **Auto-Talk** voice messages when someone is busy.
-- Backup asset: **59 s** auto-recorded Chrome-to-Chrome video v3 (`docs/video/demo_draft.mp4`, `800×968`, incoming call + 4-turn call + dose guard + Call Memory & voice recap, burnt-in English subtitles).
+- Backup asset: **57 s** demo v4 (`docs/video/demo_v4.mp4`, real app, burnt-in English subtitles).
 
 ### Slide 5 — Architecture & Sarvam Stack
 - Asymmetric dual-leg raw WebSocket bridge (`aiohttp`, zero third-party LLM spend):
@@ -41,6 +41,7 @@
   - **`mayura:v1`:** `350 ms` parallel hedge for tail spikes + fallback.
   - **`bulbul:v4-flash` WS:** live call voice (**95–101 ms TTFA** on warm sockets; `bulbul:v3` fallback for `ml`/`od`).
   - **Sarvam's latest TTS model (env-configured REST):** optional upgrade for non-live Call Memory recaps, Auto-Talk messages, and demo narration, with automatic fallback to `bulbul:v4-flash`.
+  - **Also wired:** **Token Factory (Gemma 4)** for `Indian↔Indian` + `en→od`, opt-in **Voice cloning (WS)** (in memory only, deleted at hang-up), and **`/transliterate`** Roman-script captions.
 
 ### Slide 6 — Measured Sub-Second Latency
 - Live 16 kHz PCM16 measurements (warm persistent WebSockets):
@@ -70,5 +71,6 @@
 
 ### Slide 10 — Roadmap & Builder
 - **Today (shipped & verified):** PWA live calls (all 11 langs live + auto-detect), elder-first incoming-call screen (10-lang i18n, cached greetings, AA contrast), `/try` judge mode, Auto-Talk, Call Memory + reminders + streak, hardened barge-in, number/unit/script guards, `<0.14 ms/frame` noise filter, 3-room load test (`0` `1003`/`429` errors, `7.00 MB` RSS/room, `MAX_CONCURRENT_ROOMS=4`), **228** tests pass, **57 s** demo v4, Docker-ready (`docs/DEPLOY.md`), Twilio adapter.
+- **Overnight verification:** `90%` coverage, GitHub Actions CI (`3.11`/`3.13`), localized AI-voice label (11 languages), `27/30` family words, and `63/70` perfect (`4.94/5`).
 - **Next:** India-region hosted judge demo, live Twilio PSTN number for feature-phone demos, native speaker review of fidelity scores, WhatsApp/SMS reminder delivery.
 - **Builder:** Solo build by Likhith Reddy (`LikhithReddy8/calls-translator`) for Sarvam Year-End Hackathon 2026. AI coding assistants disclosed in README; runtime uses **only Sarvam AI APIs**.

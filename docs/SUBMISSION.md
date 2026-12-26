@@ -76,7 +76,7 @@ Unlike generic translators, we protect what matters on family calls: a **number 
 | **Load test (3 rooms / 6 legs)** | `1003`/`429` errors · p50/p95 `vad_end` · footprint | **`0` errors** · `en→kn` `393/473 ms` · `kn→en` `173/189 ms` · **`7.00 MB` RSS/room** · `MAX_CONCURRENT_ROOMS=4` | `docs/LOAD_TEST.md` (M22) |
 | **Elder-first callee UX** | Incoming-call screen + 10-lang i18n + greetings | Answer/Decline `≥112 px`, Web Audio ringtone, 10 cached Indic greetings, AA contrast, `prefers-reduced-motion` | M23 (`web/i18n.js`) |
 | **MT harness (70 utt. × 2 runs)** | Meaning / perfect / added / in-law family words | **4.94 / 5** · **63 / 70** perfect · **2.5 / 70** added · **27 / 30** family words | `evals/mt_harness_rule2b_r2_oracle.json` |
-| **Automated tests** | Zero-credit unit + mock + Playwright mobile | **228 PASS** (+1 `xfail`) | `tests/` |
+| **Automated tests** | Zero-credit unit + mock + Playwright mobile | **228 PASS** (+1 `xfail`), **90%** coverage, CI (`3.11`/`3.13`), AI-voice label | `tests/`, `docs/COVERAGE.md`, `.github/workflows/tests.yml` |
 
 ---
 
@@ -91,13 +91,13 @@ Every file in `app/` was written fresh starting **Dec 25, 2026** (an external pr
 - **M1–M7 (`2026-12-25`):** dual-leg WS bridge, streaming `sarvam-105b-conversations` + `350 ms` `mayura:v1` hedge, adaptive pause merging, Auto-Talk, Call Memory + reminders + streak, Demo Mode, consumer PWA UI, auto-detect, reconnect, Playwright E2E.
 - **M8–M9.1 (`2026-12-25`):** Twilio PSTN mock adapter (`twilio_bridge.py`), localized big-font callee UI (`web/i18n.js`), 6-way matrix (`<700 ms`), Docker + `DEPLOY.md`, automated demo video, per-device `HttpOnly` privacy + credit caps (`9d8ddc3`).
 - **M10–M12.1 (`2026-12-25`):** Sarvam's latest TTS model REST client w/ fallback (`51feb71`, `b1b2e70`), 40-utterance fidelity eval + number guard (`6354057`), ₹2.05/min meter + barge-in + sanity-guard fix (`68f1f2b`), hardened `BargeInGuard` + pitch outline (`8045fa0`).
-- **M13b–M24.1 (`2026-12-25`):** `/try` one-laptop judge mode (`c4a1c90`), optional `ACCESS_KEY` lock (`d9bb04a`), iOS/Android mobile hardening + 10-slide HTML deck (`ac4ebad`), leading-vocative fix (`9f0be6d`, `20a1219`), hangover-only 600 ms pre-roll (`9a354b8`, `c0f5483`), 4-noise home robustness eval (`e47d02c`), dose/unit guard + `<0.14 ms/frame` live noise filter (`2e42075`), 11-language live matrix (`380dfe8`), short-final hold + 10-script purity guard (`48fe4ea`), 3-room live load test + WS pacer + room cap (`d30717e`, `2fd0caa`), elder-first incoming-call screen + 10-lang i18n/a11y + cached greetings (`9e659c8`), 6 fresh mobile screenshots + `59 s` v3 demo video w/ burnt-in subtitles (`7a4c295`, `abf8ba0`).
+- **M25–M129 (`2026-12-25` → `2026-12-26`):** see `CHANGELOG.md` (`v1.0.0`) for the full release log, including `demo_v4.mp4`, CI, AI-voice disclosure, and overnight hardening.
 
 ## How Judges Can Test
 
 1. **One laptop (fastest, ~30 s):** Open **`/try`**, click **Start session**, then click **▶ Play sample line** on Caller and Callee (no microphone needed) — watch bilingual captions, translated audio, and **⚡ ms** badges on both sides.
 2. **Two real phones:** Open `/`, pick languages, click **Start call**, open the invite link on phone #2 (over HTTPS/tunnel), talk naturally.
-3. **Locally with zero API credits:** Run the **228** unit/mock/Playwright tests or inspect `docs/video/demo_v4.mp4` (`57 s`, burnt-in subtitles).
+3. **Locally with zero API credits:** Run the **228** unit/mock/Playwright tests (`90%` coverage, CI on Python `3.11`/`3.13`, localized AI-voice label) or inspect `docs/video/demo_v4.mp4` (`57 s`, burnt-in subtitles).
 
 ## Security & Privacy
 
