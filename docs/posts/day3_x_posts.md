@@ -41,7 +41,7 @@ Source: `e258a95`, `evals/M119_RELATION_RULE_AB.md`, `evals/m120_amma.json`, `do
 
 ## 5_one_tap_link
 
-Caught a real bug before sharing our live demo: the callee link didn't carry the unlock, so a second phone would hit a private page. Fixed for both live calls & Auto-Talk — one tap unlocks and strips it from the URL into an HttpOnly cookie.
+Caught a real bug: the call link sent to the other phone didn't carry the unlock, so they'd hit a private page. Fixed for calls & Auto-Talk: one tap unlocks, then it moves from the URL into an HttpOnly cookie.
 #SarvamYearEndHackathon @SarvamForDevs
 
 Source: `4e8bff6`, `a5ffa2a`, `calls_translator/access.py`, `calls_translator/server.py`, `tests/test_m205_key_link_pw.py`
