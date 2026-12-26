@@ -174,6 +174,16 @@ Pitch deck outline: **[`docs/PITCH.md`](docs/PITCH.md)** (10 slides) · Load tes
 
 ---
 
+## Accessibility
+
+- **Automated WCAG (`axe-core`):** `0` violations across `9` URLs × `2` viewports ([`evals/axe_audit.json`](evals/axe_audit.json), [`scripts/axe_audit.py`](scripts/axe_audit.py)).
+- **Small phones & 200% text:** `0` horizontal scroll, `0` clipped/overlapping controls, and `≥44 px` tap targets at `320×640` and `390×844` with `200%` root font-size (both default and wide-font passes) across `/call`, `/autotalk`, `/memories`, and `/privacy` ([`tests/test_m276_small_screen_pw.py`](tests/test_m276_small_screen_pw.py), [`tests/test_m247_large_text_pw.py`](tests/test_m247_large_text_pw.py)).
+- **Elder-side 11-language UI:** All 10 non-English locales pass stray-English checks on call screens, declined/after-call/peer-left/mic-help/reconnect states, and `/memories?lang=` ([`web/i18n.js`](web/i18n.js), [`tests/test_m245_no_stray_english_pw.py`](tests/test_m245_no_stray_english_pw.py), [`tests/test_m246_stray_english_screens_pw.py`](tests/test_m246_stray_english_screens_pw.py)).
+- **No English tech labels on elder pages:** Elder Auto-Talk (`?for=callee`) hides `caller ·` / `translated ·` / `reply · ... ms` meta lines ([`tests/test_m274_autotalk_meta_pw.py`](tests/test_m274_autotalk_meta_pw.py)), and non-English `/memories?lang=` drops `[category]`, `LLM`/`template` pills, and raw language codes ([`tests/test_m275_memories_lang_pw.py`](tests/test_m275_memories_lang_pw.py)).
+- **Mobile audio & headphones mode:** Suspended `AudioContext` surfaces a localized `#resumeAudioBtn` tap-to-hear button ([`tests/test_m241_resume_audio_pw.py`](tests/test_m241_resume_audio_pw.py)), and `#gateToggle` switches `gate_mode=aec_only` for headphones ([`tests/test_m224_gate_toggle_pw.py`](tests/test_m224_gate_toggle_pw.py)).
+
+---
+
 ## Run Locally & Test
 
 ```bash
