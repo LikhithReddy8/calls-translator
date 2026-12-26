@@ -246,6 +246,7 @@ class CallRoom:
             except Exception:
                 # Cloning unavailable (beta access, network): keep the gender-matched voice.
                 self.clone_failed.add(speaker_role)
+                await self.broadcast_json({"type": "own_voice", "role": speaker_role, "status": "off"})
         pace_tag = f"|pace:{pace:.2f}" if pace != 1.0 else ""
         key = f"{lang_code}|{gender or 'default'}{pace_tag}"
         stream = self.tts_streams.get(key)
@@ -549,6 +550,16 @@ class CallRoom:
             except Exception as exc:
                 if self._on_turn_outcome is not None:
                     self._on_turn_outcome(True, False)
+                ckey = f"{tgt_lang}|clone:{role}"
+                if tts is not None and self.tts_streams.get(ckey) is tts:
+                    # Drop the broken clone stream so the next turn falls back to the standard voice.
+                    self.clone_failed.add(role)
+                    self.tts_streams.pop(ckey, None)
+                    try:
+                        await tts.close()
+                    except Exception:
+                        pass
+                    await self.broadcast_json({"type": "own_voice", "role": role, "status": "off"})
                 # Never leave the listener stuck on "Speaking…": reset state and tell the speaker.
                 logger.warning("room %s: turn from %s failed: %s", self.room_id, role, type(exc).__name__)
                 await self.broadcast_json({"type": "state", "speaker": role, "status": "listening"})

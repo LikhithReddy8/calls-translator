@@ -765,6 +765,149 @@ class TestRoomBranches2(unittest.TestCase):
         self.assertEqual(captions, ["TR(Second line.)"])
         self.assertEqual(outcomes, [(True, False), (True, False), (False, False)])  # warm-up fail, turn fail, turn ok
 
+    def test_clone_connect_failure_broadcasts_own_voice_off(self):
+        class _FailConnectClone:
+            def __init__(self, *_a, **_kw) -> None:
+                pass
+
+            async def connect(self) -> None:
+                raise RuntimeError("clone connect denied")
+
+            async def close(self) -> None:
+                return None
+
+        async def run():
+            caller_ws = MagicMock()
+            caller_ws.closed = False
+            caller_ws.sent_json = []
+            caller_ws.send_json = AsyncMock(side_effect=caller_ws.sent_json.append)
+            callee_ws = MagicMock()
+            callee_ws.closed = False
+            callee_events: list[dict] = []
+            callee_ws.send_json = AsyncMock(side_effect=callee_events.append)
+
+            with tempfile.TemporaryDirectory() as td, \
+                 patch("calls_translator.room.CloneTTSStream", _FailConnectClone), \
+                 patch("calls_translator.room.PersistentTTSStream", _FakeTTS):
+                room = CallRoom(
+                    "r_m186a",
+                    "en-IN",
+                    "kn-IN",
+                    _cfg(td),
+                    MagicMock(),
+                    clone_voice=True,
+                )
+                room.sockets["caller"] = caller_ws
+                room.sockets["callee"] = callee_ws
+                room.voice_consent.add("caller")
+                room.voice_refs["caller"] = b"RIFFfakewav"
+                tts = await room.ensure_tts("kn-IN", "caller", listener_role="callee")
+                return room, tts, caller_ws.sent_json, callee_events
+
+        room, tts, caller_msgs, callee_events = asyncio.run(run())
+        self.assertIsInstance(tts, _FakeTTS)
+        self.assertIn("caller", room.clone_failed)
+        expected = {"type": "own_voice", "role": "caller", "status": "off"}
+        self.assertIn(expected, caller_msgs)
+        self.assertIn(expected, callee_events)
+
+    def test_clone_mid_turn_failure_drops_stream_and_falls_back_next_turn(self):
+        peer_events: list[dict] = []
+        clone_closed = {"n": 0}
+        std_stream_calls = {"n": 0}
+
+        class _TwoTurnSTT:
+            def __init__(self, *_a, **_kw) -> None:
+                self._ws = object()
+
+            async def connect(self) -> None:
+                return None
+
+            async def send_audio(self, _pcm) -> None:
+                return None
+
+            async def finish(self) -> None:
+                return None
+
+            def flush_usage(self, **_kw) -> None:
+                return None
+
+            async def close(self, **_kw) -> None:
+                return None
+
+            async def events(self):
+                yield {"event": "transcript.final", "text": "First cloned line."}
+                await asyncio.sleep(0.05)
+                yield {"event": "transcript.final", "text": "Second standard line."}
+                await asyncio.sleep(0.05)
+                yield {"event": "session.end"}
+
+        class _BrokenMidTurnClone:
+            def __init__(self, *_a, **_kw) -> None:
+                self._ws = object()
+
+            async def connect(self) -> None:
+                return None
+
+            async def stream_text(self, _text, _on_chunk, **_kw):
+                raise RuntimeError("clone stream dropped")
+
+            async def close(self) -> None:
+                clone_closed["n"] += 1
+
+        class _CountingStdTTS(_FakeTTS):
+            async def stream_text(self, _text, on_chunk, **_kw):
+                std_stream_calls["n"] += 1
+                await on_chunk(b"\x01\x02" * 80, 5.0)
+                return 160, 10.0
+
+        llm = MagicMock()
+        llm.warm_route = AsyncMock()
+
+        async def fake_stream(src_text, _sl, _tl, *, on_clause, **_kw):
+            out = f"TR({src_text})"
+            await on_clause(out, 10.0)
+            return out, 10.0, 15.0, []
+
+        llm.stream_clauses = fake_stream
+
+        async def run():
+            callee_ws = MagicMock()
+            callee_ws.closed = False
+            callee_ws.send_json = AsyncMock(side_effect=peer_events.append)
+            callee_ws.send_bytes = AsyncMock()
+            caller_ws = _FakeCallerWS(hold_s=0.18)
+
+            with tempfile.TemporaryDirectory() as td, \
+                 patch("calls_translator.room.PersistentSTTStream", _TwoTurnSTT), \
+                 patch("calls_translator.room.CloneTTSStream", _BrokenMidTurnClone), \
+                 patch("calls_translator.room.PersistentTTSStream", _CountingStdTTS):
+                room = CallRoom(
+                    "r_m186b",
+                    "en-IN",
+                    "kn-IN",
+                    _cfg(td),
+                    MagicMock(),
+                    llm_translator=llm,
+                    clone_voice=True,
+                )
+                room.sockets["callee"] = callee_ws
+                room.voice_consent.add("caller")
+                room.voice_refs["caller"] = b"RIFFfakewav"
+                await room.handle_participant("caller", caller_ws)
+                return room, caller_ws.sent_json
+
+        room, caller_msgs = asyncio.run(run())
+        self.assertIn("caller", room.clone_failed)
+        self.assertNotIn("kn-IN|clone:caller", room.tts_streams)
+        self.assertEqual(clone_closed["n"], 1)
+        self.assertEqual(std_stream_calls["n"], 1)
+        expected_off = {"type": "own_voice", "role": "caller", "status": "off"}
+        self.assertIn(expected_off, caller_msgs)
+        self.assertIn(expected_off, peer_events)
+        captions = [e.get("tgt_text") for e in peer_events if e.get("type") == "caption"]
+        self.assertEqual(captions, ["TR(Second standard line.)"])
+
 
 if __name__ == "__main__":
     unittest.main()
