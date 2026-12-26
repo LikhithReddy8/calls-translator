@@ -1,5 +1,7 @@
 # Calls Translator
 
+[![Tests](https://github.com/LikhithReddy8/calls-translator/actions/workflows/tests.yml/badge.svg)](https://github.com/LikhithReddy8/calls-translator/actions/workflows/tests.yml)
+
 > **Talk to anyone in their language.** Real-time two-way voice translation for any call between any two people across **all 11 Sarvam-supported languages + auto-detect**, with bilingual captions, async Voice Messages (**Auto-Talk**), and bilingual **Call Memory** + Care Reminders.
 
 <p align="center">
