@@ -91,5 +91,17 @@
    "violations": [],
    "passes": 11
   }
+ },
+ "call_states": {
+  "390x844 /call/axe-room?role=callee": {
+   "version": "4.10.2",
+   "violations": [],
+   "passes": 19
+  },
+  "1280x800 /call/axe-room?role=callee": {
+   "version": "4.10.2",
+   "violations": [],
+   "passes": 19
+  }
  }
 }

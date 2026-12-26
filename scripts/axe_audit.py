@@ -16,6 +16,22 @@ PAGES = ["/", "/call/axe-room", "/call/axe-room?role=callee&lang=kn-IN", "/try",
 VIEWPORTS = [(390, 844), (1280, 800)]
 RUN = "async()=>{const r=await axe.run(document,{runOnly:['wcag2a','wcag2aa']});" \
       "return {version: axe.version, violations: r.violations.map(v=>({id:v.id,impact:v.impact,nodes:v.nodes.length})), passes: r.passes.length}}"
+CALL_STATES_SETUP = """() => {
+  const btn = document.getElementById('resumeAudioBtn');
+  if (btn) btn.classList.remove('hidden');
+  const st = document.getElementById('stateText');
+  if (st) st.textContent = "Wait — they're talking";
+  const box = document.getElementById('captions');
+  if (box) {
+    box.classList.remove('hidden');
+    const b = document.createElement('div');
+    b.className = 'bubble peer bubble-latest';
+    const p = document.createElement('p');
+    p.textContent = 'Sample translated line';
+    b.appendChild(p);
+    box.appendChild(b);
+  }
+}"""
 
 
 def main() -> None:
@@ -26,6 +42,7 @@ def main() -> None:
     args = ap.parse_args()
     axe = Path(args.axe).read_text()
     results = {}
+    call_states = {}
     with sync_playwright() as p:
         browser = p.chromium.launch()
         for w, h in VIEWPORTS:
@@ -37,11 +54,19 @@ def main() -> None:
                 page.add_script_tag(content=axe)
                 results[f"{w}x{h} {path}"] = page.evaluate(RUN)
                 page.close()
+            state_path = "/call/axe-room?role=callee"
+            page = ctx.new_page()
+            page.goto(args.base + state_path, wait_until="load")
+            page.wait_for_timeout(600)
+            page.evaluate(CALL_STATES_SETUP)
+            page.add_script_tag(content=axe)
+            call_states[f"{w}x{h} {state_path}"] = page.evaluate(RUN)
+            page.close()
             ctx.close()
         browser.close()
-    total = sum(len(r["violations"]) for r in results.values())
-    Path(args.out).write_text(json.dumps({"total_violations": total, "pages": results}, indent=1))
-    for k, r in results.items():
+    total = sum(len(r["violations"]) for r in results.values()) + sum(len(r["violations"]) for r in call_states.values())
+    Path(args.out).write_text(json.dumps({"total_violations": total, "pages": results, "call_states": call_states}, indent=1))
+    for k, r in {**results, **{f"[call_states] {k}": v for k, v in call_states.items()}}.items():
         print(f"{k:24s} violations={len(r['violations'])} passes={r['passes']}")
     print(f"TOTAL violations: {total} (axe {next(iter(results.values()))['version']}) -> {args.out}")
 
