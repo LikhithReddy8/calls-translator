@@ -115,10 +115,14 @@ async def security_headers_middleware(request: web.Request, handler):
         resp = exc
         for k, v in _SECURITY_HEADERS.items():
             resp.headers.setdefault(k, v)
+        if request.path.startswith("/api/"):
+            resp.headers.setdefault("Cache-Control", "no-store")
         raise
     if isinstance(resp, web.StreamResponse) and not resp.prepared:
         for k, v in _SECURITY_HEADERS.items():
             resp.headers.setdefault(k, v)
+        if request.path.startswith("/api/"):
+            resp.headers.setdefault("Cache-Control", "no-store")
         if request.secure or request.headers.get("X-Forwarded-Proto", "") == "https":
             resp.headers.setdefault("Strict-Transport-Security", "max-age=31536000")
     return resp

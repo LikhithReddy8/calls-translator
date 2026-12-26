@@ -138,7 +138,7 @@ class TestMobileHardeningAndDeck(unittest.TestCase):
                             createScriptProcessor() { return { connect: () => {}, disconnect: () => {}, onaudioprocess: null }; }
                           };
                         """)
-                        await and_page.goto(f"{base}/call/testroom?role=callee", wait_until="networkidle")
+                        await and_page.goto(f"{base}/call/testroom?role=callee", wait_until="load")
                         self.assertTrue(await and_page.locator("#iosSilentHint").is_hidden())
                         await and_page.click("#answerBtn")
                         await and_page.wait_for_timeout(120)
