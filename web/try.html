@@ -104,6 +104,11 @@
   let calleeTimer = null;
   const sockets = { caller: null, callee: null };
   const readyLegs = { caller: false, callee: false };
+  const playingAudio = { caller: false, callee: false };
+  const peerSpeaking = { caller: false, callee: false };
+  const sendingSample = { caller: false, callee: false };
+  const playUnlockTimer = { caller: null, callee: null };
+  const WAIT_OTHER_MSG = 'Wait for the other side to finish…';
   let playCtx = null;
   const nextPlay = { caller: 0, callee: 0 };
   const activeNodes = { caller: [], callee: [] };
@@ -120,6 +125,26 @@
     if (playCtx.state === 'suspended') playCtx.resume().catch(() => {});
   }
 
+  function isSideBusy(role) {
+    return Boolean(playingAudio[role] || peerSpeaking[role] || sendingSample[role]);
+  }
+
+  function refreshSampleButton(role) {
+    const btn = $(role === 'caller' ? 'sampleCallerBtn' : 'sampleCalleeBtn');
+    if (!btn) return;
+    const ws = sockets[role];
+    if (!readyLegs.caller || !readyLegs.callee || resetting || !ws || ws.readyState !== WebSocket.OPEN) {
+      btn.disabled = true;
+      return;
+    }
+    btn.disabled = isSideBusy(role);
+    if (playingAudio[role] || peerSpeaking[role]) {
+      $('tryStatus').textContent = WAIT_OTHER_MSG;
+    } else if (!isSideBusy('caller') && !isSideBusy('callee') && $('tryStatus').textContent === WAIT_OTHER_MSG) {
+      $('tryStatus').textContent = 'Both legs connected — click a sample button or pick a shared mic side.';
+    }
+  }
+
   function enqueueAudio(role, arrayBuffer) {
     ensurePlayCtx();
     const int16 = new Int16Array(arrayBuffer);
@@ -132,16 +157,32 @@
     node.buffer = buf;
     node.connect(playCtx.destination);
     const startAt = Math.max(playCtx.currentTime + 0.02, nextPlay[role]);
+    if (playUnlockTimer[role]) { clearTimeout(playUnlockTimer[role]); playUnlockTimer[role] = null; }
+    playingAudio[role] = true;
+    refreshSampleButton(role);
     node.start(startAt);
     nextPlay[role] = startAt + buf.duration;
     activeNodes[role].push(node);
-    node.onended = () => { activeNodes[role] = activeNodes[role].filter((n) => n !== node); };
+    node.onended = () => {
+      activeNodes[role] = activeNodes[role].filter((n) => n !== node);
+      if (activeNodes[role].length === 0) {
+        if (playUnlockTimer[role]) clearTimeout(playUnlockTimer[role]);
+        playUnlockTimer[role] = setTimeout(() => {
+          playUnlockTimer[role] = null;
+          playingAudio[role] = false;
+          refreshSampleButton(role);
+        }, 300);
+      }
+    };
   }
 
   function cancelAudio(role) {
+    if (playUnlockTimer[role]) { clearTimeout(playUnlockTimer[role]); playUnlockTimer[role] = null; }
+    playingAudio[role] = false;
     for (const n of activeNodes[role]) { try { n.stop(); } catch (_) {} }
     activeNodes[role] = [];
     if (playCtx) nextPlay[role] = playCtx.currentTime;
+    refreshSampleButton(role);
   }
 
   function appendBubble(role, primary, secondary, isPeer) {
@@ -260,6 +301,9 @@
         appendBubble(role, msg.tgt_text, msg.src_text, true);
       } else if (msg.type === 'caption_echo') {
         appendBubble(role, msg.src_text || msg.tgt_text, msg.src_text ? msg.tgt_text : '', false);
+      } else if (msg.type === 'state') {
+        peerSpeaking[role] = msg.state === 'speaking' || msg.state === 'translating';
+        refreshSampleButton(role);
       } else if (msg.type === 'cancel_audio') {
         cancelAudio(role);
       } else if (msg.type === 'latency') {
@@ -356,10 +400,10 @@
 
   async function playSample(role, clipId) {
     const ws = sockets[role];
-    if (!ws || ws.readyState !== WebSocket.OPEN) return;
+    if (!ws || ws.readyState !== WebSocket.OPEN || isSideBusy(role)) return;
     ensurePlayCtx();
-    const btn = $(role === 'caller' ? 'sampleCallerBtn' : 'sampleCalleeBtn');
-    btn.disabled = true;
+    sendingSample[role] = true;
+    refreshSampleButton(role);
     $('tryStatus').textContent = `Streaming sample line into ${role}…`;
     try {
       const res = await fetch(`/api/demo/assets/${encodeURIComponent(clipId)}`);
@@ -391,9 +435,8 @@
       $('tryError').textContent = (err && err.message) || 'Could not play sample line.';
       $('tryError').classList.remove('hidden');
     } finally {
-      if (roomId && sockets[role] && sockets[role].readyState === WebSocket.OPEN) {
-        btn.disabled = false;
-      }
+      sendingSample[role] = false;
+      refreshSampleButton(role);
     }
   }
 
