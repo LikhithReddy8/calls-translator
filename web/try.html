@@ -302,7 +302,8 @@
       } else if (msg.type === 'caption_echo') {
         appendBubble(role, msg.src_text || msg.tgt_text, msg.src_text ? msg.tgt_text : '', false);
       } else if (msg.type === 'state') {
-        peerSpeaking[role] = msg.state === 'speaking' || msg.state === 'translating';
+        // Server shape: {type:'state', speaker, status}. Busy while the OTHER side's line is being translated/played to this side.
+        if (msg.speaker && msg.speaker !== role) peerSpeaking[role] = msg.status === 'translating' || msg.status === 'playing';
         refreshSampleButton(role);
       } else if (msg.type === 'cancel_audio') {
         cancelAudio(role);

@@ -120,15 +120,15 @@ class TestM220TryPlaybackGatePW(unittest.TestCase):
                                     timeout=3000,
                                 )
 
-                                # 2. Simulate server state=speaking on callee -> disabled until listening
+                                # 2. Simulate the real server shape: the caller's line is being translated to the callee -> disabled until listening
                                 await page.evaluate("""() => {
                                   const calleeWs = window.__sockets.find(w => w.url.includes('/callee'));
-                                  calleeWs.onmessage({ data: JSON.stringify({ type: 'state', state: 'speaking' }) });
+                                  calleeWs.onmessage({ data: JSON.stringify({ type: 'state', speaker: 'caller', status: 'translating' }) });
                                 }""")
                                 self.assertTrue(await page.locator("#sampleCalleeBtn").is_disabled())
                                 await page.evaluate("""() => {
                                   const calleeWs = window.__sockets.find(w => w.url.includes('/callee'));
-                                  calleeWs.onmessage({ data: JSON.stringify({ type: 'state', state: 'listening' }) });
+                                  calleeWs.onmessage({ data: JSON.stringify({ type: 'state', speaker: 'caller', status: 'listening' }) });
                                 }""")
                                 self.assertFalse(await page.locator("#sampleCalleeBtn").is_disabled())
                                 await page.close()
