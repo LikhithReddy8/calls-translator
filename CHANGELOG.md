@@ -29,4 +29,4 @@
 - **Static route gzip fix:** fixed duplicate `Content-Type` 500 on `/sw.js` and `/manifest.json`, verified with all-routes gzip test (`4ed7a2a`, `0538d67`).
 
 ### Accessibility
-- **Elder-first UI & mobile audit:** localized callee screen in 10 Indic languages (`0` English leaks), `>=112 px` Answer/Decline buttons, `>=48 px` tap targets across all pages (`934e6c7`, `fcc8f03`), `0` `axe-core` violations (`f0d72eb`), and `aria-live` caption regions.
+- **Elder-first UI & mobile audit:** localized callee screen in 10 Indic languages (`0` English leaks), `>=112 px` Answer/Decline buttons, `>=48 px` tap targets across all pages (`934e6c7`, `fcc8f03`), `0` `axe-core` WCAG A/AA violations on all 6 pages (`scripts/axe_audit.py`, `evals/axe_audit.json`), and `aria-live` caption regions.

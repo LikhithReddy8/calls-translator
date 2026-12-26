@@ -1,0 +1,65 @@
+{
+ "total_violations": 0,
+ "pages": {
+  "390x844 /": {
+   "version": "4.10.2",
+   "violations": [],
+   "passes": 19
+  },
+  "390x844 /call/axe-room": {
+   "version": "4.10.2",
+   "violations": [],
+   "passes": 20
+  },
+  "390x844 /try": {
+   "version": "4.10.2",
+   "violations": [],
+   "passes": 21
+  },
+  "390x844 /autotalk": {
+   "version": "4.10.2",
+   "violations": [],
+   "passes": 15
+  },
+  "390x844 /memories": {
+   "version": "4.10.2",
+   "violations": [],
+   "passes": 14
+  },
+  "390x844 /privacy": {
+   "version": "4.10.2",
+   "violations": [],
+   "passes": 11
+  },
+  "1280x800 /": {
+   "version": "4.10.2",
+   "violations": [],
+   "passes": 19
+  },
+  "1280x800 /call/axe-room": {
+   "version": "4.10.2",
+   "violations": [],
+   "passes": 20
+  },
+  "1280x800 /try": {
+   "version": "4.10.2",
+   "violations": [],
+   "passes": 21
+  },
+  "1280x800 /autotalk": {
+   "version": "4.10.2",
+   "violations": [],
+   "passes": 15
+  },
+  "1280x800 /memories": {
+   "version": "4.10.2",
+   "violations": [],
+   "passes": 14
+  },
+  "1280x800 /privacy": {
+   "version": "4.10.2",
+   "violations": [],
+   "passes": 11
+  }
+ }
+}
