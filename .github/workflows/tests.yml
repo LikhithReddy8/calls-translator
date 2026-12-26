@@ -26,3 +26,30 @@ jobs:
         run: python -m pip install -r requirements.txt -r requirements-dev.txt
       - name: Run test suite (zero API, Playwright auto-skips)
         run: python -m pytest -q
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - name: Build image
+        run: docker build -t ct .
+      - name: Run container and smoke-check /api/status + /sw.js
+        run: |
+          docker run -d --name ct-ci -e SARVAM_API_KEY=dummy -p 8000:8000 ct
+          ok=0
+          for i in $(seq 1 60); do
+            if curl -fsS http://127.0.0.1:8000/api/status >/dev/null; then
+              ok=1
+              break
+            fi
+            sleep 1
+          done
+          if [ "$ok" -ne 1 ]; then
+            docker logs ct-ci || true
+            exit 1
+          fi
+          curl -fsS -o /dev/null -w "/api/status HTTP %{http_code}\n" http://127.0.0.1:8000/api/status
+          curl -fsS -o /dev/null -w "/sw.js HTTP %{http_code}\n" http://127.0.0.1:8000/sw.js
+      - name: Stop container
+        if: always()
+        run: docker stop ct-ci || true
