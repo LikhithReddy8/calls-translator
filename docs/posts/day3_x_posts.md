@@ -1,5 +1,16 @@
 # Day 3 X posts (Dec 27). Each post is <= 280 characters. Do not post automatically.
 
+## Dec 27 order (5/day cap, IST)
+1. **09:30** — `3_ai_voice` (11-language AI-voice disclosure on calls, Auto-Talk, and recaps)
+2. **12:00** — `5_one_tap_link` (one-tap unlock fix on callee & Auto-Talk share links)
+3. **15:00** — `7_bargein_honest` (honest speakerphone overlap gap + `BARGEIN_DURING_PLAYBACK`)
+4. **18:00** — `6_pronunciation_dict` (honest live A/B on BP + Dolo, kept off by default)
+5. **20:30** — `2_ci_docker` (4 CI jobs, 290-test Chromium suite, Docker, 92% coverage)
+
+*(Backups: `1_three_bugs`, `4_amma_variance`.)*
+
+---
+
 ## 1_three_bugs
 
 Automated checks caught 3 real bugs before release: /sw.js & /manifest.json 500s, non-object JSON crashing APIs (500/502), and Docker missing routing_table.json (en->od fell off Gemma 4). All 3 fixed with tests.
@@ -11,7 +22,7 @@ Source: `4ed7a2a`, `80d8d6b`, `349cf5d`, `tests/test_all_routes_ok.py`, `tests/t
 
 ## 2_ci_docker
 
-Every push runs 4 CI jobs: pytest on Python 3.11 & 3.13, the full 272-test suite in headless Chromium (incl. Kannada elder screens), and a Docker build checking /api/status and /sw.js return 200. 92% coverage.
+Every push runs 4 CI jobs: pytest on Python 3.11 & 3.13, the full 290-test suite in headless Chromium (incl. Kannada elder screens), and a Docker build checking /api/status and /sw.js return 200. 92% coverage.
 #SarvamYearEndHackathon @SarvamForDevs
 
 Source: `.github/workflows/tests.yml`, `91eeefa`, `0f29ac2`, `463212b`, `docs/COVERAGE.md`
