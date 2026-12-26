@@ -46,6 +46,7 @@
   let intentionalClose = false;
   let reconnectAttempts = 0;
   let reconnectTimer = null;
+  let connectTimer = null;
   let targets = { direct: 500, translate: 800, tts_ttfa: 120 };
   let slowVoiceEnabled = false;
   let peerOwnVoiceActive = false;
@@ -736,9 +737,13 @@
   }
 
   function openSocket() {
+    if (connectTimer) { clearTimeout(connectTimer); connectTimer = null; }
     const proto = location.protocol === 'https:' ? 'wss' : 'ws';
     ws = new WebSocket(`${proto}://${location.host}/ws/call/${encodeURIComponent(roomId)}/${encodeURIComponent(role)}`);
     ws.binaryType = 'arraybuffer';
+    connectTimer = setTimeout(() => {
+      if (ws && ws.readyState === WebSocket.CONNECTING) ws.close();
+    }, 6000);
     const sendOwnVoice = (enabled) => {
       ownVoiceAnswered = true;
       if (ws && ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify({ type: 'own_voice', enabled }));
@@ -871,6 +876,7 @@
     };
 
     ws.onopen = () => {
+      if (connectTimer) { clearTimeout(connectTimer); connectTimer = null; }
       if (romanEnabled && ws.readyState === WebSocket.OPEN) {
         ws.send(JSON.stringify({ type: 'roman_captions', enabled: true }));
       }
@@ -900,9 +906,11 @@
       }
     };
 
-    ws.onclose = () => {
+    ws.onclose = (ev) => {
+      if (connectTimer) { clearTimeout(connectTimer); connectTimer = null; }
       if (pingId) { clearInterval(pingId); pingId = null; }
-      if (!intentionalClose && stream && reconnectAttempts < 5) {
+      const terminalCode = ev && (ev.code === 1008 || ev.code === 4004 || ev.code === 4404);
+      if (!intentionalClose && stream && reconnectAttempts < 5 && !terminalCode) {
         reconnectAttempts += 1;
         const delayMs = Math.min(8000, 500 * (2 ** (reconnectAttempts - 1)));
         setStatus(ui.reconnecting || 'Reconnecting…', 'speaking');
@@ -910,6 +918,7 @@
         reconnectTimer = setTimeout(openSocket, delayMs);
         return;
       }
+      reconnectAttempts = 5;
       stopTimer();
       $('activeControls').classList.add('hidden');
       if (!intentionalClose && stream) {
