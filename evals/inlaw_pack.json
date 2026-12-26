@@ -1149,6 +1149,90 @@
         "ಸೊಸೆ",
         "ಸೊಸೆಯೇ"
       ]
+    },
+    {
+      "id": "IL31",
+      "pair": "en<->mr",
+      "src_lang": "en-IN",
+      "tgt_lang": "mr-IN",
+      "category": "codemix_generation",
+      "src_text": "Thatha, Amma said she will bring Metformin tomorrow morning.",
+      "gloss_en": "Grandfather, Mother said she will bring Metformin tomorrow morning.",
+      "must_keep_numbers": [],
+      "must_keep_terms_any": [
+        [
+          "metformin",
+          "मेटफॉर्मिन",
+          "मेटफॉर्मीन"
+        ]
+      ],
+      "respect_expected": "neutral",
+      "respect_markers_any": [],
+      "respect_bad": [],
+      "gender_expected": "neutral",
+      "gender_markers_any": [],
+      "gender_bad": [],
+      "expected_relation_en": "grandfather (Thatha) AND mother (Amma — NOT grandmother)",
+      "accept_relation": [
+        "आई",
+        "आईने",
+        "आईनी",
+        "आईला"
+      ]
+    },
+    {
+      "id": "IL32",
+      "pair": "en<->mr",
+      "src_lang": "en-IN",
+      "tgt_lang": "mr-IN",
+      "category": "codemix_generation",
+      "src_text": "Paati, Appa will call you at 7 PM after dinner.",
+      "gloss_en": "Grandmother, Father will call you at 7 PM after dinner.",
+      "must_keep_numbers": [
+        "7"
+      ],
+      "must_keep_terms_any": [],
+      "respect_expected": "neutral",
+      "respect_markers_any": [],
+      "respect_bad": [],
+      "gender_expected": "neutral",
+      "gender_markers_any": [],
+      "gender_bad": [],
+      "expected_relation_en": "grandmother (Paati) AND father (Appa — NOT grandfather)",
+      "accept_relation": [
+        "बाबा",
+        "वडील",
+        "वडिलांनी",
+        "बाबांनी"
+      ]
+    },
+    {
+      "id": "IL33",
+      "pair": "en<->mr",
+      "src_lang": "en-IN",
+      "tgt_lang": "mr-IN",
+      "category": "codemix_generation",
+      "src_text": "Nanna, Amma asked if you checked your BP today.",
+      "gloss_en": "Father, Mother asked if you checked your BP today.",
+      "must_keep_numbers": [],
+      "must_keep_terms_any": [
+        [
+          "bp",
+          "बीपी"
+        ]
+      ],
+      "respect_expected": "neutral",
+      "respect_markers_any": [],
+      "respect_bad": [],
+      "gender_expected": "neutral",
+      "gender_markers_any": [],
+      "gender_bad": [],
+      "expected_relation_en": "father (Nanna) AND mother (Amma — NOT grandmother or grandfather)",
+      "accept_relation": [
+        "आई",
+        "आईने",
+        "आईनी"
+      ]
     }
   ]
 }
