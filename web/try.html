@@ -215,8 +215,14 @@
     $('tryError').classList.add('hidden');
     $('tryError').textContent = '';
     ['micOffBtn', 'micCallerBtn', 'micCalleeBtn', 'sampleCallerBtn', 'sampleCalleeBtn'].forEach((id) => ($(id).disabled = true));
-    $('callerCaptions').innerHTML = '<div class="empty-hint">Translated words heard by Caller appear here.</div>';
-    $('calleeCaptions').innerHTML = '<div class="empty-hint">Translated words heard by Callee appear here.</div>';
+    const setHint = (id, text) => {
+      const hint = document.createElement('div');
+      hint.className = 'empty-hint';
+      hint.textContent = text;
+      $(id).replaceChildren(hint);
+    };
+    setHint('callerCaptions', 'Translated words heard by Caller appear here.');
+    setHint('calleeCaptions', 'Translated words heard by Callee appear here.');
     $('callerChip').textContent = '⚡ — ms';
     $('callerChip').className = 'latency-chip';
     $('calleeChip').textContent = '⚡ — ms';
