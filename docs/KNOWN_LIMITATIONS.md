@@ -22,4 +22,4 @@
 
 ## 5. On speakerphone, words spoken while your phone is still playing the translation are dropped
 - **What happens:** In the default speakerphone mode (`gate_mode="aec+gate"`), `EchoGate` drops mic audio while your phone is still playing the incoming translation (plus `250 ms` hangover) so speakerphone echo does not loop back into STT (`evals/M223_BARGEIN_REPRO.md`, `evals/SMOKE_DEC26_EVENING.md`).
-- **Workaround:** If both callers are wearing headphones, uncheck *"Using headphones? Turn off to talk over the translation."* (`#gateToggle` → `gate_mode="aec_only"`) to talk over incoming audio immediately.
+- **Workaround:** If both people are wearing headphones, the caller unchecks *"Using headphones? Turn off to talk over the translation."* (`#gateToggle` → `gate_mode="aec_only"`, applies to the whole call) so either side can talk over incoming audio. The switch is hidden on the callee's screen so an elder on speakerphone cannot turn it off by accident.

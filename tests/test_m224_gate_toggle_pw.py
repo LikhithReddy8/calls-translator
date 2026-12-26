@@ -19,7 +19,7 @@ from calls_translator import config, server  # noqa: E402
 
 
 class TestM224GateTogglePW(unittest.TestCase):
-    def test_callee_gate_toggle_is_kannada_48px_and_sends_aec_only(self) -> None:
+    def test_gate_toggle_hidden_for_callee_and_sends_aec_only_for_caller(self) -> None:
         async def run() -> None:
             with tempfile.TemporaryDirectory() as td:
                 cfg = config.Settings(
@@ -94,20 +94,26 @@ class TestM224GateTogglePW(unittest.TestCase):
                                 kn = await page.evaluate("() => window.CT_GET_LOCALE('kn-IN')")
                                 en = await page.evaluate("() => window.CT_GET_LOCALE('en-IN')")
 
-                                # Answer call so #callControls & #gateToggleRow are visible (without opening #devDrawer)
+                                # Callee (elder, speakerphone): the headphones switch is never shown.
                                 await page.locator("#answerBtn").click()
-                                await page.locator("#gateToggleRow").wait_for(state="visible", timeout=5000)
-
-                                box = await page.locator("#gateToggleRow").bounding_box()
-                                self.assertIsNotNone(box)
-                                self.assertGreaterEqual(box["height"], 48)
-
+                                await page.wait_for_timeout(500)
+                                self.assertTrue(await page.locator("#gateToggleRow").is_hidden())
+                                # Label is still localized in the DOM (kept for a11y consistency).
                                 label_txt = (await page.locator("#gateToggleText").text_content() or "").strip()
                                 self.assertEqual(label_txt, kn["echoGateLabel"])
                                 self.assertNotEqual(label_txt, en["echoGateLabel"])
+                                await page.close()
 
-                                # Unchecking #gateToggle sends gate_mode=aec_only over WS
-                                await page.locator("#gateToggle").uncheck()
+                                # Caller: switch visible, 48px, and unchecking sends gate_mode=aec_only.
+                                page = await ctx.new_page()
+                                await page.goto(f"{base}/call/{rid}?role=caller", wait_until="domcontentloaded")
+                                await page.wait_for_function("() => !!document.getElementById('gateToggleText').textContent.trim()", timeout=5000)
+                                await page.locator("#joinBtn").click()
+                                await page.locator("#activeControls").wait_for(state="visible", timeout=5000)
+                                self.assertTrue(await page.locator("#gateToggleRow").is_visible())
+                                box = await page.locator("#gateToggleRow").bounding_box()
+                                self.assertGreaterEqual(box["height"], 48)
+                                await page.evaluate("""() => { const t = document.getElementById('gateToggle'); t.checked = false; t.dispatchEvent(new Event('change', {bubbles: true})); }""")
                                 await page.wait_for_function(
                                     "() => window.__wsSent.some(s => s.includes('gate_mode') && s.includes('aec_only'))",
                                     timeout=5000,
