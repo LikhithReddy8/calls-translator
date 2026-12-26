@@ -17,44 +17,73 @@
 <body>
   <main class="shell">
     <header class="brand">
-      <a href="/" class="pill" style="text-decoration:none">← Back to Live Calls</a>
-      <h1>Call Memories &amp; Care</h1>
-      <p class="subtitle">Bilingual summaries, cached voice recaps, extracted care reminders, and your daily call streak.</p>
+      <a id="memBackLink" href="/" class="pill" style="text-decoration:none">← Back to Live Calls</a>
+      <h1 id="memHeading">Call Memories &amp; Care</h1>
+      <p id="memSubtitle" class="subtitle">Bilingual summaries, cached voice recaps, extracted care reminders, and your daily call streak.</p>
     </header>
 
-    <section class="hud" aria-label="Call Streak">
-      <div class="hud-cell"><span class="hud-label">Current Streak</span><strong id="stCurrent">—</strong></div>
-      <div class="hud-cell"><span class="hud-label">Longest</span><strong id="stLongest">—</strong></div>
-      <div class="hud-cell"><span class="hud-label">Last 7 Days</span><strong id="stWeek">—</strong></div>
-      <div class="hud-cell"><span class="hud-label">Next Call</span><strong id="stNext">—</strong></div>
+    <section id="memStreakHud" class="hud" aria-label="Call Streak">
+      <div class="hud-cell"><span id="lblStreakCurrent" class="hud-label">Current Streak</span><strong id="stCurrent">—</strong></div>
+      <div class="hud-cell"><span id="lblStreakLongest" class="hud-label">Longest</span><strong id="stLongest">—</strong></div>
+      <div class="hud-cell"><span id="lblStreakWeek" class="hud-label">Last 7 Days</span><strong id="stWeek">—</strong></div>
+      <div class="hud-cell"><span id="lblStreakNext" class="hud-label">Next Call</span><strong id="stNext">—</strong></div>
     </section>
 
     <section class="card">
-      <h2>Care Reminders &amp; Follow-Ups</h2>
-      <div id="remList" class="stack"><p class="muted">No reminders yet. Complete a call to extract action items automatically.</p></div>
+      <h2 id="remHeading">Care Reminders &amp; Follow-Ups</h2>
+      <div id="remList" class="stack"><p id="remEmptyInitial" class="muted">No reminders yet. Complete a call to extract action items automatically.</p></div>
     </section>
 
     <section class="card">
-      <h2>Memory Timeline</h2>
-      <div id="memList" class="stack"><p class="muted">No saved memories yet.</p></div>
+      <h2 id="memHeadingTimeline">Memory Timeline</h2>
+      <div id="memList" class="stack"><p id="memEmptyInitial" class="muted">No saved memories yet.</p></div>
     </section>
   </main>
 
+<script src="/static/i18n.js"></script>
 <script>
 const $ = (id) => document.getElementById(id);
+const params = new URLSearchParams(location.search);
+const rawLang = (params.get('lang') || '').trim();
+const ui = (rawLang && window.CT_GET_LOCALE && window.CT_GET_LOCALE(rawLang))
+  || (window.CT_I18N && window.CT_I18N['en-IN'])
+  || {};
+
+if (rawLang && ui.htmlLang) document.documentElement.lang = ui.htmlLang;
+if (ui.memPageTitle) document.title = ui.memPageTitle;
+if (ui.memBack) $('memBackLink').textContent = ui.memBack;
+if (ui.memTitle) $('memHeading').textContent = ui.memTitle;
+if (ui.memSubtitle) $('memSubtitle').textContent = ui.memSubtitle;
+if (ui.memStreakAria) $('memStreakHud').setAttribute('aria-label', ui.memStreakAria);
+if (ui.memStreakCurrent) $('lblStreakCurrent').textContent = ui.memStreakCurrent;
+if (ui.memStreakLongest) $('lblStreakLongest').textContent = ui.memStreakLongest;
+if (ui.memStreakWeek) $('lblStreakWeek').textContent = ui.memStreakWeek;
+if (ui.memStreakNext) $('lblStreakNext').textContent = ui.memStreakNext;
+if (ui.memRemindersTitle) $('remHeading').textContent = ui.memRemindersTitle;
+if (ui.memNoRemindersInitial) $('remEmptyInitial').textContent = ui.memNoRemindersInitial;
+if (ui.memTimelineTitle) $('memHeadingTimeline').textContent = ui.memTimelineTitle;
+if (ui.memNoMemories) $('memEmptyInitial').textContent = ui.memNoMemories;
+
+function fmtDays(n, oneTpl, manyTpl) {
+  const tpl = n === 1 ? (oneTpl || '{n} day') : (manyTpl || '{n} days');
+  return String(tpl).replace('{n}', String(n));
+}
 
 async function loadAll() {
   const data = await fetch('/api/memories').then((r) => r.json());
   const st = data.streak;
-  $('stCurrent').textContent = `${st.current_streak_days} day${st.current_streak_days === 1 ? '' : 's'}`;
-  $('stLongest').textContent = `${st.longest_streak_days}d`;
+  $('stCurrent').textContent = fmtDays(st.current_streak_days, ui.memDayOne, ui.memDayMany);
+  $('stLongest').textContent = String(ui.memDaysShort || '{n}d').replace('{n}', String(st.longest_streak_days));
   $('stWeek').textContent = `${st.calls_last_7_days}/${st.weekly_goal}${st.goal_met ? ' ✓' : ''}`;
   $('stWeek').className = st.goal_met ? 'good' : '';
   $('stNext').textContent = st.next_suggested_call;
 
   const remBox = $('remList');
   if (!data.reminders.length) {
-    remBox.innerHTML = '<p class="muted">No reminders yet.</p>';
+    const p = document.createElement('p');
+    p.className = 'muted';
+    p.textContent = ui.memNoReminders || 'No reminders yet.';
+    remBox.replaceChildren(p);
   } else {
     remBox.innerHTML = '';
     for (const r of data.reminders) {
@@ -75,7 +104,10 @@ async function loadAll() {
 
   const memBox = $('memList');
   if (!data.memories.length) {
-    memBox.innerHTML = '<p class="muted">No saved memories yet.</p>';
+    const p = document.createElement('p');
+    p.className = 'muted';
+    p.textContent = ui.memNoMemories || 'No saved memories yet.';
+    memBox.replaceChildren(p);
   } else {
     memBox.innerHTML = '';
     for (const m of data.memories) {
@@ -99,8 +131,8 @@ async function loadAll() {
       if (m.recap_audio_url) {
         const aiBadge = document.createElement('span');
         aiBadge.className = 'ai-voice-badge';
-        aiBadge.textContent = 'AI voice';
-        aiBadge.setAttribute('aria-label', 'AI voice');
+        aiBadge.textContent = ui.aiVoice || 'AI voice';
+        aiBadge.setAttribute('aria-label', ui.aiVoice || 'AI voice');
         card.appendChild(aiBadge);
         const audio = document.createElement('audio');
         audio.controls = true;
@@ -115,12 +147,12 @@ async function loadAll() {
       const delBtn = document.createElement('button');
       delBtn.type = 'button';
       delBtn.className = 'btn ghost';
-      delBtn.textContent = 'Delete';
+      delBtn.textContent = ui.atDelete || 'Delete';
       delBtn.style.minHeight = '48px';
       delBtn.style.minWidth = '48px';
-      delBtn.setAttribute('aria-label', 'Delete this memory');
+      delBtn.setAttribute('aria-label', ui.memDeleteAria || 'Delete this memory');
       delBtn.onclick = async () => {
-        if (!confirm('Delete this call memory, its reminders, and its recap audio?')) return;
+        if (!confirm(ui.memDeleteConfirm || 'Delete this call memory, its reminders, and its recap audio?')) return;
         const r = await fetch(`/api/memories/${encodeURIComponent(m.memory_id)}`, { method: 'DELETE' });
         if (r.ok) loadAll();
       };

@@ -86,7 +86,13 @@
     if ($('muteBtn')) $('muteBtn').setAttribute('aria-label', muted ? (ui.unmuteAria || ui.unmute) : (ui.muteAria || ui.mute));
     if ($('endLabel')) $('endLabel').textContent = ui.end;
     if ($('hangupBtn')) $('hangupBtn').setAttribute('aria-label', ui.endAria || ui.end);
-    if ($('memoryBtn')) $('memoryBtn').textContent = ui.saveMemory;
+    if ($('memoryBtn')) {
+      $('memoryBtn').textContent = ui.saveMemory;
+      if (role === 'callee') {
+        const effectiveLang = langCode && langCode !== 'unknown' && langCode !== 'auto' ? langCode : (calleeLangCode || 'en-IN');
+        $('memoryBtn').setAttribute('href', `/memories?lang=${encodeURIComponent(effectiveLang)}`);
+      }
+    }
     if ($('emptyHint')) $('emptyHint').textContent = ui.hint;
     if ($('peerLang') && $('peerLang').dataset.resolved !== '1') {
       $('peerLang').textContent = ui.translatedCall || 'Translated call';
@@ -120,9 +126,10 @@
     if ($('romanToggle')) $('romanToggle').textContent = ui.romanToggle || 'Show in English letters';
     if ($('slowVoiceToggle')) $('slowVoiceToggle').textContent = ui.slowVoiceToggle || 'Slower, clearer voice';
     if ($('slowVoiceCloneNote')) $('slowVoiceCloneNote').textContent = ui.slowVoiceCloneNote || 'Slower voice uses a standard voice, not their own.';
+    const effectiveLang = langCode && langCode !== 'unknown' && langCode !== 'auto' ? langCode : (calleeLangCode || 'en-IN');
     if ($('privacyLink')) {
       $('privacyLink').textContent = ui.privacyLink || 'Privacy';
-      $('privacyLink').setAttribute('href', `/privacy?lang=${encodeURIComponent(langCode && langCode !== 'unknown' && langCode !== 'auto' ? langCode : (calleeLangCode || 'en-IN'))}`);
+      $('privacyLink').setAttribute('href', `/privacy?lang=${encodeURIComponent(effectiveLang)}`);
     }
     if ($('peerLeftText')) $('peerLeftText').textContent = ui.peerLeft || 'The other person left the call.';
     if ($('peerLeftHangupBtn')) $('peerLeftHangupBtn').textContent = ui.peerLeftHangup || 'End call';
@@ -131,7 +138,12 @@
     if ($('callAgainCopyBtn')) $('callAgainCopyBtn').textContent = ui.copyLink || 'Copy link';
     if ($('callAgainShareBtn')) $('callAgainShareBtn').textContent = ui.shareLink || 'Share';
     if ($('callAgainJoinBtn')) $('callAgainJoinBtn').textContent = ui.joinNewCall || 'Join new call';
-    if ($('afterCallHomeBtn')) $('afterCallHomeBtn').textContent = ui.goHome || '← Back to home';
+    if ($('afterCallHomeBtn')) {
+      $('afterCallHomeBtn').textContent = ui.goHome || '← Back to home';
+      if (role === 'callee') {
+        $('afterCallHomeBtn').setAttribute('href', `/memories?lang=${encodeURIComponent(effectiveLang)}`);
+      }
+    }
     if (myOwnVoiceMsg) renderOwnVoiceNote(myOwnVoiceMsg);
     if (peerOwnVoiceMsg) renderOwnVoiceNote(peerOwnVoiceMsg);
     updateAiVoiceBadge();
@@ -889,7 +901,9 @@
         try {
           const resp = await fetch(`/api/rooms/${encodeURIComponent(roomId)}/memory`, { method: 'POST' });
           if (resp.ok) {
-            location.href = '/memories';
+            location.href = role === 'callee'
+              ? `/memories?lang=${encodeURIComponent(calleeLangCode || 'en-IN')}`
+              : '/memories';
             return;
           }
         } catch (_) {}
