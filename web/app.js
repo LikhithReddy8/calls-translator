@@ -24,6 +24,7 @@
   let calleeLangCode = explicitLangParam || 'en-IN';
   let wakeLock = null;
   let callActive = false;
+  let peerEverJoined = false;
   let nextPlayTime = 0;
   let activeSources = [];
   let muted = false;
@@ -120,6 +121,9 @@
       $('privacyLink').textContent = ui.privacyLink || 'Privacy';
       $('privacyLink').setAttribute('href', `/privacy?lang=${encodeURIComponent(langCode && langCode !== 'unknown' && langCode !== 'auto' ? langCode : (calleeLangCode || 'en-IN'))}`);
     }
+    if ($('peerLeftText')) $('peerLeftText').textContent = ui.peerLeft || 'The other person left the call.';
+    if ($('peerLeftHangupBtn')) $('peerLeftHangupBtn').textContent = ui.peerLeftHangup || 'End call';
+    if ($('afterCallHomeBtn')) $('afterCallHomeBtn').textContent = ui.goHome || '← Back to home';
     if (lastOwnVoiceMsg) renderOwnVoiceNote(lastOwnVoiceMsg);
     updateAiVoiceBadge();
     refreshPeerIdentity();
@@ -620,6 +624,17 @@
         else if (msg.status === 'playing') setStatus(ui.speaking || 'Speaking…', 'speaking');
         else if (msg.status === 'translating') setStatus(ui.translating || 'Translating…', 'speaking');
         else setStatus(ui.listening || 'Listening', 'live');
+      } else if (msg.type === 'participants') {
+        const peerRole = role === 'caller' ? 'callee' : 'caller';
+        const roles = Array.isArray(msg.roles) ? msg.roles : [];
+        const peerHere = roles.includes(peerRole);
+        const banner = $('peerLeftBanner');
+        if (peerHere) {
+          peerEverJoined = true;
+          if (banner) banner.classList.add('hidden');
+        } else if (peerEverJoined && callActive && !intentionalClose) {
+          if (banner) banner.classList.remove('hidden');
+        }
       } else if (msg.type === 'gate') {
         $('gateMeta').textContent = `fwd ${msg.forwarded_frames} · drop ${msg.dropped_frames}`;
       } else if (msg.type === 'limit_reached') {
@@ -744,14 +759,26 @@
     if (stream) { stream.getTracks().forEach((t) => t.stop()); stream = null; }
     setStatus(ui.ended || 'Call ended', 'idle');
     $('activeControls').classList.add('hidden');
+    if ($('peerLeftBanner')) $('peerLeftBanner').classList.add('hidden');
+    if ($('ownVoiceAsk')) $('ownVoiceAsk').classList.add('hidden');
+    if ($('ownVoiceNote')) $('ownVoiceNote').classList.add('hidden');
+    if ($('afterCallHomeBtn')) $('afterCallHomeBtn').classList.remove('hidden');
     const mb = $('memoryBtn');
     if (mb) {
       mb.classList.remove('hidden');
       mb.onclick = async (e) => {
         e.preventDefault();
+        const prevText = mb.textContent;
         mb.textContent = ui.savingMemory || 'Saving memory & voice recap…';
-        await fetch(`/api/rooms/${encodeURIComponent(roomId)}/memory`, { method: 'POST' });
-        location.href = '/memories';
+        try {
+          const resp = await fetch(`/api/rooms/${encodeURIComponent(roomId)}/memory`, { method: 'POST' });
+          if (resp.ok) {
+            location.href = '/memories';
+            return;
+          }
+        } catch (_) {}
+        mb.textContent = prevText;
+        showToast(ui.saveMemoryFailed || 'Could not save memory. Please try again.');
       };
     }
   }
@@ -782,6 +809,7 @@
   if ($('declineBtn')) $('declineBtn').onclick = declineIncomingCall;
   $('joinBtn').onclick = startCall;
   if ($('retryMicBtn')) $('retryMicBtn').onclick = startCall;
+  if ($('peerLeftHangupBtn')) $('peerLeftHangupBtn').onclick = endCall;
   $('hangupBtn').onclick = endCall;
   $('muteBtn').onclick = () => {
     muted = !muted;

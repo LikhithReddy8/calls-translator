@@ -49,7 +49,7 @@
         <h1 id="peerName" class="contact-name" style="margin:0">Connecting…</h1>
         <div class="contact-sub">
           <span id="statusDot" class="dot" aria-hidden="true"></span>
-          <span id="stateText">Ready to join</span>
+          <span id="stateText" aria-live="polite">Ready to join</span>
           <span aria-hidden="true">·</span>
           <span id="peerLang">Translated call</span>
         </div>
@@ -75,6 +75,10 @@
 
     <div id="hearingBar" class="hearing hidden" aria-live="polite"></div>
     <div id="toast" class="alert hidden" role="alert"></div>
+    <div id="peerLeftBanner" class="card peer-left-banner hidden" role="status" aria-live="polite">
+      <p id="peerLeftText" style="margin:0 0 .65rem;font-weight:600">The other person left the call.</p>
+      <button id="peerLeftHangupBtn" type="button" class="btn danger big" style="width:100%;min-height:48px">End call</button>
+    </div>
     <section id="micHelpCard" class="card mic-help-card hidden" role="alert">
       <h2 id="micHelpTitle" class="mic-help-title">Microphone is blocked</h2>
       <p id="micHelpDesc" class="mic-help-text">Allow mic access so the other person can hear your translation:</p>
@@ -118,6 +122,7 @@
       </div>
       <p id="slowVoiceCloneNote" class="tiny hidden" role="status" style="margin:0;text-align:center">Slower voice uses a standard voice, not their own.</p>
       <a id="memoryBtn" class="btn ghost hidden" href="/memories">Save memory &amp; view reminders →</a>
+      <a id="afterCallHomeBtn" class="btn primary big hidden" href="/" style="min-height:48px;text-align:center">← Back to home</a>
       <p id="iosSilentHint" class="ios-silent-hint hidden">
         iPhone tip: flip the side silent switch off (or use headphones) to hear translated audio.
       </p>
