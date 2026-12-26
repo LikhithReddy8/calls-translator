@@ -103,7 +103,7 @@ Every file in `app/` was written fresh starting **Dec 25, 2026** (an external pr
 
 - **API keys never leave the server:** `SARVAM_API_KEY` stays strictly server-side; error messages never return stack traces or keys. An optional `ACCESS_KEY` locks remote access behind a 30-day `HttpOnly` cookie.
 - **Per-device isolation & own-device delete:** Each browser gets an anonymous `HttpOnly`, `SameSite=Lax` cookie (`Secure` over HTTPS/tunnel). Lists only show your own device's memories and messages, and only your device can delete them (`404` for anyone else).
-- **Unguessable links & private audio:** Call rooms, saved memories, and Auto-Talk links use random 96-bit IDs (`secrets.token_urlsafe`), recap audio is marked `Cache-Control: private`, and file routes block `..` path traversal.
+- **Unguessable links & private audio:** Call rooms, saved memories, and Auto-Talk links use random 96-bit IDs (`secrets.token_urlsafe(12)`, test `tests/test_share_ids.py`), recap audio is marked `Cache-Control: private`, and file routes block `..` path traversal.
 - **Voice cloning stays temporary:** If a person chooses to use their own voice, the short sample stays in memory only for that call and is deleted at hang-up. Full details live on `/privacy`, backed by `docs/SECURITY_REVIEW.md` and `tests/test_security_audit.py`.
 
 ## Current Limitations (Honest)

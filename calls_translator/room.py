@@ -1098,7 +1098,7 @@ class RoomManager:
         clone_voice: bool = False,
     ) -> CallRoom:
         self.prune_ended_rooms()
-        room_id = secrets.token_urlsafe(6)
+        room_id = secrets.token_urlsafe(12)  # share-link id: 96 bits, unguessable
         room = CallRoom(
             room_id,
             lang_a,
