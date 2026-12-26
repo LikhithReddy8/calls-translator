@@ -124,3 +124,4 @@
 | `noAnswerYet` | `od-IN` | ଏପର୍ଯ୍ୟନ୍ତ ଉତ୍ତର ମିଳିନାହିଁ। ପୁଣି ଲିଙ୍କ୍ ପଠାଇବେ କି? | No answer yet. Will you send the link again? | **OK** |
 | `sendLinkAgain` | `od-IN` | ପੁଣି ଲିଙ୍କ୍ ପଠାନ୍ତୁ | Send the link again | **OK** |
 | `waitingForJoin` | `od-IN` | ସେମାନେ ଯୋଗ ଦେବାକୁ ଅପେକ୍ଷା କରିଛି… | Waiting for them to join… | **OK** |
+- (Claude, 01:30 IST) `ta-IN` `waitingForJoin` fixed → `அவர்கள் சேரும் வரை காத்திருக்கிறோம்…` ("we are waiting until they join").
