@@ -124,6 +124,16 @@
       <div id="peerDeclinedCard" class="card peer-left-banner hidden" role="status" aria-live="polite">
         <p id="peerDeclinedText" style="margin:0 0 .65rem;font-weight:600">They could not take the call right now.</p>
         <button id="callAgainBtn" type="button" class="btn primary big" style="width:100%;min-height:48px">Call again</button>
+        <div id="callAgainShare" class="hidden" style="margin-top:.75rem">
+          <div class="share-box">
+            <span id="callAgainUrlText" class="share-url"></span>
+          </div>
+          <div style="display:flex;gap:.5rem;margin-top:.65rem;flex-wrap:wrap">
+            <button id="callAgainCopyBtn" type="button" class="btn secondary big" style="flex:1;min-height:48px">Copy link</button>
+            <button id="callAgainShareBtn" type="button" class="btn secondary big hidden" style="flex:1;min-height:48px">Share</button>
+          </div>
+          <a id="callAgainJoinBtn" href="#" class="btn primary big" style="display:block;width:100%;min-height:48px;margin-top:.65rem;text-align:center">Join new call</a>
+        </div>
       </div>
       <a id="memoryBtn" class="btn ghost hidden" href="/memories">Save memory &amp; view reminders →</a>
       <a id="afterCallHomeBtn" class="btn primary big hidden" href="/" style="min-height:48px;text-align:center">← Back to home</a>

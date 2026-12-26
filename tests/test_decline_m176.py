@@ -137,6 +137,29 @@ class TestDeclineRoomM176(unittest.TestCase):
                     self.assertFalse(room2.declined)
                     room2.sockets.pop("callee", None)
 
+                    # M178: Callee joined once then briefly disconnected (reconnect gap) -> still 409
+                    r_c3 = await client.post("/api/rooms", json={"lang_a": "en-IN", "lang_b": "kn-IN"})
+                    rid3 = (await r_c3.json())["room_id"]
+                    ws_caller3 = await client.ws_connect(f"/ws/call/{rid3}/caller")
+                    ws_callee3 = await client.ws_connect(f"/ws/call/{rid3}/callee")
+                    for _ in range(5):
+                        m3 = await ws_callee3.receive_json(timeout=2)
+                        if m3.get("type") == "ready":
+                            break
+                    await ws_callee3.close()
+                    room3 = app[server.MANAGER_KEY].get(rid3)
+                    self.assertIsNotNone(room3)
+                    for _ in range(40):
+                        if "callee" not in room3.sockets:
+                            break
+                        await asyncio.sleep(0.025)
+                    self.assertNotIn("callee", room3.sockets)
+                    self.assertTrue(room3.callee_ever_joined)
+                    r_reconn = await client.post(f"/api/rooms/{rid3}/decline")
+                    self.assertEqual(r_reconn.status, 409)
+                    self.assertFalse(room3.declined)
+                    await ws_caller3.close()
+
                     # Ended room -> 404
                     room = app[server.MANAGER_KEY].get(rid)
                     if room is not None:

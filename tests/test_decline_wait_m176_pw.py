@@ -72,6 +72,10 @@ _FAKE_MEDIA_INIT = """
   Object.defineProperty(navigator, 'mediaDevices', {
     value: { getUserMedia: async () => ({ getTracks: () => [{ stop() {} }] }) },
   });
+  window.__copiedText = '';
+  Object.defineProperty(navigator, 'clipboard', {
+    value: { writeText: async (t) => { window.__copiedText = t; } },
+  });
 """
 
 
@@ -120,7 +124,7 @@ class TestDeclineAndWaitM176PW(unittest.TestCase):
                                 rid = (await r.json())["room_id"]
 
                                 caller = await ctx.new_page()
-                                await caller.goto(f"{base}/call/{rid}?role=caller", wait_until="domcontentloaded")
+                                await caller.goto(f"{base}/call/{rid}?role=caller&peer=Amma", wait_until="domcontentloaded")
                                 await caller.locator("#joinBtn").click()
                                 await caller.locator("#activeControls").wait_for(state="visible", timeout=5000)
 
@@ -128,6 +132,12 @@ class TestDeclineAndWaitM176PW(unittest.TestCase):
                                 # Before callee answers: must show waiting text, NOT Listening
                                 state_text = (await caller.locator("#stateText").text_content() or "").strip()
                                 self.assertEqual(state_text, en["waitingForPeer"])
+
+                                # M178 (3): mute then unmute while waiting must return to waiting, NOT Listening
+                                await caller.locator("#muteBtn").click()
+                                self.assertEqual((await caller.locator("#stateText").text_content() or "").strip(), en["muted"])
+                                await caller.locator("#muteBtn").click()
+                                self.assertEqual((await caller.locator("#stateText").text_content() or "").strip(), en["waitingForPeer"])
 
                                 # Callee opens incoming screen and taps Decline -> caller gets declined card
                                 callee = await ctx.new_page()
@@ -147,14 +157,30 @@ class TestDeclineAndWaitM176PW(unittest.TestCase):
                                 self.assertGreaterEqual(again_box["height"], 48)
                                 self.assertGreaterEqual(home_box["height"], 48)
 
-                                # Clicking Call again opens a NEW room with the same languages (en-IN -> hi-IN)
+                                # M178 (1): Call again shows new callee link + Copy button BEFORE navigating, carrying ?peer=Amma
                                 await caller.locator("#callAgainBtn").click()
+                                await caller.locator("#callAgainShare").wait_for(state="visible", timeout=5000)
+                                self.assertIn(f"/call/", caller.url)
+                                self.assertIn(rid, caller.url)  # has NOT navigated away yet
+                                copy_box = await caller.locator("#callAgainCopyBtn").bounding_box()
+                                self.assertGreaterEqual(copy_box["height"], 48)
+                                share_url = (await caller.locator("#callAgainUrlText").text_content() or "").strip()
+                                new_rid = share_url.split("/call/")[1].split("?")[0]
+                                self.assertNotEqual(new_rid, rid)
+                                self.assertIn("role=callee", share_url)
+                                await caller.locator("#callAgainCopyBtn").click()
+                                await caller.wait_for_function("() => window.__copiedText.length > 0", timeout=5000)
+                                self.assertEqual(await caller.evaluate("() => window.__copiedText"), share_url)
+                                join_href = await caller.locator("#callAgainJoinBtn").get_attribute("href")
+                                self.assertIn(f"/call/{new_rid}?role=caller", join_href or "")
+                                self.assertIn("peer=Amma", join_href or "")
+
+                                await caller.locator("#callAgainJoinBtn").click()
                                 await caller.wait_for_function(
                                     "(oldId) => location.pathname.startsWith('/call/') && !location.pathname.includes(oldId)",
                                     arg=rid,
                                     timeout=5000,
                                 )
-                                new_rid = caller.url.split("/call/")[1].split("?")[0]
                                 new_info = await (await ctx.request.get(f"{base}/api/rooms/{new_rid}")).json()
                                 self.assertEqual(new_info["lang_a"], "en-IN")
                                 self.assertEqual(new_info["lang_b"], "hi-IN")
@@ -171,6 +197,27 @@ class TestDeclineAndWaitM176PW(unittest.TestCase):
                                     await caller.wait_for_function(
                                         "(lbl) => document.getElementById('stateText').textContent.trim() === lbl",
                                         arg=en["listening"],
+                                        timeout=5000,
+                                    )
+
+                                    # M178 (4): Mute -> drop caller WS -> reconnect preserves Muted UI and re-sends mute to server
+                                    await caller.locator("#muteBtn").click()
+                                    self.assertEqual((await caller.locator("#stateText").text_content() or "").strip(), en["muted"])
+                                    new_room = app[server.MANAGER_KEY].get(new_rid)
+                                    self.assertIsNotNone(new_room)
+                                    old_ws = new_room.sockets.get("caller")
+                                    self.assertIsNotNone(old_ws)
+                                    await old_ws.close()
+                                    new_room.echo_gates["caller"].muted = False
+                                    for _ in range(80):
+                                        cur_ws = new_room.sockets.get("caller")
+                                        if cur_ws is not None and cur_ws is not old_ws and new_room.echo_gates["caller"].muted:
+                                            break
+                                        await asyncio.sleep(0.05)
+                                    self.assertTrue(new_room.echo_gates["caller"].muted)
+                                    await caller.wait_for_function(
+                                        "(lbl) => document.getElementById('stateText').textContent.trim() === lbl",
+                                        arg=en["muted"],
                                         timeout=5000,
                                     )
                                     await ws_callee.close()

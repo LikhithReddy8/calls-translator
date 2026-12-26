@@ -105,6 +105,7 @@ class CallRoom:
         self.gate_mode = gate_mode
         self.created_at = time.time()
         self.started_at: Optional[float] = None
+        self.callee_ever_joined = False
         self.declined = False
         self.ended = False
 
@@ -368,6 +369,8 @@ class CallRoom:
         # two STT streams never run (and bill) for the same seat.
         stale = self.sockets.get(role)
         self.sockets[role] = ws
+        if role == "callee":
+            self.callee_ever_joined = True
         if stale is not None and stale is not ws and not stale.closed:
             try:
                 await stale.close(code=4000, message=b"replaced by a newer connection")

@@ -384,8 +384,8 @@ def create_app(settings: Settings | None = None) -> web.Application:
         room = manager.get(request.match_info["room"])
         if room is None or room.ended:
             return web.json_response({"error": "Room not found."}, status=404)
-        if "callee" in room.sockets:
-            # The callee already answered; a stray decline must not end a live call.
+        if "callee" in room.sockets or room.callee_ever_joined:
+            # The callee already answered (even if currently reconnecting); a stray decline must not end a live call.
             return web.json_response({"error": "Call already answered."}, status=409)
         room.declined = True
         await room.send_json("caller", {"type": "declined"})

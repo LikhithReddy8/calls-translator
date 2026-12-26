@@ -25,6 +25,7 @@
   let wakeLock = null;
   let callActive = false;
   let peerEverJoined = false;
+  let ownVoiceAnswered = false;
   let roomLangs = null;
   let nextPlayTime = 0;
   let activeSources = [];
@@ -126,6 +127,9 @@
     if ($('peerLeftHangupBtn')) $('peerLeftHangupBtn').textContent = ui.peerLeftHangup || 'End call';
     if ($('peerDeclinedText')) $('peerDeclinedText').textContent = ui.peerDeclined || 'They could not take the call right now.';
     if ($('callAgainBtn')) $('callAgainBtn').textContent = ui.callAgain || 'Call again';
+    if ($('callAgainCopyBtn')) $('callAgainCopyBtn').textContent = ui.copyLink || 'Copy link';
+    if ($('callAgainShareBtn')) $('callAgainShareBtn').textContent = ui.shareLink || 'Share';
+    if ($('callAgainJoinBtn')) $('callAgainJoinBtn').textContent = ui.joinNewCall || 'Join new call';
     if ($('afterCallHomeBtn')) $('afterCallHomeBtn').textContent = ui.goHome || '← Back to home';
     if (lastOwnVoiceMsg) renderOwnVoiceNote(lastOwnVoiceMsg);
     updateAiVoiceBadge();
@@ -561,6 +565,7 @@
     ws = new WebSocket(`${proto}://${location.host}/ws/call/${encodeURIComponent(roomId)}/${encodeURIComponent(role)}`);
     ws.binaryType = 'arraybuffer';
     const sendOwnVoice = (enabled) => {
+      ownVoiceAnswered = true;
       if (ws && ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify({ type: 'own_voice', enabled }));
       $('ownVoiceAsk').classList.add('hidden');
     };
@@ -595,14 +600,16 @@
         $('gateToggle').checked = msg.gate_mode === 'aec+gate';
         $('joinBtn').classList.add('hidden');
         $('activeControls').classList.remove('hidden');
-        if (role === 'caller' && !peerEverJoined) {
+        if (muted) {
+          setStatus(ui.muted || 'Muted', 'muted');
+        } else if (role === 'caller' && !peerEverJoined) {
           setStatus(ui.waitingForPeer || 'Waiting for them to answer…', 'idle');
         } else {
           setStatus(ui.listening || 'Listening', 'live');
         }
         if (!timerId) startTimer();
         // Ask this person (on their own screen) before their voice is ever cloned.
-        $('ownVoiceAsk').classList.toggle('hidden', !(msg.own_voice_offered && !msg.own_voice_consent));
+        $('ownVoiceAsk').classList.toggle('hidden', !(msg.own_voice_offered && !msg.own_voice_consent && !ownVoiceAnswered));
       } else if (msg.type === 'own_voice') {
         lastOwnVoiceMsg = msg;
         renderOwnVoiceNote(msg);
@@ -684,6 +691,9 @@
       }
       if (slowVoiceEnabled && ws.readyState === WebSocket.OPEN) {
         ws.send(JSON.stringify({ type: 'slow_voice', enabled: true }));
+      }
+      if (muted && ws.readyState === WebSocket.OPEN) {
+        ws.send(JSON.stringify({ type: 'mute', value: true }));
       }
       if (pingId) clearInterval(pingId);
       pingId = setInterval(() => {
@@ -788,8 +798,31 @@
       });
       if (resp.ok) {
         const data = await resp.json();
-        if (data && data.caller_url) {
-          location.href = data.caller_url;
+        if (data && data.caller_url && data.callee_url) {
+          const callerPath = rawPeerParam
+            ? `${data.caller_url}&peer=${encodeURIComponent(rawPeerParam)}`
+            : data.caller_url;
+          const fullCallee = `${location.origin}${data.callee_url}`;
+          if ($('callAgainUrlText')) $('callAgainUrlText').textContent = fullCallee;
+          if ($('callAgainJoinBtn')) $('callAgainJoinBtn').href = callerPath;
+          const copyBtn = $('callAgainCopyBtn');
+          if (copyBtn) {
+            copyBtn.onclick = async () => {
+              try {
+                await navigator.clipboard.writeText(fullCallee);
+              } catch (_) {}
+              const prev = copyBtn.textContent;
+              copyBtn.textContent = ui.atCopied || 'Copied!';
+              setTimeout(() => { copyBtn.textContent = prev; }, 1400);
+            };
+          }
+          const shareBtn = $('callAgainShareBtn');
+          if (shareBtn && navigator.share) {
+            shareBtn.classList.remove('hidden');
+            shareBtn.onclick = () => navigator.share({ title: ui.translatedCall || 'Join my translated call', url: fullCallee }).catch(() => {});
+          }
+          if (btn) btn.classList.add('hidden');
+          if ($('callAgainShare')) $('callAgainShare').classList.remove('hidden');
           return;
         }
       }
@@ -877,7 +910,13 @@
     $('muteBtn').setAttribute('aria-pressed', String(muted));
     $('muteBtn').setAttribute('aria-label', muted ? (ui.unmuteAria || ui.unmute) : (ui.muteAria || ui.mute));
     $('muteLabel').textContent = muted ? (ui.unmute || 'Unmute') : (ui.mute || 'Mute');
-    setStatus(muted ? (ui.muted || 'Muted') : (ui.listening || 'Listening'), muted ? 'muted' : 'live');
+    if (muted) {
+      setStatus(ui.muted || 'Muted', 'muted');
+    } else if (role === 'caller' && !peerEverJoined) {
+      setStatus(ui.waitingForPeer || 'Waiting for them to answer…', 'idle');
+    } else {
+      setStatus(ui.listening || 'Listening', 'live');
+    }
     if (ws && ws.readyState === WebSocket.OPEN) {
       ws.send(JSON.stringify({ type: 'mute', value: muted }));
     }
