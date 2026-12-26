@@ -112,6 +112,9 @@ Every file in `app/` was written fresh starting **Dec 25, 2026** (an external pr
 - **Noisy 5 dB overlapping TV babble** can still drop brand names (e.g., `Metformin` → `medicine` after filtering); our caption unit/number guard flags uncertain doses with `⚠`.
 - **Hosted judge demo caps:** 3-min max call, 20 calls/day, per-IP limit, kill switch (`DEMO_DISABLED=1`).
 - **Manual fidelity scores** (`4.83/5`) were AI-assisted; native-speaker audit across `kn/hi/te/ta` is planned.
+- **Speakerphone overlap during playback:** by design, `EchoGate` drops mic audio while your phone plays translated TTS (`103/130` frames at `2 s` overlap in `evals/M223_BARGEIN_REPRO.md`, caught in `evals/SMOKE_DEC26_EVENING.md`); a fix is behind `BARGEIN_DURING_PLAYBACK=0` (off until real-phone testing, `docs/REAL_PHONE_TEST.md`), and headphone callers can uncheck `#gateToggle`.
+- **Mid-sentence pauses `> 200 ms`:** unpunctuated pauses can split slow speech; `FRAGMENT_HOLD_ON_RESUME=0` (`evals/M75_FRAGMENT_HOLD_AB.md`) remains off by default pending real-phone sign-off.
+- **TTS pronunciation dictionary (`TTS_PRONUNCIATION_DICT=0`):** wired for `bulbul:v4-flash`/`bulbul:v3` (`docs/proposals/PRONUNCIATION_DICT.md`), kept off after live A/B showed no measured gain (`e45b533`).
 
 ## Roadmap
 

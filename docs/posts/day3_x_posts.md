@@ -54,3 +54,12 @@ Honest test: wired Sarvam's TTS pronunciation dictionary for medicine & acronym 
 #SarvamYearEndHackathon @SarvamForDevs
 
 Source: `e08b676`, `e45b533`, `calls_translator/pronunciation_dict.py`, `docs/proposals/PRONUNCIATION_DICT.md`, `tests/test_m210_pronunciation_dict.py`
+
+---
+
+## 7_bargein_honest
+
+Evening smoke caught a gap: on speakerphone, words said while your phone plays the translation are dropped (echo safety; 103/130 frames at 2s overlap). Fix is behind BARGEIN_DURING_PLAYBACK, kept off until real-phone tests.
+#SarvamYearEndHackathon @SarvamForDevs
+
+Source: `evals/SMOKE_DEC26_EVENING.md`, `evals/M223_BARGEIN_REPRO.md`, `e2fc9c1`, `docs/KNOWN_LIMITATIONS.md`
