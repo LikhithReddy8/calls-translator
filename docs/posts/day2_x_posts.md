@@ -18,6 +18,8 @@ Designing live voice calls for elders: 48px+ tap targets, captions read out by s
 
 Source: `evals/axe_audit.json` (axe-core 4.10.2, WCAG A/AA, 8 URLs x 2 sizes), `tests/test_a11y_static.py`, `docs/RELEASE_CHECKLIST.md`
 
+[POSTED 13:19 IST: https://x.com/NoQuietCode/status/2136730791682175101, wall submitted]
+
 ---
 
 ## 3_saaras_honest (16:23)
