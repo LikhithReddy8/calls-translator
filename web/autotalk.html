@@ -88,6 +88,7 @@
 const $ = (id) => document.getElementById(id);
 const parts = location.pathname.split('/').filter(Boolean);
 const activeMsgId = parts.length >= 2 ? parts[1] : null;
+const isCalleeView = new URLSearchParams(location.search).get('for') === 'callee';
 let outAudioB64 = '';
 let replyAudioB64 = '';
 
@@ -108,7 +109,7 @@ function int16ToB64(chunks) {
 }
 
 async function recordSnippet(btn, onDone) {
-  const tr = window.CT_AUTOTALK_I18N;
+  const tr = isCalleeView ? window.CT_AUTOTALK_I18N : null;
   const isReply = btn && btn.id === 'recReplyBtn';
   btn.disabled = true;
   btn.textContent = (isReply && tr) ? tr.get('atRecording', 'Recording (3s)…') : 'Recording (3s)…';
@@ -137,10 +138,11 @@ async function recordSnippet(btn, onDone) {
 }
 
 function renderDetail(m) {
-  const tr = window.CT_AUTOTALK_I18N;
+  const tr = isCalleeView ? window.CT_AUTOTALK_I18N : null;
   $('detailCard').classList.remove('hidden');
   $('detailTitle').textContent = `${m.lang_a} ⇄ ${m.lang_b}`;
   if (tr) tr.applyRecipient(m);
+  else $('detailBadge').textContent = m.status === 'replied' ? 'Replied' : 'Waiting for reply';
   $('detailBadge').className = `state ${m.status === 'replied' ? 'live' : 'playing'}`;
   $('callerText').textContent = m.caller_text;
   $('callerMeta').textContent = `caller · ${m.lang_a}`;
@@ -148,7 +150,8 @@ function renderDetail(m) {
   $('outMeta').textContent = `translated · ${m.lang_b} · ${m.outgoing_latency_ms} ms`;
   if (m.outgoing_audio_url) $('outAudio').src = m.outgoing_audio_url;
   $('copyShare').onclick = async () => {
-    await navigator.clipboard.writeText(`${location.origin}${m.share_url}`);
+    const shareSep = m.share_url.includes('?') ? '&' : '?';
+    await navigator.clipboard.writeText(`${location.origin}${m.share_url}${shareSep}for=callee`);
     $('copyShare').textContent = tr ? tr.get('atCopied', 'Copied!') : 'Copied!';
     setTimeout(() => ($('copyShare').textContent = tr ? tr.get('atCopyLink', 'Copy Callee Link') : 'Copy Callee Link'), 1400);
   };
@@ -224,7 +227,7 @@ async function init() {
   if (activeMsgId) {
     const res = await fetch(`/api/autotalk/${encodeURIComponent(activeMsgId)}`);
     if (res.ok) renderDetail(await res.json());
-    else showErr(window.CT_AUTOTALK_I18N ? window.CT_AUTOTALK_I18N.get('atNotFound', 'Auto-Talk message not found.') : 'Auto-Talk message not found.');
+    else showErr((isCalleeView && window.CT_AUTOTALK_I18N) ? window.CT_AUTOTALK_I18N.get('atNotFound', 'Auto-Talk message not found.') : 'Auto-Talk message not found.');
   }
 }
 
@@ -252,7 +255,7 @@ $('sendReplyBtn').onclick = async () => {
     body: JSON.stringify({ text: $('replyText').value, audio_b64: replyAudioB64 }),
   });
   const data = await res.json();
-  if (!res.ok) { showErr(data.error || (window.CT_AUTOTALK_I18N ? window.CT_AUTOTALK_I18N.get('atReplyFailed', 'Reply failed.') : 'Reply failed.')); return; }
+  if (!res.ok) { showErr(data.error || ((isCalleeView && window.CT_AUTOTALK_I18N) ? window.CT_AUTOTALK_I18N.get('atReplyFailed', 'Reply failed.') : 'Reply failed.')); return; }
   renderDetail(data);
   loadInbox();
 };

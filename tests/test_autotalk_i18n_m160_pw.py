@@ -70,7 +70,7 @@ class TestAutoTalkI18nM160PW(unittest.TestCase):
                             try:
                                 page = await ctx.new_page()
                                 await page.goto(
-                                    f"{base}/autotalk/{msg.msg_id}",
+                                    f"{base}/autotalk/{msg.msg_id}?for=callee",
                                     wait_until="domcontentloaded",
                                 )
                                 await page.wait_for_function(
@@ -98,9 +98,38 @@ class TestAutoTalkI18nM160PW(unittest.TestCase):
                                     self.assertEqual(got, kn[key], f"{elem_id} ({key}) did not match kn-IN")
                                     self.assertNotEqual(got, en[key], f"{elem_id} ({key}) stayed English")
 
-                                # Sender/create view stays English
+                                # Sender/create card stays English
                                 composer_h2 = (await page.locator("#composerCard h2").text_content() or "").strip()
                                 self.assertEqual(composer_h2, "Send an async translated message")
+
+                                # Without ?for=callee (sender checking reply), page stays English
+                                await page.goto(
+                                    f"{base}/autotalk/{msg.msg_id}",
+                                    wait_until="domcontentloaded",
+                                )
+                                await page.wait_for_selector("#detailCard:not(.hidden)", timeout=5000)
+                                html_lang = await page.evaluate("() => document.documentElement.lang")
+                                self.assertEqual(html_lang, "en")
+                                self.assertEqual(
+                                    (await page.locator("#detailBadge").text_content() or "").strip(),
+                                    "Waiting for reply",
+                                )
+                                self.assertEqual(
+                                    (await page.locator("#replyHeading").text_content() or "").strip(),
+                                    "Talk back (Callee reply)",
+                                )
+                                self.assertEqual(
+                                    (await page.locator("#recReplyBtn").text_content() or "").strip(),
+                                    "Record Reply",
+                                )
+                                self.assertEqual(
+                                    (await page.locator("#sendReplyBtn").text_content() or "").strip(),
+                                    "Send Reply",
+                                )
+                                self.assertEqual(
+                                    (await page.locator("#deleteMsgBtn").text_content() or "").strip(),
+                                    "Delete",
+                                )
                                 await page.close()
                             finally:
                                 await ctx.close()
