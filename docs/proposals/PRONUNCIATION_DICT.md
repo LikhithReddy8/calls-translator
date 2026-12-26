@@ -32,3 +32,7 @@ Today we protect numbers, units, and scripts with three functions:
 ## 3. Recommendation
 
 Keep `_apply_number_guard`, `format_caption_with_guards`, and `normalize_devanagari_rare` as-is for translation/caption fidelity. Post-hackathon, upload a small per-language medical/acronym pronunciation JSON (`<= 100` terms per language) and pass `dict_id` on our Bulbul TTS WebSocket/REST calls so brand/acronym audio reads match native pronunciation while captions stay unchanged.
+
+## 4. Live check (Dec 26, 15:50 IST, ~1 credit)
+
+Uploaded `evals/pronunciations.json` once (accepted, id cached locally, not committed). Sent the same Kannada line with Latin-script terms, `"ನಿಮ್ಮ BP ಸರಿಯಾಗಿದೆ, Dolo ತಗೊಳ್ಳಿ."`, to `bulbul:v4-flash` over WebSocket with and without `dict_id` in the `config` message. Both played without error. Saaras transcribed both as `ನಿಮ್ಮ ಬಿಪಿ ಸರಿಯಾಗಿದೆ, ಡೋಲೋ ತಗೊಳ್ಳಿ` — the voice already reads these terms correctly, so **no measurable gain on this line**. Decision: keep `TTS_PRONUNCIATION_DICT=0` by default; it is wired and safe to turn on if a future term is misread. (English brand respellings like "Doh-lo" were removed before upload; only acronyms remain for `en-IN`.)
