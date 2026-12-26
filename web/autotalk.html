@@ -150,10 +150,16 @@ function renderDetail(m) {
   if (tr) tr.applyRecipient(m);
   else $('detailBadge').textContent = m.status === 'replied' ? 'Replied' : 'Waiting for reply';
   $('detailBadge').className = `state ${m.status === 'replied' ? 'live' : 'playing'}`;
+  const setMeta = (id, text) => {
+    const el = $(id);
+    if (!el) return;
+    el.textContent = isCalleeView ? '' : text;
+    el.classList.toggle('hidden', isCalleeView);
+  };
   $('callerText').textContent = m.caller_text;
-  $('callerMeta').textContent = `caller · ${m.lang_a}`;
+  setMeta('callerMeta', `caller · ${m.lang_a}`);
   $('outText').textContent = m.outgoing_text;
-  $('outMeta').textContent = `translated · ${m.lang_b} · ${m.outgoing_latency_ms} ms`;
+  setMeta('outMeta', `translated · ${m.lang_b} · ${m.outgoing_latency_ms} ms`);
   if (m.outgoing_audio_url) $('outAudio').src = m.outgoing_audio_url;
   $('copyShare').onclick = async () => {
     const shareSep = m.share_url.includes('?') ? '&' : '?';
@@ -175,7 +181,7 @@ function renderDetail(m) {
   if (m.status === 'replied') {
     $('replyResult').classList.remove('hidden');
     $('replyOutText').textContent = m.reply_text;
-    $('replyMeta').textContent = `reply · ${m.lang_a} · ${m.reply_latency_ms} ms`;
+    setMeta('replyMeta', `reply · ${m.lang_a} · ${m.reply_latency_ms} ms`);
     if (m.reply_audio_url) $('replyAudio').src = m.reply_audio_url;
   }
 }
