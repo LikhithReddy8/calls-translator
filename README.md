@@ -42,7 +42,7 @@ Built fresh during the **Sarvam Year-End Hackathon (Dec 25–29, 2026)**. Demo s
 
 [![Demo contact sheet](docs/video/demo_v4_sheet.png)](docs/video/demo_v4.mp4)
 
-More judge & submission docs: **[`docs/SUBMISSION.md`](docs/SUBMISSION.md)** · **[`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)** (life of one spoken sentence) · **[`docs/KNOWN_LIMITATIONS.md`](docs/KNOWN_LIMITATIONS.md)** (what does not work yet) · **[`docs/WHAT_WE_TRIED.md`](docs/WHAT_WE_TRIED.md)** (experiments we measured and did not ship) · **[`CHANGELOG.md`](CHANGELOG.md)** (`v1.0.0`) · **[`docs/deck/index.html`](docs/deck/index.html)** (10-slide printable deck; open locally: `open docs/deck/index.html`) · **[`docs/VIDEO_SCRIPT.md`](docs/VIDEO_SCRIPT.md)** (90–120 s shot list).
+More judge & submission docs: **[`docs/SUBMISSION.md`](docs/SUBMISSION.md)** · **[`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)** (life of one spoken sentence) · **[`docs/KNOWN_LIMITATIONS.md`](docs/KNOWN_LIMITATIONS.md)** (what does not work yet) · **[`docs/REAL_PHONE_TEST.md`](docs/REAL_PHONE_TEST.md)** (10-min two-phone speakerphone test) · **[`docs/WHAT_WE_TRIED.md`](docs/WHAT_WE_TRIED.md)** (experiments we measured and did not ship) · **[`CHANGELOG.md`](CHANGELOG.md)** (`v1.0.0`) · **[`docs/deck/index.html`](docs/deck/index.html)** (10-slide printable deck; open locally: `open docs/deck/index.html`) · **[`docs/VIDEO_SCRIPT.md`](docs/VIDEO_SCRIPT.md)** (90–120 s shot list).
 
 ## Why This Doesn't Exist Yet
 

@@ -16,6 +16,7 @@ Walked through `http://127.0.0.1:8000` with Playwright at `390×844` (no live mi
 - **Owner isolation & XSS (`test_m204_owner_isolation.py`, `87eead9`):** `ct_owner` isolates `/api/memories`, `/api/reminders/*/toggle`, and `/api/autotalk`; `memory.html` and `try.html` never assign non-empty `innerHTML`.
 - **TTS pronunciation dictionary (`pronunciation_dict.py`, `e08b676`, `e45b533`):** wired behind `TTS_PRONUNCIATION_DICT=0` (off by default); live check showed no measured gain (standard voices already read BP and Dolo right).
 - **Latency labels & evening smoke (`25ced0b`, `bfad95a`):** `docs/SUBMISSION.md` pairs per-hop p50s (`79.5 ms` STT, `210.5 ms` translate, `104.5 ms` TTFA) with end-to-end `clip_EOS→Audio` p50s (`688.2 ms` mixed, `490.6 ms` `kn→en` in `evals/M35_LATENCY.md`; `502`/`730 ms` in `docs/LANG_MATRIX.md`); evening `/try` smoke recorded `0.28 cr`, `0` errors (`evals/SMOKE_DEC26_EVENING.md`).
+- **Barge-in flag, real-phone runbook & known gaps (`e2fc9c1`, `a92aad7`, `c797485`, `f00fcd0`, `7d89587`):** `BARGEIN_DURING_PLAYBACK=0` stays off by default (speakerphone echo safety) and can be tested alongside `FRAGMENT_HOLD_ON_RESUME=1` via `docs/REAL_PHONE_TEST.md`; `docs/SUBMISSION.md` lists all three off-by-default flags/gaps (`BARGEIN_DURING_PLAYBACK`, `FRAGMENT_HOLD_ON_RESUME`, `TTS_PRONUNCIATION_DICT`).
 
 ## Findings
 - **Console errors:** `0`
