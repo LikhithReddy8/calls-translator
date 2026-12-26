@@ -65,10 +65,6 @@
         <div class="hud-cell"><span class="hud-label">Translate p50/p95</span><strong id="hudTr">—</strong></div>
       </div>
       <div class="dev-row">
-        <label class="toggle">
-          <input id="gateToggle" type="checkbox" checked>
-          <span>Echo gate (+250ms)</span>
-        </label>
         <span id="gateMeta">fwd 0 · drop 0</span>
       </div>
     </section>
@@ -123,6 +119,11 @@
         <button id="romanToggle" type="button" class="btn ghost roman-toggle" aria-pressed="false">Show in English letters</button>
         <button id="slowVoiceToggle" type="button" class="btn ghost slow-voice-toggle" aria-pressed="false">Slower, clearer voice</button>
       </div>
+      <!-- Echo gate (+250ms) -->
+      <label id="gateToggleRow" class="toggle" style="min-height:48px;display:inline-flex;align-items:center;justify-content:center;gap:.5rem">
+        <input id="gateToggle" type="checkbox" checked aria-label="Using headphones? Turn off to talk over the translation." style="min-width:48px;min-height:48px;width:48px;height:48px;flex-shrink:0">
+        <span id="gateToggleText">Using headphones? Turn off to talk over the translation.</span>
+      </label>
       <p id="slowVoiceCloneNote" class="tiny hidden" role="status" style="margin:0;text-align:center">Slower voice uses a standard voice, not their own.</p>
       <div id="peerDeclinedCard" class="card peer-left-banner hidden" role="status" aria-live="polite">
         <p id="peerDeclinedText" style="margin:0 0 .65rem;font-weight:600">They could not take the call right now.</p>

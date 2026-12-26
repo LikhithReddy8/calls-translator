@@ -19,3 +19,7 @@
 - `"Thatha, Amma said …"` → Marathi gave `आई` (mother, correct) in 6 of 9 direct tries, but `आजी` (grandmother) once and copied `अम्मा` twice; live calls with this exact sentence showed `आजी` in 3 of 4 runs (`M71`, `M118`, `M120`).
 - Not caused by call context or the speaker's gender (`M120`: a fresh room is correct; gender on/off changes nothing consistently). It's the model's choice varying for the same input at `temperature=0.1`.
 - A general prompt rule was measured and didn't help (`evals/M119_RELATION_RULE_AB.md`). Reported to Sarvam as `docs/FEEDBACK.md` #21.
+
+## 5. On speakerphone, words spoken while your phone is still playing the translation are dropped
+- **What happens:** In the default speakerphone mode (`gate_mode="aec+gate"`), `EchoGate` drops mic audio while your phone is still playing the incoming translation (plus `250 ms` hangover) so speakerphone echo does not loop back into STT (`evals/M223_BARGEIN_REPRO.md`, `evals/SMOKE_DEC26_EVENING.md`).
+- **Workaround:** If both callers are wearing headphones, uncheck *"Using headphones? Turn off to talk over the translation."* (`#gateToggle` → `gate_mode="aec_only"`) to talk over incoming audio immediately.

@@ -120,6 +120,7 @@ window.CT_I18N = {
     memDaysShort: '{n}d',
     memDeleteAria: 'Delete this memory',
     memDeleteConfirm: 'Delete this call memory, its reminders, and its recap audio?',
+    echoGateLabel: 'Using headphones? Turn off to talk over the translation.',
   },
   'kn-IN': {
     htmlLang: 'kn',
@@ -242,6 +243,7 @@ window.CT_I18N = {
     memDaysShort: '{n} ದಿ',
     memDeleteAria: 'ಈ ನೆನಪನ್ನು ಅಳಿಸಿ',
     memDeleteConfirm: 'ಈ ಕರೆ ನೆನಪು, ಜ್ಞಾಪನೆಗಳು ಮತ್ತು ಧ್ವನಿಯನ್ನು ಅಳಿಸಬೇಕೆ?',
+    echoGateLabel: 'ಹೆಡ್‌ಫೋನ್ ಬಳಸುತ್ತಿದ್ದೀರಾ? ಅನುವಾದದ ನಡುವೆಯೇ ಮಾತನಾಡಲು ಇದನ್ನು ಆಫ್ ಮಾಡಿ.',
   },
   'hi-IN': {
     htmlLang: 'hi',
@@ -364,6 +366,7 @@ window.CT_I18N = {
     memDaysShort: '{n} दि',
     memDeleteAria: 'इस याद को हटाएं',
     memDeleteConfirm: 'क्या इस कॉल की याद, इसके रिमाइंडर और आवाज़ को हटाएं?',
+    echoGateLabel: 'हेडफ़ोन लगा है? अनुवाद के बीच बोलने के लिए इसे बंद करें।',
   },
   'te-IN': {
     htmlLang: 'te',
@@ -486,6 +489,7 @@ window.CT_I18N = {
     memDaysShort: '{n} రో',
     memDeleteAria: 'ఈ జ్ఞాపకాన్ని తొలగించు',
     memDeleteConfirm: 'ఈ కాల్ జ్ఞాపకం, గుర్తుచేసేవి మరియు వాయిస్‌ను తొలగించాలా?',
+    echoGateLabel: 'హెడ్‌ఫోన్స్ వాడుతున్నారా? అనువాదం మధ్యలోనే మాట్లాడటానికి దీన్ని ఆఫ్ చేయండి.',
   },
   'ta-IN': {
     htmlLang: 'ta',
@@ -608,6 +612,7 @@ window.CT_I18N = {
     memDaysShort: '{n} நா',
     memDeleteAria: 'இந்த நினைவை நீக்கு',
     memDeleteConfirm: 'இந்த அழைப்பு நினைவு, நினைவூட்டல்கள் மற்றும் குரலை நீக்கவா?',
+    echoGateLabel: 'ஹெட்ஃபோன் போட்டுள்ளீர்களா? மொழிபெயர்ப்பின் போதே பேச இதை ஆஃப் செய்யவும்.',
   },
   'ml-IN': {
     htmlLang: 'ml',
@@ -730,6 +735,7 @@ window.CT_I18N = {
     memDaysShort: '{n} ദി',
     memDeleteAria: 'ഈ ഓർമ്മ മായ്ക്കുക',
     memDeleteConfirm: 'ഈ കോൾ ഓർമ്മയും ഓർമ്മപ്പെടുത്തലുകളും ശബ്ദവും മായ്ക്കണോ?',
+    echoGateLabel: 'ഹെഡ്‌ഫോൺ ഉപയോഗിക്കുന്നുണ്ടോ? വിവർത്തനത്തിനിടയിൽ സംസാരിക്കാൻ ഇത് ഓഫ് ചെയ്യുക.',
   },
   'mr-IN': {
     htmlLang: 'mr',
@@ -852,6 +858,7 @@ window.CT_I18N = {
     memDaysShort: '{n} दि',
     memDeleteAria: 'ही आठवण हटवा',
     memDeleteConfirm: 'ही कॉल आठवण, सूचना आणि आवाज हटवायचा का?',
+    echoGateLabel: 'हेडफोन वापरत आहात? भाषांतरादरम्यान बोलण्यासाठी हे बंद करा.',
   },
   'bn-IN': {
     htmlLang: 'bn',
@@ -974,6 +981,7 @@ window.CT_I18N = {
     memDaysShort: '{n} দি',
     memDeleteAria: 'এই স্মৃতি মুছে ফেলুন',
     memDeleteConfirm: 'এই কলের স্মৃতি, রিমাইন্ডার এবং অডিও মুছে ফেলবেন?',
+    echoGateLabel: 'হেডফোন ব্যবহার করছেন? অনুবাদের মাঝেই কথা বলতে এটি বন্ধ করুন।',
   },
   'gu-IN': {
     htmlLang: 'gu',
@@ -1096,6 +1104,7 @@ window.CT_I18N = {
     memDaysShort: '{n} દિ',
     memDeleteAria: 'આ યાદ કાઢી નાખો',
     memDeleteConfirm: 'આ કોલની યાદ, રિમાઇન્ડર અને અવાજ કાઢી નાખવો છે?',
+    echoGateLabel: 'હેડફોન વાપરો છો? અનુવાદની વચ્ચે બોલવા માટે આ બંધ કરો.',
   },
   'pa-IN': {
     htmlLang: 'pa',
@@ -1218,6 +1227,7 @@ window.CT_I18N = {
     memDaysShort: '{n} ਦਿ',
     memDeleteAria: 'ਇਹ ਯਾਦ ਮਿਟਾਓ',
     memDeleteConfirm: 'ਕੀ ਇਸ ਕਾਲ ਦੀ ਯਾਦ, ਰਿਮਾਈਂਡਰ ਅਤੇ ਆਵਾਜ਼ ਮਿਟਾਉਣੀ ਹੈ?',
+    echoGateLabel: 'ਹੈੱਡਫੋਨ ਵਰਤ ਰਹੇ ਹੋ? ਅਨੁਵਾਦ ਦੇ ਦੌਰਾਨ ਬੋਲਣ ਲਈ ਇਸਨੂੰ ਬੰਦ ਕਰੋ।',
   },
   'od-IN': {
     htmlLang: 'or',
@@ -1340,6 +1350,7 @@ window.CT_I18N = {
     memDaysShort: '{n} ଦି',
     memDeleteAria: 'ଏହି ସ୍ମୃତି ଲିଭାନ୍ତୁ',
     memDeleteConfirm: 'ଏହି କଲ୍ ସ୍ମୃତି, ରିମାଇଣ୍ଡର ଏବଂ ଅଡିଓ ଲିଭାଇବେ କି?',
+    echoGateLabel: 'ହେଡଫୋନ୍ ବ୍ୟବହାର କରୁଛନ୍ତି କି? ଅନୁବାଦ ମଝିରେ କଥା ହେବାକୁ ଏହାକୁ ବନ୍ଦ କରନ୍ତୁ।',
   },
 };
 

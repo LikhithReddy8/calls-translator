@@ -135,6 +135,8 @@
     if ($('romanToggle')) $('romanToggle').textContent = ui.romanToggle || 'Show in English letters';
     if ($('slowVoiceToggle')) $('slowVoiceToggle').textContent = ui.slowVoiceToggle || 'Slower, clearer voice';
     if ($('slowVoiceCloneNote')) $('slowVoiceCloneNote').textContent = ui.slowVoiceCloneNote || 'Slower voice uses a standard voice, not their own.';
+    if ($('gateToggleText')) $('gateToggleText').textContent = ui.echoGateLabel || 'Using headphones? Turn off to talk over the translation.';
+    if ($('gateToggle')) $('gateToggle').setAttribute('aria-label', ui.echoGateLabel || 'Using headphones? Turn off to talk over the translation.');
     if ($('privacyLink')) {
       $('privacyLink').textContent = ui.privacyLink || 'Privacy';
       $('privacyLink').setAttribute('href', `/privacy?lang=${encodeURIComponent(effectiveLang)}`);
