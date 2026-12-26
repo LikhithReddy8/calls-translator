@@ -35,10 +35,12 @@ Source: `evals/M46_STT_BIAS.md`
 
 ## 4_router (20:47)
 
-Live model router (all 110 pairs verified): Gemma 4 for 90 Indian↔Indian + en→od, Sarvam 105B for 19 en↔Indic pairs. A model with 2 errors in 60 s or EWMA >900 ms sits out 60 s; the turn fails over to the next.
+Live model router (all 110 language pairs have a tested route): Gemma 4 for 90 Indian↔Indian + en→od, Sarvam 105B for 19 en↔Indic pairs. A model with 2 errors in 60 s or EWMA >900 ms sits out 60 s; the turn fails over to the next.
 #SarvamYearEndHackathon @SarvamForDevs
 
 Source: `docs/ARCHITECTURE.md`, `tests/test_m203_routing_coverage.py`, `docs/RELEASE_CHECKLIST.md`, `docs/README_AUDIT.md`
+
+[POSTED 20:48 IST: https://x.com/NoQuietCode/status/2136843993040478226, wall submitted]
 
 ---
 
