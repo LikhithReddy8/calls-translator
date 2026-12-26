@@ -639,10 +639,11 @@
         $('gateMeta').textContent = `fwd ${msg.forwarded_frames} · drop ${msg.dropped_frames}`;
       } else if (msg.type === 'limit_reached') {
         intentionalClose = true;
-        showToast(msg.message);
+        showToast(ui.limitReached || 'Call time limit reached.');
         endCall();
       } else if (msg.type === 'error') {
-        showToast(msg.message || ui.callError || 'Call error.');
+        if (msg.message) console.error('call server error:', msg.message);
+        showToast(ui.callError || 'Something went wrong. Please try again.');
       }
     };
 

@@ -6,6 +6,7 @@ import asyncio
 from pathlib import Path
 import sys
 import tempfile
+import time
 import unittest
 from unittest.mock import patch
 
@@ -169,6 +170,50 @@ class TestPeerLeftM173PW(unittest.TestCase):
                                     self.assertGreaterEqual(home_box["height"], 48)
 
                                 await page.close()
+
+                                # M174: localized generic error (raw message only in console) and limit_reached in kn-IN
+                                r2 = await ctx.request.post(
+                                    f"{base}/api/rooms",
+                                    data={"lang_a": "en-IN", "lang_b": "kn-IN", "clone_voice": False},
+                                )
+                                self.assertEqual(r2.status, 201)
+                                rid2 = (await r2.json())["room_id"]
+                                room2 = app[server.MANAGER_KEY].get(rid2)
+                                self.assertIsNotNone(room2)
+
+                                page2 = await ctx.new_page()
+                                console_msgs: list[str] = []
+                                page2.on("console", lambda m: console_msgs.append(m.text))
+                                await page2.goto(
+                                    f"{base}/call/{rid2}?role=callee&lang=kn-IN",
+                                    wait_until="domcontentloaded",
+                                )
+                                await page2.wait_for_function(
+                                    "() => document.documentElement.lang === 'kn'",
+                                    timeout=5000,
+                                )
+                                await page2.locator("#answerBtn").click()
+                                await page2.locator("#activeControls").wait_for(state="visible", timeout=5000)
+
+                                await room2.broadcast_json({"type": "error", "message": "RAW_SERVER_DETAIL_M174"})
+                                toast = page2.locator("#toast")
+                                await toast.wait_for(state="visible", timeout=5000)
+                                self.assertEqual((await toast.text_content() or "").strip(), kn["callError"])
+                                self.assertNotIn("RAW_SERVER_DETAIL_M174", await toast.text_content() or "")
+                                self.assertTrue(any("RAW_SERVER_DETAIL_M174" in t for t in console_msgs))
+
+                                async with aiohttp.ClientSession() as sess:
+                                    ws_c = await sess.ws_connect(f"{base}/ws/call/{rid2}/caller")
+                                    await asyncio.sleep(0.1)
+                                    room2.started_at = time.monotonic() - cfg.max_call_seconds - 5
+                                    await ws_c.send_json({"type": "ping"})
+                                    await page2.locator("#afterCallHomeBtn").wait_for(state="visible", timeout=5000)
+                                    toast_limit = (await toast.text_content() or "").strip()
+                                    self.assertEqual(toast_limit, kn["limitReached"])
+                                    self.assertNotIn("Demo call time limit reached", toast_limit)
+                                    await ws_c.close()
+
+                                await page2.close()
                             finally:
                                 await ctx.close()
                         finally:
