@@ -4,18 +4,18 @@ Walked through `http://127.0.0.1:8000` with Playwright at `390×844` (no live mi
 
 ## Pages checked
 - **Home (`/`)**: `Start call`, `Try Demo Call` (`#demoBtn`), `One-Laptop Judge Mode` (`/try`), `Voice Messages` (`/autotalk`), `Memories & Care` (`/memories`), `Privacy` (`/privacy`).
-- **Call (`/call/{room}`)**: `Start speaking` (`#joinBtn`), incoming-call `Answer` (`#answerBtn`) / `Decline` (`#declineBtn`), own-voice consent `Yes, use my voice` (`#ownVoiceYes`) / `No, use a standard voice` (`#ownVoiceNo`), `Show in English letters` (`#romanToggle`), `Slower, clearer voice` (`#slowVoiceToggle`), `Dev stats` (`#devStatsToggle`), AI-voice label (`#aiVoiceBadge`), and `#toast` connection-lost rejoin prompt (`#joinBtn` re-enabled).
-- **One-Laptop Judge Mode (`/try`)**: renders cleanly, `0` small controls, home link works.
+- **Call (`/call/{room}`)**: `Start speaking` (`#joinBtn`), incoming-call `Answer` (`#answerBtn`) / `Decline` (`#declineBtn`), own-voice consent `Yes, use my voice` (`#ownVoiceYes`) / `No, use a standard voice` (`#ownVoiceNo`), separate `#ownVoiceNote` (`#ownVoiceOff`) and `#peerOwnVoiceNote`, `Show in English letters` (`#romanToggle`), `Slower, clearer voice` (`#slowVoiceToggle`), `Dev stats` (`#devStatsToggle`), AI-voice label (`#aiVoiceBadge`), peer-left banner (`#peerLeftBanner`, `#peerLeftHangupBtn`), declined recovery (`#peerDeclinedCard`, `#callAgainBtn`, `#callAgainShare`), `#afterCallHomeBtn`, and `#toast` connection-lost rejoin prompt (`#joinBtn` re-enabled).
+- **One-Laptop Judge Mode (`/try`)**: renders cleanly, `0` small controls, home link works; `Play sample (English)` / `Play sample (Kannada)` stay disabled until both legs receive `ready`, `#langA`/`#langB` lock while active, AI-voice badges (`#callerAiBadge`, `#calleeAiBadge`) show on both panels, and `Start again` (`#resetBtn`) resets cleanly on `limit_reached` or disconnect.
 - **Voice Messages (`/autotalk`)**: renders cleanly, `← Back to Live Calls` works; `/autotalk/{msg_id}?for=callee` localizes recipient controls in `msg.lang_b` via `web/autotalk_i18n.js` while sender view (no `?for=callee`) stays English (`tests/test_autotalk_i18n_m160_pw.py`).
 - **Memories & Care (`/memories`)**: renders cleanly, `← Back to Live Calls` works.
 - **Privacy (`/privacy`)**: renders cleanly, 2 home/back links work; `?lang=xx-IN` displays the localized 3-sentence `#privacySummary` via CSP-safe `web/privacy.js` (`#privacyLink` on `/call` passes the active locale).
-- **Elder-side i18n (`web/i18n.js`, `88` keys × `11` languages):** callee consent dialog, toggles, `Privacy` link, and `#captions` `aria-label` verified in `kn-IN` (`tests/test_callee_i18n_m155_pw.py`).
+- **Elder-side i18n (`web/i18n.js`, `101` keys × `11` languages):** callee consent dialog, toggles, `Privacy` link, and `#captions` `aria-label` verified in `kn-IN` (`tests/test_callee_i18n_m155_pw.py`).
 - **M105 page check (re-run after `/sw.js` + `/manifest.json` 500 fix):** `12/12` checks clean across `390×844` and `1280×800` (`0` console errors, `0` failed requests; `evals/m105_console.json`).
 
 ## Findings
 - **Console errors:** `0`
 - **HTTP 4xx/5xx:** `0`
-- **Horizontal overflow (`scrollWidth > innerWidth`):** `0` across all 5 pages (`390 == 390`).
+- **Horizontal overflow (`scrollWidth > innerWidth`):** `0` across all 6 pages (`390 == 390`).
 - **Dead ends:** `0` (every subpage links back to `/`).
 - **Tap targets `< 48 px` found:**
   1. `a.pill` (`← Back to Live Calls`) on `/autotalk` and `/memories` measured `144×24 px`.
