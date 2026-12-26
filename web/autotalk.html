@@ -56,9 +56,9 @@
           <button id="deleteMsgBtn" class="btn ghost" type="button" style="min-height:48px;min-width:48px">Delete</button>
         </div>
         <hr style="border:none;border-top:1px solid var(--border);width:100%">
-        <h3 style="margin:0;font-size:1rem">Talk back (Callee reply)</h3>
+        <h3 id="replyHeading" style="margin:0;font-size:1rem">Talk back (Callee reply)</h3>
         <label for="replyText">
-          <span>Your reply (or record voice below)</span>
+          <span id="replyLabel">Your reply (or record voice below)</span>
           <input id="replyText" type="text" placeholder="Type reply in callee language (or record below)" style="padding:.75rem;border-radius:10px;border:1px solid var(--border);font-size:1rem">
         </label>
         <div class="control-row">
@@ -82,6 +82,8 @@
     <div id="errBox" class="alert hidden"></div>
   </main>
 
+<script src="/static/i18n.js"></script>
+<script src="/static/autotalk_i18n.js"></script>
 <script>
 const $ = (id) => document.getElementById(id);
 const parts = location.pathname.split('/').filter(Boolean);
@@ -106,8 +108,10 @@ function int16ToB64(chunks) {
 }
 
 async function recordSnippet(btn, onDone) {
+  const tr = window.CT_AUTOTALK_I18N;
+  const isReply = btn && btn.id === 'recReplyBtn';
   btn.disabled = true;
-  btn.textContent = 'Recording (3s)…';
+  btn.textContent = (isReply && tr) ? tr.get('atRecording', 'Recording (3s)…') : 'Recording (3s)…';
   const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
   const ctx = new AudioContext();
   const src = ctx.createMediaStreamSource(stream);
@@ -128,14 +132,15 @@ async function recordSnippet(btn, onDone) {
   await new Promise((r) => setTimeout(r, 3000));
   proc.disconnect(); src.disconnect(); ctx.close(); stream.getTracks().forEach((t) => t.stop());
   btn.disabled = false;
-  btn.textContent = 'Voice ready ✓';
+  btn.textContent = (isReply && tr) ? tr.get('atVoiceReady', 'Voice ready ✓') : 'Voice ready ✓';
   onDone(int16ToB64(chunks));
 }
 
 function renderDetail(m) {
+  const tr = window.CT_AUTOTALK_I18N;
   $('detailCard').classList.remove('hidden');
   $('detailTitle').textContent = `${m.lang_a} ⇄ ${m.lang_b}`;
-  $('detailBadge').textContent = m.status === 'replied' ? 'Replied' : 'Waiting for reply';
+  if (tr) tr.applyRecipient(m);
   $('detailBadge').className = `state ${m.status === 'replied' ? 'live' : 'playing'}`;
   $('callerText').textContent = m.caller_text;
   $('callerMeta').textContent = `caller · ${m.lang_a}`;
@@ -144,17 +149,17 @@ function renderDetail(m) {
   if (m.outgoing_audio_url) $('outAudio').src = m.outgoing_audio_url;
   $('copyShare').onclick = async () => {
     await navigator.clipboard.writeText(`${location.origin}${m.share_url}`);
-    $('copyShare').textContent = 'Copied!';
-    setTimeout(() => ($('copyShare').textContent = 'Copy Callee Link'), 1400);
+    $('copyShare').textContent = tr ? tr.get('atCopied', 'Copied!') : 'Copied!';
+    setTimeout(() => ($('copyShare').textContent = tr ? tr.get('atCopyLink', 'Copy Callee Link') : 'Copy Callee Link'), 1400);
   };
   if ($('deleteMsgBtn')) {
     $('deleteMsgBtn').onclick = async () => {
-      if (!confirm('Delete this Auto-Talk message and its audio?')) return;
+      if (!confirm(tr ? tr.get('atDeleteConfirm', 'Delete this Auto-Talk message and its audio?') : 'Delete this Auto-Talk message and its audio?')) return;
       const r = await fetch(`/api/autotalk/${encodeURIComponent(m.msg_id)}`, { method: 'DELETE' });
       if (r.ok) {
         location.href = '/autotalk';
       } else {
-        showErr('Could not delete message.');
+        showErr(tr ? tr.get('atDeleteFailed', 'Could not delete message.') : 'Could not delete message.');
       }
     };
   }
@@ -219,7 +224,7 @@ async function init() {
   if (activeMsgId) {
     const res = await fetch(`/api/autotalk/${encodeURIComponent(activeMsgId)}`);
     if (res.ok) renderDetail(await res.json());
-    else showErr('Auto-Talk message not found.');
+    else showErr(window.CT_AUTOTALK_I18N ? window.CT_AUTOTALK_I18N.get('atNotFound', 'Auto-Talk message not found.') : 'Auto-Talk message not found.');
   }
 }
 
@@ -247,7 +252,7 @@ $('sendReplyBtn').onclick = async () => {
     body: JSON.stringify({ text: $('replyText').value, audio_b64: replyAudioB64 }),
   });
   const data = await res.json();
-  if (!res.ok) { showErr(data.error || 'Reply failed.'); return; }
+  if (!res.ok) { showErr(data.error || (window.CT_AUTOTALK_I18N ? window.CT_AUTOTALK_I18N.get('atReplyFailed', 'Reply failed.') : 'Reply failed.')); return; }
   renderDetail(data);
   loadInbox();
 };
