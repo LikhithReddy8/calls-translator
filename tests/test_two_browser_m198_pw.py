@@ -475,12 +475,14 @@ class TestTwoBrowserM198PW(unittest.TestCase):
                                 timeout=5000,
                             )
 
-                            # 4. Caller closes tab mid-playback -> TTS cancelled and elder sees Kannada peer-left banner
+                            # 4. Caller closes tab mid-playback -> elder sees the Kannada peer-left banner, and the caller's last
+                            #    sentence keeps playing for the elder (the listener is still on the call; M253 only stops
+                            #    voice for a listener who left)
                             await caller.close()
                             await callee.locator("#peerLeftBanner").wait_for(state="visible", timeout=5000)
                             self.assertEqual((await callee.locator("#peerLeftText").text_content() or "").strip(), kn["peerLeft"])
                             self.assertEqual((await callee.locator("#peerLeftHangupBtn").text_content() or "").strip(), kn["peerLeftHangup"])
-                            self.assertGreaterEqual(tts_cancelled["n"], 1)
+                            self.assertEqual(tts_cancelled["n"], 0)
                             await callee.close()
                         finally:
                             await caller_ctx.close()

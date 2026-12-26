@@ -1084,8 +1084,8 @@ class CallRoom:
                     stt_task.cancel()
             if pending_flush_task is not None and not pending_flush_task.done():
                 pending_flush_task.cancel()
-            if active_turn_task is not None and not active_turn_task.done():
-                active_turn_task.cancel()
+            # Don't cancel active_turn_task here: the listener is still on the call, so the speaker's
+            # last sentence should still reach them (session.end above already waited for it).
             if pending_parts:
                 peer_ws = self.sockets.get(peer)
                 if peer_ws is not None and not peer_ws.closed and not self.ended:
