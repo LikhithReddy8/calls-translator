@@ -199,6 +199,8 @@ select:focus, input[type="text"]:focus {
   cursor: pointer;
 }
 .chip-link:hover { background: #fff; }
+/* Footer link may wrap at large text on narrow phones (Linux fonts are wider; M276 CI). */
+.notice .chip-link { white-space: normal; max-width: 100%; overflow-wrap: anywhere; }
 
 .share-box {
   display: flex;
