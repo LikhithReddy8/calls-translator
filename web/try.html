@@ -42,6 +42,7 @@
         <select id="langB" class="try-select" aria-label="Callee language"></select>
         <button id="startBtn" type="button" class="btn primary">Start session</button>
         <button id="saveMemBtn" type="button" class="btn secondary hidden">Save memory</button>
+        <button id="resetBtn" type="button" class="btn primary hidden" style="min-height:48px">Start again</button>
       </div>
     </header>
 
@@ -61,9 +62,10 @@
           <h2 class="panel-title"><span>Caller</span><span id="callerLangTag" class="pill">English</span></h2>
           <span id="callerChip" class="latency-chip" aria-label="Caller latency">⚡ — ms</span>
         </div>
+        <div class="ai-voice-row" style="text-align:left"><span id="callerAiBadge" class="ai-voice-badge" role="note" aria-label="AI voice">AI voice</span></div>
         <div id="callerCaptions" class="panel-captions" aria-live="polite" aria-label="Caller captions"><div class="empty-hint">Translated words heard by Caller appear here.</div></div>
         <div class="sample-row">
-          <button id="sampleCallerBtn" type="button" class="btn secondary" disabled>▶ Play sample line</button>
+          <button id="sampleCallerBtn" type="button" class="btn secondary" disabled>▶ Play sample (English)</button>
           <span class="tiny" style="align-self:center">“Did you take your Dolo 650 after lunch?”</span>
         </div>
       </article>
@@ -73,9 +75,10 @@
           <h2 class="panel-title"><span>Callee</span><span id="calleeLangTag" class="pill">ಕನ್ನಡ</span></h2>
           <span id="calleeChip" class="latency-chip" aria-label="Callee latency">⚡ — ms</span>
         </div>
+        <div class="ai-voice-row" style="text-align:left"><span id="calleeAiBadge" class="ai-voice-badge" role="note" aria-label="AI voice">AI voice</span></div>
         <div id="calleeCaptions" class="panel-captions" aria-live="polite" aria-label="Callee captions"><div class="empty-hint">Translated words heard by Callee appear here.</div></div>
         <div class="sample-row">
-          <button id="sampleCalleeBtn" type="button" class="btn secondary" disabled>▶ Play sample line</button>
+          <button id="sampleCalleeBtn" type="button" class="btn secondary" disabled>▶ Play sample (Kannada)</button>
           <span class="tiny" style="align-self:center">“ಹೌದು ಮಗೂ, ಈಗ ತಿಂದೆ. BP ಚೆನ್ನಾಗಿದೆ.”</span>
         </div>
       </article>
@@ -89,7 +92,10 @@
   const $ = (id) => document.getElementById(id);
 
   let roomId = '';
+  let resetting = false;
+  let calleeTimer = null;
   const sockets = { caller: null, callee: null };
+  const readyLegs = { caller: false, callee: false };
   let playCtx = null;
   const nextPlay = { caller: 0, callee: 0 };
   const activeNodes = { caller: [], callee: [] };
@@ -160,6 +166,58 @@
     chip.className = `latency-chip ${cls}`;
   }
 
+  function showSessionEnded(message) {
+    if (resetting) return;
+    $('tryError').textContent = message;
+    $('tryError').classList.remove('hidden');
+    $('tryStatus').textContent = message;
+    ['micOffBtn', 'micCallerBtn', 'micCalleeBtn', 'sampleCallerBtn', 'sampleCalleeBtn'].forEach((id) => ($(id).disabled = true));
+    $('resetBtn').classList.remove('hidden');
+  }
+
+  function resetSession() {
+    resetting = true;
+    if (calleeTimer) { clearTimeout(calleeTimer); calleeTimer = null; }
+    for (const r of ['caller', 'callee']) {
+      cancelAudio(r);
+      const s = sockets[r];
+      sockets[r] = null;
+      if (s && (s.readyState === WebSocket.OPEN || s.readyState === WebSocket.CONNECTING)) {
+        try { s.close(); } catch (_) {}
+      }
+    }
+    if (micStream) {
+      micStream.getTracks().forEach((t) => t.stop());
+      micStream = null;
+    }
+    if (processor) { processor.disconnect(); processor = null; }
+    if (source) { source.disconnect(); source = null; }
+    if (capCtx) { capCtx.close().catch(() => {}); capCtx = null; }
+    pcmRemainder = new Int16Array(0);
+    setMicUI('off');
+    roomId = '';
+    readyLegs.caller = false;
+    readyLegs.callee = false;
+    $('langA').disabled = false;
+    $('langB').disabled = false;
+    $('startBtn').disabled = false;
+    $('saveMemBtn').disabled = false;
+    $('saveMemBtn').textContent = 'Save memory';
+    $('saveMemBtn').classList.add('hidden');
+    $('resetBtn').classList.add('hidden');
+    $('tryError').classList.add('hidden');
+    $('tryError').textContent = '';
+    ['micOffBtn', 'micCallerBtn', 'micCalleeBtn', 'sampleCallerBtn', 'sampleCalleeBtn'].forEach((id) => ($(id).disabled = true));
+    $('callerCaptions').innerHTML = '<div class="empty-hint">Translated words heard by Caller appear here.</div>';
+    $('calleeCaptions').innerHTML = '<div class="empty-hint">Translated words heard by Callee appear here.</div>';
+    $('callerChip').textContent = '⚡ — ms';
+    $('callerChip').className = 'latency-chip';
+    $('calleeChip').textContent = '⚡ — ms';
+    $('calleeChip').className = 'latency-chip';
+    $('tryStatus').textContent = 'Press “Start session” to open both legs.';
+    setTimeout(() => { resetting = false; }, 0);
+  }
+
   function connectLeg(role) {
     const proto = location.protocol === 'https:' ? 'wss' : 'ws';
     const ws = new WebSocket(`${proto}://${location.host}/ws/call/${encodeURIComponent(roomId)}/${role}`);
@@ -175,6 +233,11 @@
         targets = msg.targets_ms || targets;
         if (role === 'caller') $('callerLangTag').textContent = msg.src_label || msg.src_lang;
         else $('calleeLangTag').textContent = msg.src_label || msg.src_lang;
+        readyLegs[role] = true;
+        if (readyLegs.caller && readyLegs.callee && !resetting) {
+          ['micOffBtn', 'micCallerBtn', 'micCalleeBtn', 'sampleCallerBtn', 'sampleCalleeBtn'].forEach((id) => ($(id).disabled = false));
+          $('tryStatus').textContent = 'Both legs connected — click a sample button or pick a shared mic side.';
+        }
       } else if (msg.type === 'caption') {
         appendBubble(role, msg.tgt_text, msg.src_text, true);
       } else if (msg.type === 'caption_echo') {
@@ -183,10 +246,16 @@
         cancelAudio(role);
       } else if (msg.type === 'latency') {
         updateChip(role, msg.hud);
+      } else if (msg.type === 'limit_reached') {
+        showSessionEnded(msg.message || 'Session time limit reached. Click Start again.');
       } else if (msg.type === 'error') {
         $('tryError').textContent = msg.message || 'WebSocket error.';
         $('tryError').classList.remove('hidden');
       }
+    };
+    ws.onclose = () => {
+      if (sockets[role] !== ws) return;
+      showSessionEnded('Connection closed. Click Start again to begin a new session.');
     };
   }
 
@@ -275,7 +344,10 @@
     btn.disabled = true;
     $('tryStatus').textContent = `Streaming sample line into ${role}…`;
     try {
-      const wavBuf = await fetch(`/api/demo/assets/${encodeURIComponent(clipId)}`).then((r) => r.arrayBuffer());
+      const res = await fetch(`/api/demo/assets/${encodeURIComponent(clipId)}`);
+      if (!res.ok) throw new Error(`Sample unavailable (${res.status}).`);
+      const wavBuf = await res.arrayBuffer();
+      if (wavBuf.byteLength < 44) throw new Error('Sample audio was empty.');
       const pcmBytes = new Uint8Array(wavBuf, 44);
       const frameBytes = FRAME_SAMPLES * 2;
       for (let off = 0; off < pcmBytes.length; off += frameBytes) {
@@ -297,35 +369,54 @@
         await new Promise((r) => setTimeout(r, 20));
       }
       $('tryStatus').textContent = `Sample line sent to ${role}.`;
+    } catch (err) {
+      $('tryError').textContent = (err && err.message) || 'Could not play sample line.';
+      $('tryError').classList.remove('hidden');
     } finally {
-      btn.disabled = false;
+      if (roomId && sockets[role] && sockets[role].readyState === WebSocket.OPEN) {
+        btn.disabled = false;
+      }
     }
   }
 
   $('startBtn').onclick = async () => {
     $('tryError').classList.add('hidden');
+    $('resetBtn').classList.add('hidden');
     $('startBtn').disabled = true;
-    const res = await fetch('/api/rooms', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ lang_a: $('langA').value, lang_b: $('langB').value, caller_voice: 'male', callee_voice: 'female', gate_mode: 'aec+gate' }),
-    });
-    const data = await res.json();
-    if (!res.ok) {
-      $('tryError').textContent = data.error || 'Could not start session.';
+    $('langA').disabled = true;
+    $('langB').disabled = true;
+    let res;
+    let data = {};
+    try {
+      res = await fetch('/api/rooms', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ lang_a: $('langA').value, lang_b: $('langB').value, caller_voice: 'male', callee_voice: 'female', gate_mode: 'aec+gate' }),
+      });
+      data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.room_id) {
+        throw new Error(data.error || 'Could not start session.');
+      }
+    } catch (err) {
+      $('tryError').textContent = (err && err.message) || 'Could not start session.';
       $('tryError').classList.remove('hidden');
       $('startBtn').disabled = false;
+      $('langA').disabled = false;
+      $('langB').disabled = false;
       return;
     }
     roomId = data.room_id;
+    resetting = false;
+    readyLegs.caller = false;
+    readyLegs.callee = false;
     ensurePlayCtx();
     connectLeg('caller');
-    setTimeout(() => connectLeg('callee'), 300);
-    ['micOffBtn', 'micCallerBtn', 'micCalleeBtn', 'sampleCallerBtn', 'sampleCalleeBtn'].forEach((id) => ($(id).disabled = false));
+    calleeTimer = setTimeout(() => { if (roomId && !resetting) connectLeg('callee'); }, 300);
     $('saveMemBtn').classList.remove('hidden');
-    $('tryStatus').textContent = 'Both legs connected — click “Play sample line” or pick a shared mic side.';
+    $('tryStatus').textContent = 'Connecting both legs…';
   };
 
+  $('resetBtn').onclick = resetSession;
   $('micOffBtn').onclick = () => setMicUI('off');
   $('micCallerBtn').onclick = async () => { if (await ensureMic()) setMicUI('caller'); };
   $('micCalleeBtn').onclick = async () => { if (await ensureMic()) setMicUI('callee'); };
@@ -335,8 +426,20 @@
     if (!roomId) return;
     $('saveMemBtn').disabled = true;
     $('saveMemBtn').textContent = 'Saving…';
-    await fetch(`/api/rooms/${encodeURIComponent(roomId)}/memory`, { method: 'POST' });
-    location.href = '/memories';
+    try {
+      const res = await fetch(`/api/rooms/${encodeURIComponent(roomId)}/memory`, { method: 'POST' });
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        throw new Error(data.error || 'Could not save memory.');
+      }
+      location.href = '/memories';
+      return;
+    } catch (err) {
+      $('tryError').textContent = (err && err.message) || 'Could not save memory.';
+      $('tryError').classList.remove('hidden');
+      $('saveMemBtn').disabled = false;
+      $('saveMemBtn').textContent = 'Save memory';
+    }
   };
 
   initLanguages();
