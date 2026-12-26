@@ -1,0 +1,33 @@
+{
+  "date": "2026-12-26",
+  "today_credits": 15.6738,
+  "total_credits": 99.8664,
+  "remaining_credits": 1000.1336,
+  "daily_cap": 120.0,
+  "today_calls": 624,
+  "total_calls": 5095,
+  "by_api": {
+    "tts": 41.716,
+    "translate": 12.85,
+    "llm": 20.361325,
+    "stt": 24.939026
+  },
+  "freeze_active": false,
+  "daily_cap_reached": false,
+  "cost_per_minute": {
+    "rooms_analyzed": 130,
+    "total_stt_leg_min": 31.0,
+    "est_twoway_call_min": 15.5,
+    "total_room_credits": 36.3489,
+    "inr_per_stt_leg_min": 1.17,
+    "inr_per_twoway_call_min": 2.34,
+    "full_calls_ge_30s": 6,
+    "full_calls_inr_per_min": 1.69,
+    "by_api": {
+      "tts": 18.712,
+      "translate": 1.012,
+      "llm": 1.12396,
+      "stt": 15.500945
+    }
+  }
+}
