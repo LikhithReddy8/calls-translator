@@ -968,7 +968,8 @@ class CallRoom:
                                     await self.barge_in(role)
                                     flush_early = True
                             if flush_early:
-                                last_audio_at = time.perf_counter()
+                                if allow_pb:
+                                    last_audio_at = time.perf_counter()
                                 gate.clear_playback_gate()
                                 if stt_task is None:
                                     await stt.connect()
