@@ -13,7 +13,7 @@ Use two phones in separate rooms (or far enough apart to avoid direct voice blee
    ./scripts/tunnel.sh
    ```
 2. **Phone A (Caller, English):** Open `https://<tunnel-host>/?key=<ACCESS_KEY>` (one tap unlocks and strips `?key=`). Pick `English` → `ಕನ್ನಡ · Kannada`, tap **Start call**, tap **Copy** on the invite link, and send it to Phone B.
-3. **Phone B (Callee, Kannada, speakerphone):** Tap the invite link (already carries `&key=`). Confirm the screen is in Kannada (`ಕರೆ ಮಾಡುವವರು ಕರೆ ಮಾಡುತ್ತಿದ್ದಾರೆ`), then tap **Answer** (green).
+3. **Phone B (Callee, Kannada, speakerphone):** Tap the invite link (already carries `&key=`). Confirm the screen is in Kannada (title `ಒಳಬರುವ ಕರೆ`, "Incoming call"), then tap **Answer** (green).
 4. **Test lines to say (wait for translation audio to finish between turns 1–3):**
    - **Turn 1 (Phone A, English):** *"Did you take your Dolo 650 after lunch?"*
    - **Turn 2 (Phone B, Kannada):** *"ಹೌದು ಮಗೂ, ಈಗ ತಿಂದೆ. BP ಚೆನ್ನಾಗಿದೆ."*
@@ -31,9 +31,12 @@ Use two phones in separate rooms (or far enough apart to avoid direct voice blee
 ## Run 2: Experimental Flags ON (`BARGEIN_DURING_PLAYBACK=1`, `FRAGMENT_HOLD_ON_RESUME=1`)
 
 1. **Restart the server with both flags enabled:**
+   Stop the running server first (Ctrl+C in its terminal), then from the workspace root:
    ```bash
+   set -a && . spikes/.env && set +a && cd app && \
    BARGEIN_DURING_PLAYBACK=1 FRAGMENT_HOLD_ON_RESUME=1 python3 -m calls_translator.server
    ```
+   The tunnel keeps running; the same link works. After the test, restart without the two flags to go back to defaults.
 2. **Repeat steps 2–6** on a fresh call with the exact same 4 turns (keeping Phone B on speakerphone).
 3. **Optional headphones check:** On Phone A, uncheck *"Using headphones? Turn off to talk over the translation."* (`aec_only`) only when both phones wear headphones.
 
