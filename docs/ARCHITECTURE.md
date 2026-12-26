@@ -35,6 +35,16 @@ flowchart LR
      1. If the primary model errors before emitting a token, `stream_clauses` / `ModelRouter` records the error (`2` errors in `60 s` or EWMA `> 900 ms` benches that model for `60 s`) and retries the next candidate model.
      2. In `StreamingLLMTranslator.translate` (`sarvam_client.py:527`), a **`350 ms` hedge** races `mayura:v1` (`TranslateClient.translate`, `sarvam_client.py:136`) in parallel; if the LLM stalls or raises, `mayura:v1` answers cleanly.
 
+### How the model is picked
+
+| Pair group (110 ordered pairs) | Primary | Fallbacks | Source / eval |
+|---|---|---|---|
+| `en-IN ↔ Indic` (19 pairs, except `en-IN → od-IN`) | `sarvam-105b-conversations` | `gemma4`, `mayura:v1` (`350 ms` hedge) | `evals/routing_table.json` (`ModelRouter._load`, `ModelRouter._clear_win` `MIN_ITEMS=12`) + `default_order` |
+| `en-IN → od-IN` (1 pair) | `gemma4` | `sarvam-105b-conversations`, `mayura:v1` (`350 ms` hedge) | `evals/routing_table.json` (`scripts/mt_route_table.py`) |
+| `Indic ↔ Indic` (16 measured pairs) | `gemma4` | `sarvam-105b-conversations`, `mayura:v1` (`350 ms` hedge) | `evals/routing_table.json` (`scripts/mt_route_table.py`) |
+| `Indic ↔ Indic` (74 unmeasured pairs) | `gemma4` | `sarvam-105b-conversations`, `mayura:v1` (`350 ms` hedge) | `ModelRouter.default_order` (`model_router.py`) |
+| `X → en-IN` direct STT mode | `saaras:v4` (`mode=translate`) | — (direct audio→English) | `evals/M35_LATENCY.md` (`CallRoom` direct mode) |
+
 4. **Guards & script normaliser (`sarvam_client.py:602`, `glossary.py:642, 686`):**
    - `_apply_number_guard` (`sarvam_client.py:602`) checks exact digit preservation (`100%` on 27 digit items in `docs/FIDELITY_EVAL.md`).
    - `normalize_devanagari_rare` (`glossary.py:686`) maps Tamil/Dravidian-only Devanagari letters (`ऩ→न`, `ऱ→र`, `ऴ→ळ`) for `hi-IN`/`mr-IN` before both TTS and captions.
