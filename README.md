@@ -44,7 +44,7 @@ Built fresh during the **Sarvam Year-End Hackathon (Dec 25–29, 2026)**. Demo s
 
 More judge & submission docs: **[`docs/SUBMISSION.md`](docs/SUBMISSION.md)** · **[`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)** (life of one spoken sentence & [credit safety](docs/ARCHITECTURE.md#credit-safety)) · **[`docs/KNOWN_LIMITATIONS.md`](docs/KNOWN_LIMITATIONS.md)** (what does not work yet) · **[`docs/REAL_PHONE_TEST.md`](docs/REAL_PHONE_TEST.md)** (10-min two-phone speakerphone test) · **[`docs/WHAT_WE_TRIED.md`](docs/WHAT_WE_TRIED.md)** (experiments we measured and did not ship) · **[`CHANGELOG.md`](CHANGELOG.md)** (`v1.0.0`) · **[`docs/deck/index.html`](docs/deck/index.html)** (10-slide printable deck; open locally: `open docs/deck/index.html`) · **[`docs/VIDEO_SCRIPT.md`](docs/VIDEO_SCRIPT.md)** (90–120 s shot list).
 
-## Why This Doesn't Exist Yet
+## How Calls Translator Compares
 
 _Competitor details as of Dec 2026, from their public product pages._
 
@@ -53,11 +53,11 @@ _Competitor details as of Dec 2026, from their public product pages._
 | **Apple Live Translation** | None (0 Indian langs) | Yes (iPhone) | No | No | No |
 | **Samsung Live Translate** | Hindi, Gujarati | Yes (flagship Galaxy) | No | No | No |
 | **Pixel Voice Translate** | Hindi only | Yes (Pixel) | No | No | No |
-| **TrueSay** | Lists `ta`, `te`, `kn` | Browser link | No | Not documented | No |
+| **TrueSay** | Lists `ta`, `te`, `kn` | Browser link | No | Not documented | Summary + transcript (no care reminders) |
 | **TaiTalk** | 70 langs incl. `kn`, `ta`, `te` | Yes (app-to-app) | No | Not documented | No |
 | **Calls Translator** | **All 11 Sarvam langs + auto-detect** | **Zero-install PWA** | **Twilio adapter ready** | **Yes (100% live)** | **Yes (bilingual + voice recap)** |
 
-- **Calls Translator** combines Indic call translation + feature-phone readiness + exact number/medicine fidelity + post-call family memory:
+- **Calls Translator** combines 11-language Indic↔Indic call translation + PSTN-ready (mock-tested) adapter + live exact-number/unit fidelity + care reminders with cached voice recaps:
   1. **Live Call (mobile-first PWA):** Sub-second voice translation between any two languages (`en`, `kn`, `hi`, `te`, `ta`, `ml`, `mr`, `bn`, `gu`, `pa`, `od` + auto-detect), hardened barge-in, and localized big-font callee UI. *(Twilio PSTN keypad-phone adapter built and mock-tested.)*
   2. **Auto-Talk (async voice messages):** Record a voice note in your language → recipient hears a translated natural voice message → talks back → you receive their translated voice + text reply.
   3. **Call Memory & Care Nudges:** Every call produces a bilingual summary card, cached voice recap, extracted health/follow-up reminders (BP tablet, meds, Sunday call), and a daily call streak.

@@ -22,7 +22,7 @@
 | **Apple Live Translation** | None (0 Indian langs) | Yes (iPhone) | No | No | No |
 | **Samsung Live Translate** | Hindi, Gujarati | Yes (flagship Galaxy) | No | No | No |
 | **Pixel Voice Translate** | Hindi only | Yes (Pixel) | No | No | No |
-| **TrueSay** | Lists `ta`, `te`, `kn` (browser link) | Browser link | No | Not documented | No |
+| **TrueSay** | Lists `ta`, `te`, `kn` (browser link) | Browser link | No | Not documented | Summary + transcript (no care reminders) |
 | **TaiTalk** | 70 langs incl. `kn`, `ta`, `te` | Yes (app-to-app) | No | Not documented | No |
 | **Calls Translator** | **All 11 Sarvam langs + auto-detect** | **Zero-install PWA** | **Twilio adapter ready** | **Yes (100% live)** | **Yes (bilingual + voice recap)** |
 

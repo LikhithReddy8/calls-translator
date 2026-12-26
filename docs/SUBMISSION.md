@@ -90,7 +90,7 @@ Unlike generic translators, we protect what matters on family calls: a **number 
 ## What's New vs Existing Products
 
 - **vs Apple / Samsung / Pixel:** Zero flagship hardware needed, covers **all 11 Sarvam languages** (not just Hindi/Gujarati), adds number/unit safety guards + Call Memory + care reminders.
-- **vs TrueSay / TaiTalk / generic apps:** Open-source verifiable sub-second latency, **100% live exact-number fidelity**, **`5 ml → 5000 liters` dose/unit safety guard**, **noisy-home DSP (<0.14 ms/frame)**, **keypad-phone PSTN adapter built + mock-tested**, and **₹1.69/min** unit economics (`evals/cost_per_min_dec26.json`).
+- **vs TrueSay / TaiTalk / generic apps:** **11-language Indic↔Indic calls (incl. `kn⇄hi`)**, open-source verifiable sub-second latency, **100% live exact-number fidelity**, **`5 ml → 5000 liters` dose/unit safety guard**, **noisy-home DSP (<0.14 ms/frame)**, **auto-extracted care reminders + cached voice recaps**, **keypad-phone PSTN-ready (mock-tested) adapter**, and **₹1.69/min** unit economics (`evals/cost_per_min_dec26.json`).
 
 ## Built Fresh During the Hackathon (Git Log: `2026-12-25`)
 
