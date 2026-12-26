@@ -82,6 +82,8 @@ class Settings:
     fragment_max_hold_ms: int = 4000
     # Optional TTS pronunciation dictionary (default OFF; uploads evals/pronunciations.json on startup)
     tts_pronunciation_dict: bool = False
+    # Optional barge-in + pre-roll flush while peer TTS is playing (default OFF)
+    bargein_during_playback: bool = False
 
     @classmethod
     def from_env(cls, env_path: Path | None = None) -> "Settings":
@@ -110,4 +112,5 @@ class Settings:
             fragment_resume_probe_ms=_env_int("FRAGMENT_RESUME_PROBE_MS", 300),
             fragment_max_hold_ms=_env_int("FRAGMENT_MAX_HOLD_MS", 4000),
             tts_pronunciation_dict=_env_bool("TTS_PRONUNCIATION_DICT", False),
+            bargein_during_playback=_env_bool("BARGEIN_DURING_PLAYBACK", False),
         )

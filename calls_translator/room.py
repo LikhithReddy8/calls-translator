@@ -125,9 +125,10 @@ class CallRoom:
             "callee": BargeInGuard(grace_ms=300, min_speech_ms=400, min_partial_words=2),
         }
         # Rolling 600ms pre-roll buffer per listener so replies starting in hangover never clip.
+        preroll_max_ms = 2000 if settings.bargein_during_playback else 600
         self.preroll_buffers: Dict[str, PreRollBuffer] = {
-            "caller": PreRollBuffer(max_ms=600, frame_ms=settings.frame_ms),
-            "callee": PreRollBuffer(max_ms=600, frame_ms=settings.frame_ms),
+            "caller": PreRollBuffer(max_ms=preroll_max_ms, frame_ms=settings.frame_ms),
+            "callee": PreRollBuffer(max_ms=preroll_max_ms, frame_ms=settings.frame_ms),
         }
         # Lightweight pure-stdlib DSP filter (<0.15 ms/frame): 120 Hz HPF + adaptive whistle notch.
         self.noise_filters: Dict[str, LiveNoiseFilter] = {
@@ -950,11 +951,24 @@ class CallRoom:
                         if gate.muted:
                             preroll.clear()
                         else:
+                            in_hangover = gate.is_in_hangover()
+                            allow_pb = self.settings.bargein_during_playback and not in_hangover
                             flush_early = preroll.push_gated_frame(
                                 ws_msg.data,
-                                in_hangover=gate.is_in_hangover(),
+                                in_hangover=in_hangover,
+                                allow_during_playback=allow_pb,
                             )
+                            if allow_pb:
+                                guard = self.barge_in_guards[role]
+                                if preroll.recent_speech_ms() >= self.settings.frame_ms:
+                                    guard.on_speech_start()
+                                else:
+                                    guard.on_speech_end()
+                                if guard.should_barge_in_on_audio():
+                                    await self.barge_in(role)
+                                    flush_early = True
                             if flush_early:
+                                last_audio_at = time.perf_counter()
                                 gate.clear_playback_gate()
                                 if stt_task is None:
                                     await stt.connect()

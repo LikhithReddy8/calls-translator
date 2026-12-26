@@ -227,10 +227,16 @@ class PreRollBuffer:
                 return True
         return False
 
-    def push_gated_frame(self, pcm_frame: bytes, *, in_hangover: bool = False) -> bool:
+    def push_gated_frame(
+        self,
+        pcm_frame: bytes,
+        *,
+        in_hangover: bool = False,
+        allow_during_playback: bool = False,
+    ) -> bool:
         """Buffer a gated mic frame (unless echo). Returns True to flush early in hangover."""
         self.gated_ms_total += self.frame_ms
-        if not in_hangover:
+        if not in_hangover and not allow_during_playback:
             # While peer TTS is still playing, anything the mic hears is most likely echo that
             # correlation can miss on a real speakerphone. Only keep speech from the hangover tail.
             self._frames.clear()
@@ -248,6 +254,9 @@ class PreRollBuffer:
         else:
             self._recent_speech_run = 0
         return in_hangover and (self._recent_speech_run >= self.min_hangover_speech_frames)
+
+    def recent_speech_ms(self) -> int:
+        return self._recent_speech_run * self.frame_ms
 
     def has_speech(self) -> bool:
         return any(is_speech for _pcm, is_speech in self._frames)

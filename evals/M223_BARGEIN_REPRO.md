@@ -11,6 +11,15 @@ Reproduced offline (`0` API calls, no changes to `calls_translator/`) by running
 | `2000` | `103` | `3` | `30` (`600 ms`) | `2000` |
 | `3000` | `130` | `0` | `0` (`0 ms`) | `None` |
 
+## M227 Update: `BARGEIN_DURING_PLAYBACK=1` vs `0` (Default OFF)
+
+| Mode | `N` (ms) | Dropped | Flushed (pre-roll) | Forwarded | First frame (ms) |
+|---|---:|---:|---:|---:|---:|
+| `OFF` (default) | `2000` | `103` | `3` | `30` (`600 ms`) | `2000` |
+| `ON` (`BARGEIN_DURING_PLAYBACK=1`) | `2000` | `23` | `22` | `129` (`2,580 ms`) | `20` |
+| `OFF` (default) | `3000` | `130` | `0` | `0` (`0 ms`) | `None` |
+| `ON` (`BARGEIN_DURING_PLAYBACK=1`) | `3000` | `23` | `22` | `129` (`2,580 ms`) | `20` |
+
 ## Why M219 Lost `"ಹೌದು ಮಗೂ, ಈಗ ತಿಂದೆ. BP"` and Kept Only `"ಚೆನ್ನಾಗಿದೆ"`
 
 1. In `room.py` (`CallRoom.handle_participant`), when `gate.allow()` is `False` (`now < gate_until`), the loop calls `preroll.push_gated_frame(ws_msg.data, in_hangover=gate.is_in_hangover())` and `continue`s — so `BargeInGuard.should_barge_in_on_audio()` (further down in the same loop) is **never reached** while `EchoGate` is closed.
