@@ -186,7 +186,7 @@ Open `http://localhost:8000` (or run **`./scripts/tunnel.sh`** for a `cloudflare
 **Zero-credit unit & mock tests (227 tests):** *(no `SARVAM_API_KEY` or `.env` needed)*
 ```bash
 pip install -r requirements-dev.txt
-python3 -m pytest -q        # 179 pass without Playwright; browser tests auto-skip unless Playwright is installed
+python3 -m pytest -q        # 222 pass without Playwright; browser tests auto-skip unless Playwright is installed
 ```
 
 **Translation harness (70 sentences, LLM judge, ~0.5–0.8 credits):**
