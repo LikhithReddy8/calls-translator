@@ -1084,6 +1084,8 @@ class CallRoom:
                     stt_task.cancel()
             if pending_flush_task is not None and not pending_flush_task.done():
                 pending_flush_task.cancel()
+            if active_turn_task is not None and not active_turn_task.done():
+                active_turn_task.cancel()
             if pending_parts:
                 peer_ws = self.sockets.get(peer)
                 if peer_ws is not None and not peer_ws.closed and not self.ended:
