@@ -45,6 +45,7 @@
 const $ = (id) => document.getElementById(id);
 const params = new URLSearchParams(location.search);
 const rawLang = (params.get('lang') || '').trim();
+const isNonEnglish = Boolean(rawLang && !/^en(?:-|$)/i.test(rawLang));
 const ui = (rawLang && window.CT_GET_LOCALE && window.CT_GET_LOCALE(rawLang))
   || (window.CT_I18N && window.CT_I18N['en-IN'])
   || {};
@@ -94,7 +95,7 @@ async function loadAll() {
       btn.style.justifyContent = 'space-between';
       btn.style.textDecoration = r.done ? 'line-through' : 'none';
       btn.style.opacity = r.done ? '0.6' : '1';
-      btn.textContent = `${r.done ? '☑' : '☐'} [${r.category}] ${r.text}`;
+      btn.textContent = isNonEnglish ? `${r.done ? '☑' : '☐'} ${r.text}` : `${r.done ? '☑' : '☐'} [${r.category}] ${r.text}`;
       btn.onclick = async () => {
         await fetch(`/api/reminders/${encodeURIComponent(r.reminder_id)}/toggle`, { method: 'POST' });
         loadAll();
@@ -118,11 +119,15 @@ async function loadAll() {
       const head = document.createElement('div');
       head.className = 'call-top';
       const strong = document.createElement('strong');
-      strong.textContent = `${m.date_ist} · ${m.lang_a} ⇄ ${m.lang_b}`;
-      const pill = document.createElement('span');
-      pill.className = 'pill';
-      pill.textContent = `${m.source}${m.used_llm ? ' · LLM' : ' · template'}`;
-      head.replaceChildren(strong, pill);
+      strong.textContent = isNonEnglish ? m.date_ist : `${m.date_ist} · ${m.lang_a} ⇄ ${m.lang_b}`;
+      if (isNonEnglish) {
+        head.replaceChildren(strong);
+      } else {
+        const pill = document.createElement('span');
+        pill.className = 'pill';
+        pill.textContent = `${m.source}${m.used_llm ? ' · LLM' : ' · template'}`;
+        head.replaceChildren(strong, pill);
+      }
       const pa = document.createElement('p');
       pa.textContent = m.summary_a;
       const pb = document.createElement('p');
