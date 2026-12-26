@@ -20,6 +20,8 @@ Source: `.github/workflows/tests.yml`, `91eeefa`, `0f29ac2`, `463212b`, `docs/CO
 
 ## 3_ai_voice
 
+(Skip if day2 5_ai_voice was posted on Dec 26: same topic.)
+
 Every live call now labels the voice it plays in the listener's own language: "AI voice", or "AI copy of their voice" when cloned (11 languages). Auto-Talk messages and saved recaps carry the AI voice label too.
 #SarvamYearEndHackathon @SarvamForDevs
 
@@ -29,7 +31,7 @@ Source: `c811848`, `5cb70f2`, `web/i18n.js`, `tests/test_ai_voice_badge_pw.py`
 
 ## 4_amma_variance
 
-Honest eval note: en->mr turned "Amma" into "आजी" (grandmother) in 3/4 live calls vs 1/9 direct calls. Our prompt tweak didn't beat noise so we reverted it — same payload, just model variance at temp 0.1.
+Honest eval note: en→mr sometimes turns "Amma" (mother) into "आजी" (grandmother): 3/4 live calls, 1/9 direct calls. A general prompt rule didn't beat noise on our harness, so we reverted it and reported it to Sarvam.
 #SarvamYearEndHackathon @SarvamForDevs
 
-Source: `e258a95`, `scripts/smoke_live_m71.py`, `calls_translator/sarvam_client.py`
+Source: `e258a95`, `evals/M119_RELATION_RULE_AB.md`, `evals/m120_amma.json`, `docs/FEEDBACK.md` #21
