@@ -158,6 +158,10 @@
 
   function updateChip(role, hud) {
     if (!hud || !hud.last) return;
+    // The server sends every turn's latency to both sockets; show it only on the panel that heard
+    // the translation (its language is the turn's target), so the two chips differ by direction.
+    const heard = role === 'caller' ? $('langA').value : $('langB').value;
+    if (hud.last.tgt_lang && heard && heard !== 'unknown' && hud.last.tgt_lang !== heard) return;
     const ms = hud.last.eos_to_first_audio_ms;
     const limit = hud.last.direction === 'direct' ? targets.direct : targets.translate;
     const cls = ms <= limit ? 'good' : (ms <= limit * 1.4 ? 'warn' : 'bad');
