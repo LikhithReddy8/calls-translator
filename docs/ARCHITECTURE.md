@@ -41,8 +41,8 @@ flowchart LR
 |---|---|---|---|
 | `en-IN ↔ Indic` (19 pairs, except `en-IN → od-IN`) | `sarvam-105b-conversations` | `gemma4`, `mayura:v1` (`350 ms` hedge) | `evals/routing_table.json` (`ModelRouter._load`, `ModelRouter._clear_win` `MIN_ITEMS=12`) + `default_order` |
 | `en-IN → od-IN` (1 pair) | `gemma4` | `sarvam-105b-conversations`, `mayura:v1` (`350 ms` hedge) | `evals/routing_table.json` (`scripts/mt_route_table.py`) |
-| `Indic ↔ Indic` (16 measured pairs) | `gemma4` | `sarvam-105b-conversations`, `mayura:v1` (`350 ms` hedge) | `evals/routing_table.json` (`scripts/mt_route_table.py`) |
-| `Indic ↔ Indic` (74 unmeasured pairs) | `gemma4` | `sarvam-105b-conversations`, `mayura:v1` (`350 ms` hedge) | `ModelRouter.default_order` (`model_router.py`) |
+| `Indic ↔ Indic` (28 measured pairs) | `gemma4` | `sarvam-105b-conversations`, `mayura:v1` (`350 ms` hedge) | `evals/routing_table.json` (`scripts/mt_route_table.py`, `ModelRouter._clear_win`) |
+| `Indic ↔ Indic` (62 unmeasured pairs) | `gemma4` | `sarvam-105b-conversations`, `mayura:v1` (`350 ms` hedge) | `ModelRouter.default_order` (`model_router.py`) |
 | `X → en-IN` direct STT mode | `saaras:v4` (`mode=translate`) | — (direct audio→English) | `evals/M35_LATENCY.md` (`CallRoom` direct mode) |
 
 4. **Guards & script normaliser (`sarvam_client.py:602`, `glossary.py:642, 686`):**

@@ -94,6 +94,12 @@ INDIC_PAIRS = [
     ("mr-IN", "gu-IN"),
     ("pa-IN", "hi-IN"),
     ("bn-IN", "hi-IN"),
+    ("kn-IN", "ta-IN"),
+    ("ta-IN", "ml-IN"),
+    ("kn-IN", "ml-IN"),
+    ("hi-IN", "mr-IN"),
+    ("hi-IN", "gu-IN"),
+    ("hi-IN", "ml-IN"),
 ]
 
 CANDIDATES = [
@@ -364,7 +370,7 @@ async def main() -> int:
     assert cfg.sarvam_api_key, "SARVAM_API_KEY not set"
     all_items = load_all_pool_items()
     all_dirs = build_directions()
-    assert len(all_dirs) == 36, len(all_dirs)
+    assert len(all_dirs) == 48, len(all_dirs)
 
     if args.directions:
         target_dirs = []
@@ -487,7 +493,7 @@ async def main() -> int:
     OUT_JSON.write_text(json.dumps(table, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     write_markdown(generated, sorted_routes, credits_delta)
     wins_g4 = sum(1 for v in sorted_routes.values() if v["order"][0] == "gemma4")
-    print(f"\nDONE {len(sorted_routes)}/36 routes | gemma4 wins={wins_g4} | 105b wins={len(sorted_routes)-wins_g4} | credits={credits_delta}")
+    print(f"\nDONE {len(sorted_routes)}/{len(all_dirs)} routes | gemma4 wins={wins_g4} | 105b wins={len(sorted_routes)-wins_g4} | credits={credits_delta}")
     print(f"Saved -> {OUT_JSON} & {OUT_MD}")
     print("[USAGE]", end_usage.format_line())
     return 0

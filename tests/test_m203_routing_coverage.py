@@ -58,8 +58,8 @@ class TestM203RoutingCoverage(unittest.TestCase):
                 # Unmeasured pairs must use default_order(src, tgt) cleanly
                 self.assertEqual(cands, default_order(src, tgt))
 
-        self.assertEqual(measured_count, 36)
-        self.assertEqual(unmeasured_count, 74)
+        self.assertEqual(measured_count, 48)
+        self.assertEqual(unmeasured_count, 62)
 
     def test_benched_errors_fall_through_for_every_pair(self) -> None:
         now = [100.0]

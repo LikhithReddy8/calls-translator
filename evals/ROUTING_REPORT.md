@@ -1,9 +1,9 @@
 # M31 Per-Language Routing Table Report
 
-Generated: `2026-12-25T20:46:14+05:30` · Directions: **`36`** (items per direction shown in `n`, `>=12` required by router to override default).
-Candidates: **`sarvam-105b-conversations`** (v1 SSE) vs **`gemma4`** (v2 Token Factory SSE), raw words (`protect_terms=False`). Last run delta: **`1.0426`** cr.
+Generated: `2026-12-26T18:18:58+05:30` · Directions: **`48`** (items per direction shown in `n`, `>=12` required by router to override default).
+Candidates: **`sarvam-105b-conversations`** (v1 SSE) vs **`gemma4`** (v2 Token Factory SSE), raw words (`protect_terms=False`). Last run delta: **`0.8201`** cr.
 
-**First-choice wins:** `gemma4`: **`24/36`** · `sarvam-105b-conversations`: **`12/36`**
+**First-choice wins:** `gemma4`: **`30/48`** · `sarvam-105b-conversations`: **`18/48`**
 
 Rule: highest `meaning` first; if within `0.1`, fewer `added` then faster first-token `p50_ms` wins.
 
@@ -45,3 +45,15 @@ Rule: highest `meaning` first; if within `0.1`, fewer `added` then faster first-
 | `hi-IN>pa-IN` | **gemma4** | 6 | 4.67 | 1 | 192.9 ms | 5.00 | 0 | 171.9 ms |
 | `bn-IN>hi-IN` | **gemma4** | 6 | 4.33 | 2 | 192.8 ms | 5.00 | 0 | 169.3 ms |
 | `hi-IN>bn-IN` | **gemma4** | 6 | 4.83 | 1 | 186.6 ms | 5.00 | 0 | 216.2 ms |
+| `kn-IN>ta-IN` | **105b** | 6 | 4.67 | 1 | 347.1 ms | 4.33 | 0 | 319.9 ms |
+| `ta-IN>kn-IN` | **gemma4** | 6 | 4.50 | 1 | 262.1 ms | 5.00 | 0 | 212.8 ms |
+| `ta-IN>ml-IN` | **gemma4** | 6 | 3.50 | 1 | 272.0 ms | 4.83 | 1 | 260.7 ms |
+| `ml-IN>ta-IN` | **gemma4** | 6 | 5.00 | 0 | 292.5 ms | 5.00 | 0 | 239.2 ms |
+| `kn-IN>ml-IN` | **105b** | 6 | 3.17 | 1 | 225.3 ms | 2.33 | 1 | 291.3 ms |
+| `ml-IN>kn-IN` | **gemma4** | 6 | 5.00 | 0 | 305.7 ms | 5.00 | 0 | 209.7 ms |
+| `hi-IN>mr-IN` | **gemma4** | 6 | 3.67 | 1 | 255.4 ms | 5.00 | 0 | 278.1 ms |
+| `mr-IN>hi-IN` | **105b** | 6 | 5.00 | 0 | 266.8 ms | 4.50 | 3 | 246.6 ms |
+| `hi-IN>gu-IN` | **gemma4** | 6 | 4.17 | 1 | 247.3 ms | 5.00 | 0 | 288.9 ms |
+| `gu-IN>hi-IN` | **105b** | 6 | 5.00 | 0 | 280.4 ms | 5.00 | 0 | 280.9 ms |
+| `hi-IN>ml-IN` | **105b** | 6 | 5.00 | 0 | 260.1 ms | 5.00 | 0 | 321.6 ms |
+| `ml-IN>hi-IN` | **105b** | 6 | 5.00 | 0 | 261.5 ms | 5.00 | 0 | 275.0 ms |
