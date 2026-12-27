@@ -77,7 +77,7 @@ Unlike generic translators, we protect what matters on family calls: a **number 
 | **Noise — 15 dB SNR** | Fan / traffic / whistle / TV babble | **5.00 / 5** meaning · **100%** digits (`97.5 ms`) | `docs/NOISE_EVAL.md` |
 | **Noise — 10 dB SNR** | Fan / traffic / whistle / TV babble | **4.65 / 5** meaning · **84.6%** digits (`95 ms`) | `evals/noise_report.json:16` |
 | **Noise — 5 dB SNR** | Fan / traffic / whistle / TV babble | **4.58 / 5** meaning · **76.9%** digits (`88 ms`) | `evals/noise_report.json:23` |
-| **Live DSP filter** | CPU cost / 50 Hz rumble / 2.55 kHz whistle cut | **0.114 ms/frame** · **−15.3 dB** / **−257.0 dB** | `evals/NOISE_FILTER_BENCH.json` |
+| **Live DSP filter** | CPU cost / 50 Hz rumble / 2.55 kHz whistle cut | **0.114 ms/frame** · **−15.3 dB** / whistle removed to the numeric floor (>100 dB cut, synthetic tone) | `evals/NOISE_FILTER_BENCH.json` |
 | **Cost per minute** | Real 2-leg calls (≥30 s, `n=6`) | **₹1.69 / min** (~₹8.45 / 5-min call; `₹2.34/min` across 130 rooms) | `evals/cost_per_min_dec26.json`, `docs/COST_PER_MIN.md` |
 | **Translation cost** | LLM share of room credits (`₹1.12/₹36.35`) | **3.1%** (TTS `51%`, STT `43%`) | `evals/cost_per_min_dec26.json`, `docs/COST_PER_MIN.md` |
 | **Load test (3 rooms / 6 legs)** | `1003`/`429` errors · p50/p95 `vad_end` · footprint | **`0` errors** · `en→kn` `393/473 ms` · `kn→en` `173/189 ms` · **`7.00 MB` RSS/room** · `MAX_CONCURRENT_ROOMS=4` | `docs/LOAD_TEST.md` (M22) |
