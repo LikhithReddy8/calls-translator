@@ -29,7 +29,7 @@
 
 > **⏱ How to judge in 2 minutes**
 > 1. **Zero-credit path (no key needed):** Watch the **57 s** demo recorded on the real app (burnt-in English subtitles). Run the **377** unit/mock tests below (`325` without Playwright; browser tests auto-skip), or run the ~20-second credit-safety & security proof (`bash scripts/judge_proof.sh`, 40 tests) in [`docs/JUDGE_WALKTHROUGH.md`](docs/JUDGE_WALKTHROUGH.md#prove-it-in-2-minutes-no-key-needed).
-> 2. **One laptop (no mic, needs your `SARVAM_API_KEY` in `.env`):** `pip install -r requirements.txt && cp .env.example .env`, start `python3 -m calls_translator.server`, open **`http://localhost:8000/try`**, click **Start session**, then **▶ Play sample (English)** on Caller and **▶ Play sample (Kannada)** on Callee — see live captions, translated audio, and **⚡ ms** badges.
+> 2. **One laptop (no mic, needs your `SARVAM_API_KEY` in `.env`):** `pip install -r requirements.txt && cp .env.example .env`, start `python3 -m calls_translator.server`, open **`http://localhost:8000/try`**, click **Start call**, then **▶ Play sample (English)** on Caller and **▶ Play sample (Kannada)** on Callee (or pick any pair and press **🎙 Speak as Caller / Callee**) — see live captions, translated audio, and **⚡ ms** badges.
 > 3. **Two phones (HTTPS + `SARVAM_API_KEY`):** Open **`/`**, pick languages, tap **Start call**, **Copy** the invite link for phone #2, tap **Join my side** → **Start speaking** on phone #1, and tap **Answer** on phone #2.
 > 4. **Honest status:** Live PWA calls (11 langs + auto-detect), Auto-Talk, Call Memory, number/unit guards, live noise filter, and `/try` are **live & verified**; the **Twilio keypad-phone (PSTN) adapter** is **built + mock-tested** (awaits live +91 Twilio creds).
 

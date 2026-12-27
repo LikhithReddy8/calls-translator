@@ -23,6 +23,8 @@ Checked 00:15 Dec 27: verified hashes, test files, and char count; no change nee
 
 ## 2_ci_docker
 
+[SKIPPED Dec 27: user decided this one isn't needed]
+
 Every push runs 4 CI jobs: pytest on Python 3.11 & 3.13, the full 371-test suite in headless Chromium (incl. Kannada elder screens), and a Docker build checking /api/status and /sw.js return 200. 94% coverage.
 #SarvamYearEndHackathon @SarvamAI @SarvamForDevs
 
