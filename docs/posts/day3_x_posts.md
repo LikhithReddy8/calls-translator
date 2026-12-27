@@ -62,6 +62,7 @@ Caught a real bug: the call link sent to the other phone didn't carry the unlock
 
 Source: `4e8bff6`, `a5ffa2a`, `calls_translator/access.py:15`, `calls_translator/server.py:383`, `tests/test_m205_key_link_pw.py:1`
 Checked Dec 27 (M284): 248 chars; verified HttpOnly ct_access cookie and share-link ?key= forwarding.
+[POSTED 10:55 IST: https://x.com/NoQuietCode/status/2137057253475950683, wall submitted]
 
 ---
 
