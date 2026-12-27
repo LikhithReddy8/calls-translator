@@ -828,7 +828,7 @@ class PersistentTTSStream:
         cleaned = verbalize_numbers_for_tts(cleaned, self.lang_code)
         if not cleaned:
             return 0, None
-        check_budget()
+        check_budget(upcoming=estimate_credits("tts", chars=len(cleaned)))
         use_clauses = self.settings.enable_clause_tts if clause_streaming is None else clause_streaming
         clauses = split_clauses(cleaned) if use_clauses else [cleaned]
 
@@ -1059,6 +1059,8 @@ class PremiumTTSClient:
 
         if not chunks:
             return None
+        # TTS is billed per character, so block an over-cap request before it is sent (outside the try below).
+        check_budget(upcoming=estimate_credits("tts", chars=sum(len(c) for c in chunks)))
 
         pcm_parts: List[bytes] = []
         out_rate = rate

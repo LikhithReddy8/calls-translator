@@ -37,6 +37,7 @@ if str(SCRIPTS_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPTS_DIR))
 
 from calls_translator import config, usage  # noqa: E402
+from calls_translator.budget import check_budget  # noqa: E402
 from calls_translator.glossary import find_foreign_indic_chars, transliterate_foreign_indic  # noqa: E402
 from calls_translator.languages import get_language  # noqa: E402
 from calls_translator.sarvam_client import (  # noqa: E402
@@ -85,6 +86,7 @@ async def _llm_call(
     for attempt in range(3):
         await pacer.acquire()
         t0 = time.perf_counter()
+        check_budget()  # direct judge/LLM call: stop here once the cap is reached
         try:
             resp = await client.post(
                 CHAT_URL,

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import dataclasses
 from pathlib import Path
 import sys
 import tempfile
@@ -16,6 +17,8 @@ if str(APP_DIR) not in sys.path:
 from calls_translator import config  # noqa: E402
 from calls_translator.budget import BudgetExceeded, credit_cap  # noqa: E402
 from calls_translator.sarvam_client import (  # noqa: E402
+    PersistentTTSStream,
+    PremiumTTSClient,
     SarvamAPIError,
     StreamingLLMTranslator,
     TranslateClient,
@@ -142,6 +145,33 @@ class TestM270CreditCap(unittest.TestCase):
                         await tr.translate("x" * 571, "en-IN", "kn-IN", use_glossary=False)
                 self.assertEqual(tr._http.post.await_count, 0)
                 await tr.close()
+
+        asyncio.run(run())
+
+    def test_long_tts_is_blocked_before_it_is_sent(self) -> None:
+        # TTS is billed per character too: 500 chars (~1 credit) under a 0.05 cap must not be sent.
+        async def run() -> None:
+            with tempfile.TemporaryDirectory() as td:
+                cfg = dataclasses.replace(_cfg(td), premium_tts_model="test-tts-model")
+                http = MagicMock()
+                http.post = AsyncMock(return_value=_fake_http_resp("ok"))
+                rest = PremiumTTSClient(cfg, http_client=http)
+                with credit_cap(0.05, "long_tts_rest"):
+                    with self.assertRaises(BudgetExceeded):
+                        await rest.synthesize_pcm("ಇದು ಒಂದು ಉದ್ದ ವಾಕ್ಯ. " * 25, "kn-IN")
+                self.assertEqual(http.post.await_count, 0)
+
+                ws_tts = PersistentTTSStream(cfg, "kn-IN")
+                ws_tts.connect = AsyncMock(side_effect=AssertionError("must not connect over the cap"))
+                chunks: list[bytes] = []
+
+                async def on_chunk(b: bytes) -> None:
+                    chunks.append(b)
+
+                with credit_cap(0.05, "long_tts_ws"):
+                    with self.assertRaises(BudgetExceeded):
+                        await ws_tts.stream_text("ಇದು ಒಂದು ಉದ್ದ ವಾಕ್ಯ. " * 25, on_chunk)
+                self.assertEqual(chunks, [])
 
         asyncio.run(run())
 

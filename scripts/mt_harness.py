@@ -31,6 +31,7 @@ if str(APP_DIR) not in sys.path:
     sys.path.insert(0, str(APP_DIR))
 
 from calls_translator import config, usage  # noqa: E402
+from calls_translator.budget import check_budget  # noqa: E402
 from calls_translator.languages import get_language  # noqa: E402
 from calls_translator.sarvam_client import (  # noqa: E402
     CHAT_URL,
@@ -248,6 +249,7 @@ async def judge_translation(
 
     for attempt in range(3):
         await pacer.acquire()
+        check_budget()  # direct judge/LLM call: stop here once the cap is reached
         try:
             resp = await client.post(
                 CHAT_URL,

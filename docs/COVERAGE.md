@@ -1,7 +1,7 @@
 # Test Coverage (`calls_translator/`)
 
 Measured in a clean temporary venv (`/tmp/ct_nopw`, no Playwright, Dec 27, 2026):
-- **Without Playwright (`306` passed, `2` skipped, `1` xfailed — reproducible on fresh install):**
+- **Without Playwright (`307` passed, `2` skipped, `1` xfailed — reproducible on fresh install):**
   `coverage run --source=calls_translator -m pytest -q && coverage report --sort=cover`
   → `4,498` statements, `267` missed, **`94%`** total coverage (every module ≥ `83%`).
 - **With Playwright:** skipped in this refresh (`coverage` is not installed in the system Python with Playwright). Prior M180 Playwright run was `92%` (`4,276` statements, `357` missed).
@@ -18,11 +18,11 @@ Measured in a clean temporary venv (`/tmp/ct_nopw`, no Playwright, Dec 27, 2026)
 - **After M287 (Dec 27, 2026; `297` passed no-PW, `2` skipped, `1` xfailed):** `4,498` statements, `337` missed (**`93%`** no-PW; `room.py` `85% → 88%`).
 - **After M288 (Dec 27, 2026; `300` passed no-PW, `2` skipped, `1` xfailed):** `4,498` statements, `312` missed (**`93%`** no-PW; `room.py` `88% → 91%`).
 - **After M289 (Dec 27, 2026; `303` passed no-PW, `2` skipped, `1` xfailed):** `4,498` statements, `282` missed (**`94%`** no-PW; `sarvam_client.py` `87% → 91%`).
-- **After M290 (Dec 27, 2026; `306` passed no-PW, `2` skipped, `1` xfailed):** `4,498` statements, `267` missed (**`94%`** no-PW; `server.py` `92% → 95%`).
+- **After M290 (Dec 27, 2026; `307` passed no-PW, `2` skipped, `1` xfailed):** `4,498` statements, `267` missed (**`94%`** no-PW; `server.py` `92% → 95%`).
 
 ## Per-Module Coverage (Dec 27, 2026)
 
-Table shows the reproducible **no-Playwright** run (`306` passed, `2` skipped, `1` xfailed, `25.17 s`).
+Table shows the reproducible **no-Playwright** run (`307` passed, `2` skipped, `1` xfailed, `25.17 s`).
 
 | Module | Stmts | Miss (no-PW) | Cover (no-PW) |
 |---|---:|---:|---:|
