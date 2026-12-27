@@ -83,6 +83,7 @@ Evening smoke caught a gap: on speakerphone, words said while your phone plays t
 
 Source: `evals/SMOKE_DEC26_EVENING.md:1`, `evals/M223_BARGEIN_REPRO.md:1`, `calls_translator/config.py:86`, `e2fc9c1`, `docs/KNOWN_LIMITATIONS.md:1`
 Checked Dec 27 (M284): 262 chars; verified 103/130 frames at 2s overlap and BARGEIN_DURING_PLAYBACK=0 default.
+[POSTED 19:17 IST (slot was 15:00), reworded to match evals/M223_BARGEIN_REPRO.md (only the last 0.6 s of a 2 s overlap reached STT): https://x.com/NoQuietCode/status/2137183559018594336, wall submitted]
 
 ---
 
