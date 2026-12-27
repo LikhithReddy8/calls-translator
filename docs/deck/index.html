@@ -88,7 +88,7 @@
           <div>
             <span class="eyebrow">Sarvam Year-End Hackathon · Resolution 06</span>
             <h1>Calls Translator</h1>
-            <p class="lead">Talk to anyone in their language — live two-way voice translation <strong>about 0.5–0.8 s after you stop speaking</strong> (<code>502 ms</code> kn→en, <code>730 ms</code> en→kn p50), 100% exact on numbers and medicines, built to reach even a basic keypad phone.</p>
+            <p class="lead">Talk to anyone in their language — live two-way voice translation <strong>about 0.5–0.8 s after you stop speaking for English⇄Kannada</strong> (<code>~491 ms</code> kn→en, <code>~729 ms</code> en→kn p50; <strong>about 0.8–0.9 s</strong> median for Hindi⇄Tamil), 100% exact on clean numbers (<code>27/27</code>), built to reach even a basic keypad phone.</p>
             <p style="margin-top:1.2rem;font-size:.95rem;opacity:.88">11 Sarvam-supported languages + auto-detect · Live Call · Auto-Talk · Call Memory</p>
           </div>
           <div class="screens">
@@ -136,7 +136,7 @@
             <tr><td>Pixel Voice Translate</td><td>Hindi only</td><td>Yes (Pixel)</td><td>No</td><td>No</td><td>No</td></tr>
             <tr><td>TrueSay</td><td>Lists ta, te, kn</td><td>Browser link</td><td>No</td><td>Not documented</td><td>Summary + transcript (no care reminders)</td></tr>
             <tr><td>TaiTalk</td><td>70 langs incl. kn/ta/te</td><td>Yes (app-to-app)</td><td>No</td><td>Not documented</td><td>No</td></tr>
-            <tr class="us"><td>Calls Translator</td><td>All 11 Sarvam + auto</td><td>Zero-install PWA</td><td>Twilio adapter ready</td><td>Yes (100% live)</td><td>Yes + voice recap</td></tr>
+            <tr class="us"><td>Calls Translator</td><td>All 11 Sarvam + auto</td><td>Zero-install PWA</td><td>Twilio adapter ready</td><td>Yes (27/27 clean)</td><td>Yes + voice recap</td></tr>
           </tbody>
         </table>
       </div>
@@ -196,8 +196,8 @@
         <span class="eyebrow">Measured Latency</span>
         <h2>Milliseconds, not seconds — across all 11 Sarvam languages.</h2>
         <div class="kpi-grid">
-          <div class="kpi"><div class="num good">502 ms</div><div class="lbl">kn→en EOS→audio p50 (p95 542)</div></div>
-          <div class="kpi"><div class="num good">730 ms</div><div class="lbl">en→kn EOS→audio p50 (was 1431)</div></div>
+          <div class="kpi"><div class="num good">491 ms</div><div class="lbl">kn→en EOS→audio p50 (p95 507)</div></div>
+          <div class="kpi"><div class="num good">729 ms</div><div class="lbl">en→kn EOS→audio p50 (p95 827)</div></div>
           <div class="kpi"><div class="num">95 ms</div><div class="lbl">Warm TTS TTFA p50</div></div>
           <div class="kpi"><div class="num">263 ms</div><div class="lbl">1st-clause LLM translate p50</div></div>
         </div>
@@ -289,7 +289,7 @@
         <h2>Built fresh Dec 25, 2026 — ready to scale.</h2>
         <div class="two-col">
           <ul class="clean">
-            <li><strong>Shipped:</strong> PWA live call (all 11 langs live + auto), Gemma 4 router (<code>Indian↔Indian + en→od</code>), <code>27/30</code> family words, <code>63/70</code> perfect (<code>4.94/5</code>), elder-first incoming-call screen (10-lang i18n, cached greetings), AI-voice label, <code>/try</code> judge mode, Auto-Talk, Call Memory + reminders + streak, number/unit/script guards, <code>&lt;0.14 ms</code> noise filter, 3-room load test (<code>0</code> errors, <code>7.0 MB</code>/room), Docker-ready, <strong>363</strong> tests, <strong>94%</strong> coverage, CI (<code>3.11</code>/<code>3.13</code>).</li>
+            <li><strong>Shipped:</strong> PWA live call (all 11 langs live + auto), Gemma 4 router (<code>Indian↔Indian + en→od</code>), <code>27/30</code> family words, <code>63/70</code> perfect (<code>4.94/5</code>), elder-first incoming-call screen (10-lang i18n, cached greetings), AI-voice label, <code>/try</code> judge mode, Auto-Talk, Call Memory + reminders + streak, number/unit/script guards, <code>&lt;0.14 ms</code> noise filter, 3-room load test (<code>0</code> errors, <code>7.0 MB</code>/room), Docker-ready, <strong>364</strong> tests, <strong>94%</strong> coverage, CI (<code>3.11</code>/<code>3.13</code>).</li>
             <li><strong>Next:</strong> India-region hosted judge demo, live Twilio PSTN number for basic keypad phones, native-speaker fidelity review, WhatsApp/SMS care nudges.</li>
           </ul>
           <div class="card">

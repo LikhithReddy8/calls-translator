@@ -17,12 +17,12 @@ Draft answers for the Sarvam Year-End Hackathon submission form (Dec 25–29, 20
 
 ### First-Screen Judge Summary (Problem → Product → 1-Minute Try → Proof)
 - **Problem:** Flagship call translators miss Kannada, Telugu, Tamil, and most Indian languages (`0` on Apple, `hi` only on Pixel, `hi`/`gu` on Samsung) and drop doses or kinship words on family calls.
-- **What it does:** Zero-install PWA for real-time two-way calls across all **11** Sarvam languages + auto-detect (`502 ms` `kn→en` / `730 ms` `en→kn` p50), 11-language elder UI (`131` keys), number/unit guards, Auto-Talk, and bilingual Call Memory + care reminders.
+- **What it does:** Zero-install PWA for real-time two-way calls across all **11** Sarvam languages + auto-detect (`~491 ms` `kn→en` / `~729 ms` `en→kn` p50, `evals/M35_LATENCY.md`), 11-language elder UI (`131` keys), number/unit guards, Auto-Talk, and bilingual Call Memory + care reminders.
 - **Try in 1 minute:** Open `LIVE LINK: <pending user approval>` (or locally `python3 -m calls_translator.server` → `/try`), click **Start session**, and click **▶ Play sample (English)** / **▶ Play sample (Kannada)** (no mic needed).
-- **Proof & known gaps:** **363 PASS** (`+1 xfail`), **94%** coverage (`docs/COVERAGE.md`), **0** `axe-core` violations (`9` URLs × `2` viewports, `evals/axe_audit.json`), **48/110** measured routing pairs (`62` via `default_order`), `₹1.69/min`, 4 CI jobs (pytest 3.11 + 3.13, browser, docker); honest off-by-default flags (`BARGEIN_DURING_PLAYBACK=0`, `FRAGMENT_HOLD_ON_RESUME=0`, `TTS_PRONUNCIATION_DICT=0`) listed under **Current Limitations**.
+- **Proof & known gaps:** **364 PASS** (`+1 xfail`), **94%** coverage (`docs/COVERAGE.md`), **0** `axe-core` violations (`9` URLs × `2` viewports, `evals/axe_audit.json`), **48/110** measured routing pairs (`62` via `default_order`), `₹1.69/min`, 4 CI jobs (pytest 3.11 + 3.13, browser, docker); honest off-by-default flags (`BARGEIN_DURING_PLAYBACK=0`, `FRAGMENT_HOLD_ON_RESUME=0`, `TTS_PRONUNCIATION_DICT=0`) listed under **Current Limitations**.
 
 ### Short Description (50 words)
-Calls Translator is a zero-install PWA that translates live two-way calls **about 0.5–0.8 s after you stop speaking** (`502 ms` kn→en, `730 ms` en→kn p50) across all 11 Sarvam-supported Indian languages (all 11 measured live, plus `kn⇄hi` and auto-detect). It protects medicines, doses, and BP readings with a live number/unit guard, runs at ₹1.69/min, saves bilingual Call Memories with care reminders, and includes a mock-tested Twilio keypad-phone adapter.
+Calls Translator is a zero-install PWA that translates live two-way calls **about 0.5–0.8 s after you stop speaking for English⇄Kannada** (`~491 ms` kn→en, `~729 ms` en→kn p50; **about 0.8–0.9 s** median for Hindi⇄Tamil, `evals/M35_LATENCY.md`) across all 11 Sarvam-supported Indian languages (all 11 measured live, plus `kn⇄hi` and auto-detect). It protects medicines, doses, and BP readings with a live number/unit guard, runs at ₹1.69/min, saves bilingual Call Memories with care reminders, and includes a mock-tested Twilio keypad-phone adapter.
 
 ### Full Description (150 words)
 Families across India often don't share a comfortable spoken language with grandparents or elders — and flagship call translators miss Kannada, Telugu, and Tamil while locking out basic phones. **Calls Translator** is a real-time, two-way voice translation bridge built fresh on Sarvam AI. Two people talk over a browser link (zero app install; on speakerphone, one at a time — see Current Limitations): `saaras:v4` streams speech recognition (`mode=translate` skips `/translate` for `X→en`), `sarvam-105b-conversations` streams natural colloquial translations hedged by `mayura:v1`, and `bulbul:v4-flash` speaks back in ~95 ms TTFA.
@@ -44,7 +44,7 @@ Unlike generic translators, we protect what matters on family calls: a **number 
 | **`/transliterate`** | Optional async Roman-script captions under Indic captions (*"Show in English letters"*) | `calls_translator/transliterate.py:18, 52`, `room.py:328` |
 | **Sarvam's latest TTS model** | Optional env-configured REST upgrade (`PREMIUM_TTS_MODEL`) for non-live audio (Call Memory voice recaps, Auto-Talk messages, greetings), with automatic fallback to `bulbul:v4-flash` | `calls_translator/sarvam_client.py:985`, `config.py:104` |
 
-*(Zero third-party LLM APIs at runtime — 100% Sarvam AI. End-to-end `clip_EOS→first_audio` p50 across 22 mixed turns is **`688.2 ms`** in `evals/M35_LATENCY.md`, and **`502 ms` `kn→en` / `730 ms` `en→kn`** in `docs/LANG_MATRIX.md`.)*
+*(Zero third-party LLM APIs at runtime — 100% Sarvam AI. End-to-end `clip_EOS→first_audio` p50 across 22 mixed turns is **`688.2 ms`**, with **`490.6 ms` `kn→en` / `728.9 ms` `en→kn`** in `evals/M35_LATENCY.md`.)*
 
 ---
 
@@ -67,8 +67,8 @@ Unlike generic translators, we protect what matters on family calls: a **number 
 
 | Dimension | Metric | Value | Source |
 |---|---|---|---|
-| **Latency** | `kn→en` EOS → 1st audio (p50 / p95) | **502 / 542 ms** (best `487 ms`) | `README.md`, `evals/m35_latency.json` (`491 ms` p50) |
-| **Latency** | `en→kn` EOS → 1st audio (p50 / p95) | **730 / 749 ms** (down from `1431 ms`) | `README.md`, `evals/m35_latency.json` (`729 ms` p50) |
+| **Latency** | `kn→en` EOS → 1st audio (p50 / p95) | **490.6 / 506.6 ms** | `evals/M35_LATENCY.md:14` |
+| **Latency** | `en→kn` EOS → 1st audio (p50 / p95) | **728.9 / 827.4 ms** | `evals/M35_LATENCY.md:13` |
 | **6-way core matrix** | `ta/hi/te→en` & `en→te/hi/ta` | **375–698 ms** (all `<700 ms`) | `docs/LANG_MATRIX.md` (M8) |
 | **Extended 6 langs + `kn⇄hi`** | `ml/mr/bn/gu/pa/od` + `kn⇄hi` | **184–505 ms `vad_end`** (`13/14` legs `4–5/5`; `ml`/`od` `bulbul:v3` OK; M21 fixed `mr→en` → `'Me took Dolo 650 in the afternoon.'` & `en→pa` → `foreign=[]`) | `docs/LANG_MATRIX.md` (M20–M21) |
 | **Fidelity (40 utt.)** | Exact-number preservation | **96.3% → 100.0%** (27/27; `N08` rescued live) | `docs/FIDELITY_EVAL.md` |
@@ -83,14 +83,14 @@ Unlike generic translators, we protect what matters on family calls: a **number 
 | **Load test (3 rooms / 6 legs)** | `1003`/`429` errors · p50/p95 `vad_end` · footprint | **`0` errors** · `en→kn` `393/473 ms` · `kn→en` `173/189 ms` · **`7.00 MB` RSS/room** · `MAX_CONCURRENT_ROOMS=4` | `docs/LOAD_TEST.md` (M22) |
 | **Elder-first callee UX** | Incoming-call screen + 11-lang i18n (`131` keys) + greetings + a11y | Answer/Decline `≥112 px`, 10 cached Indic greetings, `0` `axe-core` violations (`9` URLs × `2` viewports, `evals/axe_audit.json`), localized `/memories?lang=` & `/privacy?lang=` summary | `web/i18n.js`, `evals/axe_audit.json` |
 | **MT harness (70 utt. × 2 runs)** | Meaning / perfect / added / in-law family words | **4.94 / 5** · **63 / 70** perfect · **2.5 / 70** added · **27 / 30** family words | `evals/mt_harness_rule2b_r2_oracle.json` |
-| **Automated tests** | Zero-credit unit + mock + Playwright mobile | **363 PASS** (+1 `xfail`), **94%** coverage (`4,498` stmts), CI (`3.11`/`3.13` + headless Chromium + Docker), AI-voice label | `tests/`, `docs/COVERAGE.md`, `.github/workflows/tests.yml` |
+| **Automated tests** | Zero-credit unit + mock + Playwright mobile | **364 PASS** (+1 `xfail`), **94%** coverage (`4,498` stmts), CI (`3.11`/`3.13` + headless Chromium + Docker), AI-voice label | `tests/`, `docs/COVERAGE.md`, `.github/workflows/tests.yml` |
 
 ---
 
 ## What's New vs Existing Products
 
 - **vs Apple / Samsung / Pixel:** Zero flagship hardware needed, covers **all 11 Sarvam languages** (not just Hindi/Gujarati), adds number/unit safety guards + Call Memory + care reminders.
-- **vs TrueSay / TaiTalk / generic apps:** **11-language Indic↔Indic calls (incl. `kn⇄hi`)**, open-source verifiable sub-second latency, **100% live exact-number fidelity**, **`5 ml → 5000 liters` dose/unit safety guard**, **noisy-home DSP (<0.14 ms/frame)**, **auto-extracted care reminders + cached voice recaps**, **keypad-phone PSTN-ready (mock-tested) adapter**, and **₹1.69/min** unit economics (`evals/cost_per_min_dec26.json`).
+- **vs TrueSay / TaiTalk / generic apps:** **11-language Indic↔Indic calls (incl. `kn⇄hi`)**, open-source verifiable sub-second latency, **100% exact-number fidelity on clean audio (`27/27`, `evals/fidelity_report.json`; `84.6%` / `76.9%` under `10` / `5 dB` noise, `evals/noise_report.json`)**, **`5 ml → 5000 liters` dose/unit safety guard**, **noisy-home DSP (<0.14 ms/frame)**, **auto-extracted care reminders + cached voice recaps**, **keypad-phone PSTN-ready (mock-tested) adapter**, and **₹1.69/min** unit economics (`evals/cost_per_min_dec26.json`).
 
 ## Built Fresh During the Hackathon (Git Log: `2026-12-25`)
 
@@ -104,7 +104,7 @@ Every file in `app/` was written fresh starting **Dec 25, 2026** (an external pr
 
 1. **One laptop (fastest, ~30 s):** Open `LIVE LINK: <pending user approval>` (or locally `http://127.0.0.1:8000/try`), click **Start session**, then click **▶ Play sample (English)** on Caller and **▶ Play sample (Kannada)** on Callee (no microphone needed) — watch bilingual captions, translated audio, and **⚡ ms** badges on both sides.
 2. **Two real phones:** Follow `docs/REAL_PHONE_TEST.md` — open `/`, pick languages, click **Start call**, open the invite link (`&key=` included) on phone #2 over HTTPS/tunnel, talk naturally.
-3. **Locally with zero API credits:** Run the **363** unit/mock/Playwright tests (`94%` coverage, CI on Python `3.11`/`3.13`, localized AI-voice label) or inspect `docs/video/demo_v4.mp4` (`57 s`, burnt-in subtitles).
+3. **Locally with zero API credits:** Run the **364** unit/mock/Playwright tests (`94%` coverage, CI on Python `3.11`/`3.13`, localized AI-voice label) or inspect `docs/video/demo_v4.mp4` (`57 s`, burnt-in subtitles).
 
 ## Security & Privacy
 

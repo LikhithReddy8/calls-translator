@@ -8,7 +8,7 @@
 
 ### Slide 1 — Title & Hook
 - **Calls Translator**: live two-way voice translation across **11 Sarvam-supported languages + auto-detect**.
-- Story: a grandchild speaking English calls a grandparent speaking Kannada — each hears their own language **about 0.5–0.8 s after you stop speaking** (`502 ms` kn→en, `730 ms` en→kn p50), gets bilingual captions, and keeps a memory card + care reminders afterward.
+- Story: a grandchild speaking English calls a grandparent speaking Kannada — each hears their own language **about 0.5–0.8 s after you stop speaking for English⇄Kannada** (`~491 ms` kn→en, `~729 ms` en→kn p50; **about 0.8–0.9 s** median for Hindi⇄Tamil, `evals/M35_LATENCY.md`), gets bilingual captions, and keeps a memory card + care reminders afterward.
 - Generic platform: works for **any two people, any language pair**, not limited to one family or one language.
 
 ### Slide 2 — The Problem (with real numbers)
@@ -24,7 +24,7 @@
 | **Pixel Voice Translate** | Hindi only | Yes (Pixel) | No | No | No |
 | **TrueSay** | Lists `ta`, `te`, `kn` (browser link) | Browser link | No | Not documented | Summary + transcript (no care reminders) |
 | **TaiTalk** | 70 langs incl. `kn`, `ta`, `te` | Yes (app-to-app) | No | Not documented | No |
-| **Calls Translator** | **All 11 Sarvam langs + auto-detect** | **Zero-install PWA** | **Twilio adapter ready** | **Yes (100% live)** | **Yes (bilingual + voice recap)** |
+| **Calls Translator** | **All 11 Sarvam langs + auto-detect** | **Zero-install PWA** | **Twilio adapter ready** | **Yes (27/27 clean)** | **Yes (bilingual + voice recap)** |
 
 Sources (checked Dec 27): [TrueSay](https://truesayai.com/), [TaiTalk on Google Play](https://play.google.com/store/apps/details?id=com.taitalk.app); Apple/Pixel/Samsung sources are in `docs/SUBMISSION.md`.
 
@@ -47,8 +47,8 @@ Sources (checked Dec 27): [TrueSay](https://truesayai.com/), [TaiTalk on Google 
 
 ### Slide 6 — Measured Sub-Second Latency
 - Live 16 kHz PCM16 measurements (warm persistent WebSockets):
-  - **`kn-IN → en-IN`:** `502 / 542 ms` p50/p95 (`clip_EOS → 1st audio`; `vad_end` **189 ms**; TTS TTFA **98 ms**).
-  - **`en-IN → kn-IN`:** `730 / 749 ms` p50/p95 (cut from `1431 ms` baseline!).
+  - **`kn-IN → en-IN`:** `490.6 / 506.6 ms` p50/p95 (`clip_EOS → 1st audio`; `vad_end` **185.0 ms**; TTS TTFA **99.0 ms**, `evals/M35_LATENCY.md`).
+  - **`en-IN → kn-IN`:** `728.9 / 827.4 ms` p50/p95 (`clip_EOS → 1st audio`; `vad_end` **417.0 ms**; TTS TTFA **108.0 ms**, `evals/M35_LATENCY.md`).
   - **All 11 Sarvam languages measured live (`docs/LANG_MATRIX.md`):** core 6-way all `<700 ms` (`ta→en` **375 ms**, `hi→en` **403 ms**, `te→en` **442 ms**, `en→te` **686 ms**, `en→hi` **687 ms**, `en→ta` **698 ms**); extended `ml/mr/bn/gu/pa/od` + `kn⇄hi` `184–505 ms` `vad_end` (`bulbul:v3` verified on `ml`/`od`; M21 fixed `mr→en` early cut & `en→pa` script mixing).
   - **Natural speech:** `AdaptivePauseModel` merges slow mid-sentence pauses; hardened `BargeInGuard` (no interrupt on raw `speech_start` or first `300 ms` of peer TTS; requires `≥2` words or `≥400 ms` speech).
 
@@ -72,7 +72,7 @@ Sources (checked Dec 27): [TrueSay](https://truesayai.com/), [TaiTalk on Google 
 - **Keypad-phone PSTN adapter (`twilio_bridge.py`):** 8 kHz μ-law ↔ 16 kHz PCM16 bridge, `/twilio/twiml`, `/twilio/ws/{room}` already built and mock-tested — flipping on Twilio credentials turns it live with no architecture changes.
 
 ### Slide 10 — Roadmap & Builder
-- **Today (shipped & verified):** PWA live calls (all 11 langs live + auto-detect), elder-first incoming-call screen (10-lang i18n, cached greetings, AA contrast), `/try` judge mode, Auto-Talk, Call Memory + reminders + streak, hardened barge-in, number/unit/script guards, `<0.14 ms/frame` noise filter, 3-room load test (`0` `1003`/`429` errors, `7.00 MB` RSS/room, `MAX_CONCURRENT_ROOMS=4`), **363** tests pass, **57 s** demo v4, Docker-ready (`docs/DEPLOY.md`), Twilio adapter.
+- **Today (shipped & verified):** PWA live calls (all 11 langs live + auto-detect), elder-first incoming-call screen (10-lang i18n, cached greetings, AA contrast), `/try` judge mode, Auto-Talk, Call Memory + reminders + streak, hardened barge-in, number/unit/script guards, `<0.14 ms/frame` noise filter, 3-room load test (`0` `1003`/`429` errors, `7.00 MB` RSS/room, `MAX_CONCURRENT_ROOMS=4`), **364** tests pass, **57 s** demo v4, Docker-ready (`docs/DEPLOY.md`), Twilio adapter.
 - **Overnight verification:** `94%` coverage, GitHub Actions CI (`3.11`/`3.13`, headless Chromium, Docker), localized AI-voice label (11 languages), `27/30` family words, and `63/70` perfect (`4.94/5`).
 - **Next:** India-region hosted judge demo, live Twilio PSTN number for feature-phone demos, native speaker review of fidelity scores, WhatsApp/SMS reminder delivery.
 - **Builder:** Solo build by Likhith R (`LikhithReddy8/calls-translator`) for Sarvam Year-End Hackathon 2026. AI coding assistants disclosed in README; runtime uses **only Sarvam AI APIs**.
