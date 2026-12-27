@@ -69,7 +69,7 @@ What each file proves:
 - `tests/test_seat_settings_reset_on_reconnect.py`: a reload or second connection for a seat resets server-side `muted`, buffered audio, and toggles so a reconnecting page never stays silently muted.
 - `tests/test_m301_setup_error_frees_seat.py`: a setup error in `handle_participant` frees the seat and schedules the empty-room grace close instead of leaking a room slot.
 - `tests/test_m302_idle_limit.py`: an idle WebSocket sending zero frames still hits `max_call_seconds`, receives `limit_reached`, and frees its seat.
-- `tests/test_m270_credit_cap.py`: `credit_cap()` / `check_budget()` stops eval scripts before over-cap LLM, STT, per-character translate, and REST/streaming TTS calls.
+- `tests/test_m270_credit_cap.py`: `credit_cap()` / `check_budget()` stops eval scripts before over-cap LLM, per-character translate, and REST/streaming TTS calls (including the automatic fallback).
 - `tests/test_m240_turn_cue_pw.py`: speakerphone `waitTurn` cue during playback (hidden in `aec_only` headphones mode).
 - `tests/test_m241_resume_audio_pw.py`: localized `#resumeAudioBtn` appears when mobile `AudioContext` stays suspended and resumes on tap.
 - `tests/test_m248_reconnect_drop_pw.py`: failed reconnects stop cleanly after backoff with localized drop message + 48 px+ retry button (and immediate drop on `1008`).
