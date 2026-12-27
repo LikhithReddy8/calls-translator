@@ -2,7 +2,8 @@
 
 [![Tests](https://github.com/LikhithReddy8/calls-translator/actions/workflows/tests.yml/badge.svg)](https://github.com/LikhithReddy8/calls-translator/actions/workflows/tests.yml)
 
-> **Talk to anyone in their language.** Real-time two-way voice translation for any call between any two people across **all 11 Sarvam-supported languages + auto-detect**, with bilingual captions, async Voice Messages (**Auto-Talk**), and bilingual **Call Memory** + Care Reminders.
+> **Resolution 06: "Call Family More"** (built fresh during the Sarvam Year-End Hackathon, Dec 25–29, 2026).  
+> **Talk to anyone in their language.** Two-way voice translation over a browser link for families who don't share a comfortable spoken language, across **all 11 Sarvam-supported languages + auto-detect**: an elder-first incoming-call screen in their own language, numbers and medicine doses kept exact (`27/27` on clean audio, [`evals/fidelity_report.json`](evals/fidelity_report.json)), bilingual captions, async Voice Messages (**Auto-Talk**), and bilingual **Call Memory** + Care Reminders.
 
 <p align="center">
   <img src="docs/screens/home_mobile.png" width="150" alt="Home screen">
@@ -17,8 +18,6 @@
 
 **A live call, not voice notes.** You take turns, like a normal call: while your phone plays the translation, its mic pauses so it doesn't translate its own speaker (with headphones, the caller can switch that off). The other person hears your words in their language **about 0.5–0.8 s after you stop speaking for English⇄Kannada** (`kn→en` **490.6 ms**, `en→kn` **728.9 ms** p50; **about 0.8–0.9 s** median for Hindi⇄Tamil: `ta→hi` **773.6 ms**, `hi→ta` **850.5 ms**, from end of speech to first translated audio; [`evals/M35_LATENCY.md`](evals/M35_LATENCY.md)).
 
-Built fresh during the **Sarvam Year-End Hackathon (Dec 25–29, 2026)**. Demo story for **Resolution 06: "Call Family More"**.
-
 ### What makes a family call feel real
 
 1. **You sound like you.** Each person can choose to be heard in *their own voice*, just in the other language (Sarvam cross-lingual voice cloning). Each person says yes on their own screen, can switch it off mid-call, and the voice sample is deleted when the call ends. Without it, everyone gets a voice that matches them (a grandson is heard as a man, a grandmother as a woman; every voice was pitch-checked). Trade-off we measured: your own voice starts about 0.3–0.4 s later than a standard voice (`379.3 ms` vs `98.5 ms` p50 across 5 turns; steady-state 2nd turn `329.2 ms` vs `99.0 ms`, [`evals/M68_CLONE_TTFA.md`](evals/M68_CLONE_TTFA.md)).
@@ -29,7 +28,7 @@ Built fresh during the **Sarvam Year-End Hackathon (Dec 25–29, 2026)**. Demo s
 ---
 
 > **⏱ How to judge in 2 minutes**
-> 1. **Zero-credit path (no key needed):** Watch the **57 s** demo recorded on the real app (burnt-in English subtitles). Run the **366** unit/mock tests below (`321` without Playwright; browser tests auto-skip), or run the 15-second credit-safety & security proof in [`docs/JUDGE_WALKTHROUGH.md`](docs/JUDGE_WALKTHROUGH.md#prove-it-in-2-minutes-no-key-needed).
+> 1. **Zero-credit path (no key needed):** Watch the **57 s** demo recorded on the real app (burnt-in English subtitles). Run the **366** unit/mock tests below (`321` without Playwright; browser tests auto-skip), or run the ~20-second credit-safety & security proof (`bash scripts/judge_proof.sh`, 40 tests) in [`docs/JUDGE_WALKTHROUGH.md`](docs/JUDGE_WALKTHROUGH.md#prove-it-in-2-minutes-no-key-needed).
 > 2. **One laptop (no mic, needs your `SARVAM_API_KEY` in `.env`):** `pip install -r requirements.txt && cp .env.example .env`, start `python3 -m calls_translator.server`, open **`http://localhost:8000/try`**, click **Start session**, then **▶ Play sample (English)** on Caller and **▶ Play sample (Kannada)** on Callee — see live captions, translated audio, and **⚡ ms** badges.
 > 3. **Two phones (HTTPS + `SARVAM_API_KEY`):** Open **`/`**, pick languages, tap **Start call**, **Copy** the invite link for phone #2, tap **Join my side** → **Start speaking** on phone #1, and tap **Answer** on phone #2.
 > 4. **Honest status:** Live PWA calls (11 langs + auto-detect), Auto-Talk, Call Memory, number/unit guards, live noise filter, and `/try` are **live & verified**; the **Twilio keypad-phone (PSTN) adapter** is **built + mock-tested** (awaits live +91 Twilio creds).
