@@ -41,7 +41,9 @@ python3 -m pytest -q \
   tests/test_room_branches.py tests/test_m253_listener_left_credits.py \
   tests/test_m255_ws_rest_fuzz.py tests/test_m256_all_endpoints_fuzz.py \
   tests/test_m257_path_traversal_and_key_leak.py tests/test_m258_security_headers_and_cookies.py \
-  tests/test_ws_close_codes.py tests/test_access_lock.py \
+  tests/test_ws_close_codes.py tests/test_access_lock.py tests/test_access_lock_call_ws.py \
+  tests/test_seat_settings_reset_on_reconnect.py tests/test_m301_setup_error_frees_seat.py \
+  tests/test_m302_idle_limit.py tests/test_m270_credit_cap.py \
   tests/test_m240_turn_cue_pw.py tests/test_m241_resume_audio_pw.py \
   tests/test_m248_reconnect_drop_pw.py tests/test_m252_elder_answers_first_pw.py \
   tests/test_two_browser_m198_pw.py
@@ -50,8 +52,8 @@ python3 -m pytest -q \
 Observed output (with Playwright installed):
 
 ```text
-.........................                                                [100%]
-25 passed in 14.42s
+.....................................                                    [100%]
+37 passed in 17.66s
 ```
 
 What each file proves:
@@ -63,6 +65,11 @@ What each file proves:
 - `tests/test_m258_security_headers_and_cookies.py`: CSP (no `unsafe-eval`), `nosniff`, `Referrer-Policy`, `X-Frame-Options`, `Permissions-Policy`, `Cache-Control: no-store` on `/api/*`, and `HttpOnly`/`SameSite=Lax`/`Secure` on `ct_access`.
 - `tests/test_ws_close_codes.py`: server closes missing rooms with `4404`, and the browser treats `1008`/`4000`/`4404` as final (no retry loop). The `4000` replaced-seat close itself is tested in `tests/test_ws_robustness.py`.
 - `tests/test_access_lock.py`: `ACCESS_KEY` 403/cookie unlock, `&key=` forwarding on invites, and loopback health-check bypass.
+- `tests/test_access_lock_call_ws.py`: with `ACCESS_KEY` set, a stranger without the key gets `403` on a real room's call page and live WebSocket.
+- `tests/test_seat_settings_reset_on_reconnect.py`: a reload or second connection for a seat resets server-side `muted`, buffered audio, and toggles so a reconnecting page never stays silently muted.
+- `tests/test_m301_setup_error_frees_seat.py`: a setup error in `handle_participant` frees the seat and schedules the empty-room grace close instead of leaking a room slot.
+- `tests/test_m302_idle_limit.py`: an idle WebSocket sending zero frames still hits `max_call_seconds`, receives `limit_reached`, and frees its seat.
+- `tests/test_m270_credit_cap.py`: `credit_cap()` / `check_budget()` stops eval scripts before over-cap LLM, STT, per-character translate, and REST/streaming TTS calls.
 - `tests/test_m240_turn_cue_pw.py`: speakerphone `waitTurn` cue during playback (hidden in `aec_only` headphones mode).
 - `tests/test_m241_resume_audio_pw.py`: localized `#resumeAudioBtn` appears when mobile `AudioContext` stays suspended and resumes on tap.
 - `tests/test_m248_reconnect_drop_pw.py`: failed reconnects stop cleanly after backoff with localized drop message + 48 px+ retry button (and immediate drop on `1008`).
