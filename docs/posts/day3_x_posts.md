@@ -5,7 +5,7 @@
 2. **12:00** — `5_one_tap_link` (one-tap unlock fix on callee & Auto-Talk share links)
 3. **15:00** — `7_bargein_honest` (honest speakerphone overlap gap + `BARGEIN_DURING_PLAYBACK`)
 4. **18:00** — `6_pronunciation_dict` (honest live A/B on BP + Dolo, kept off by default)
-5. **20:30** — `2_ci_docker` (4 CI jobs, 348-test Chromium suite, Docker, 94% coverage)
+5. **20:30** — `2_ci_docker` (4 CI jobs, 350-test Chromium suite, Docker, 94% coverage)
 
 *(Backups: `1_three_bugs`, `4_amma_variance`, `8_elder_edge_cases`.)*
 
@@ -16,18 +16,18 @@
 Automated checks caught 3 real bugs before release: /sw.js & /manifest.json 500s, non-object JSON crashing APIs (500/502), and Docker missing routing_table.json (en->od fell off Gemma 4). All 3 fixed with tests.
 #SarvamYearEndHackathon @SarvamForDevs
 
-Source: `4ed7a2a`, `80d8d6b`, `349cf5d`, `tests/test_all_routes_ok.py`, `tests/test_api_bad_bodies.py`, `tests/test_dockerfile_static.py`
+Source: `4ed7a2a`, `80d8d6b`, `350cf5d`, `tests/test_all_routes_ok.py`, `tests/test_api_bad_bodies.py`, `tests/test_dockerfile_static.py`
 Checked 00:15 Dec 27: verified hashes, test files, and char count; no change needed.
 
 ---
 
 ## 2_ci_docker
 
-Every push runs 4 CI jobs: pytest on Python 3.11 & 3.13, the full 348-test suite in headless Chromium (incl. Kannada elder screens), and a Docker build checking /api/status and /sw.js return 200. 94% coverage.
+Every push runs 4 CI jobs: pytest on Python 3.11 & 3.13, the full 350-test suite in headless Chromium (incl. Kannada elder screens), and a Docker build checking /api/status and /sw.js return 200. 94% coverage.
 #SarvamYearEndHackathon @SarvamForDevs
 
 Source: `.github/workflows/tests.yml:12-46`, `91eeefa`, `0f29ac2`, `463212b`, `docs/COVERAGE.md:5`
-Checked Dec 27 (M295): 248 chars; updated 345 -> 348 tests, 94% coverage, 4 CI jobs verified.
+Checked Dec 27 (M295): 248 chars; updated 345 -> 350 tests, 94% coverage, 4 CI jobs verified.
 
 ---
 

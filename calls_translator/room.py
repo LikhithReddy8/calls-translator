@@ -139,6 +139,7 @@ class CallRoom:
         self.transcript_log: List[TranscriptEntry] = []
         self.latency = LatencyTracker()
         self._tasks: set[asyncio.Task] = set()
+        self._empty_close_task: Optional[asyncio.Task] = None
         self.spec_inflight: Dict[str, asyncio.Task] = {}
 
     def _track_task(self, coro) -> asyncio.Task:
@@ -220,6 +221,8 @@ class CallRoom:
         return True
 
     SLOW_VOICE_PACE = 0.90
+    # A dropped socket (phone locked, network blip) may come back: app.js retries for ~45 s.
+    RECONNECT_GRACE_S = 60.0
 
     async def ensure_tts(
         self,
@@ -346,10 +349,21 @@ class CallRoom:
         except Exception:
             pass
 
+    async def _close_if_still_empty(self, delay_s: float) -> None:
+        try:
+            await asyncio.sleep(delay_s)
+        except asyncio.CancelledError:
+            return
+        if not self.sockets:
+            await self.close()
+
     async def close(self) -> None:
         if self.ended:
             return
         self.ended = True
+        grace = self._empty_close_task
+        if grace is not None and grace is not asyncio.current_task() and not grace.done():
+            grace.cancel()
         pending = [t for t in list(self._tasks) if not t.done()]
         for t in pending:
             t.cancel()
@@ -371,11 +385,18 @@ class CallRoom:
         if role not in ("caller", "callee"):
             await ws.close(code=1008, message=b"role must be caller or callee")
             return
+        if self.ended:
+            # An old link reopened after the call ended (rooms linger ~10 min): say so instead of a dead "ready".
+            await ws.close(code=4404, message=b"call has ended")
+            return
 
         # Newest connection for a role wins (phone reconnects); close the stale one so
         # two STT streams never run (and bill) for the same seat.
         stale = self.sockets.get(role)
         self.sockets[role] = ws
+        if self._empty_close_task is not None and not self._empty_close_task.done():
+            self._empty_close_task.cancel()  # someone came back within the grace period
+        self._empty_close_task = None
         # A new page starts unmuted with its toggles off and re-sends whatever is on (web/app.js
         # ws.onopen), so drop the old page's per-seat settings. Otherwise a reload after Mute
         # leaves the server dropping every frame while the new page shows "unmuted".
@@ -946,6 +967,7 @@ class CallRoom:
                         pass
 
         stt_task: Optional[asyncio.Task] = None
+        hung_up = False
         try:
             async for ws_msg in ws:
                 if self.started_at and (time.monotonic() - self.started_at) >= self.settings.max_call_seconds:
@@ -1053,6 +1075,7 @@ class CallRoom:
                                 for pre_frame in preroll.drain_for_flush():
                                     await stt.send_audio(pre_frame)
                     elif ctype == "hangup":
+                        hung_up = True
                         await stt.finish()
                         break
                     elif ctype == "own_voice":
@@ -1125,7 +1148,11 @@ class CallRoom:
                     tts_task.cancel()
             await self.broadcast_json({"type": "participants", "roles": sorted(self.sockets.keys())})
             if not self.sockets:
-                await self.close()
+                if hung_up:
+                    await self.close()
+                else:
+                    # Unexpected drop: keep the room for a reconnect instead of killing the call.
+                    self._empty_close_task = asyncio.create_task(self._close_if_still_empty(self.RECONNECT_GRACE_S))
 
 
 class RoomManager:

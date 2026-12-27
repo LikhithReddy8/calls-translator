@@ -91,6 +91,49 @@ class TestSeatSettingsResetOnReconnect(unittest.TestCase):
 
         asyncio.run(run())
 
+    def test_ended_room_refuses_a_reopened_link_with_4404(self) -> None:
+        async def run() -> None:
+            with tempfile.TemporaryDirectory() as td, patch("calls_translator.room.PersistentSTTStream", _FakeSTT):
+                room = CallRoom("r_ended", "en-IN", "kn-IN", _make_settings(td), MagicMock())
+                await room.close()  # both people left; the room lingers before it is pruned
+                self.assertTrue(room.ended)
+
+                closes: list = []
+
+                class _ReopenWS(_NewPageWS):
+                    async def close(self, **kw):
+                        closes.append(kw.get("code"))
+                        self.closed = True
+
+                ws = _ReopenWS()
+                await room.handle_participant("caller", ws)  # type: ignore[arg-type]
+                self.assertEqual(closes, [4404])
+                self.assertNotIn("caller", room.sockets)
+                self.assertFalse(any(m.get("type") == "ready" for m in ws.sent))
+                self.assertEqual(room.tts_streams, {})
+
+        asyncio.run(run())
+
+    def test_a_dropped_socket_gets_a_grace_period_then_the_room_closes(self) -> None:
+        async def run() -> None:
+            with tempfile.TemporaryDirectory() as td, patch("calls_translator.room.PersistentSTTStream", _FakeSTT):
+                room = CallRoom("r_grace", "en-IN", "kn-IN", _make_settings(td), MagicMock())
+                room.RECONNECT_GRACE_S = 0.2
+                # Caller alone, waiting for the elder; their socket drops (phone locked) - no hangup.
+                await room.handle_participant("caller", _NewPageWS())  # type: ignore[arg-type]
+                self.assertFalse(room.ended)  # not killed by the blip
+                # Reconnect inside the grace period: still the same live room.
+                await asyncio.sleep(0.05)
+                back = _NewPageWS()
+                await room.handle_participant("caller", back)  # type: ignore[arg-type]
+                self.assertTrue(any(m.get("type") == "ready" for m in back.sent))
+                # Nobody comes back this time: the room closes after the grace period.
+                await asyncio.sleep(0.35)
+                self.assertFalse(room.sockets)
+                self.assertTrue(room.ended)
+
+        asyncio.run(run())
+
 
 if __name__ == "__main__":
     unittest.main()

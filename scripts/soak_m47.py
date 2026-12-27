@@ -203,6 +203,9 @@ async def run_soak(*, long_turns: int = 200, short_calls: int = 20, write_md: bo
                     mid_long = snapshot_metrics(app)
 
             await asyncio.sleep(0.15)
+            # End the call the way the browser does (End button sends hangup), not a network drop.
+            await ws_a.send_json({"type": "hangup"})
+            await ws_b.send_json({"type": "hangup"})
             await ws_a.close()
             await ws_b.close()
             await asyncio.sleep(0.08)
@@ -217,6 +220,8 @@ async def run_soak(*, long_turns: int = 200, short_calls: int = 20, write_md: bo
                 await ca.send_json({"type": "own_voice", "enabled": True})
                 await ca.send_bytes(voiced_frame)
                 await asyncio.sleep(0.01)
+                await ca.send_json({"type": "hangup"})
+                await cb.send_json({"type": "hangup"})
                 await ca.close()
                 await cb.close()
 

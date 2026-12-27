@@ -48,14 +48,14 @@ class TestM295PeerOwnVoice(unittest.TestCase):
                 with patch("calls_translator.room.PersistentSTTStream", _FakeSTT), \
                      patch("calls_translator.room.PersistentTTSStream", return_value=fake_tts):
                     # 1. Before caller consents -> callee ready has peer_own_voice=False
-                    ws_b1 = _FakeWS([(WSMsgType.TEXT, json.dumps({"type": "hangup"}))])
+                    ws_b1 = _FakeWS([])  # connection drops (no hangup), so the seat can rejoin
                     await room.handle_participant("callee", ws_b1)
                     ready1 = next(m for m in ws_b1.sent_json if m.get("type") == "ready")
                     self.assertFalse(ready1["peer_own_voice"])
 
                     # 2. After caller consents -> callee ready has peer_own_voice=True
                     room.voice_consent.add("caller")
-                    ws_b2 = _FakeWS([(WSMsgType.TEXT, json.dumps({"type": "hangup"}))])
+                    ws_b2 = _FakeWS([])  # connection drops (no hangup), so the seat can rejoin
                     await room.handle_participant("callee", ws_b2)
                     ready2 = next(m for m in ws_b2.sent_json if m.get("type") == "ready")
                     self.assertTrue(ready2["peer_own_voice"])
