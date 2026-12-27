@@ -376,6 +376,13 @@ class CallRoom:
         # two STT streams never run (and bill) for the same seat.
         stale = self.sockets.get(role)
         self.sockets[role] = ws
+        # A new page starts unmuted with its toggles off and re-sends whatever is on (web/app.js
+        # ws.onopen), so drop the old page's per-seat settings. Otherwise a reload after Mute
+        # leaves the server dropping every frame while the new page shows "unmuted".
+        self.echo_gates[role].muted = False
+        self.preroll_buffers[role].clear()
+        self.roman_enabled.discard(role)
+        self.slow_voice.discard(role)
         if role == "callee":
             self.callee_ever_joined = True
         if stale is not None and stale is not ws and not stale.closed:
