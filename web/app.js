@@ -790,6 +790,8 @@
         reconnectAttempts = 0;
         targets = msg.targets_ms || targets;
         if (role === 'callee') applyLocale(msg.src_lang);
+        peerOwnVoiceActive = !!msg.peer_own_voice;
+        updateAiVoiceBadge();
         if (role === 'caller') {
           roomLangs = {
             lang_a: msg.src_lang,

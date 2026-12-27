@@ -419,6 +419,7 @@ class CallRoom:
                 "gate_mode": self.gate_mode,
                 "own_voice_offered": self.clone_voice,
                 "own_voice_consent": role in self.voice_consent,
+                "peer_own_voice": bool(self.clone_voice and self.peer_role(role) in self.voice_consent),
                 "max_call_seconds": self.settings.max_call_seconds,
                 "targets_ms": {
                     "direct": self.settings.target_direct_ms,
