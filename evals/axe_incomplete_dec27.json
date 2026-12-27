@@ -1,0 +1,638 @@
+Duration: 15s
+Command exited with code 0.
+
+Command output:
+{
+  "390x844 /": [
+    {
+      "id": "color-contrast",
+      "nodes": [
+        {
+          "target": [
+            "h1"
+          ],
+          "msg": "Element's background color could not be determined due to a background gradient"
+        },
+        {
+          "target": [
+            "p"
+          ],
+          "msg": "Element's background color could not be determined due to a background gradient"
+        },
+        {
+          "target": [
+            ".check-row > span"
+          ],
+          "msg": "Element's background color could not be determined because it partially overlaps other elements"
+        }
+      ]
+    }
+  ],
+  "390x844 /call/axe-room": [
+    {
+      "id": "color-contrast",
+      "nodes": [
+        {
+          "target": [
+            "#homeLink"
+          ],
+          "msg": "Element's background color could not be determined due to a background gradient"
+        },
+        {
+          "target": [
+            "#aiVoiceBadge"
+          ],
+          "msg": "Element's background color could not be determined due to a background gradient"
+        },
+        {
+          "target": [
+            "#gateToggleText"
+          ],
+          "msg": "Element's background color could not be determined due to a background gradient"
+        },
+        {
+          "target": [
+            "#audioRouteHint"
+          ],
+          "msg": "Element's background color could not be determined due to a background gradient"
+        },
+        {
+          "target": [
+            "#privacyLink"
+          ],
+          "msg": "Element's background color could not be determined due to a background gradient"
+        }
+      ]
+    }
+  ],
+  "390x844 /call/axe-room?role=callee&lang=kn-IN": [
+    {
+      "id": "color-contrast",
+      "nodes": [
+        {
+          "target": [
+            "#incomingEyebrow"
+          ],
+          "msg": "Element's background color could not be determined due to a background gradient"
+        },
+        {
+          "target": [
+            "#incomingSub"
+          ],
+          "msg": "Element's background color could not be determined due to a background gradient"
+        }
+      ]
+    }
+  ],
+  "390x844 /try": [
+    {
+      "id": "aria-prohibited-attr",
+      "nodes": [
+        {
+          "target": [
+            "#callerChip"
+          ],
+          "msg": ""
+        },
+        {
+          "target": [
+            "#callerCaptions"
+          ],
+          "msg": ""
+        },
+        {
+          "target": [
+            "#calleeChip"
+          ],
+          "msg": ""
+        },
+        {
+          "target": [
+            "#calleeCaptions"
+          ],
+          "msg": ""
+        }
+      ]
+    },
+    {
+      "id": "color-contrast",
+      "nodes": [
+        {
+          "target": [
+            "a[aria-label=\"Back to home\"]"
+          ],
+          "msg": "Element's background color could not be determined due to a background gradient"
+        },
+        {
+          "target": [
+            "h1"
+          ],
+          "msg": "Element's background color could not be determined due to a background gradient"
+        },
+        {
+          "target": [
+            "p"
+          ],
+          "msg": "Element's background color could not be determined due to a background gradient"
+        },
+        {
+          "target": [
+            ".muted"
+          ],
+          "msg": "Element content contains only non-text characters"
+        }
+      ]
+    }
+  ],
+  "390x844 /autotalk": [
+    {
+      "id": "color-contrast",
+      "nodes": [
+        {
+          "target": [
+            "h1"
+          ],
+          "msg": "Element's background color could not be determined due to a background gradient"
+        },
+        {
+          "target": [
+            "#atSubtitle"
+          ],
+          "msg": "Element's background color could not be determined due to a background gradient"
+        }
+      ]
+    }
+  ],
+  "390x844 /memories": [
+    {
+      "id": "color-contrast",
+      "nodes": [
+        {
+          "target": [
+            "#memHeading"
+          ],
+          "msg": "Element's background color could not be determined due to a background gradient"
+        },
+        {
+          "target": [
+            "#memSubtitle"
+          ],
+          "msg": "Element's background color could not be determined due to a background gradient"
+        }
+      ]
+    }
+  ],
+  "390x844 /memories?lang=kn-IN": [
+    {
+      "id": "color-contrast",
+      "nodes": [
+        {
+          "target": [
+            "#memHeading"
+          ],
+          "msg": "Element's background color could not be determined due to a background gradient"
+        },
+        {
+          "target": [
+            "#memSubtitle"
+          ],
+          "msg": "Element's background color could not be determined due to a background gradient"
+        }
+      ]
+    }
+  ],
+  "390x844 /privacy": [
+    {
+      "id": "color-contrast",
+      "nodes": [
+        {
+          "target": [
+            "header > a"
+          ],
+          "msg": "Element's background color could not be determined due to a background gradient"
+        },
+        {
+          "target": [
+            "h1"
+          ],
+          "msg": "Element's background color could not be determined due to a background gradient"
+        },
+        {
+          "target": [
+            ".subtitle"
+          ],
+          "msg": "Element's background color could not be determined due to a background gradient"
+        },
+        {
+          "target": [
+            ".stack:nth-child(3) > ul > li:nth-child(2)"
+          ],
+          "msg": "Element's background color could not be determined because it partially overlaps other elements"
+        }
+      ]
+    }
+  ],
+  "390x844 /privacy?lang=kn-IN": [
+    {
+      "id": "color-contrast",
+      "nodes": [
+        {
+          "target": [
+            "header > a"
+          ],
+          "msg": "Element's background color could not be determined due to a background gradient"
+        },
+        {
+          "target": [
+            "h1"
+          ],
+          "msg": "Element's background color could not be determined due to a background gradient"
+        },
+        {
+          "target": [
+            ".subtitle"
+          ],
+          "msg": "Element's background color could not be determined due to a background gradient"
+        },
+        {
+          "target": [
+            ".stack:nth-child(3) > ul > li:nth-child(1)"
+          ],
+          "msg": "Element's background color could not be determined because it partially overlaps other elements"
+        }
+      ]
+    }
+  ],
+  "[call_states] 390x844 /call/axe-room?role=callee": [
+    {
+      "id": "color-contrast",
+      "nodes": [
+        {
+          "target": [
+            "#aiVoiceBadge"
+          ],
+          "msg": "Element's background color could not be determined due to a background gradient"
+        },
+        {
+          "target": [
+            "#audioRouteHint"
+          ],
+          "msg": "Element's background color could not be determined due to a background gradient"
+        },
+        {
+          "target": [
+            "#privacyLink"
+          ],
+          "msg": "Element's background color could not be determined due to a background gradient"
+        }
+      ]
+    }
+  ],
+  "[call_states] 390x844 /call/axe-room": [
+    {
+      "id": "color-contrast",
+      "nodes": [
+        {
+          "target": [
+            "#homeLink"
+          ],
+          "msg": "Element's background color could not be determined due to a background gradient"
+        },
+        {
+          "target": [
+            "#aiVoiceBadge"
+          ],
+          "msg": "Element's background color could not be determined due to a background gradient"
+        },
+        {
+          "target": [
+            "#gateToggleText"
+          ],
+          "msg": "Element's background color could not be determined due to a background gradient"
+        },
+        {
+          "target": [
+            "#audioRouteHint"
+          ],
+          "msg": "Element's background color could not be determined because it partially overlaps other elements"
+        }
+      ]
+    }
+  ],
+  "1280x800 /": [
+    {
+      "id": "color-contrast",
+      "nodes": [
+        {
+          "target": [
+            "h1"
+          ],
+          "msg": "Element's background color could not be determined due to a background gradient"
+        },
+        {
+          "target": [
+            "p"
+          ],
+          "msg": "Element's background color could not be determined due to a background gradient"
+        },
+        {
+          "target": [
+            "a[href$=\"try\"]"
+          ],
+          "msg": "Element's background color could not be determined due to a background gradient"
+        },
+        {
+          "target": [
+            "a[href$=\"autotalk\"]"
+          ],
+          "msg": "Element's background color could not be determined due to a background gradient"
+        },
+        {
+          "target": [
+            "a[href$=\"memories\"]"
+          ],
+          "msg": "Element's background color could not be determined due to a background gradient"
+        },
+        {
+          "target": [
+            "#demoBtn"
+          ],
+          "msg": "Element's background color could not be determined due to a background gradient"
+        }
+      ]
+    }
+  ],
+  "1280x800 /call/axe-room": [
+    {
+      "id": "color-contrast",
+      "nodes": [
+        {
+          "target": [
+            "#homeLink"
+          ],
+          "msg": "Element's background color could not be determined due to a background gradient"
+        },
+        {
+          "target": [
+            "#aiVoiceBadge"
+          ],
+          "msg": "Element's background color could not be determined due to a background gradient"
+        },
+        {
+          "target": [
+            "#gateToggleText"
+          ],
+          "msg": "Element's background color could not be determined due to a background gradient"
+        },
+        {
+          "target": [
+            "#audioRouteHint"
+          ],
+          "msg": "Element's background color could not be determined due to a background gradient"
+        }
+      ]
+    }
+  ],
+  "1280x800 /call/axe-room?role=callee&lang=kn-IN": [
+    {
+      "id": "color-contrast",
+      "nodes": [
+        {
+          "target": [
+            "#incomingEyebrow"
+          ],
+          "msg": "Element's background color could not be determined due to a background gradient"
+        },
+        {
+          "target": [
+            "#incomingSub"
+          ],
+          "msg": "Element's background color could not be determined due to a background gradient"
+        }
+      ]
+    }
+  ],
+  "1280x800 /try": [
+    {
+      "id": "aria-prohibited-attr",
+      "nodes": [
+        {
+          "target": [
+            "#callerChip"
+          ],
+          "msg": ""
+        },
+        {
+          "target": [
+            "#callerCaptions"
+          ],
+          "msg": ""
+        },
+        {
+          "target": [
+            "#calleeChip"
+          ],
+          "msg": ""
+        },
+        {
+          "target": [
+            "#calleeCaptions"
+          ],
+          "msg": ""
+        }
+      ]
+    },
+    {
+      "id": "color-contrast",
+      "nodes": [
+        {
+          "target": [
+            "a[aria-label=\"Back to home\"]"
+          ],
+          "msg": "Element's background color could not be determined due to a background gradient"
+        },
+        {
+          "target": [
+            "h1"
+          ],
+          "msg": "Element's background color could not be determined due to a background gradient"
+        },
+        {
+          "target": [
+            "p"
+          ],
+          "msg": "Element's background color could not be determined due to a background gradient"
+        },
+        {
+          "target": [
+            ".muted"
+          ],
+          "msg": "Element content contains only non-text characters"
+        }
+      ]
+    }
+  ],
+  "1280x800 /autotalk": [
+    {
+      "id": "color-contrast",
+      "nodes": [
+        {
+          "target": [
+            "h1"
+          ],
+          "msg": "Element's background color could not be determined due to a background gradient"
+        },
+        {
+          "target": [
+            "#atSubtitle"
+          ],
+          "msg": "Element's background color could not be determined due to a background gradient"
+        }
+      ]
+    }
+  ],
+  "1280x800 /memories": [
+    {
+      "id": "color-contrast",
+      "nodes": [
+        {
+          "target": [
+            "#memHeading"
+          ],
+          "msg": "Element's background color could not be determined due to a background gradient"
+        },
+        {
+          "target": [
+            "#memSubtitle"
+          ],
+          "msg": "Element's background color could not be determined due to a background gradient"
+        }
+      ]
+    }
+  ],
+  "1280x800 /memories?lang=kn-IN": [
+    {
+      "id": "color-contrast",
+      "nodes": [
+        {
+          "target": [
+            "#memHeading"
+          ],
+          "msg": "Element's background color could not be determined due to a background gradient"
+        },
+        {
+          "target": [
+            "#memSubtitle"
+          ],
+          "msg": "Element's background color could not be determined due to a background gradient"
+        }
+      ]
+    }
+  ],
+  "1280x800 /privacy": [
+    {
+      "id": "color-contrast",
+      "nodes": [
+        {
+          "target": [
+            "header > a"
+          ],
+          "msg": "Element's background color could not be determined due to a background gradient"
+        },
+        {
+          "target": [
+            "h1"
+          ],
+          "msg": "Element's background color could not be determined due to a background gradient"
+        },
+        {
+          "target": [
+            ".subtitle"
+          ],
+          "msg": "Element's background color could not be determined due to a background gradient"
+        },
+        {
+          "target": [
+            ".stack:nth-child(3) > ul > li:nth-child(2)"
+          ],
+          "msg": "Element's background color could not be determined because it partially overlaps other elements"
+        }
+      ]
+    }
+  ],
+  "1280x800 /privacy?lang=kn-IN": [
+    {
+      "id": "color-contrast",
+      "nodes": [
+        {
+          "target": [
+            "header > a"
+          ],
+          "msg": "Element's background color could not be determined due to a background gradient"
+        },
+        {
+          "target": [
+            "h1"
+          ],
+          "msg": "Element's background color could not be determined due to a background gradient"
+        },
+        {
+          "target": [
+            ".subtitle"
+          ],
+          "msg": "Element's background color could not be determined due to a background gradient"
+        },
+        {
+          "target": [
+            ".stack:nth-child(3) > ul > li:nth-child(2)"
+          ],
+          "msg": "Element's background color could not be determined because it partially overlaps other elements"
+        }
+      ]
+    }
+  ],
+  "[call_states] 1280x800 /call/axe-room?role=callee": [
+    {
+      "id": "color-contrast",
+      "nodes": [
+        {
+          "target": [
+            "#aiVoiceBadge"
+          ],
+          "msg": "Element's background color could not be determined due to a background gradient"
+        },
+        {
+          "target": [
+            "#audioRouteHint"
+          ],
+          "msg": "Element's background color could not be determined due to a background gradient"
+        }
+      ]
+    }
+  ],
+  "[call_states] 1280x800 /call/axe-room": [
+    {
+      "id": "color-contrast",
+      "nodes": [
+        {
+          "target": [
+            "#homeLink"
+          ],
+          "msg": "Element's background color could not be determined due to a background gradient"
+        },
+        {
+          "target": [
+            "#aiVoiceBadge"
+          ],
+          "msg": "Element's background color could not be determined due to a background gradient"
+        },
+        {
+          "target": [
+            "#gateToggleText"
+          ],
+          "msg": "Element's background color could not be determined due to a background gradient"
+        }
+      ]
+    }
+  ]
+}
