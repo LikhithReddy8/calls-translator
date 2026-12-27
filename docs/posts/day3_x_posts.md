@@ -24,7 +24,7 @@ Checked 00:15 Dec 27: verified hashes, test files, and char count; no change nee
 ## 2_ci_docker
 
 Every push runs 4 CI jobs: pytest on Python 3.11 & 3.13, the full 362-test suite in headless Chromium (incl. Kannada elder screens), and a Docker build checking /api/status and /sw.js return 200. 94% coverage.
-#SarvamYearEndHackathon @SarvamForDevs
+#SarvamYearEndHackathon @SarvamAI @SarvamForDevs
 
 Source: `.github/workflows/tests.yml:12-46`, `91eeefa`, `0f29ac2`, `463212b`, `docs/COVERAGE.md:5`
 Checked Dec 27 (M304): 248 chars; updated 355 -> 358 tests, 94% coverage, 4 CI jobs verified.
@@ -40,6 +40,7 @@ Every live call now labels the voice it plays in the listener's own language: "A
 
 Source: `c811848`, `5cb70f2`, `web/i18n.js:24`, `tests/test_ai_voice_badge_pw.py:1`
 Checked Dec 27 (M284): 250 chars; verified 11-language AI-voice badge on calls, Auto-Talk, and recaps.
+[POSTED 09:22 IST: https://x.com/NoQuietCode/status/2137033611891376132, wall submitted]
 
 ---
 
@@ -57,7 +58,7 @@ Checked 00:15 Dec 27: verified eval counts (3/4 live, 1/9 direct) and char count
 ## 5_one_tap_link
 
 Caught a real bug: the call link sent to the other phone didn't carry the unlock, so they'd hit a private page. Fixed for calls & Auto-Talk: one tap unlocks, then it moves from the URL into an HttpOnly cookie.
-#SarvamYearEndHackathon @SarvamForDevs
+#SarvamYearEndHackathon @SarvamAI @SarvamForDevs
 
 Source: `4e8bff6`, `a5ffa2a`, `calls_translator/access.py:15`, `calls_translator/server.py:383`, `tests/test_m205_key_link_pw.py:1`
 Checked Dec 27 (M284): 248 chars; verified HttpOnly ct_access cookie and share-link ?key= forwarding.
@@ -67,7 +68,7 @@ Checked Dec 27 (M284): 248 chars; verified HttpOnly ct_access cookie and share-l
 ## 6_pronunciation_dict
 
 Honest test: wired Sarvam's TTS pronunciation dictionary for medicine & acronym terms, then ran a live A/B on a Kannada line with BP + Dolo. Speech-to-text heard the same words both ways, so it stays off by default.
-#SarvamYearEndHackathon @SarvamForDevs
+#SarvamYearEndHackathon @SarvamAI @SarvamForDevs
 
 Source: `e08b676`, `e45b533`, `calls_translator/config.py:84`, `calls_translator/pronunciation_dict.py:1`, `docs/proposals/PRONUNCIATION_DICT.md:1`, `tests/test_m210_pronunciation_dict.py:1`
 Checked Dec 27 (M284): 254 chars; verified TTS_PRONUNCIATION_DICT stays 0 by default and no beta TTS model name used.
@@ -77,7 +78,7 @@ Checked Dec 27 (M284): 254 chars; verified TTS_PRONUNCIATION_DICT stays 0 by def
 ## 7_bargein_honest
 
 Evening smoke caught a gap: on speakerphone, words said while your phone plays the translation are dropped (echo safety; 103/130 frames at 2s overlap). Fix is behind BARGEIN_DURING_PLAYBACK, kept off until real-phone tests.
-#SarvamYearEndHackathon @SarvamForDevs
+#SarvamYearEndHackathon @SarvamAI @SarvamForDevs
 
 Source: `evals/SMOKE_DEC26_EVENING.md:1`, `evals/M223_BARGEIN_REPRO.md:1`, `calls_translator/config.py:86`, `e2fc9c1`, `docs/KNOWN_LIMITATIONS.md:1`
 Checked Dec 27 (M284): 262 chars; verified 103/130 frames at 2s overlap and BARGEIN_DURING_PLAYBACK=0 default.
