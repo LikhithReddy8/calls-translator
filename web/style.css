@@ -138,6 +138,8 @@ select:focus, input[type="text"]:focus {
   outline: none;
   border-color: var(--primary);
   background: #fff;
+  /* A clear ring for keyboard users; a 1.5px border colour change alone is easy to miss. */
+  box-shadow: 0 0 0 3px rgba(13, 92, 99, .35); /* --primary at 35% */
 }
 :focus-visible {
   outline: 3px solid var(--primary);
