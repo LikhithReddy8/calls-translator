@@ -973,7 +973,23 @@ class CallRoom:
                     except Exception:
                         pass
 
+        async def enforce_call_limit() -> None:
+            if self.started_at is None:
+                return
+            remaining = (self.started_at + self.settings.max_call_seconds + 2.0) - time.monotonic()
+            if remaining > 0:
+                await asyncio.sleep(remaining)
+            if not self.ended and not ws.closed:
+                await self.broadcast_json(
+                    {"type": "limit_reached", "message": "Demo call time limit reached."}
+                )
+                try:
+                    await ws.close(code=1000, message=b"Demo call time limit reached.")
+                except Exception:
+                    pass
+
         stt_task: Optional[asyncio.Task] = None
+        limit_task: Optional[asyncio.Task] = asyncio.create_task(enforce_call_limit())
         hung_up = False
         try:
             async for ws_msg in ws:
@@ -1113,6 +1129,8 @@ class CallRoom:
                     elif ctype == "ping":
                         await self.send_json(role, {"type": "pong"})
         finally:
+            if limit_task is not None and not limit_task.done():
+                limit_task.cancel()
             # Log STT usage synchronously first so cancellation during shutdown never drops billing.
             stt.flush_usage(note=f"room:{self.room_id}:{role}")
             if stt_task is not None:

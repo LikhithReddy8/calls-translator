@@ -24,6 +24,6 @@
 - **What happens:** In the default speakerphone mode (`gate_mode="aec+gate"`), `EchoGate` drops mic audio while your phone is still playing the incoming translation (plus `250 ms` hangover) so speakerphone echo does not loop back into STT (`evals/M223_BARGEIN_REPRO.md`, `evals/SMOKE_DEC26_EVENING.md`).
 - **Workaround:** If both people are wearing headphones, the caller unchecks *"Using headphones? Turn off to talk over the translation."* (`#gateToggle` → `gate_mode="aec_only"`, applies to the whole call) so either side can talk over incoming audio. The switch is hidden on the callee's screen so an elder on speakerphone cannot turn it off by accident.
 
-## 6. One remaining room-slot edge case (only reachable with the access key)
-- **Idle raw WebSocket:** `max_call_seconds` is only checked when a WebSocket frame arrives (`calls_translator/room.py`), so an idle raw socket from someone who already has the access key can hold a `MAX_CONCURRENT_ROOMS` slot until it disconnects (normal browsers send `ping` every `15 s`).
+## 6. M297 room-slot edge cases (both fixed)
+- **Idle raw WebSocket (fixed in M302):** `CallRoom.handle_participant` now runs a per-participant `enforce_call_limit` timer until `started_at + max_call_seconds + 2.0` s so even an idle raw socket with zero frames receives `limit_reached` and closes cleanly (`tests/test_m302_idle_limit.py`).
 - **Setup error before the call loop (fixed in M301):** `CallRoom.handle_participant` now wraps setup after `self.sockets[role] = ws` in `try ... except BaseException` so any setup failure pops `self.sockets[role]` (if still that socket), schedules the empty-room grace close if empty, and re-raises (`tests/test_m301_setup_error_frees_seat.py`).
