@@ -394,74 +394,81 @@ class CallRoom:
         # two STT streams never run (and bill) for the same seat.
         stale = self.sockets.get(role)
         self.sockets[role] = ws
-        if self._empty_close_task is not None and not self._empty_close_task.done():
-            self._empty_close_task.cancel()  # someone came back within the grace period
-        self._empty_close_task = None
-        # A new page starts unmuted with its toggles off and re-sends whatever is on (web/app.js
-        # ws.onopen), so drop the old page's per-seat settings. Otherwise a reload after Mute
-        # leaves the server dropping every frame while the new page shows "unmuted".
-        self.echo_gates[role].muted = False
-        self.preroll_buffers[role].clear()
-        self.roman_enabled.discard(role)
-        self.slow_voice.discard(role)
-        if role == "callee":
-            self.callee_ever_joined = True
-        if stale is not None and stale is not ws and not stale.closed:
-            try:
-                await stale.close(code=4000, message=b"replaced by a newer connection")
-            except Exception:
-                pass
-        if self.started_at is None:
-            self.started_at = time.monotonic()
-
-        peer = self.peer_role(role)
-        src_lang, tgt_lang = self.leg_languages(role)
-        direct_mode = uses_direct_stt_translate(src_lang, tgt_lang)
-        stt_mode = "translate" if direct_mode else "transcribe"
-
-        if self.llm_translator is not None:
-            self._track_task(self.llm_translator.warm_route(src_lang, tgt_lang))
-        # Pre-warm peer TTS WS sequentially to avoid burst WS close code 1003.
         try:
-            await self.ensure_tts(tgt_lang, role)
-        except Exception as exc:
-            if self._on_turn_outcome is not None:
-                self._on_turn_outcome(True, False)
-            await self.send_json(role, {"type": "error", "message": f"TTS warmup error: {exc}"})
+            if self._empty_close_task is not None and not self._empty_close_task.done():
+                self._empty_close_task.cancel()  # someone came back within the grace period
+            self._empty_close_task = None
+            # A new page starts unmuted with its toggles off and re-sends whatever is on (web/app.js
+            # ws.onopen), so drop the old page's per-seat settings. Otherwise a reload after Mute
+            # leaves the server dropping every frame while the new page shows "unmuted".
+            self.echo_gates[role].muted = False
+            self.preroll_buffers[role].clear()
+            self.roman_enabled.discard(role)
+            self.slow_voice.discard(role)
+            if role == "callee":
+                self.callee_ever_joined = True
+            if stale is not None and stale is not ws and not stale.closed:
+                try:
+                    await stale.close(code=4000, message=b"replaced by a newer connection")
+                except Exception:
+                    pass
+            if self.started_at is None:
+                self.started_at = time.monotonic()
 
-        # Also send human-friendly native names so the call screen stays consumer-friendly.
-        from .languages import LANGUAGES
-        src_meta = LANGUAGES.get(src_lang)
-        tgt_meta = LANGUAGES.get(tgt_lang)
-        await self.send_json(
-            role,
-            {
-                "type": "ready",
-                "room_id": self.room_id,
-                "role": role,
-                "src_lang": src_lang,
-                "tgt_lang": tgt_lang,
-                "src_label": src_meta.native_name if src_meta else "Auto-detect",
-                "tgt_label": tgt_meta.native_name if tgt_meta else tgt_lang,
-                "direct_translate": direct_mode,
-                "gate_mode": self.gate_mode,
-                "own_voice_offered": self.clone_voice,
-                "own_voice_consent": role in self.voice_consent,
-                "peer_own_voice": bool(self.clone_voice and self.peer_role(role) in self.voice_consent),
-                "max_call_seconds": self.settings.max_call_seconds,
-                "targets_ms": {
-                    "direct": self.settings.target_direct_ms,
-                    "translate": self.settings.target_translate_ms,
-                    "tts_ttfa": self.settings.target_tts_ttfa_ms,
+            peer = self.peer_role(role)
+            src_lang, tgt_lang = self.leg_languages(role)
+            direct_mode = uses_direct_stt_translate(src_lang, tgt_lang)
+            stt_mode = "translate" if direct_mode else "transcribe"
+
+            if self.llm_translator is not None:
+                self._track_task(self.llm_translator.warm_route(src_lang, tgt_lang))
+            # Pre-warm peer TTS WS sequentially to avoid burst WS close code 1003.
+            try:
+                await self.ensure_tts(tgt_lang, role)
+            except Exception as exc:
+                if self._on_turn_outcome is not None:
+                    self._on_turn_outcome(True, False)
+                await self.send_json(role, {"type": "error", "message": f"TTS warmup error: {exc}"})
+
+            # Also send human-friendly native names so the call screen stays consumer-friendly.
+            from .languages import LANGUAGES
+            src_meta = LANGUAGES.get(src_lang)
+            tgt_meta = LANGUAGES.get(tgt_lang)
+            await self.send_json(
+                role,
+                {
+                    "type": "ready",
+                    "room_id": self.room_id,
+                    "role": role,
+                    "src_lang": src_lang,
+                    "tgt_lang": tgt_lang,
+                    "src_label": src_meta.native_name if src_meta else "Auto-detect",
+                    "tgt_label": tgt_meta.native_name if tgt_meta else tgt_lang,
+                    "direct_translate": direct_mode,
+                    "gate_mode": self.gate_mode,
+                    "own_voice_offered": self.clone_voice,
+                    "own_voice_consent": role in self.voice_consent,
+                    "peer_own_voice": bool(self.clone_voice and self.peer_role(role) in self.voice_consent),
+                    "max_call_seconds": self.settings.max_call_seconds,
+                    "targets_ms": {
+                        "direct": self.settings.target_direct_ms,
+                        "translate": self.settings.target_translate_ms,
+                        "tts_ttfa": self.settings.target_tts_ttfa_ms,
+                    },
                 },
-            },
-        )
-        await self.broadcast_json({"type": "participants", "roles": sorted(self.sockets.keys())})
+            )
+            await self.broadcast_json({"type": "participants", "roles": sorted(self.sockets.keys())})
 
-        stt = PersistentSTTStream(self.settings, src_lang, mode=stt_mode)
-        spec_tracker = SpeculativeTracker(min_stable=self.settings.speculative_min_stable)
-        utt_buf = UtteranceBuffer(window_ms=self.settings.utterance_merge_ms)
-        pause_model = AdaptivePauseModel(base_window_ms=max(900, self.settings.utterance_merge_ms), max_window_ms=1300)
+            stt = PersistentSTTStream(self.settings, src_lang, mode=stt_mode)
+            spec_tracker = SpeculativeTracker(min_stable=self.settings.speculative_min_stable)
+            utt_buf = UtteranceBuffer(window_ms=self.settings.utterance_merge_ms)
+            pause_model = AdaptivePauseModel(base_window_ms=max(900, self.settings.utterance_merge_ms), max_window_ms=1300)
+        except BaseException:
+            if self.sockets.get(role) is ws:
+                self.sockets.pop(role, None)
+            if not self.sockets and not self.ended:
+                self._empty_close_task = asyncio.create_task(self._close_if_still_empty(self.RECONNECT_GRACE_S))
+            raise
         spec_cache: Dict[str, tuple[str, float, List[str]]] = {}
         active_turn_task: Optional[asyncio.Task] = None
         active_turn_audio_sent = False
