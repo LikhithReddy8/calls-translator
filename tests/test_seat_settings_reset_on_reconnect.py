@@ -18,7 +18,8 @@ if str(APP_DIR) not in sys.path:
     sys.path.insert(0, str(APP_DIR))
 
 from calls_translator import config  # noqa: E402
-from calls_translator.room import CallRoom  # noqa: E402
+from calls_translator.pipeline import JudgeLimiter  # noqa: E402
+from calls_translator.room import CallRoom, RoomManager  # noqa: E402
 
 
 def _make_settings(td: str) -> config.Settings:
@@ -133,6 +134,41 @@ class TestSeatSettingsResetOnReconnect(unittest.TestCase):
                 self.assertTrue(room.ended)
 
         asyncio.run(run())
+
+    def test_after_one_side_taps_end_the_other_side_closing_the_tab_ends_the_room_at_once(self) -> None:
+        from aiohttp import WSMsgType
+
+        class _HangupWS(_NewPageWS):
+            def __init__(self):
+                super().__init__()
+                self._msgs = [MagicMock(type=WSMsgType.TEXT, data='{"type": "hangup"}')]
+            async def __anext__(self):
+                if self._msgs:
+                    return self._msgs.pop(0)
+                raise StopAsyncIteration
+
+        async def run() -> None:
+            with tempfile.TemporaryDirectory() as td, patch("calls_translator.room.PersistentSTTStream", _FakeSTT):
+                room = CallRoom("r_end", "en-IN", "kn-IN", _make_settings(td), MagicMock())
+                room.sockets["callee"] = _NewPageWS()  # elder still on the line
+                await room.handle_participant("caller", _HangupWS())  # type: ignore[arg-type]
+                self.assertFalse(room.ended)  # the elder is still there
+                # The elder just closes the tab (no hangup): the call is already over, so no 60 s grace.
+                await room.handle_participant("callee", _NewPageWS())  # type: ignore[arg-type]
+                self.assertTrue(room.ended)
+
+        asyncio.run(run())
+
+    def test_links_nobody_opened_are_pruned_after_an_hour(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            mgr = RoomManager(_make_settings(td), None, JudgeLimiter())  # type: ignore[arg-type]
+            old = mgr.create_room("en-IN", "kn-IN")
+            fresh = mgr.create_room("en-IN", "kn-IN")
+            now = old.created_at + RoomManager.UNJOINED_ROOM_TTL_S + 1
+            fresh.created_at = now - 60
+            self.assertEqual(mgr.prune_ended_rooms(now=now), 1)
+            self.assertNotIn(old.room_id, mgr.rooms)
+            self.assertIn(fresh.room_id, mgr.rooms)
 
 
 if __name__ == "__main__":

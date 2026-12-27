@@ -52,8 +52,8 @@ python3 -m pytest -q \
 Observed output (with Playwright installed):
 
 ```text
-......................................                                   [100%]
-38 passed in 17.86s
+........................................                                   [100%]
+40 passed in 17.60s
 ```
 
 What each file proves:

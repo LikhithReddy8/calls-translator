@@ -5,7 +5,7 @@
 2. **12:00** — `2_reconnect_grace` (60 s reconnect grace + 4404 ended link)
 3. **15:00** — `3_credit_cap_tts` (1.16-credit overshoot -> up-front cap on TTS/STT/translate)
 4. **18:00** — `4_competitor_fairness` (TrueSay browser-link + summary doc rewrite)
-5. **20:30** — `5_two_minute_proof` (38 zero-credit safety tests in ~18 s)
+5. **20:30** — `5_two_minute_proof` (40 zero-credit safety tests in ~18 s)
 
 *(Backup: `6_setup_and_idle_slot`.)*
 
@@ -53,11 +53,11 @@ Checked Dec 27 (M305): 274 chars; verified commit hashes and fairness audit.
 
 ## 5_two_minute_proof
 
-Judges can verify our safety, security, and elder-edge-case checks with zero API credits: one pytest command runs 38 tests in 17.86 s (covering ACCESS_KEY locks, fuzzing, reconnect grace, mute-reload reset, and credit caps).
+Judges can verify our safety, security, and elder-edge-case checks with zero API credits: one pytest command runs 40 tests in ~18 s (covering ACCESS_KEY locks, fuzzing, reconnect grace, mute-reload reset, and credit caps).
 #SarvamYearEndHackathon @SarvamForDevs
 
 Source: `da4fb2a`, `537d1c6`, `docs/JUDGE_WALKTHROUGH.md:35-77`
-Checked Dec 27 (M305): 263 chars; verified 38 passed in 17.86 s and commit hashes.
+Checked Dec 27 (M305): 263 chars; verified 40 passed in 17.60 s (Claude re-ran) and commit hashes.
 
 ---
 

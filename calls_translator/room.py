@@ -140,6 +140,7 @@ class CallRoom:
         self.latency = LatencyTracker()
         self._tasks: set[asyncio.Task] = set()
         self._empty_close_task: Optional[asyncio.Task] = None
+        self.someone_hung_up = False  # once anyone taps End, the call is over: no reconnect grace
         self.spec_inflight: Dict[str, asyncio.Task] = {}
 
     def _track_task(self, coro) -> asyncio.Task:
@@ -1099,6 +1100,7 @@ class CallRoom:
                                     await stt.send_audio(pre_frame)
                     elif ctype == "hangup":
                         hung_up = True
+                        self.someone_hung_up = True
                         await stt.finish()
                         break
                     elif ctype == "own_voice":
@@ -1173,7 +1175,7 @@ class CallRoom:
                     tts_task.cancel()
             await self.broadcast_json({"type": "participants", "roles": sorted(self.sockets.keys())})
             if not self.sockets:
-                if hung_up:
+                if hung_up or self.someone_hung_up:
                     await self.close()
                 else:
                     # Unexpected drop: keep the room for a reconnect instead of killing the call.
@@ -1216,11 +1218,17 @@ class RoomManager:
         }
 
     ENDED_ROOM_TTL_S = 600.0
+    UNJOINED_ROOM_TTL_S = 3600.0  # a link nobody ever opened is dropped after an hour
 
     def prune_ended_rooms(self, *, ttl_s: float | None = None, now: float | None = None) -> int:
         ts = time.time() if now is None else now
         limit = self.ENDED_ROOM_TTL_S if ttl_s is None else ttl_s
         stale = [rid for rid, r in self.rooms.items() if r.ended and (ts - r.created_at) >= limit]
+        stale += [
+            rid for rid, r in self.rooms.items()
+            if not r.ended and not r.sockets and r.started_at is None
+            and (ts - r.created_at) >= self.UNJOINED_ROOM_TTL_S
+        ]
         for rid in stale:
             self.rooms.pop(rid, None)
         return len(stale)
