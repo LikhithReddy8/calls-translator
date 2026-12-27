@@ -7,55 +7,103 @@
   <link rel="stylesheet" href="/static/style.css">
   <title>Calls Translator — One-Laptop Judge Mode</title>
   <style>
-    .try-shell { max-width: 1120px; margin: 0 auto; padding: 1rem 1rem 2rem; display: flex; flex-direction: column; gap: .85rem; }
+    .try-shell { max-width: 1120px; margin: 0 auto; padding: 1rem 1rem 2rem; display: flex; flex-direction: column; gap: 1rem; }
     .try-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; }
-    .try-controls { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
-    .try-mic-bar { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: .65rem .85rem; box-shadow: var(--shadow-sm); }
-    .mic-btn { min-height: 48px; min-width: 48px; border: 1.5px solid var(--border); background: #fff; color: var(--ink); border-radius: 999px; padding: .5rem 1rem; font-size: .9rem; font-weight: 650; cursor: pointer; }
-    .mic-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
-    .mic-btn:disabled { opacity: .6; cursor: not-allowed; }
-    .try-select { width: auto; min-height: 48px; padding: .5rem .75rem; font-size: .92rem; }
-    .split-grid { display: grid; grid-template-columns: 1fr 1fr; gap: .9rem; }
-    .try-panel { background: var(--card); border: 1px solid var(--border); border-radius: 22px; padding: 1rem; display: flex; flex-direction: column; gap: .65rem; box-shadow: var(--shadow); min-height: 460px; }
+    .try-title { display: flex; align-items: center; gap: .75rem; }
+    .try-title h1 { margin: 0; font-weight: 750; font-size: 1.25rem; letter-spacing: -.01em; }
+    .try-title p { margin: .15rem 0 0; }
+
+    /* The one bold element: the "line" between the two people, which lights up when the call is live. */
+    .line-pill { display: inline-flex; align-items: center; gap: .5rem; min-height: 40px; padding: .35rem .9rem; border-radius: 999px; border: 1.5px solid var(--border); background: #fff; font-weight: 700; font-size: .9rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+    .line-pill .dot { width: 10px; height: 10px; border-radius: 50%; background: #9aa9ad; }
+    .line-pill[data-state="connecting"] { color: var(--warn); border-color: #fedf89; }
+    .line-pill[data-state="connecting"] .dot { background: #d97706; }
+    .line-pill[data-state="live"] { color: var(--answer); border-color: #abefc6; background: #ecfdf3; }
+    .line-pill[data-state="live"] .dot { background: #12b76a; animation: live-pulse 1.8s ease-out infinite; }
+    .line-pill[data-state="ended"] { color: var(--danger); border-color: #fecdca; }
+    .line-pill[data-state="ended"] .dot { background: var(--danger); }
+    @keyframes live-pulse { 0% { box-shadow: 0 0 0 0 rgba(18, 183, 106, .55); } 80%, 100% { box-shadow: 0 0 0 9px rgba(18, 183, 106, 0); } }
+
+    .setup-bar { display: flex; flex-wrap: wrap; align-items: flex-end; gap: .75rem 1rem; background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: .9rem 1rem; box-shadow: var(--shadow-sm); }
+    .lang-pair { display: flex; align-items: flex-end; gap: .5rem; }
+    .lang-pair label { display: flex; flex-direction: column; gap: .25rem; font-size: .8rem; font-weight: 650; color: var(--muted); }
+    .lang-pair .swap { align-self: center; margin-top: 1.1rem; color: var(--muted); font-size: 1.1rem; }
+    .try-select { width: auto; min-width: 11rem; min-height: 48px; padding: .5rem .75rem; font-size: .95rem; }
+    .own-voice { display: inline-flex; align-items: center; gap: .6rem; min-height: 48px; padding: .4rem .9rem .4rem .6rem; border: 1.5px solid var(--border); border-radius: 999px; background: #fff; color: var(--ink); font: inherit; font-size: .92rem; font-weight: 650; cursor: pointer; }
+    .own-voice .switch { position: relative; width: 36px; height: 20px; border-radius: 999px; background: #c5d0d2; transition: background .2s ease; flex: none; }
+    .own-voice .switch::after { content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: transform .2s ease; }
+    .own-voice[aria-pressed="true"] { border-color: var(--primary); }
+    .own-voice[aria-pressed="true"] .switch { background: var(--primary); }
+    .own-voice[aria-pressed="true"] .switch::after { transform: translateX(16px); }
+    .setup-actions { margin-left: auto; display: flex; gap: .5rem; }
+    .setup-actions .btn { min-height: 48px; min-width: 9.5rem; }
+    .btn.end { background: #fff; color: var(--danger); border: 1.5px solid #fecdca; }
+    .btn.end:hover { background: #fef3f2; }
+    .switch-note { flex-basis: 100%; margin: 0; }
+
+    .split-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    .try-panel { background: var(--card); border: 1.5px solid var(--border); border-radius: 22px; padding: 1rem; display: flex; flex-direction: column; gap: .7rem; box-shadow: var(--shadow); min-height: 460px; transition: border-color .25s ease; }
+    .try-panel[data-leg="live"] { border-color: #9bd1c9; }
+    .try-panel.speaking { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(13, 92, 99, .18), var(--shadow); }
     .try-panel.callee-panel .bubble-primary { font-size: 1.2rem; }
-    .panel-head { display: flex; justify-content: space-between; align-items: center; gap: .5rem; }
-    .panel-title { display: flex; align-items: center; gap: .5rem; font-weight: 750; font-size: 1.05rem; margin: 0; }
-    .panel-captions { flex: 1; min-height: 260px; max-height: 48dvh; overflow-y: auto; border: 1px solid var(--border); border-radius: 16px; padding: .8rem; background: #fafcfc; display: flex; flex-direction: column; gap: .6rem; }
-    .sample-row { display: flex; flex-wrap: wrap; gap: .45rem; }
-    .status-line { font-size: .88rem; color: var(--muted); }
+    .panel-head { display: flex; justify-content: space-between; align-items: center; gap: .5rem; flex-wrap: wrap; }
+    .panel-title { display: flex; align-items: center; gap: .5rem; font-weight: 750; font-size: 1.08rem; margin: 0; }
+    .leg-state { display: inline-flex; align-items: center; gap: .35rem; font-size: .82rem; font-weight: 650; color: var(--muted); }
+    .leg-state::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #9aa9ad; }
+    .try-panel[data-leg="connecting"] .leg-state::before { background: #d97706; }
+    .try-panel[data-leg="live"] .leg-state { color: var(--answer); }
+    .try-panel[data-leg="live"] .leg-state::before { background: #12b76a; }
+    .try-panel[data-leg="ended"] .leg-state::before { background: var(--danger); }
+    .panel-meta { display: flex; align-items: center; justify-content: space-between; gap: .5rem; flex-wrap: wrap; min-height: 36px; }
+    .panel-captions { flex: 1; min-height: 240px; max-height: 46dvh; overflow-y: auto; border: 1px solid var(--border); border-radius: 16px; padding: .8rem; background: #fafcfc; display: flex; flex-direction: column; gap: .6rem; }
+    .speak-btn { width: 100%; min-height: 56px; border: 1.5px solid var(--border); background: #fff; color: var(--ink); border-radius: 16px; padding: .6rem 1rem; font-size: 1rem; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: .5rem; }
+    .speak-btn:hover:not(:disabled) { border-color: var(--primary); }
+    .speak-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .speak-btn:disabled { opacity: .55; cursor: not-allowed; }
+    .sample-row { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem; }
+    .sample-row .btn { min-height: 48px; }
+    .status-line { margin: 0; font-size: .92rem; color: var(--ink); font-weight: 550; }
+    @media (prefers-reduced-motion: reduce) { .line-pill[data-state="live"] .dot { animation: none; } .try-panel, .own-voice .switch, .own-voice .switch::after { transition: none; } }
     @media (max-width: 780px) {
       .split-grid { grid-template-columns: 1fr; }
       .panel-captions { flex: none; height: 260px; min-height: 260px; max-height: 260px; }
+      .setup-actions { margin-left: 0; width: 100%; }
+      .setup-actions .btn { flex: 1; }
+      .try-select { min-width: 0; width: 100%; }
+      .lang-pair { width: 100%; }
+      .lang-pair label { flex: 1; }
     }
   </style>
 </head>
 <body>
   <main class="try-shell">
     <header class="try-top">
-      <div style="display:flex;align-items:center;gap:.7rem">
+      <div class="try-title">
         <a href="/" class="chip-link" aria-label="Back to home">← Home</a>
         <div>
-          <h1 style="margin:0;font-weight:750;font-size:1.2rem">One-Laptop Judge Mode</h1>
-          <p class="tiny" style="margin:.1rem 0 0">Two live WebSockets side by side — speak with one shared mic or play sample lines (no mic needed).</p>
+          <h1>One-Laptop Judge Mode</h1>
+          <p class="tiny">Both sides of a call on one screen. Pick who is speaking, talk, and hear the other side's translation.</p>
         </div>
       </div>
-      <div class="try-controls">
-        <select id="langA" class="try-select" aria-label="Caller language"></select>
-        <span class="muted" aria-hidden="true">⇄</span>
-        <select id="langB" class="try-select" aria-label="Callee language"></select>
-        <button id="startBtn" type="button" class="btn primary">Start session</button>
-        <button id="saveMemBtn" type="button" class="btn secondary hidden">Save memory</button>
-        <button id="resetBtn" type="button" class="btn primary hidden" style="min-height:48px">Start again</button>
-      </div>
+      <span id="linePill" class="line-pill" data-state="idle" role="status" aria-live="polite"><span class="dot" aria-hidden="true"></span><span id="linePillText">Not connected</span></span>
     </header>
 
-    <div class="try-mic-bar" role="group" aria-label="Shared microphone toggle">
-      <span class="tiny" style="font-weight:700;color:var(--ink)">Shared Mic:</span>
-      <button id="micOffBtn" type="button" class="mic-btn active" aria-pressed="true" disabled>Off</button>
-      <button id="micCallerBtn" type="button" class="mic-btn" aria-pressed="false" disabled>🎙 Caller listens</button>
-      <button id="micCalleeBtn" type="button" class="mic-btn" aria-pressed="false" disabled>🎙 Callee listens</button>
-      <span id="tryStatus" class="status-line" role="status" aria-live="polite" style="margin-left:auto">Press “Start session” to open both legs.</span>
-    </div>
+    <section class="setup-bar" aria-label="Call setup">
+      <div class="lang-pair">
+        <label>Caller speaks<select id="langA" class="try-select"></select></label>
+        <span class="swap" aria-hidden="true">⇄</span>
+        <label>Callee speaks<select id="langB" class="try-select"></select></label>
+      </div>
+      <button id="ownVoiceToggle" type="button" class="own-voice" aria-pressed="false" title="Sarvam clones each speaker's voice from about 6 seconds of their speech, so the other side hears them instead of an AI voice."><span class="switch" aria-hidden="true"></span>Speak in my own voice</button>
+      <div class="setup-actions">
+        <button id="startBtn" type="button" class="btn primary">Start call</button>
+        <button id="resetBtn" type="button" class="btn end hidden">End call</button>
+        <button id="saveMemBtn" type="button" class="btn secondary hidden">Save memory</button>
+      </div>
+      <p id="ownVoiceNote" class="tiny switch-note hidden">Own voice: about 6 seconds of each speaker's voice is sent to Sarvam to clone it. Until then you hear the AI voice.</p>
+    </section>
+
+    <p id="tryStatus" class="status-line" role="status" aria-live="polite">Pick two languages and press “Start call”.</p>
 
     <div id="tryNoKeyBanner" class="alert hidden" role="status">
       Live mode needs a Sarvam API key.
@@ -65,43 +113,60 @@
     <div id="tryError" class="alert hidden" role="alert"></div>
 
     <section class="split-grid" aria-label="Live call legs">
-      <article class="try-panel caller-panel" id="panelCaller">
+      <article class="try-panel caller-panel" id="panelCaller" data-leg="idle">
         <div class="panel-head">
           <h2 class="panel-title"><span>Caller</span><span id="callerLangTag" class="pill">English</span></h2>
-          <span id="callerChip" class="latency-chip" role="status" aria-live="off" aria-label="Caller latency">⚡ — ms</span>
+          <span id="callerLeg" class="leg-state">Not connected</span>
         </div>
-        <div class="ai-voice-row" style="text-align:left"><span id="callerAiBadge" class="ai-voice-badge" role="note" aria-label="AI voice">AI voice</span></div>
-        <div id="callerCaptions" class="panel-captions" role="log" aria-live="polite" aria-label="Caller captions"><div class="empty-hint">Translated words heard by Caller appear here.</div></div>
-        <div class="sample-row">
+        <div class="panel-meta">
+          <span id="callerAiBadge" class="ai-voice-badge" role="note" aria-label="AI voice">AI voice</span>
+          <span id="callerChip" class="latency-chip hidden" role="status" aria-live="off" aria-label="Caller latency" title="Time from the speaker stopping to the first translated audio"></span>
+        </div>
+        <div id="callerCaptions" class="panel-captions" role="log" aria-live="polite" aria-label="Caller captions"><div class="empty-hint">What the Callee says appears here, translated for the Caller.</div></div>
+        <button id="micCallerBtn" type="button" class="speak-btn" aria-pressed="false" disabled>🎙 Speak as Caller</button>
+        <div class="sample-row" id="sampleCallerRow">
           <button id="sampleCallerBtn" type="button" class="btn secondary" disabled>▶ Play sample (English)</button>
-          <span class="tiny" style="align-self:center">“Did you take your Dolo 650 after lunch?”</span>
+          <span class="tiny">“Did you take your Dolo 650 after lunch?”</span>
         </div>
       </article>
 
-      <article class="try-panel callee-panel" id="panelCallee">
+      <article class="try-panel callee-panel" id="panelCallee" data-leg="idle">
         <div class="panel-head">
           <h2 class="panel-title"><span>Callee</span><span id="calleeLangTag" class="pill">ಕನ್ನಡ</span></h2>
-          <span id="calleeChip" class="latency-chip" role="status" aria-live="off" aria-label="Callee latency">⚡ — ms</span>
+          <span id="calleeLeg" class="leg-state">Not connected</span>
         </div>
-        <div class="ai-voice-row" style="text-align:left"><span id="calleeAiBadge" class="ai-voice-badge" role="note" aria-label="AI voice">AI voice</span></div>
-        <div id="calleeCaptions" class="panel-captions" role="log" aria-live="polite" aria-label="Callee captions"><div class="empty-hint">Translated words heard by Callee appear here.</div></div>
-        <div class="sample-row">
+        <div class="panel-meta">
+          <span id="calleeAiBadge" class="ai-voice-badge" role="note" aria-label="AI voice">AI voice</span>
+          <span id="calleeChip" class="latency-chip hidden" role="status" aria-live="off" aria-label="Callee latency" title="Time from the speaker stopping to the first translated audio"></span>
+        </div>
+        <div id="calleeCaptions" class="panel-captions" role="log" aria-live="polite" aria-label="Callee captions"><div class="empty-hint">What the Caller says appears here, translated for the Callee.</div></div>
+        <button id="micCalleeBtn" type="button" class="speak-btn" aria-pressed="false" disabled>🎙 Speak as Callee</button>
+        <div class="sample-row" id="sampleCalleeRow">
           <button id="sampleCalleeBtn" type="button" class="btn secondary" disabled>▶ Play sample (Kannada)</button>
-          <span class="tiny" style="align-self:center">“ಹೌದು ಮಗೂ, ಈಗ ತಿಂದೆ. BP ಚೆನ್ನಾಗಿದೆ.”</span>
+          <span class="tiny">“ಹೌದು ಮಗೂ, ಈಗ ತಿಂದೆ. BP ಚೆನ್ನಾಗಿದೆ.”</span>
         </div>
       </article>
     </section>
+    <p class="tiny" style="margin:0">One shared microphone: only the side you pick hears it. Use headphones so the laptop speaker doesn't feed back into the mic.</p>
   </main>
 
 <script>
 (() => {
   const TARGET_RATE = 16000;
   const FRAME_SAMPLES = 320;
+  const LANG_STORE = 'ct_langs';
+  // The bundled sample clips exist only in these languages.
+  const SAMPLE_LANG = { caller: 'en-IN', callee: 'kn-IN' };
   const $ = (id) => document.getElementById(id);
 
   let roomId = '';
   let resetting = false;
   let calleeTimer = null;
+  let sessionState = 'idle'; // idle | connecting | live | ended
+  let callTimer = null;
+  let callStartedAt = 0;
+  let maxCallSeconds = 0;
+  let hasCaptions = false;
   const sockets = { caller: null, callee: null };
   const readyLegs = { caller: false, callee: false };
   const playingAudio = { caller: false, callee: false };
@@ -109,6 +174,7 @@
   const sendingSample = { caller: false, callee: false };
   const playUnlockTimer = { caller: null, callee: null };
   const WAIT_OTHER_MSG = 'Wait for the other side to finish…';
+  const LIVE_MSG = 'Both legs connected. Press “Speak as …” on one side and talk, or play a sample line.';
   let playCtx = null;
   const nextPlay = { caller: 0, callee: 0 };
   const activeNodes = { caller: [], callee: [] };
@@ -119,6 +185,60 @@
   let source = null;
   let pcmRemainder = new Int16Array(0);
   let targets = { direct: 500, translate: 800, tts_ttfa: 120 };
+
+  const ownVoiceOn = () => $('ownVoiceToggle').getAttribute('aria-pressed') === 'true';
+  const langOf = (role) => (role === 'caller' ? $('langA') : $('langB'));
+  const langLabel = (role) => {
+    const sel = langOf(role);
+    const opt = sel.options[sel.selectedIndex];
+    return opt ? opt.textContent : '';
+  };
+  const legButtons = ['micCallerBtn', 'micCalleeBtn', 'sampleCallerBtn', 'sampleCalleeBtn'];
+
+  function fmtClock(s) {
+    const m = Math.floor(s / 60);
+    return `${m}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+  }
+
+  function setLine(state, text) {
+    sessionState = state;
+    $('linePill').dataset.state = state;
+    $('linePillText').textContent = text;
+  }
+
+  function setLeg(role, state) {
+    $(role === 'caller' ? 'panelCaller' : 'panelCallee').dataset.leg = state;
+    const text = { idle: 'Not connected', connecting: 'Connecting…', live: 'Connected', ended: 'Disconnected' }[state];
+    $(role === 'caller' ? 'callerLeg' : 'calleeLeg').textContent = text;
+  }
+
+  function startClock() {
+    stopClock();
+    callStartedAt = Date.now();
+    const tick = () => {
+      const s = (Date.now() - callStartedAt) / 1000;
+      setLine('live', maxCallSeconds ? `Live ${fmtClock(s)} / ${fmtClock(maxCallSeconds)}` : `Live ${fmtClock(s)}`);
+    };
+    tick();
+    callTimer = setInterval(tick, 1000);
+  }
+
+  function stopClock() {
+    if (callTimer) { clearInterval(callTimer); callTimer = null; }
+  }
+
+  function refreshLabels() {
+    for (const role of ['caller', 'callee']) {
+      const name = role === 'caller' ? 'Caller' : 'Callee';
+      const label = langLabel(role);
+      const btn = $(role === 'caller' ? 'micCallerBtn' : 'micCalleeBtn');
+      btn.textContent = micTarget === role ? `● ${name} is speaking (${label}). Click to mute` : `🎙 Speak as ${name} (${label})`;
+      if (sessionState !== 'live' && sessionState !== 'connecting') $(role === 'caller' ? 'callerLangTag' : 'calleeLangTag').textContent = label;
+      // A sample clip in the wrong language would be mistranscribed, so offer it only when it matches.
+      const row = $(role === 'caller' ? 'sampleCallerRow' : 'sampleCalleeRow');
+      row.classList.toggle('hidden', langOf(role).value !== SAMPLE_LANG[role]);
+    }
+  }
 
   function ensurePlayCtx() {
     if (!playCtx) playCtx = new AudioContext({ sampleRate: TARGET_RATE });
@@ -141,7 +261,7 @@
     if (playingAudio[role] || peerSpeaking[role]) {
       $('tryStatus').textContent = WAIT_OTHER_MSG;
     } else if (!isSideBusy('caller') && !isSideBusy('callee') && $('tryStatus').textContent === WAIT_OTHER_MSG) {
-      $('tryStatus').textContent = 'Both legs connected — click a sample button or pick a shared mic side.';
+      $('tryStatus').textContent = LIVE_MSG;
     }
   }
 
@@ -203,13 +323,17 @@
     }
     box.appendChild(card);
     box.scrollTop = box.scrollHeight;
+    if (!hasCaptions) {
+      hasCaptions = true;
+      $('saveMemBtn').classList.remove('hidden'); // nothing to save until someone has spoken
+    }
   }
 
   function updateChip(role, hud) {
     if (!hud || !hud.last) return;
     // The server sends every turn's latency to both sockets; show it only on the panel that heard
     // the translation (its language is the turn's target), so the two chips differ by direction.
-    const heard = role === 'caller' ? $('langA').value : $('langB').value;
+    const heard = langOf(role).value;
     if (hud.last.tgt_lang && heard && heard !== 'unknown' && hud.last.tgt_lang !== heard) return;
     const ms = hud.last.eos_to_first_audio_ms;
     const limit = hud.last.direction === 'direct' ? targets.direct : targets.translate;
@@ -219,13 +343,45 @@
     chip.className = `latency-chip ${cls}`;
   }
 
+  function setVoiceBadge(speakerRole, text) {
+    // The badge sits on the panel that HEARS this speaker.
+    const badge = $(speakerRole === 'caller' ? 'calleeAiBadge' : 'callerAiBadge');
+    badge.textContent = text;
+    badge.setAttribute('aria-label', text);
+  }
+
+  function onOwnVoice(msg) {
+    const who = msg.role === 'caller' ? 'Caller' : 'Callee';
+    if (msg.status === 'consented') setVoiceBadge(msg.role, `AI voice until ${who}'s voice is learnt (talk ~6 s)`);
+    else if (msg.status === 'on') setVoiceBadge(msg.role, `${who}'s own voice`);
+    else if (msg.status === 'off') setVoiceBadge(msg.role, msg.reason === 'unavailable' ? 'AI voice (own voice unavailable)' : 'AI voice');
+  }
+
+  function stopMic() {
+    if (micStream) {
+      micStream.getTracks().forEach((t) => t.stop());
+      micStream = null;
+    }
+    if (processor) { processor.disconnect(); processor = null; }
+    if (source) { source.disconnect(); source = null; }
+    if (capCtx) { capCtx.close().catch(() => {}); capCtx = null; }
+    pcmRemainder = new Int16Array(0);
+    setMic('off', true);
+  }
+
   function showSessionEnded(message) {
     if (resetting) return;
+    stopClock();
+    setLine('ended', 'Call ended');
+    setLeg('caller', 'ended');
+    setLeg('callee', 'ended');
+    stopMic();
     $('tryError').textContent = message;
     $('tryError').classList.remove('hidden');
     $('tryStatus').textContent = message;
-    ['micOffBtn', 'micCallerBtn', 'micCalleeBtn', 'sampleCallerBtn', 'sampleCalleeBtn'].forEach((id) => ($(id).disabled = true));
-    $('resetBtn').classList.remove('hidden');
+    legButtons.forEach((id) => ($(id).disabled = true));
+    $('resetBtn').textContent = 'Start again';
+    $('resetBtn').className = 'btn primary';
   }
 
   function resetSession() {
@@ -238,42 +394,42 @@
       if (s && (s.readyState === WebSocket.OPEN || s.readyState === WebSocket.CONNECTING)) {
         try { s.close(); } catch (_) {}
       }
+      peerSpeaking[r] = false;
+      setLeg(r, 'idle');
     }
-    if (micStream) {
-      micStream.getTracks().forEach((t) => t.stop());
-      micStream = null;
-    }
-    if (processor) { processor.disconnect(); processor = null; }
-    if (source) { source.disconnect(); source = null; }
-    if (capCtx) { capCtx.close().catch(() => {}); capCtx = null; }
-    pcmRemainder = new Int16Array(0);
-    setMicUI('off');
+    stopClock();
+    setLine('idle', 'Not connected');
+    stopMic();
     roomId = '';
+    hasCaptions = false;
     readyLegs.caller = false;
     readyLegs.callee = false;
-    $('langA').disabled = false;
-    $('langB').disabled = false;
     $('startBtn').disabled = false;
+    $('startBtn').classList.remove('hidden');
+    $('resetBtn').textContent = 'End call';
+    $('resetBtn').className = 'btn end hidden';
     $('saveMemBtn').disabled = false;
     $('saveMemBtn').textContent = 'Save memory';
     $('saveMemBtn').classList.add('hidden');
-    $('resetBtn').classList.add('hidden');
     $('tryError').classList.add('hidden');
     $('tryError').textContent = '';
-    ['micOffBtn', 'micCallerBtn', 'micCalleeBtn', 'sampleCallerBtn', 'sampleCalleeBtn'].forEach((id) => ($(id).disabled = true));
+    legButtons.forEach((id) => ($(id).disabled = true));
     const setHint = (id, text) => {
       const hint = document.createElement('div');
       hint.className = 'empty-hint';
       hint.textContent = text;
       $(id).replaceChildren(hint);
     };
-    setHint('callerCaptions', 'Translated words heard by Caller appear here.');
-    setHint('calleeCaptions', 'Translated words heard by Callee appear here.');
-    $('callerChip').textContent = '⚡ — ms';
-    $('callerChip').className = 'latency-chip';
-    $('calleeChip').textContent = '⚡ — ms';
-    $('calleeChip').className = 'latency-chip';
-    $('tryStatus').textContent = 'Press “Start session” to open both legs.';
+    setHint('callerCaptions', 'What the Callee says appears here, translated for the Caller.');
+    setHint('calleeCaptions', 'What the Caller says appears here, translated for the Callee.');
+    for (const id of ['callerChip', 'calleeChip']) {
+      $(id).textContent = '';
+      $(id).className = 'latency-chip hidden';
+    }
+    setVoiceBadge('caller', 'AI voice');
+    setVoiceBadge('callee', 'AI voice');
+    refreshLabels();
+    $('tryStatus').textContent = 'Pick two languages and press “Start call”.';
     setTimeout(() => { resetting = false; }, 0);
   }
 
@@ -282,6 +438,7 @@
     const ws = new WebSocket(`${proto}://${location.host}/ws/call/${encodeURIComponent(roomId)}/${role}`);
     ws.binaryType = 'arraybuffer';
     sockets[role] = ws;
+    setLeg(role, 'connecting');
     ws.onmessage = (ev) => {
       if (ev.data instanceof ArrayBuffer) {
         enqueueAudio(role, ev.data);
@@ -292,10 +449,16 @@
         targets = msg.targets_ms || targets;
         if (role === 'caller') $('callerLangTag').textContent = msg.src_label || msg.src_lang;
         else $('calleeLangTag').textContent = msg.src_label || msg.src_lang;
+        if (!readyLegs[role] && ownVoiceOn() && msg.own_voice_offered && !msg.own_voice_consent) {
+          // Ticking "Speak in my own voice" on this laptop is the consent for both voices spoken into it.
+          try { ws.send(JSON.stringify({ type: 'own_voice', enabled: true })); } catch (_) {}
+        }
         readyLegs[role] = true;
+        setLeg(role, 'live');
         if (readyLegs.caller && readyLegs.callee && !resetting) {
-          ['micOffBtn', 'micCallerBtn', 'micCalleeBtn', 'sampleCallerBtn', 'sampleCalleeBtn'].forEach((id) => ($(id).disabled = false));
-          $('tryStatus').textContent = 'Both legs connected — click a sample button or pick a shared mic side.';
+          legButtons.forEach((id) => ($(id).disabled = false));
+          if (sessionState !== 'live') startClock();
+          $('tryStatus').textContent = LIVE_MSG;
         }
       } else if (msg.type === 'caption') {
         appendBubble(role, msg.tgt_text, msg.src_text, true);
@@ -309,8 +472,10 @@
         cancelAudio(role);
       } else if (msg.type === 'latency') {
         updateChip(role, msg.hud);
+      } else if (msg.type === 'own_voice') {
+        if (role === 'caller') onOwnVoice(msg); // broadcast to both legs; handle it once
       } else if (msg.type === 'limit_reached') {
-        showSessionEnded(msg.message || 'Session time limit reached. Click Start again.');
+        showSessionEnded(msg.message || 'Session time limit reached. Press “Start again”.');
       } else if (msg.type === 'error') {
         $('tryError').textContent = msg.message || 'WebSocket error.';
         $('tryError').classList.remove('hidden');
@@ -318,8 +483,24 @@
     };
     ws.onclose = () => {
       if (sockets[role] !== ws) return;
-      showSessionEnded('Connection closed. Click Start again to begin a new session.');
+      showSessionEnded('The call disconnected. Press “Start again” for a new call.');
     };
+  }
+
+  function pickInitialLanguages() {
+    // The home page passes its choice as ?a=&b=; otherwise reuse the last pair picked here.
+    const params = new URLSearchParams(location.search);
+    let stored = {};
+    try { stored = JSON.parse(localStorage.getItem(LANG_STORE) || '{}') || {}; } catch (_) {}
+    const has = (sel, v) => v && [...sel.options].some((o) => o.value === v);
+    for (const [sel, key] of [[$('langA'), 'a'], [$('langB'), 'b']]) {
+      const want = params.get(key) || stored[key];
+      if (has(sel, want)) sel.value = want;
+    }
+  }
+
+  function saveLanguages() {
+    try { localStorage.setItem(LANG_STORE, JSON.stringify({ a: $('langA').value, b: $('langB').value })); } catch (_) {}
   }
 
   async function initLanguages() {
@@ -330,6 +511,8 @@
       if (!l.auto) a.add(new Option(label, l.code, l.code === 'en-IN', l.code === 'en-IN'));
       b.add(new Option(label, l.code, l.code === 'kn-IN', l.code === 'kn-IN'));
     }
+    pickInitialLanguages();
+    refreshLabels();
   }
 
   function downsample(float32, inRate, outRate) {
@@ -356,15 +539,19 @@
     return out;
   }
 
-  function setMicUI(mode) {
+  function setMic(mode, quiet) {
     micTarget = mode;
-    $('micOffBtn').classList.toggle('active', mode === 'off');
-    $('micCallerBtn').classList.toggle('active', mode === 'caller');
-    $('micCalleeBtn').classList.toggle('active', mode === 'callee');
-    $('micOffBtn').setAttribute('aria-pressed', String(mode === 'off'));
-    $('micCallerBtn').setAttribute('aria-pressed', String(mode === 'caller'));
-    $('micCalleeBtn').setAttribute('aria-pressed', String(mode === 'callee'));
-    $('tryStatus').textContent = mode === 'off' ? 'Shared mic muted (use sample buttons or pick a side).' : `Shared mic → ${mode === 'caller' ? 'Caller' : 'Callee'} listening.`;
+    for (const role of ['caller', 'callee']) {
+      const btn = $(role === 'caller' ? 'micCallerBtn' : 'micCalleeBtn');
+      btn.classList.toggle('active', mode === role);
+      btn.setAttribute('aria-pressed', String(mode === role));
+      $(role === 'caller' ? 'panelCaller' : 'panelCallee').classList.toggle('speaking', mode === role);
+    }
+    refreshLabels();
+    if (quiet) return;
+    $('tryStatus').textContent = mode === 'off'
+      ? 'Mic muted. Press “Speak as …” on either side to talk.'
+      : `Mic on: speak ${langLabel(mode)} as the ${mode === 'caller' ? 'Caller' : 'Callee'}. The other side hears the translation.`;
   }
 
   async function ensureMic() {
@@ -393,19 +580,25 @@
       processor.connect(capCtx.destination);
       return true;
     } catch (_) {
-      $('tryError').textContent = 'Microphone unavailable — use the “Play sample line” buttons instead.';
+      $('tryError').textContent = 'The microphone is blocked. Allow it from the browser address bar, or use the “Play sample” buttons.';
       $('tryError').classList.remove('hidden');
       return false;
     }
+  }
+
+  async function toggleSpeak(role) {
+    if (micTarget === role) { setMic('off'); return; }
+    if (await ensureMic()) setMic(role);
   }
 
   async function playSample(role, clipId) {
     const ws = sockets[role];
     if (!ws || ws.readyState !== WebSocket.OPEN || isSideBusy(role)) return;
     ensurePlayCtx();
+    if (micTarget !== 'off') setMic('off', true); // the open mic would talk over the sample
     sendingSample[role] = true;
     refreshSampleButton(role);
-    $('tryStatus').textContent = `Streaming sample line into ${role}…`;
+    $('tryStatus').textContent = `Playing the ${role === 'caller' ? 'Caller' : 'Callee'}'s sample line…`;
     try {
       const res = await fetch(`/api/demo/assets/${encodeURIComponent(clipId)}`);
       if (!res.ok) throw new Error(`Sample unavailable (${res.status}).`);
@@ -431,9 +624,9 @@
         ws.send(silence.buffer);
         await new Promise((r) => setTimeout(r, 20));
       }
-      $('tryStatus').textContent = `Sample line sent to ${role}.`;
+      $('tryStatus').textContent = 'Sample sent. Listen for the translation on the other side.';
     } catch (err) {
-      $('tryError').textContent = (err && err.message) || 'Could not play sample line.';
+      $('tryError').textContent = (err && err.message) || 'Could not play the sample line.';
       $('tryError').classList.remove('hidden');
     } finally {
       sendingSample[role] = false;
@@ -441,30 +634,35 @@
     }
   }
 
-  $('startBtn').onclick = async () => {
+  async function startCall() {
     $('tryError').classList.add('hidden');
-    $('resetBtn').classList.add('hidden');
     $('startBtn').disabled = true;
-    $('langA').disabled = true;
-    $('langB').disabled = true;
+    setLine('connecting', 'Connecting…');
+    saveLanguages();
     let res;
     let data = {};
     try {
       res = await fetch('/api/rooms', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ lang_a: $('langA').value, lang_b: $('langB').value, caller_voice: 'male', callee_voice: 'female', gate_mode: 'aec+gate' }),
+        body: JSON.stringify({
+          lang_a: $('langA').value,
+          lang_b: $('langB').value,
+          caller_voice: 'male',
+          callee_voice: 'female',
+          clone_voice: ownVoiceOn(),
+          gate_mode: 'aec+gate',
+        }),
       });
       data = await res.json().catch(() => ({}));
       if (!res.ok || !data.room_id) {
-        throw new Error(data.error || 'Could not start session.');
+        throw new Error(data.error || 'Could not start the call.');
       }
     } catch (err) {
-      $('tryError').textContent = (err && err.message) || 'Could not start session.';
+      $('tryError').textContent = (err && err.message) || 'Could not start the call.';
       $('tryError').classList.remove('hidden');
       $('startBtn').disabled = false;
-      $('langA').disabled = false;
-      $('langB').disabled = false;
+      setLine('idle', 'Not connected');
       return;
     }
     roomId = data.room_id;
@@ -474,14 +672,41 @@
     ensurePlayCtx();
     connectLeg('caller');
     calleeTimer = setTimeout(() => { if (roomId && !resetting) connectLeg('callee'); }, 300);
-    $('saveMemBtn').classList.remove('hidden');
-    $('tryStatus').textContent = 'Connecting both legs…';
-  };
+    $('startBtn').classList.add('hidden');
+    $('resetBtn').classList.remove('hidden');
+    $('tryStatus').textContent = 'Connecting both sides…';
+  }
 
+  async function restartIfActive() {
+    if (sessionState !== 'live' && sessionState !== 'connecting') return;
+    // Languages and voice cloning are fixed per call, so a change starts a fresh call.
+    resetSession();
+    $('tryStatus').textContent = `Switching to ${langLabel('caller')} ⇄ ${langLabel('callee')}…`;
+    await startCall();
+  }
+
+  function onLanguageChange() {
+    saveLanguages();
+    refreshLabels();
+    restartIfActive();
+  }
+
+  $('startBtn').onclick = startCall;
   $('resetBtn').onclick = resetSession;
-  $('micOffBtn').onclick = () => setMicUI('off');
-  $('micCallerBtn').onclick = async () => { if (await ensureMic()) setMicUI('caller'); };
-  $('micCalleeBtn').onclick = async () => { if (await ensureMic()) setMicUI('callee'); };
+  $('langA').onchange = onLanguageChange;
+  $('langB').onchange = onLanguageChange;
+  $('ownVoiceToggle').onclick = () => {
+    const enabled = !ownVoiceOn();
+    $('ownVoiceToggle').setAttribute('aria-pressed', String(enabled));
+    $('ownVoiceNote').classList.toggle('hidden', !enabled);
+    if (enabled) { restartIfActive(); return; }
+    for (const r of ['caller', 'callee']) {
+      const ws = sockets[r];
+      if (ws && ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify({ type: 'own_voice', enabled: false }));
+    }
+  };
+  $('micCallerBtn').onclick = () => toggleSpeak('caller');
+  $('micCalleeBtn').onclick = () => toggleSpeak('callee');
   $('sampleCallerBtn').onclick = () => playSample('caller', 'demo_02_caller_en');
   $('sampleCalleeBtn').onclick = () => playSample('callee', 'demo_01_callee_kn');
   $('saveMemBtn').onclick = async () => {
@@ -509,6 +734,7 @@
       const r = await fetch('/api/status');
       if (!r.ok) return;
       const d = await r.json();
+      if (d && d.limits && d.limits.max_call_seconds) maxCallSeconds = d.limits.max_call_seconds;
       if (d && d.live_ready === false) {
         $('tryNoKeyBanner').classList.remove('hidden');
       }

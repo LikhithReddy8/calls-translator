@@ -61,7 +61,9 @@ class TestTryMode(unittest.TestCase):
                     self.assertIn("Play sample (Kannada)", html)
                     self.assertIn("callerChip", html)
                     self.assertIn("calleeChip", html)
-                    self.assertIn("Shared Mic", html)
+                    self.assertIn("Speak as Caller", html)
+                    self.assertIn("Speak as Callee", html)
+                    self.assertNotIn("— ms", html)
 
                     # Valid demo asset returns WAV bytes
                     r_wav = await client.get("/api/demo/assets/demo_02_caller_en")

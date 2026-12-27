@@ -120,12 +120,18 @@ class TestTryPageM191PW(unittest.TestCase):
                                 self.assertIn("Play sample (English)", (await page.locator("#sampleCallerBtn").text_content() or ""))
                                 self.assertIn("Play sample (Kannada)", (await page.locator("#sampleCalleeBtn").text_content() or ""))
 
-                                # Start session -> disables #langA/#langB and #startBtn; sample buttons stay disabled until BOTH legs send ready
+                                # No dash placeholders: latency chips stay hidden until a real reading arrives
+                                self.assertTrue(await page.locator("#callerChip").is_hidden())
+                                self.assertTrue(await page.locator("#calleeChip").is_hidden())
+
+                                # Start call -> Start swaps for End call; languages stay switchable; nothing to save yet
                                 await page.locator("#startBtn").click()
-                                await page.locator("#saveMemBtn").wait_for(state="visible", timeout=5000)
-                                self.assertTrue(await page.locator("#langA").is_disabled())
-                                self.assertTrue(await page.locator("#langB").is_disabled())
-                                self.assertTrue(await page.locator("#startBtn").is_disabled())
+                                await page.locator("#resetBtn").wait_for(state="visible", timeout=5000)
+                                self.assertEqual((await page.locator("#resetBtn").text_content() or "").strip(), "End call")
+                                self.assertTrue(await page.locator("#startBtn").is_hidden())
+                                self.assertFalse(await page.locator("#langA").is_disabled())
+                                self.assertFalse(await page.locator("#langB").is_disabled())
+                                self.assertTrue(await page.locator("#saveMemBtn").is_hidden())
                                 self.assertTrue(await page.locator("#sampleCallerBtn").is_disabled())
                                 self.assertTrue(await page.locator("#sampleCalleeBtn").is_disabled())
                                 self.assertNotIn("Both legs connected", await page.locator("#tryStatus").text_content() or "")
@@ -145,10 +151,12 @@ class TestTryPageM191PW(unittest.TestCase):
                                     timeout=5000,
                                 )
                                 self.assertIn("Both legs connected", await page.locator("#tryStatus").text_content() or "")
+                                self.assertIn("Live", await page.locator("#linePillText").text_content() or "")
+                                self.assertEqual((await page.locator("#callerLeg").text_content() or "").strip(), "Connected")
 
                                 # (3) limit_reached shows clear message + big Start again button, and resets without reload
                                 await room.broadcast_json({"type": "limit_reached", "message": "Demo time limit reached."})
-                                await page.locator("#resetBtn").wait_for(state="visible", timeout=5000)
+                                await page.wait_for_function("() => document.getElementById('resetBtn').textContent.trim() === 'Start again'", timeout=5000)
                                 err_text = (await page.locator("#tryError").text_content() or "").strip()
                                 self.assertIn("limit", err_text.lower())
                                 rbox = await page.locator("#resetBtn").bounding_box()
@@ -164,15 +172,16 @@ class TestTryPageM191PW(unittest.TestCase):
 
                                 # Also verify ws.onclose path shows Start again
                                 await page.locator("#startBtn").click()
-                                await page.locator("#saveMemBtn").wait_for(state="visible", timeout=5000)
+                                await page.locator("#resetBtn").wait_for(state="visible", timeout=5000)
                                 for _ in range(40):
                                     rooms_list = list(mgr.rooms.values())
                                     if len(rooms_list) >= 2 and "caller" in rooms_list[-1].sockets:
                                         await rooms_list[-1].sockets["caller"].close()
                                         break
                                     await asyncio.sleep(0.05)
-                                await page.locator("#resetBtn").wait_for(state="visible", timeout=5000)
-                                self.assertIn("closed", (await page.locator("#tryError").text_content() or "").lower())
+                                await page.wait_for_function("() => document.getElementById('resetBtn').textContent.trim() === 'Start again'", timeout=5000)
+                                self.assertIn("disconnected", (await page.locator("#tryError").text_content() or "").lower())
+                                self.assertEqual(await page.locator("#linePill").get_attribute("data-state"), "ended")
 
                                 await page.close()
                             finally:

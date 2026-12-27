@@ -52,13 +52,14 @@
           <input id="cloneVoice" type="checkbox" checked>
           <span>Offer "speak in your own voice" (each person is asked on their own screen; only a person who says yes has a short clip of their voice sent to Sarvam to clone it)</span>
         </label>
-        <button type="submit" class="btn primary big">Start call</button>
+        <button id="createBtn" type="submit" class="btn primary big">Start call</button>
       </form>
       <div id="errorBox" class="alert hidden" style="margin-top:.75rem"></div>
     </section>
 
-    <section id="linksCard" class="card hidden">
-      <h2>Invite ready</h2>
+    <section id="linksCard" class="card hidden" tabindex="-1" aria-labelledby="linksTitle">
+      <h2 id="linksTitle">Invite ready</h2>
+      <p class="tiny" style="margin:-.25rem 0 .6rem">Send this link to the other person, then press “Join my side”.</p>
       <div class="share-box">
         <span id="shareUrlText" class="share-url"></span>
         <button id="copyCallee" class="chip-link" type="button">Copy</button>
@@ -71,7 +72,7 @@
     </section>
 
     <nav class="sub-actions" aria-label="More features">
-      <a href="/try" class="chip-link">One-Laptop Judge Mode</a>
+      <a id="tryLink" href="/try" class="chip-link">One-Laptop Judge Mode</a>
       <a href="/autotalk" class="chip-link">Voice Messages</a>
       <a href="/memories" class="chip-link">Memories &amp; Care</a>
       <button id="demoBtn" type="button" class="chip-link">Try Demo Call</button>
@@ -87,6 +88,27 @@
 
 <script>
 const $ = (id) => document.getElementById(id);
+
+const LANG_STORE = 'ct_langs';
+
+function syncTryLink() {
+  // One-Laptop mode opens with the same pair picked here.
+  const q = new URLSearchParams({ a: $('langA').value, b: $('langB').value });
+  $('tryLink').href = `/try?${q}`;
+}
+
+function saveLanguages() {
+  try { localStorage.setItem(LANG_STORE, JSON.stringify({ a: $('langA').value, b: $('langB').value })); } catch (_) {}
+  syncTryLink();
+}
+
+function restoreLanguages() {
+  let stored = {};
+  try { stored = JSON.parse(localStorage.getItem(LANG_STORE) || '{}') || {}; } catch (_) {}
+  for (const [sel, key] of [[$('langA'), 'a'], [$('langB'), 'b']]) {
+    if (stored[key] && [...sel.options].some((o) => o.value === stored[key])) sel.value = stored[key];
+  }
+}
 
 async function init() {
   if ('serviceWorker' in navigator) {
@@ -105,6 +127,10 @@ async function init() {
     }
     langB.add(new Option(label, l.code, l.code === 'kn-IN', l.code === 'kn-IN'));
   }
+  restoreLanguages();
+  langA.addEventListener('change', saveLanguages);
+  langB.addEventListener('change', saveLanguages);
+  syncTryLink();
   const lim = statusRes.limits;
   if (lim.disabled) {
     $('limitsText').textContent = 'Demo is temporarily paused.';
@@ -116,21 +142,34 @@ async function init() {
 $('createForm').addEventListener('submit', async (e) => {
   e.preventDefault();
   $('errorBox').classList.add('hidden');
-  const res = await fetch('/api/rooms', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      lang_a: $('langA').value,
-      lang_b: $('langB').value,
-      caller_voice: $('voiceA').value,
-      callee_voice: $('voiceB').value,
-      clone_voice: $('cloneVoice').checked,
-      gate_mode: 'aec+gate',
-    }),
-  });
-  const data = await res.json();
-  if (!res.ok) {
-    $('errorBox').textContent = data.error || 'Could not start call.';
+  saveLanguages();
+  const btn = $('createBtn');
+  btn.disabled = true;
+  btn.textContent = 'Creating the call…';
+  let res;
+  let data = {};
+  try {
+    res = await fetch('/api/rooms', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        lang_a: $('langA').value,
+        lang_b: $('langB').value,
+        caller_voice: $('voiceA').value,
+        callee_voice: $('voiceB').value,
+        clone_voice: $('cloneVoice').checked,
+        gate_mode: 'aec+gate',
+      }),
+    });
+    data = await res.json().catch(() => ({}));
+  } catch (_) {
+    res = null;
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Start call';
+  }
+  if (!res || !res.ok) {
+    $('errorBox').textContent = data.error || 'Could not start the call. Check your connection and try again.';
     $('errorBox').classList.remove('hidden');
     return;
   }
@@ -152,7 +191,12 @@ $('createForm').addEventListener('submit', async (e) => {
     $('nativeShare').classList.remove('hidden');
     $('nativeShare').onclick = () => navigator.share({ title: 'Join my translated call', url: fullCallee }).catch(() => {});
   }
-  $('linksCard').classList.remove('hidden');
+  const card = $('linksCard');
+  card.classList.remove('hidden');
+  // The invite card is below the form; bring it into view so the press visibly did something.
+  const smooth = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  card.scrollIntoView({ behavior: smooth ? 'smooth' : 'auto', block: 'center' });
+  $('callerLink').focus({ preventScroll: true });
 });
 
 $('demoBtn').addEventListener('click', async () => {

@@ -289,6 +289,8 @@ a.pill {
   color: var(--ink);
   box-shadow: var(--shadow-sm);
 }
+/* No reading yet: hide the chip instead of showing a dash placeholder. */
+.latency-chip.unmeasured { display: none; }
 .latency-chip.good { color: var(--good); border-color: #abefc6; background: #ecfdf3; }
 .latency-chip.warn { color: var(--warn); border-color: #fedf89; background: #fffaeb; }
 .latency-chip.bad { color: var(--danger); border-color: #fecdca; background: #fef3f2; }
