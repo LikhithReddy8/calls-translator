@@ -1,0 +1,9 @@
+{
+  "sample_rate_hz": 16000,
+  "frame_ms": 20,
+  "frames_benchmarked": 1000,
+  "ms_per_frame": 0.1135,
+  "rumble_50hz_atten_db": -15.3,
+  "whistle_2550hz_atten_db": -257.0,
+  "whistle_frames_detected": 40
+}

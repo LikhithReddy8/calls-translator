@@ -7,7 +7,7 @@ Draft answers for the Sarvam Year-End Hackathon submission form (Dec 25–29, 20
 ## Form Fields (Ready to Paste)
 
 - **Project Title:** Calls Translator
-- **Tagline (one line):** *Talk to anyone in their language: sub-second two-way voice translation for 11 Indian languages, exact on medicines and numbers, with an elder-first 11-language UI.*
+- **Tagline (one line):** *Talk to anyone in their language: two-way voice translation (sub-second median on tested pairs) for 11 Indian languages, exact on clean numbers, with an elder-first 11-language UI.*
 - **Track:** Resolution 06 — **Call Family More**
 - **Public Repo:** `https://github.com/LikhithReddy8/calls-translator`
 - **Live Link:** `LIVE LINK: <pending user approval>` *(one-tap `/?key=` unlock)*
@@ -17,15 +17,15 @@ Draft answers for the Sarvam Year-End Hackathon submission form (Dec 25–29, 20
 
 ### First-Screen Judge Summary (Problem → Product → 1-Minute Try → Proof)
 - **Problem:** Flagship call translators miss Kannada, Telugu, Tamil, and most Indian languages (`0` on Apple, `hi` only on Pixel, `hi`/`gu` on Samsung) and drop doses or kinship words on family calls.
-- **What it does:** Zero-install PWA for real-time two-way calls across all **11** Sarvam languages + auto-detect (`~491 ms` `kn→en` / `~729 ms` `en→kn` p50, `evals/M35_LATENCY.md`), 11-language elder UI (`131` keys), number/unit guards, Auto-Talk, and bilingual Call Memory + care reminders.
+- **What it does:** Zero-install PWA for real-time two-way calls across all **11** Sarvam languages + auto-detect (`~491 ms` `kn→en` / `~729 ms` `en→kn` p50, `evals/M35_LATENCY.md`), 11-language elder UI (`136` keys), number/unit guards, Auto-Talk, and bilingual Call Memory + care reminders.
 - **Try in 1 minute:** Open `LIVE LINK: <pending user approval>` (or locally `python3 -m calls_translator.server` → `/try`), click **Start session**, and click **▶ Play sample (English)** / **▶ Play sample (Kannada)** (no mic needed).
-- **Proof & known gaps:** **364 PASS** (`+1 xfail`), **94%** coverage (`docs/COVERAGE.md`), **0** `axe-core` violations (`9` URLs × `2` viewports, `evals/axe_audit.json`), **48/110** measured routing pairs (`62` via `default_order`), `₹1.69/min`, 4 CI jobs (pytest 3.11 + 3.13, browser, docker); honest off-by-default flags (`BARGEIN_DURING_PLAYBACK=0`, `FRAGMENT_HOLD_ON_RESUME=0`, `TTS_PRONUNCIATION_DICT=0`) listed under **Current Limitations**.
+- **Proof & known gaps:** **365 PASS** (`+1 xfail`), **94%** coverage (`docs/COVERAGE.md`), **0** `axe-core` violations (`9` URLs × `2` viewports, `evals/axe_audit.json`), **48/110** measured routing pairs (`62` via `default_order`), `₹1.69/min`, 4 CI jobs (pytest 3.11 + 3.13, browser, docker); honest off-by-default flags (`BARGEIN_DURING_PLAYBACK=0`, `FRAGMENT_HOLD_ON_RESUME=0`, `TTS_PRONUNCIATION_DICT=0`) listed under **Current Limitations**.
 
 ### Short Description (50 words)
 Calls Translator is a zero-install PWA that translates live two-way calls **about 0.5–0.8 s after you stop speaking for English⇄Kannada** (`~491 ms` kn→en, `~729 ms` en→kn p50; **about 0.8–0.9 s** median for Hindi⇄Tamil, `evals/M35_LATENCY.md`) across all 11 Sarvam-supported Indian languages (all 11 measured live, plus `kn⇄hi` and auto-detect). It protects medicines, doses, and BP readings with a live number/unit guard, runs at ₹1.69/min, saves bilingual Call Memories with care reminders, and includes a mock-tested Twilio keypad-phone adapter.
 
 ### Full Description (150 words)
-Families across India often don't share a comfortable spoken language with grandparents or elders — and flagship call translators miss Kannada, Telugu, and Tamil while locking out basic phones. **Calls Translator** is a real-time, two-way voice translation bridge built fresh on Sarvam AI. Two people talk over a browser link (zero app install; on speakerphone, one at a time — see Current Limitations): `saaras:v4` streams speech recognition (`mode=translate` skips `/translate` for `X→en`), `sarvam-105b-conversations` streams natural colloquial translations hedged by `mayura:v1`, and `bulbul:v4-flash` speaks back in ~95 ms TTFA.
+Families across India often don't share a comfortable spoken language with grandparents or elders — and flagship call translators miss Kannada, Telugu, and Tamil while locking out basic phones. **Calls Translator** is a real-time, two-way voice translation bridge built fresh on Sarvam AI. Two people talk over a browser link (zero app install; on speakerphone, one at a time — see Current Limitations): `saaras:v4` streams speech recognition (`mode=translate` skips `/translate` for `X→en`), `sarvam-105b-conversations` streams natural colloquial translations hedged by `mayura:v1`, and `bulbul:v4-flash` speaks back in ~100 ms TTFA (`evals/M35_LATENCY.md`).
 
 Unlike generic translators, we protect what matters on family calls: a **number + unit/magnitude guard** catches dropped digits or unit swaps (like `5 ml → 5000 liters` in loud rooms), a **<0.14 ms/frame noise filter** suppresses fan rumble and cooker whistles, a **600 ms hangover pre-roll** prevents first-word clipping, and **Call Memory** turns each call into a bilingual summary, voice recap, and care reminders.
 
@@ -56,7 +56,7 @@ Unlike generic translators, we protect what matters on family calls: a **number 
 
 ## How It Works
 
-1. **Live Call (mobile-first PWA):** Asymmetric dual-leg raw WebSocket bridge (`aiohttp`). Turn-taking on speakerphone (headphone callers can toggle talk-over, or test `BARGEIN_DURING_PLAYBACK=1`); a **600 ms hangover-only pre-roll buffer** stops first-word clipping; a hardened **`BargeInGuard`** ignores coughs/echo (requires ≥2 words or ≥400 ms speech past 300 ms grace); a pure-stdlib **`LiveNoiseFilter`** runs a 120 Hz HPF + Goertzel-gated 2.55 kHz cooker-whistle notch (`0.112 ms/frame`).
+1. **Live Call (mobile-first PWA):** Asymmetric dual-leg raw WebSocket bridge (`aiohttp`). Turn-taking on speakerphone (headphone callers can toggle talk-over, or test `BARGEIN_DURING_PLAYBACK=1`); a **600 ms hangover-only pre-roll buffer** stops first-word clipping; a hardened **`BargeInGuard`** ignores coughs/echo (requires ≥2 words or ≥400 ms speech past 300 ms grace); a pure-stdlib **`LiveNoiseFilter`** runs a 120 Hz HPF + Goertzel-gated 2.55 kHz cooker-whistle notch (`0.114 ms/frame`, `evals/NOISE_FILTER_BENCH.json`).
 2. **Safety Guards:** XML `<source_text>` prompt-injection delimiters, kinship/vocative guard (`kn/hi/te/ta`, verified so third-person `"The baby is crying"` stays untouched), **exact-number guard**, and **unit/magnitude dose guard** (`ml↔l`, `mg↔g`, `×1000`, BP pairs).
 3. **Auto-Talk (async):** Record or type a voice message → recipient hears it translated → replies in their language → sender gets voice + text back.
 4. **Call Memory & Care Nudges:** Post-call bilingual card, cached voice recap, extracted health/follow-up reminders, and daily "Call More" streak.
@@ -73,17 +73,17 @@ Unlike generic translators, we protect what matters on family calls: a **number 
 | **Extended 6 langs + `kn⇄hi`** | `ml/mr/bn/gu/pa/od` + `kn⇄hi` | **184–505 ms `vad_end`** (`13/14` legs `4–5/5`; `ml`/`od` `bulbul:v3` OK; M21 fixed `mr→en` → `'Me took Dolo 650 in the afternoon.'` & `en→pa` → `foreign=[]`) | `docs/LANG_MATRIX.md` (M20–M21) |
 | **Fidelity (40 utt.)** | Exact-number preservation | **96.3% → 100.0%** (27/27; `N08` rescued live) | `docs/FIDELITY_EVAL.md` |
 | **Fidelity (40 utt.)** | Meaning score (1–5, AI-assisted manual) | **4.83 / 5.00** (35×5, 3×4, 2×3) | `docs/FIDELITY_EVAL.md` |
-| **First-word retention** | `"ಹೌದು ಮಗು"` / `"Yes child"` (3× live E2E) | **1/3 → 3/3 (100%)** after pre-roll | M16 / `HANDOFF.md` |
+| **First-word retention** | `"ಹೌದು ಮಗು"` / `"Yes child"` (3× live E2E) | **1/3 → 3/3** *(from a 3-clip live check, not stored)* | M16 / `HANDOFF.md` |
 | **Noise — 15 dB SNR** | Fan / traffic / whistle / TV babble | **5.00 / 5** meaning · **100%** digits (`97.5 ms`) | `docs/NOISE_EVAL.md` |
-| **Noise — 10 dB SNR** | Fan / traffic / whistle / TV babble | **4.65 / 5** meaning · **100%** semantic # (`95 ms`) | `docs/NOISE_EVAL.md` |
-| **Noise — 5 dB SNR** | Fan / traffic / whistle / TV babble | **4.58 / 5** meaning · **92.3%** semantic # (`88 ms`) | `docs/NOISE_EVAL.md` |
-| **Live DSP filter** | CPU cost / rumble / whistle cut | **0.112 ms/frame** · **−10.5 dB** / **−192.6 dB** | M18 (`pipeline.py`) |
+| **Noise — 10 dB SNR** | Fan / traffic / whistle / TV babble | **4.65 / 5** meaning · **84.6%** digits (`95 ms`) | `evals/noise_report.json:16` |
+| **Noise — 5 dB SNR** | Fan / traffic / whistle / TV babble | **4.58 / 5** meaning · **76.9%** digits (`88 ms`) | `evals/noise_report.json:23` |
+| **Live DSP filter** | CPU cost / 50 Hz rumble / 2.55 kHz whistle cut | **0.114 ms/frame** · **−15.3 dB** / **−257.0 dB** | `evals/NOISE_FILTER_BENCH.json` |
 | **Cost per minute** | Real 2-leg calls (≥30 s, `n=6`) | **₹1.69 / min** (~₹8.45 / 5-min call; `₹2.34/min` across 130 rooms) | `evals/cost_per_min_dec26.json`, `docs/COST_PER_MIN.md` |
 | **Translation cost** | LLM share of room credits (`₹1.12/₹36.35`) | **3.1%** (TTS `51%`, STT `43%`) | `evals/cost_per_min_dec26.json`, `docs/COST_PER_MIN.md` |
 | **Load test (3 rooms / 6 legs)** | `1003`/`429` errors · p50/p95 `vad_end` · footprint | **`0` errors** · `en→kn` `393/473 ms` · `kn→en` `173/189 ms` · **`7.00 MB` RSS/room** · `MAX_CONCURRENT_ROOMS=4` | `docs/LOAD_TEST.md` (M22) |
-| **Elder-first callee UX** | Incoming-call screen + 11-lang i18n (`131` keys) + greetings + a11y | Answer/Decline `≥112 px`, 10 cached Indic greetings, `0` `axe-core` violations (`9` URLs × `2` viewports, `evals/axe_audit.json`), localized `/memories?lang=` & `/privacy?lang=` summary | `web/i18n.js`, `evals/axe_audit.json` |
+| **Elder-first callee UX** | Incoming-call screen + 11-lang i18n (`136` keys) + greetings + a11y | Answer/Decline `≥112 px`, 10 cached Indic greetings, `0` `axe-core` violations (`9` URLs × `2` viewports, `evals/axe_audit.json`), localized `/memories?lang=` & `/privacy?lang=` summary | `web/i18n.js`, `evals/axe_audit.json` |
 | **MT harness (70 utt. × 2 runs)** | Meaning / perfect / added / in-law family words | **4.94 / 5** · **63 / 70** perfect · **2.5 / 70** added · **27 / 30** family words | `evals/mt_harness_rule2b_r2_oracle.json` |
-| **Automated tests** | Zero-credit unit + mock + Playwright mobile | **364 PASS** (+1 `xfail`), **94%** coverage (`4,498` stmts), CI (`3.11`/`3.13` + headless Chromium + Docker), AI-voice label | `tests/`, `docs/COVERAGE.md`, `.github/workflows/tests.yml` |
+| **Automated tests** | Zero-credit unit + mock + Playwright mobile | **365 PASS** (+1 `xfail`), **94%** coverage (`4,498` stmts), CI (`3.11`/`3.13` + headless Chromium + Docker), AI-voice label | `tests/`, `docs/COVERAGE.md`, `.github/workflows/tests.yml` |
 
 ---
 
@@ -104,7 +104,7 @@ Every file in `app/` was written fresh starting **Dec 25, 2026** (an external pr
 
 1. **One laptop (fastest, ~30 s):** Open `LIVE LINK: <pending user approval>` (or locally `http://127.0.0.1:8000/try`), click **Start session**, then click **▶ Play sample (English)** on Caller and **▶ Play sample (Kannada)** on Callee (no microphone needed) — watch bilingual captions, translated audio, and **⚡ ms** badges on both sides.
 2. **Two real phones:** Follow `docs/REAL_PHONE_TEST.md` — open `/`, pick languages, click **Start call**, open the invite link (`&key=` included) on phone #2 over HTTPS/tunnel, talk naturally.
-3. **Locally with zero API credits:** Run the **364** unit/mock/Playwright tests (`94%` coverage, CI on Python `3.11`/`3.13`, localized AI-voice label) or inspect `docs/video/demo_v4.mp4` (`57 s`, burnt-in subtitles).
+3. **Locally with zero API credits:** Run the **365** unit/mock/Playwright tests (`94%` coverage, CI on Python `3.11`/`3.13`, localized AI-voice label) or inspect `docs/video/demo_v4.mp4` (`57 s`, burnt-in subtitles).
 
 ## Security & Privacy
 

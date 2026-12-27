@@ -57,7 +57,7 @@ Sources (checked Dec 27): [TrueSay](https://truesayai.com/), [TaiTalk on Google 
   - **Exact-number preservation (27 digit items):** `96.3%` baseline → **`100.0%` after number guard** (`N08`: `"200 mg ... 2"` rescued live from `"twice"`!).
   - **Must-keep terms:** `95.0%` strict ASCII match (**100% semantic** — only `BP→बीपी` and `Crocin→ಕ್ರೋಸಿನ್` transliterated naturally).
   - **Meaning quality (1–5 rubric, AI-assisted manual review):** **`4.83 / 5.00`** (`35×5`, `3×4`, `2×3`).
-  - **Safety & noise guards:** XML `<source_text>` delimiters, word-boundary sanity check (`K07`: `754 ms` → **`364 ms`**), **unit/magnitude dose guard** (`ml↔l`, `mg↔g`, `×1000`, BP), **10-script purity guard**, **600 ms hangover pre-roll** (`1/3→3/3` first-word retention), **`LiveNoiseFilter`** (`0.112 ms/frame`, **5.00 / 4.65 / 4.58** meaning at 15 / 10 / 5 dB SNR).
+  - **Safety & noise guards:** XML `<source_text>` delimiters, word-boundary sanity check (`K07`: `754 ms` → **`364 ms`**), **unit/magnitude dose guard** (`ml↔l`, `mg↔g`, `×1000`, BP), **10-script purity guard**, **600 ms hangover pre-roll** (`1/3→3/3`, 3-clip live check), **`LiveNoiseFilter`** (`0.114 ms/frame`, `evals/NOISE_FILTER_BENCH.json`; **5.00 / 4.65 / 4.58** meaning at 15 / 10 / 5 dB SNR).
 
 ### Slide 8 — Unit Economics (Real `usage.jsonl` Data)
 - Measured directly via `python3 -m calls_translator.usage --cost` (frozen: `evals/cost_per_min_dec26.json`):
@@ -72,7 +72,7 @@ Sources (checked Dec 27): [TrueSay](https://truesayai.com/), [TaiTalk on Google 
 - **Keypad-phone PSTN adapter (`twilio_bridge.py`):** 8 kHz μ-law ↔ 16 kHz PCM16 bridge, `/twilio/twiml`, `/twilio/ws/{room}` already built and mock-tested — flipping on Twilio credentials turns it live with no architecture changes.
 
 ### Slide 10 — Roadmap & Builder
-- **Today (shipped & verified):** PWA live calls (all 11 langs live + auto-detect), elder-first incoming-call screen (10-lang i18n, cached greetings, AA contrast), `/try` judge mode, Auto-Talk, Call Memory + reminders + streak, hardened barge-in, number/unit/script guards, `<0.14 ms/frame` noise filter, 3-room load test (`0` `1003`/`429` errors, `7.00 MB` RSS/room, `MAX_CONCURRENT_ROOMS=4`), **364** tests pass, **57 s** demo v4, Docker-ready (`docs/DEPLOY.md`), Twilio adapter.
+- **Today (shipped & verified):** PWA live calls (all 11 langs live + auto-detect), elder-first incoming-call screen (10-lang i18n, cached greetings, AA contrast), `/try` judge mode, Auto-Talk, Call Memory + reminders + streak, hardened barge-in, number/unit/script guards, `<0.14 ms/frame` noise filter, 3-room load test (`0` `1003`/`429` errors, `7.00 MB` RSS/room, `MAX_CONCURRENT_ROOMS=4`), **365** tests pass, **57 s** demo v4, Docker-ready (`docs/DEPLOY.md`), Twilio adapter.
 - **Overnight verification:** `94%` coverage, GitHub Actions CI (`3.11`/`3.13`, headless Chromium, Docker), localized AI-voice label (11 languages), `27/30` family words, and `63/70` perfect (`4.94/5`).
 - **Next:** India-region hosted judge demo, live Twilio PSTN number for feature-phone demos, native speaker review of fidelity scores, WhatsApp/SMS reminder delivery.
 - **Builder:** Solo build by Likhith R (`LikhithReddy8/calls-translator`) for Sarvam Year-End Hackathon 2026. AI coding assistants disclosed in README; runtime uses **only Sarvam AI APIs**.
