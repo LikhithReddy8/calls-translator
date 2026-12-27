@@ -5,7 +5,7 @@
 2. **12:00** — `5_one_tap_link` (one-tap unlock fix on callee & Auto-Talk share links)
 3. **15:00** — `7_bargein_honest` (honest speakerphone overlap gap + `BARGEIN_DURING_PLAYBACK`)
 4. **18:00** — `6_pronunciation_dict` (honest live A/B on BP + Dolo, kept off by default)
-5. **20:30** — `2_ci_docker` (4 CI jobs, 355-test Chromium suite, Docker, 94% coverage)
+5. **20:30** — `2_ci_docker` (4 CI jobs, 356-test Chromium suite, Docker, 94% coverage)
 
 *(Backups: `1_three_bugs`, `4_amma_variance`, `8_elder_edge_cases`.)*
 
@@ -23,11 +23,11 @@ Checked 00:15 Dec 27: verified hashes, test files, and char count; no change nee
 
 ## 2_ci_docker
 
-Every push runs 4 CI jobs: pytest on Python 3.11 & 3.13, the full 355-test suite in headless Chromium (incl. Kannada elder screens), and a Docker build checking /api/status and /sw.js return 200. 94% coverage.
+Every push runs 4 CI jobs: pytest on Python 3.11 & 3.13, the full 356-test suite in headless Chromium (incl. Kannada elder screens), and a Docker build checking /api/status and /sw.js return 200. 94% coverage.
 #SarvamYearEndHackathon @SarvamForDevs
 
 Source: `.github/workflows/tests.yml:12-46`, `91eeefa`, `0f29ac2`, `463212b`, `docs/COVERAGE.md:5`
-Checked Dec 27 (M302): 248 chars; updated 354 -> 355 tests, 94% coverage, 4 CI jobs verified.
+Checked Dec 27 (M304): 248 chars; updated 355 -> 356 tests, 94% coverage, 4 CI jobs verified.
 
 ---
 

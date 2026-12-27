@@ -8,7 +8,7 @@ from pathlib import Path
 import sys
 import tempfile
 import unittest
-from unittest.mock import AsyncMock, MagicMock
+from unittest.mock import AsyncMock, MagicMock, patch
 
 APP_DIR = Path(__file__).resolve().parent.parent
 if str(APP_DIR) not in sys.path:
@@ -17,12 +17,14 @@ if str(APP_DIR) not in sys.path:
 from calls_translator import config  # noqa: E402
 from calls_translator.budget import BudgetExceeded, credit_cap  # noqa: E402
 from calls_translator.sarvam_client import (  # noqa: E402
+    PersistentSTTStream,
     PersistentTTSStream,
     PremiumTTSClient,
     SarvamAPIError,
     StreamingLLMTranslator,
     TranslateClient,
 )
+from calls_translator.usage import record_usage  # noqa: E402
 
 
 def _cfg(td: str) -> config.Settings:
@@ -172,6 +174,23 @@ class TestM270CreditCap(unittest.TestCase):
                     with self.assertRaises(BudgetExceeded):
                         await ws_tts.stream_text("ಇದು ಒಂದು ಉದ್ದ ವಾಕ್ಯ. " * 25, on_chunk)
                 self.assertEqual(chunks, [])
+
+        asyncio.run(run())
+
+    def test_stt_connect_and_send_audio_blocked_over_cap(self) -> None:
+        async def run() -> None:
+            with tempfile.TemporaryDirectory() as td:
+                cfg = _cfg(td)
+                stt = PersistentSTTStream(cfg, "kn-IN")
+                ws_connect = AsyncMock(side_effect=AssertionError("must not open STT websocket over the cap"))
+                with patch("calls_translator.sarvam_client.websockets.connect", ws_connect):
+                    with credit_cap(0.01, "stt_cap"):
+                        record_usage("stt", "saaras:v4", audio_sec=10.0, path=cfg.usage_path)
+                        with self.assertRaises(BudgetExceeded):
+                            await stt.connect()
+                        with self.assertRaises(BudgetExceeded):
+                            await stt.send_audio(b"\x00\x01" * 160)
+                self.assertEqual(ws_connect.await_count, 0)
 
         asyncio.run(run())
 
