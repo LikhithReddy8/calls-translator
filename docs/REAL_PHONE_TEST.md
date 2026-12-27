@@ -70,3 +70,13 @@ These fit inside the same ~10-minute test with no extra API calls beyond the run
 - [ ] **Caller 45 s no-answer nudge (M250):** Wait 45 s on Phone A before Phone B answers; Phone A shows *"No answer yet. Send them the link again?"* (`noAnswerYet`) and a **Send link again** (`sendLinkAgain`) button that disappears once Phone B joins.
 - [ ] **Elder answers first (M252):** Have Phone B tap Answer before Phone A joins; Phone B shows `ಅವರು ಸೇರುವವರೆಗೆ ಕಾಯುತ್ತಿದ್ದೇವೆ…` (`waitingForJoin`) and flips to `ಕೇಳುತ್ತಿದ್ದೇನೆ…` (`listening`) as soon as Phone A joins.
 - [ ] **Caller hangs up mid-sentence (M261):** Close/hang up Phone A while speaking; Phone B still hears the end of the sentence, then shows `ಮತ್ತೊಬ್ಬರು ಕರೆ ಬಿಟ್ಟು ಹೋಗಿದ್ದಾರೆ.` (`peerLeft`) with `ಕರೆ ಮುಗಿಸಿ` (`peerLeftHangup`).
+
+---
+
+## Also check (Dec 27 morning — reconnect & reload fixes)
+
+These 3 checks add **~0 extra credits** (only one short hello is needed):
+
+- [ ] **Caller locks phone while waiting alone (M297–M298):** On Phone A, start a call and wait alone. Lock Phone A's screen for `~20 s`, then unlock it. **Expected:** Phone A comes back to the waiting screen (*"Waiting for them to answer…"*), not *"This call link has ended."* Now open the invite link on Phone B and tap **Answer** — both sides connect and a quick *"Hello"* translates normally.
+- [ ] **Mute, then reload the page (M296):** Mid-call, tap **Mute** on Phone A, then reload the browser tab. **Expected:** After reload, Phone A shows **unmuted** (not muted), and when you speak, Phone B hears your translated voice.
+- [ ] **End call, then reopen the same link (M297–M298):** Tap **End** on either phone, then open the same invite link again on Phone B (Kannada). **Expected:** Phone B immediately shows `ಈ ಕರೆ ಲಿಂಕ್ ಮುಗಿದಿದೆ.` (`callLinkEnded` — *"This call link has ended."*).
