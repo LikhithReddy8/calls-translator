@@ -115,7 +115,7 @@
         $('memoryBtn').setAttribute('href', `/memories?lang=${encodeURIComponent(effectiveLang)}`);
       }
     }
-    if ($('emptyHint')) $('emptyHint').textContent = ui.hint;
+    if ($('emptyHint')) $('emptyHint').textContent = callActive ? (ui.hintJoined || ui.hint) : ui.hint;
     if ($('peerLang') && $('peerLang').dataset.resolved !== '1') {
       $('peerLang').textContent = ui.translatedCall || 'Translated call';
     }
@@ -520,7 +520,10 @@
 
   function restoreCallOnlyControls() {
     const hasBubbles = $('captions') && $('captions').querySelector('.bubble');
-    if ($('emptyHint') && !hasBubbles) $('emptyHint').classList.remove('hidden');
+    if ($('emptyHint') && !hasBubbles) {
+      $('emptyHint').textContent = ui.hintJoined || ui.hint;
+      $('emptyHint').classList.remove('hidden');
+    }
     if ($('replayBtn')) $('replayBtn').classList.remove('hidden');
     const toggles = document.querySelector('.caption-toggles');
     if (toggles) toggles.classList.remove('hidden');
@@ -995,6 +998,7 @@
         } else {
           setStatus(ui.connectionLost || 'Connection lost', 'idle');
           showToast(ui.connectionLostToast || 'Connection lost. Tap Start speaking to rejoin.');
+          if ($('emptyHint')) $('emptyHint').textContent = ui.hint;
           $('joinBtn').disabled = false;
           $('joinBtn').classList.remove('hidden');
         }

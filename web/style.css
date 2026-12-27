@@ -403,7 +403,7 @@ a.pill {
 .hud-cell strong.warn { color: #fec84b; }
 .hud-cell strong.bad { color: #fda29b; }
 .dev-row { display: flex; justify-content: space-between; align-items: center; color: #b7c9cf; }
-.toggle { flex-direction: row; align-items: center; gap: .4rem; font-size: .78rem; color: #e6eef0; font-weight: 500; }
+.toggle { flex-direction: row; align-items: center; gap: .4rem; font-size: .78rem; color: var(--ink); font-weight: 500; }
 
 .hearing {
   font-size: .84rem;

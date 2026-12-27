@@ -427,9 +427,10 @@ class CallRoom:
             try:
                 await self.ensure_tts(tgt_lang, role)
             except Exception as exc:
+                logger.warning("room %s: TTS warmup failed for %s: %s", self.room_id, role, type(exc).__name__)
                 if self._on_turn_outcome is not None:
                     self._on_turn_outcome(True, False)
-                await self.send_json(role, {"type": "error", "message": f"TTS warmup error: {exc}"})
+                await self.send_json(role, {"type": "error", "message": "Voice setup had a problem. Your call still works; please try again if you can't hear them."})
 
             # Also send human-friendly native names so the call screen stays consumer-friendly.
             from .languages import LANGUAGES
@@ -953,7 +954,8 @@ class CallRoom:
                                     pass
                             return
                         elif ev == "error":
-                            await self.send_json(role, {"type": "error", "message": str(msg)})
+                            logger.warning("room %s: STT event error for %s", self.room_id, role)
+                            await self.send_json(role, {"type": "error", "message": "Speech recognition had a problem. Please say that again."})
                     return
                 except SarvamAPIError as exc:
                     await self.broadcast_json({"type": "error", "status": exc.status, "message": exc.message})
@@ -963,7 +965,8 @@ class CallRoom:
                 except Exception as exc:
                     reconnect_attempts += 1
                     if reconnect_attempts > 2 or self.ended or ws.closed:
-                        await self.send_json(role, {"type": "error", "message": f"STT stream error: {exc}"})
+                        logger.warning("room %s: STT stream failed for %s: %s", self.room_id, role, type(exc).__name__)
+                        await self.send_json(role, {"type": "error", "message": "Speech recognition lost connection. Please try again."})
                         return
                     await self.send_json(role, {"type": "state", "speaker": role, "status": "reconnecting"})
                     await asyncio.sleep(0.5 * reconnect_attempts)

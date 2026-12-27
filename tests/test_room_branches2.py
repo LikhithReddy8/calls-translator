@@ -232,7 +232,8 @@ class TestRoomBranches2(unittest.TestCase):
         self.assertEqual(captions, [])
         errs = [m for m in caller_msgs if m.get("type") == "error"]
         self.assertEqual(len(errs), 1)
-        self.assertIn("STT stream error", errs[0]["message"])
+        self.assertIn("Speech recognition", errs[0]["message"])
+        self.assertNotIn("stt-drop", errs[0]["message"])
 
     def test_stt_sarvam_api_error_broadcasts_and_stops(self):
         attempts = {"n": 0}
@@ -760,7 +761,13 @@ class TestRoomBranches2(unittest.TestCase):
         peer_states = [e.get("status") for e in peer_events if e.get("type") == "state" and e.get("status") in ("playing", "listening")]
         self.assertEqual(peer_states, ["playing", "listening", "playing", "listening"])
         caller_errors = [m.get("message") for m in caller_msgs if m.get("type") == "error"]
-        self.assertEqual(caller_errors, ["TTS warmup error: tts connect boom", "Could not deliver that line. Please say it again."])
+        self.assertEqual(
+            caller_errors,
+            [
+                "Voice setup had a problem. Your call still works; please try again if you can't hear them.",
+                "Could not deliver that line. Please say it again.",
+            ],
+        )
         captions = [e.get("tgt_text") for e in peer_events if e.get("type") == "caption"]
         self.assertEqual(captions, ["TR(Second line.)"])
         self.assertEqual(outcomes, [(True, False), (True, False), (False, False)])  # warm-up fail, turn fail, turn ok
