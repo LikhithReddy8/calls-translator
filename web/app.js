@@ -501,9 +501,30 @@
       setStatus(ui.translating || 'Translating…', 'speaking');
     } else if (!peerEverJoined) {
       setStatus(waitingText(), 'idle');
+    } else if (peerPresentKnown && !peerPresent) {
+      setStatus(ui.peerLeft || 'The other person left the call.', 'idle');
     } else {
       setStatus(ui.listening || 'Listening', 'live');
     }
+  }
+
+  function hideCallOnlyControls() {
+    if ($('emptyHint')) $('emptyHint').classList.add('hidden');
+    if ($('replayBtn')) $('replayBtn').classList.add('hidden');
+    const toggles = document.querySelector('.caption-toggles');
+    if (toggles) toggles.classList.add('hidden');
+    if ($('resumeAudioBtn')) $('resumeAudioBtn').classList.add('hidden');
+    if ($('gateToggleRow')) $('gateToggleRow').classList.add('hidden');
+    if ($('slowVoiceCloneNote')) $('slowVoiceCloneNote').classList.add('hidden');
+  }
+
+  function restoreCallOnlyControls() {
+    const hasBubbles = $('captions') && $('captions').querySelector('.bubble');
+    if ($('emptyHint') && !hasBubbles) $('emptyHint').classList.remove('hidden');
+    if ($('replayBtn')) $('replayBtn').classList.remove('hidden');
+    const toggles = document.querySelector('.caption-toggles');
+    if (toggles) toggles.classList.remove('hidden');
+    if ($('gateToggleRow') && role !== 'callee') $('gateToggleRow').classList.remove('hidden');
   }
 
   function refreshReplayBtn() {
@@ -881,6 +902,8 @@
           }
         } else if (peerEverJoined && callActive && !intentionalClose) {
           if (banner) banner.classList.remove('hidden');
+          lastServerState = null;
+          refreshTurnStatus();
         } else if (!peerEverJoined && callActive && !intentionalClose && !muted) {
           setStatus(waitingText(), 'idle');
         }
@@ -954,6 +977,7 @@
       hideNoAnswerNudge();
       stopTimer();
       $('activeControls').classList.add('hidden');
+      if (terminalCode) hideCallOnlyControls();
       if (!intentionalClose && stream) {
         const code = ev && ev.code;
         if (code === 4000) {
@@ -991,6 +1015,7 @@
     if ($('micHelpCard')) $('micHelpCard').classList.add('hidden');
     if ($('peerDeclinedCard')) $('peerDeclinedCard').classList.add('hidden');
     if ($('toast')) $('toast').classList.add('hidden');
+    restoreCallOnlyControls();
     unlockAudioOnGesture();
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
       showMicBlockedHelp({ name: 'NotSupportedError' });
@@ -1168,6 +1193,7 @@
     if (stream) { stream.getTracks().forEach((t) => t.stop()); stream = null; }
     setStatus(ui.ended || 'Call ended', 'idle');
     $('activeControls').classList.add('hidden');
+    hideCallOnlyControls();
     if ($('peerLeftBanner')) $('peerLeftBanner').classList.add('hidden');
     if ($('ownVoiceAsk')) $('ownVoiceAsk').classList.add('hidden');
     if ($('ownVoiceNote')) $('ownVoiceNote').classList.add('hidden');
