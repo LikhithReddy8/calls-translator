@@ -8,7 +8,7 @@
 
 ### Slide 1 — Title & Hook
 - **Calls Translator**: live two-way voice translation across **11 Sarvam-supported languages + auto-detect**.
-- Story: a grandchild speaking English calls a grandparent speaking Kannada — each hears their own language in **~0.2–0.7 s**, gets bilingual captions, and keeps a memory card + care reminders afterward.
+- Story: a grandchild speaking English calls a grandparent speaking Kannada — each hears their own language **about 0.5–0.8 s after you stop speaking** (`502 ms` kn→en, `730 ms` en→kn p50), gets bilingual captions, and keeps a memory card + care reminders afterward.
 - Generic platform: works for **any two people, any language pair**, not limited to one family or one language.
 
 ### Slide 2 — The Problem (with real numbers)
@@ -72,7 +72,7 @@ Sources (checked Dec 27): [TrueSay](https://truesayai.com/), [TaiTalk on Google 
 - **Keypad-phone PSTN adapter (`twilio_bridge.py`):** 8 kHz μ-law ↔ 16 kHz PCM16 bridge, `/twilio/twiml`, `/twilio/ws/{room}` already built and mock-tested — flipping on Twilio credentials turns it live with no architecture changes.
 
 ### Slide 10 — Roadmap & Builder
-- **Today (shipped & verified):** PWA live calls (all 11 langs live + auto-detect), elder-first incoming-call screen (10-lang i18n, cached greetings, AA contrast), `/try` judge mode, Auto-Talk, Call Memory + reminders + streak, hardened barge-in, number/unit/script guards, `<0.14 ms/frame` noise filter, 3-room load test (`0` `1003`/`429` errors, `7.00 MB` RSS/room, `MAX_CONCURRENT_ROOMS=4`), **362** tests pass, **57 s** demo v4, Docker-ready (`docs/DEPLOY.md`), Twilio adapter.
+- **Today (shipped & verified):** PWA live calls (all 11 langs live + auto-detect), elder-first incoming-call screen (10-lang i18n, cached greetings, AA contrast), `/try` judge mode, Auto-Talk, Call Memory + reminders + streak, hardened barge-in, number/unit/script guards, `<0.14 ms/frame` noise filter, 3-room load test (`0` `1003`/`429` errors, `7.00 MB` RSS/room, `MAX_CONCURRENT_ROOMS=4`), **363** tests pass, **57 s** demo v4, Docker-ready (`docs/DEPLOY.md`), Twilio adapter.
 - **Overnight verification:** `94%` coverage, GitHub Actions CI (`3.11`/`3.13`, headless Chromium, Docker), localized AI-voice label (11 languages), `27/30` family words, and `63/70` perfect (`4.94/5`).
 - **Next:** India-region hosted judge demo, live Twilio PSTN number for feature-phone demos, native speaker review of fidelity scores, WhatsApp/SMS reminder delivery.
 - **Builder:** Solo build by Likhith R (`LikhithReddy8/calls-translator`) for Sarvam Year-End Hackathon 2026. AI coding assistants disclosed in README; runtime uses **only Sarvam AI APIs**.

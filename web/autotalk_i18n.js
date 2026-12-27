@@ -12,10 +12,23 @@
     }
   }
 
+  function applyComposerLabels() {
+    const set = (id, key, fb) => {
+      const el = document.getElementById(id);
+      if (el) el.textContent = get(key, fb);
+    };
+    set('atSubtitle', 'atSubtitle', 'Record or type a voice message in your language. Your callee hears it in their language, taps to talk back, and you get the reply in voice + text.');
+    set('fromLangLabel', 'atFromLabel', 'From (your language)');
+    set('toLangLabel', 'atToLabel', 'To (their language)');
+  }
+
   const initParams = new URLSearchParams(location.search);
   if (initParams.get('for') === 'callee' && initParams.get('lang')) {
     setLocale(initParams.get('lang').trim());
+  } else if (initParams.get('lang')) {
+    setLocale(initParams.get('lang').trim());
   }
+  applyComposerLabels();
 
   function get(key, fallback) {
     return (ui && ui[key]) || fallback;

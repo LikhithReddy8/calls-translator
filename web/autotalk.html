@@ -13,7 +13,7 @@
     <header class="brand">
       <a href="/" class="pill" style="text-decoration:none">← Back to Live Calls</a>
       <h1>Auto-Talk</h1>
-      <p class="subtitle">Record or type a voice message in <code>lang_a</code>. Your callee hears it in <code>lang_b</code>, taps to talk back, and you get the reply in voice + text.</p>
+      <p id="atSubtitle" class="subtitle">Record or type a voice message in your language. Your callee hears it in their language, taps to talk back, and you get the reply in voice + text.</p>
     </header>
 
     <div id="atNoKeyBanner" class="alert hidden" role="status">
@@ -26,8 +26,8 @@
       <h2>Send an async translated message</h2>
       <div class="stack">
         <div class="control-row">
-          <label><span>From (<code>lang_a</code>)</span><select id="langA"></select></label>
-          <label><span>To (<code>lang_b</code>)</span><select id="langB"></select></label>
+          <label><span id="fromLangLabel">From (your language)</span><select id="langA"></select></label>
+          <label><span id="toLangLabel">To (their language)</span><select id="langB"></select></label>
         </div>
         <label>
           <span>Message text (or record voice below)</span>
@@ -97,6 +97,8 @@ const activeMsgId = parts.length >= 2 ? parts[1] : null;
 const isCalleeView = new URLSearchParams(location.search).get('for') === 'callee';
 let outAudioB64 = '';
 let replyAudioB64 = '';
+const langNames = {};
+const langLabel = (code) => langNames[code] || code;
 
 function showErr(m) { $('errBox').textContent = m; $('errBox').classList.remove('hidden'); }
 
@@ -146,7 +148,7 @@ async function recordSnippet(btn, onDone) {
 function renderDetail(m) {
   const tr = isCalleeView ? window.CT_AUTOTALK_I18N : null;
   $('detailCard').classList.remove('hidden');
-  $('detailTitle').textContent = `${m.lang_a} ⇄ ${m.lang_b}`;
+  $('detailTitle').textContent = `${langLabel(m.lang_a)} ⇄ ${langLabel(m.lang_b)}`;
   if (tr) tr.applyRecipient(m);
   else $('detailBadge').textContent = m.status === 'replied' ? 'Replied' : 'Waiting for reply';
   $('detailBadge').className = `state ${m.status === 'replied' ? 'live' : 'playing'}`;
@@ -157,9 +159,9 @@ function renderDetail(m) {
     el.classList.toggle('hidden', isCalleeView);
   };
   $('callerText').textContent = m.caller_text;
-  setMeta('callerMeta', `caller · ${m.lang_a}`);
+  setMeta('callerMeta', `caller · ${langLabel(m.lang_a)}`);
   $('outText').textContent = m.outgoing_text;
-  setMeta('outMeta', `translated · ${m.lang_b} · ${m.outgoing_latency_ms} ms`);
+  setMeta('outMeta', `translated · ${langLabel(m.lang_b)} · ${m.outgoing_latency_ms} ms`);
   if (m.outgoing_audio_url) $('outAudio').src = m.outgoing_audio_url;
   $('copyShare').onclick = async () => {
     const shareSep = m.share_url.includes('?') ? '&' : '?';
@@ -181,7 +183,7 @@ function renderDetail(m) {
   if (m.status === 'replied') {
     $('replyResult').classList.remove('hidden');
     $('replyOutText').textContent = m.reply_text;
-    setMeta('replyMeta', `reply · ${m.lang_a} · ${m.reply_latency_ms} ms`);
+    setMeta('replyMeta', `reply · ${langLabel(m.lang_a)} · ${m.reply_latency_ms} ms`);
     if (m.reply_audio_url) $('replyAudio').src = m.reply_audio_url;
   }
 }
@@ -205,7 +207,7 @@ async function loadInbox() {
     a.style.flex = '1';
     a.style.minHeight = '48px';
     a.style.justifyContent = 'space-between';
-    a.textContent = `${m.lang_a}→${m.lang_b}: ${m.outgoing_text.slice(0, 40)} (${m.status})`;
+    a.textContent = `${langLabel(m.lang_a)}→${langLabel(m.lang_b)}: ${m.outgoing_text.slice(0, 40)} (${m.status})`;
     const del = document.createElement('button');
     del.type = 'button';
     del.className = 'btn ghost';
@@ -232,6 +234,7 @@ async function init() {
   const langRes = await fetch('/api/languages').then((r) => r.json());
   for (const l of langRes.languages) {
     if (l.auto) continue;
+    langNames[l.code] = l.native_name || l.name || l.code;
     $('langA').add(new Option(`${l.name} (${l.native_name})`, l.code, l.code === 'en-IN', l.code === 'en-IN'));
     $('langB').add(new Option(`${l.name} (${l.native_name})`, l.code, l.code === 'kn-IN', l.code === 'kn-IN'));
   }
