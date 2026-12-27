@@ -33,11 +33,11 @@ Checked Dec 27 (M305): 266 chars; verified commit hashes, room.py lines, and Pla
 
 ## 3_credit_cap_tts
 
-Honest bug story: an eval fallback to per-character translation once overshot our cap to 1.16 credits. Our credit_cap() guard now checks spend up front before LLM, STT, per-character translate, and REST/streaming TTS calls can run.
+Honest bug story: an eval's automatic per-character fallback once blew past its credit cap (1.16 credits spent). credit_cap() now checks before LLM, STT, translate and TTS calls, and blocks long ones up front.
 #SarvamYearEndHackathon @SarvamForDevs
 
 Source: `c2da02a`, `f73741a`, `537d1c6`, `calls_translator/budget.py`, `tests/test_m270_credit_cap.py`
-Checked Dec 27 (M305): 270 chars; verified commit hashes and 6 tests in test_m270_credit_cap.py.
+Checked Dec 27 (M305, Claude reworded): verified commit hashes and 6 tests in test_m270_credit_cap.py.
 
 ---
 
