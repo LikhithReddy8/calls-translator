@@ -73,6 +73,7 @@ Honest test: wired Sarvam's TTS pronunciation dictionary for medicine & acronym 
 
 Source: `e08b676`, `e45b533`, `calls_translator/config.py:84`, `calls_translator/pronunciation_dict.py:1`, `docs/proposals/PRONUNCIATION_DICT.md:1`, `tests/test_m210_pronunciation_dict.py:1`
 Checked Dec 27 (M284): 254 chars; verified TTS_PRONUNCIATION_DICT stays 0 by default and no beta TTS model name used.
+[POSTED 19:47 IST (slot was 18:00): https://x.com/NoQuietCode/status/2137191030562959679, wall submitted]
 
 ---
 
