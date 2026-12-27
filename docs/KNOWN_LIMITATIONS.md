@@ -27,3 +27,9 @@
 ## 6. M297 room-slot edge cases (both fixed)
 - **Idle raw WebSocket (fixed in M302):** `CallRoom.handle_participant` now runs a per-participant `enforce_call_limit` timer until `started_at + max_call_seconds + 2.0` s so even an idle raw socket with zero frames receives `limit_reached` and closes cleanly (`tests/test_m302_idle_limit.py`).
 - **Setup error before the call loop (fixed in M301):** `CallRoom.handle_participant` now wraps setup after `self.sockets[role] = ws` in `try ... except BaseException` so any setup failure pops `self.sockets[role]` (if still that socket), schedules the empty-room grace close if empty, and re-raises (`tests/test_m301_setup_error_frees_seat.py`).
+
+## 7. Remaining measurement & caching gaps (Dec 27)
+- **Unmeasured `Indic↔Indic` pairs:** `Indic↔Indic` directions other than `hi⇄ta` (`evals/M35_LATENCY.md`) and `kn⇄hi` (`docs/LANG_MATRIX.md`) use the default router order (`ModelRouter.default_order`) without their own end-to-end audio latency measurement.
+- **Number accuracy in heavy noise:** Exact-number preservation is `100.0%` (`27/27`) on clean audio (`evals/fidelity_report.json`), but drops to `84.6%` at `10 dB` SNR and `76.9%` at `5 dB` SNR (`evals/noise_report.json`).
+- **First-word retention (`1/3 → 3/3`):** Based on a small 3-clip live check (`M16` in `HANDOFF.md`), with no stored JSON/MD log in `evals/`.
+- **Service worker scope:** `sw.js` only controls `/`, not `/call/*` or `/memories`; repeat visits on the elder's `/call/*` page rely on browser HTTP caching (`2.3 s` first load on slow 3G + 4× CPU, `0.5 s` repeat, `evals/SLOW_PHONE_LOAD_DEC27.md`).
