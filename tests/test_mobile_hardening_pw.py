@@ -16,6 +16,8 @@ import tempfile
 import unittest
 
 from aiohttp import web
+import pytest
+pytest.importorskip("playwright")  # skip (not error) when Playwright is missing, even if the file is named on the command line
 from playwright.async_api import async_playwright
 
 APP_DIR = Path(__file__).resolve().parent.parent
