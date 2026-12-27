@@ -97,3 +97,11 @@ Built for real elder phone calls: a speakerphone wait cue during playback, tap-t
 
 Source: `61d9966`, `ec5c6b9`, `f5e0b4f`, `cb37134`, `4e69aa1` (`calls_translator/room.py:464`, `tests/test_room_branches.py::TestRoomBranches::test_audio_is_not_processed_while_alone_in_room`), `3e8fe64`, `tests/test_m240_turn_cue_pw.py:1`, `tests/test_m241_resume_audio_pw.py:1`, `tests/test_m248_reconnect_drop_pw.py:1`, `tests/test_m252_elder_answers_first_pw.py:1`, `tests/test_m253_listener_left_credits.py:1`
 Checked Dec 27 (M284): 247 chars; verified hashes, file:line cites, and tests.
+
+## 9_stranger_fixes_video (added Dec 27 night, replaces 2_ci_docker)
+
+I tested Calls Translator myself as a first-time user and found 7 rough edges. All fixed tonight. Here it is live: Hindi ⇄ Tamil, then a mid-call switch to Bengali, one person speaking at a time.
+#SarvamYearEndHackathon @SarvamAI @SarvamForDevs
+
+Source: `aeef366` (fixes), `1551190` (heartbeat); video recorded on the live link (Hindi→Tamil, Tamil→Hindi, switch to Bengali, Bengali→Hindi).
+[POSTED 22:16 IST with the 79 s video: https://x.com/NoQuietCode/status/2137228569256599783, wall submitted]
