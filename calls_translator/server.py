@@ -29,6 +29,7 @@ from .transliterate import TransliterateClient
 from .usage import summarize_usage
 
 WEB_DIR = Path(__file__).resolve().parent.parent / "web"
+WS_HEARTBEAT_S = 25.0  # below Cloudflare's ~100 s idle WebSocket cutoff
 SETTINGS_KEY = web.AppKey("settings", Settings)
 MANAGER_KEY = web.AppKey("manager", RoomManager)
 LIMITER_KEY = web.AppKey("limiter", JudgeLimiter)
@@ -303,7 +304,7 @@ def create_app(settings: Settings | None = None) -> web.Application:
         from .twilio_bridge import TwilioMediaBridge
 
         room_id = request.match_info["room"]
-        ws = web.WebSocketResponse(max_msg_size=1024 * 1024)
+        ws = web.WebSocketResponse(max_msg_size=1024 * 1024, heartbeat=WS_HEARTBEAT_S)
         await ws.prepare(request)
         room = manager.get(room_id)
         if room is None:
@@ -422,7 +423,9 @@ def create_app(settings: Settings | None = None) -> web.Application:
         room_id = request.match_info["room"]
         role = request.match_info["role"]
         room = manager.get(room_id)
-        ws = web.WebSocketResponse(max_msg_size=1024 * 1024)
+        # Proxies and tunnels (Cloudflare drops a WebSocket after ~100 s with no traffic) close quiet
+        # calls; a ping every 25 s keeps a muted or listening leg open.
+        ws = web.WebSocketResponse(max_msg_size=1024 * 1024, heartbeat=WS_HEARTBEAT_S)
         await ws.prepare(request)
         if room is None:
             await ws.send_json({"type": "error", "message": "Room not found."})
