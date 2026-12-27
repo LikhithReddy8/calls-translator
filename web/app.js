@@ -982,6 +982,9 @@
     stopRingtone();
     intentionalClose = false;
     reconnectAttempts = 0;
+    lastServerState = null;
+    peerPresentKnown = false;
+    peerPresent = false;
     $('joinBtn').disabled = true;
     if ($('micHelpCard')) $('micHelpCard').classList.add('hidden');
     if ($('peerDeclinedCard')) $('peerDeclinedCard').classList.add('hidden');
@@ -1002,6 +1005,7 @@
       return;
     }
     callActive = true;
+    refreshTurnStatus();
     requestWakeLock();
     openSocket();
   }

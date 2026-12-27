@@ -1,6 +1,6 @@
 # Release checklist: Calls Translator
 
-Status as of Dec 27, 2026, 05:45 IST (`344 passed, 1 xfailed`, `94%` coverage, CI green). ✅ = done and tested, ⬜ = still to do.
+Status as of Dec 27, 2026, 05:45 IST (`345 passed, 1 xfailed`, `94%` coverage, CI green). ✅ = done and tested, ⬜ = still to do.
 
 ## Security and privacy
 - ✅ **Private access lock:** set `ACCESS_KEY` and only devices that opened `/?key=…` once can use the app (30-day HttpOnly cookie, the key is removed from the URL). Requests from the same machine are exempt.
