@@ -37,6 +37,11 @@
 - **Caption bottom-pinning & newest-line highlight (`132f3a4`):** keeps `#captions` scrolled to the newest line when already near the bottom (`<= 40 px`), leaves scroll position alone when scrolled up, and highlights the newest `.bubble.peer` with `.bubble-latest` for 2 s (`tests/test_m242_captions_pin_pw.py`).
 - **Axe audit with call-screen states (`scripts/axe_audit.py`, `evals/axe_audit.json`):** extended the audit to record `call_states` (`/call/axe-room?role=callee` with `#resumeAudioBtn` visible, `waitTurn` status, and `.bubble.peer.bubble-latest`) at `390×844` and `1280×800` (`0` violations, `20` passes each; `0` total violations across `pages` + `call_states`; `tests/test_m244_axe_call_states.py`).
 - **Two-browser integration test** covering consent, decline guard, error split, clone failure and drop flush with stubbed Sarvam APIs (`tests/test_two_browser_m198_pw.py`).
+- **Dec 27 call-robustness & budget fixes (`M291`–`M298`):**
+  - **Credit cap enforced before TTS & eval judge calls (`f73741a`):** `credit_cap` / `check_budget` blocks over-cap REST and streaming TTS before sending, and checks the cap before direct judge calls in eval scripts.
+  - **Rejoin turn cue & AI-voice label after reload (`d27c233`, `93f1f84`):** `startCall` resets stale `lastServerState` and peer presence on rejoin (keeping `peerEverJoined`), and `ready` includes `peer_own_voice` so a reloaded page keeps the `"AI copy of their voice"` badge.
+  - **Mute & toggles reset on seat reconnect (`1d6d424`):** a new connection for a seat clears server-side `muted`, `preroll_buffers`, `roman_enabled`, and `slow_voice` so a reloaded page never stays silently muted (`tests/test_seat_settings_reset_on_reconnect.py`).
+  - **60 s reconnect grace & `4404` ended link (`0be395f`, `8b8fc4d`):** unexpected drops keep the room for `RECONNECT_GRACE_S = 60.0` s (`hangup` still closes at once), and reopening an ended room closes with `4404` (`tests/test_m298_reconnect_grace_pw.py`).
 
 ### Security
 - **Per-device isolation & 96-bit share IDs:** anonymous `HttpOnly`, `SameSite=Lax`, `Secure` cookies, owner-scoped list/delete endpoints (`e525152`), 96-bit call-room, memory and Auto-Talk IDs (room IDs were 48-bit until `d69d53b`), and `Cache-Control: private` on recap audio (`63068c1`, `9aea12d`).
