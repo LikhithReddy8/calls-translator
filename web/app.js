@@ -65,9 +65,13 @@
   function refreshPeerIdentity() {
     peerDisplayName = rawPeerParam || (role === 'caller' ? (ui.guestDefault || 'Guest') : (ui.callerDefault || 'Caller'));
     if ($('peerName')) $('peerName').textContent = peerDisplayName;
-    if ($('avatarRing')) $('avatarRing').textContent = (peerDisplayName[0] || 'C').toUpperCase();
-    if ($('incomingAvatar')) $('incomingAvatar').textContent = (peerDisplayName[0] || 'C').toUpperCase();
-    if ($('incomingTitle')) $('incomingTitle').textContent = formatCallingText(ui.callingYou, peerDisplayName);
+    if ($('avatarRing')) $('avatarRing').textContent = rawPeerParam ? (peerDisplayName[0] || 'C').toUpperCase() : '☎';
+    if ($('incomingAvatar')) $('incomingAvatar').textContent = rawPeerParam ? (peerDisplayName[0] || 'C').toUpperCase() : '☎';
+    if ($('incomingTitle')) {
+      $('incomingTitle').textContent = (!rawPeerParam && role === 'callee')
+        ? (ui.incomingNoName || 'You have a call')
+        : formatCallingText(ui.callingYou, peerDisplayName);
+    }
   }
 
   function applyLocale(langCode) {
