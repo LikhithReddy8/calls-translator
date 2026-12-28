@@ -14,7 +14,7 @@
   <img src="docs/screens/try_mobile.png" width="150" alt="One-Laptop Judge Mode (/try)">
 </p>
 
-> **Try it in 30 s:** Zero-credit path: ▶ [Watch the 57 s demo](docs/video/demo_v4.mp4) (real app, real Sarvam output) · zero-credit proof: 378 tests, 94% code coverage ([`docs/COVERAGE.md`](docs/COVERAGE.md)). Live path (uses your `SARVAM_API_KEY` in `.env`): `pip install -r requirements.txt && cp .env.example .env && python3 -m calls_translator.server`, open **`http://localhost:8000/try`**, click **Start session**, then **▶ Play sample (English)** / **▶ Play sample (Kannada)**.
+> **Try it in 30 s:** Zero-credit path: ▶ [Watch the 57 s demo](docs/video/demo_v4.mp4) (real app, real Sarvam output) · zero-credit proof: 385 tests, 94% code coverage ([`docs/COVERAGE.md`](docs/COVERAGE.md)). Live path (uses your `SARVAM_API_KEY` in `.env`): `pip install -r requirements.txt && cp .env.example .env && python3 -m calls_translator.server`, open **`http://localhost:8000/try`**, click **Start session**, then **▶ Play sample (English)** / **▶ Play sample (Kannada)**.
 
 **A live call, not voice notes.** You take turns, like a normal call: while your phone plays the translation, its mic pauses so it doesn't translate its own speaker (with headphones, the caller can switch that off). The other person hears your words in their language **about 0.5–0.8 s after you stop speaking for English⇄Kannada** (`kn→en` **490.6 ms**, `en→kn` **728.9 ms** p50; **about 0.8–0.9 s** median for Hindi⇄Tamil: `ta→hi` **773.6 ms**, `hi→ta` **850.5 ms**, from end of speech to first translated audio; [`evals/M35_LATENCY.md`](evals/M35_LATENCY.md)).
 
@@ -28,7 +28,7 @@
 ---
 
 > **⏱ How to judge in 2 minutes**
-> 1. **Zero-credit path (no key needed):** Watch the **57 s** demo recorded on the real app (burnt-in English subtitles). Run the **378** unit/mock tests below (`325` without Playwright; browser tests auto-skip), or run the ~20-second credit-safety & security proof (`bash scripts/judge_proof.sh`, 40 tests) in [`docs/JUDGE_WALKTHROUGH.md`](docs/JUDGE_WALKTHROUGH.md#prove-it-in-2-minutes-no-key-needed).
+> 1. **Zero-credit path (no key needed):** Watch the **57 s** demo recorded on the real app (burnt-in English subtitles). Run the **385** unit/mock tests below (`330` without Playwright; browser tests auto-skip), or run the ~20-second credit-safety & security proof (`bash scripts/judge_proof.sh`, 40 tests) in [`docs/JUDGE_WALKTHROUGH.md`](docs/JUDGE_WALKTHROUGH.md#prove-it-in-2-minutes-no-key-needed).
 > 2. **One laptop (no mic, needs your `SARVAM_API_KEY` in `.env`):** `pip install -r requirements.txt && cp .env.example .env`, start `python3 -m calls_translator.server`, open **`http://localhost:8000/try`**, click **Start call**, then **▶ Play sample (English)** on Caller and **▶ Play sample (Kannada)** on Callee (or pick any pair and press **🎙 Speak as Caller / Callee**) — see live captions, translated audio, and **⚡ ms** badges.
 > 3. **Two phones (HTTPS + `SARVAM_API_KEY`):** Open **`/`**, pick languages, tap **Start call**, **Copy** the invite link for phone #2, tap **Join my side** → **Start speaking** on phone #1, and tap **Answer** on phone #2.
 > 4. **Honest status:** Live PWA calls (11 langs + auto-detect), Auto-Talk, Call Memory, number/unit guards, live noise filter, and `/try` are **live & verified**; the **Twilio keypad-phone (PSTN) adapter** is **built + mock-tested** (awaits live +91 Twilio creds).
@@ -168,7 +168,7 @@ Pitch deck outline: **[`docs/PITCH.md`](docs/PITCH.md)** (10 slides) · Load tes
 | **`mayura:v1`** | Parallel **350 ms hedge** for tail-latency spikes & deterministic fallback translator (`modern-colloquial`) |
 | **`bulbul:v4-flash`** | Warm persistent WS voice synthesis for live calls (**95–101 ms TTFA**), with a man's or woman's voice matched to each speaker; `bulbul:v3` for `ml`/`od` and the female Tamil/Punjabi voices |
 | **Token Factory (Gemma 4)** | Translation between two Indian languages (and English→Odia, where it measured better), picked by the model router (`calls_translator/model_router.py`) |
-| **Voice cloning (WS)** | "Speak in your own voice": cross-lingual clone from ~6 s of a person's own clear speech, in memory only, deleted at hang-up |
+| **Voice cloning (WS)** | "Speak in your own voice": cross-lingual clone from ~4 s of a person's own clear speech, in memory only, deleted at hang-up |
 | **Sarvam's latest TTS model** | Optional env-configured REST upgrade for non-live audio (Call Memory recaps, Auto-Talk messages, demo narration), with automatic fallback to `bulbul:v4-flash` |
 
 ---
@@ -194,10 +194,10 @@ python3 -m calls_translator.server
 
 Open `http://localhost:8000` (or run **`./scripts/tunnel.sh`** for a `cloudflared` HTTPS link so two phones can join with mobile microphone permissions). Live calls require `SARVAM_API_KEY` in `.env` (optional: `ACCESS_KEY` to lock remote access, `PREMIUM_TTS_MODEL` for non-live recaps).
 
-**Zero-credit unit & mock tests (378 tests):** *(no `SARVAM_API_KEY` or `.env` needed)*
+**Zero-credit unit & mock tests (385 tests):** *(no `SARVAM_API_KEY` or `.env` needed)*
 ```bash
 pip install -r requirements-dev.txt
-python3 -m pytest -q        # 325 pass without Playwright; browser tests auto-skip unless Playwright is installed
+python3 -m pytest -q        # 330 pass without Playwright; browser tests auto-skip unless Playwright is installed
 ```
 [![Tests](https://github.com/LikhithReddy8/calls-translator/actions/workflows/tests.yml/badge.svg)](https://github.com/LikhithReddy8/calls-translator/actions/workflows/tests.yml) Runs on GitHub Actions on every push (Python 3.11 and 3.13; 1 test is skipped on 3.13 by design because stdlib `audioop` was removed — `test_matches_audioop_when_available`).
 

@@ -17,7 +17,7 @@
     </header>
 
     <section id="privacySummaryBox" class="card">
-      <p id="privacySummary" style="margin:0">Your call audio and text go to Sarvam AI for live translation; a ~6-second clip of your voice is sent only if you tap Yes to use your own voice. Live call audio and voice samples stay in memory only and are never saved to disk; saved memories and messages are stored on this server, linked to your device, and only your device can delete them. Tap Don't use my voice or hang up to clear your voice sample, and use Delete on any memory or message to remove it.</p>
+      <p id="privacySummary" style="margin:0">Your call audio and text go to Sarvam AI for live translation; a ~4-second clip of your voice is sent only if you tap Yes to use your own voice. Live call audio and voice samples stay in memory only and are never saved to disk; saved memories and messages are stored on this server, linked to your device, and only your device can delete them. Tap Don't use my voice or hang up to clear your voice sample, and use Delete on any memory or message to remove it.</p>
     </section>
 
     <section class="card stack">
@@ -25,7 +25,7 @@
       <p>Translation and speech synthesis run through Sarvam AI APIs. Depending on what you use:</p>
       <ul>
         <li><strong>Live calls:</strong> your call audio is streamed to Sarvam speech-to-text, the text is translated with Sarvam language models (with fallback translation if needed), and the translated text is spoken back with Sarvam text-to-speech.</li>
-        <li><strong>Optional own-voice cloning:</strong> only if the call creator enables the offer <em>and</em> you tap <strong>Yes, use my voice</strong> on your own screen, about 6 seconds of your clear speech is sent to Sarvam to make an AI copy of your voice for that call only. Listeners always see a small <strong>AI voice</strong> label (or <strong>AI copy of their voice</strong> when own-voice cloning is active) on live calls, Auto-Talk messages, and saved voice recaps.</li>
+        <li><strong>Optional own-voice cloning:</strong> only if the call creator enables the offer <em>and</em> you tap <strong>Yes, use my voice</strong> on your own screen, about 4 seconds of your clear speech is sent to Sarvam to make an AI copy of your voice for that call only. Listeners always see a small <strong>AI voice</strong> label (or <strong>AI copy of their voice</strong> when own-voice cloning is active) on live calls, Auto-Talk messages, and saved voice recaps.</li>
         <li><strong>Call memories (only when you save them):</strong> tapping <em>Save memory</em> (or running the demo call) sends the call transcript to Sarvam to write a bilingual summary and extract reminders, plus short recap text to Sarvam text-to-speech.</li>
         <li><strong>Auto-Talk voice messages (only when you send or reply):</strong> the recording or text you submit is sent to Sarvam for transcription, translation, and speech synthesis.</li>
       </ul>
@@ -34,7 +34,7 @@
     <section class="card stack">
       <h2>What is stored on this server</h2>
       <ul>
-        <li><strong>Live call audio and own-voice samples:</strong> processed in memory only and <strong>never written to disk</strong>. The ~6-second voice sample buffer is cleared immediately if you tap <em>Don't use my voice</em> or when the call ends. Live call transcripts stay in memory while the room is open.</li>
+        <li><strong>Live call audio and own-voice samples:</strong> processed in memory only and <strong>never written to disk</strong>. The ~4-second voice sample buffer is cleared immediately if you tap <em>Don't use my voice</em> or when the call ends. Live call transcripts stay in memory while the room is open.</li>
         <li><strong>Call memories and reminders:</strong> if saved, stored on disk under <code>caches/memories/memories.json</code>, <code>caches/memories/reminders.json</code>, and cached recap WAVs in <code>caches/memories/audio/</code>. Each record is tagged with your device token (never sent back in API responses).</li>
         <li><strong>Auto-Talk voice messages:</strong> stored on disk under <code>caches/autotalk/messages.json</code> and cached WAVs in <code>caches/autotalk/audio/</code>, scoped by device token.</li>
         <li><strong>Usage log:</strong> <code>usage.jsonl</code> records timestamps, API name, model name, audio seconds, character/token counts, estimated credits, and short internal tags. It does not store audio or message text.</li>

@@ -742,6 +742,8 @@
 
   function renderOwnVoiceNote(msg) {
     const mine = msg.role === role;
+    const learning = msg.status === 'learning' || msg.status === 'learnt';
+    if (learning && !mine) return; // the peer's note already says they agreed
     if (mine) myOwnVoiceMsg = msg;
     else peerOwnVoiceMsg = msg;
     const isUnavailable = msg.status === 'off' && msg.reason === 'unavailable';
@@ -763,7 +765,9 @@
     if (mine) {
       const note = $('ownVoiceNote');
       if (!note) return;
-      $('ownVoiceText').textContent = text[msg.status] || text.off;
+      $('ownVoiceText').textContent = learning
+        ? `${text.consented} (${msg.have} / ${msg.need} s)`
+        : (text[msg.status] || text.off);
       $('ownVoiceOff').classList.toggle('hidden', msg.status === 'off');
       note.classList.remove('hidden');
     } else {

@@ -195,6 +195,44 @@ class TestStrangerTestFixesPW(unittest.TestCase):
             await page.wait_for_function("() => document.getElementById('calleeAiBadge').textContent.includes('Caller')", timeout=5000)
         self._run(scenario)
 
+    def test_own_voice_mid_call_keeps_the_call_and_shows_progress(self):
+        async def scenario(app, base, page):
+            mgr = app[server.MANAGER_KEY]
+            await page.goto(f"{base}/try", wait_until="domcontentloaded")
+            await page.wait_for_function("() => document.getElementById('langA').options.length > 0", timeout=5000)
+            await page.locator("#startBtn").click()
+            room = await _wait_rooms(mgr, 1)
+            await page.wait_for_function("() => !document.getElementById('micCallerBtn').disabled", timeout=5000)
+            self.assertEqual(room.voice_consent, set())  # nothing is sampled until the switch is on
+            self.assertTrue(await page.locator("#voicePanel").is_hidden())
+
+            await page.locator("#ownVoiceToggle").click()
+            for _ in range(60):
+                if room.voice_consent == {"caller", "callee"}:
+                    break
+                await asyncio.sleep(0.05)
+            self.assertEqual(room.voice_consent, {"caller", "callee"})
+            self.assertEqual(len(mgr.rooms), 1)  # same call, no restart
+            self.assertTrue(await page.locator("#voicePanel").is_visible())
+
+            async def shows(role, text):
+                await page.wait_for_function(
+                    "([id, t]) => document.getElementById(id).textContent.includes(t)", arg=[f"{role}VoiceText", text], timeout=5000)
+
+            await shows("caller", "Speak as Caller")
+            await room.broadcast_json({"type": "own_voice", "role": "caller", "status": "learning", "have": 2.0, "need": 4.0})
+            await shows("caller", "2 of 4 seconds")
+            self.assertEqual(await page.locator("#callerVoiceBar").get_attribute("aria-valuenow"), "50")
+            await shows("callee", "Speak as Callee")  # each side is learnt separately
+            await room.broadcast_json({"type": "own_voice", "role": "caller", "status": "on"})
+            await shows("caller", "Ready")
+            await room.broadcast_json({"type": "own_voice", "role": "callee", "status": "off", "reason": "unavailable"})
+            await shows("callee", "not available")
+
+            await page.locator("#ownVoiceToggle").click()
+            await page.locator("#voicePanel").wait_for(state="hidden", timeout=5000)
+        self._run(scenario)
+
     def test_home_remembers_languages_links_try_and_shows_invite(self):
         async def scenario(app, base, page):
             await page.goto(f"{base}/", wait_until="domcontentloaded")

@@ -54,7 +54,7 @@ flowchart LR
 
 5. **Voice synthesis (`room.py tts.stream_text()`, `sarvam_client.py`):**
    - Each clause goes immediately into a warm `bulbul:v4-flash` WebSocket (`bulbul:v3` for `ml`/`od` and female `ta`/`pa` voices; `0.90×` pace when the listener enables Slower Voice).
-   - If that speaker opted in to own-voice translation on their own screen, a `~6 s` in-memory voice sample drives `CloneTTSStream` instead.
+   - If that speaker opted in to own-voice translation on their own screen, a `~4 s` in-memory voice sample drives `CloneTTSStream` instead.
    - **Measured TTS TTFA:** **`98.5–108 ms` p50** (`evals/M35_LATENCY.md`, `evals/M68_CLONE_TTFA.md`) on `bulbul:v4-flash`, and **`180–190 ms`** on `bulbul:v3` (`ml`/`od` in `docs/LANG_MATRIX.md`). Own-voice `CloneTTSStream` measured **`379.3 / 501.2 ms`** p50/p95 across 5 turns (`379–501 ms` on 1st turn per stream, **`313–345 ms`** steady-state on warm streams with `connect()` pre-warmed outside the timer; `evals/M68_CLONE_TTFA.md`).
 
 6. **Peer audio, bilingual caption, Roman follow-up & hang-up memory (`room.py:324, send_json()`, `memory.py:444`):**

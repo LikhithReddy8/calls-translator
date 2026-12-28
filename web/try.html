@@ -40,6 +40,16 @@
     .btn.end { background: #fff; color: var(--danger); border: 1.5px solid #fecdca; }
     .btn.end:hover { background: #fef3f2; }
     .switch-note { flex-basis: 100%; margin: 0; }
+    .voice-panel { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem 1rem; background: var(--card); border: 1.5px solid var(--primary); border-radius: 18px; padding: .9rem 1rem; }
+    .voice-panel.hidden { display: none; }
+    .voice-panel h2 { grid-column: 1 / -1; margin: 0; font-size: 1rem; }
+    .voice-row { display: flex; flex-direction: column; gap: .35rem; font-size: .92rem; }
+    .voice-row strong { font-weight: 700; }
+    .voice-bar { height: 10px; border-radius: 999px; background: #dde6e7; overflow: hidden; }
+    .voice-bar span { display: block; height: 100%; width: 0; background: var(--primary); transition: width .25s ease; }
+    .voice-row[data-state="ready"] .voice-bar span { background: #12b76a; }
+    .voice-row[data-state="ready"] .voice-text { color: var(--answer); font-weight: 650; }
+    .voice-row[data-state="failed"] .voice-text { color: var(--danger); }
 
     .split-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
     .try-panel { background: var(--card); border: 1.5px solid var(--border); border-radius: 22px; padding: 1rem; display: flex; flex-direction: column; gap: .7rem; box-shadow: var(--shadow); min-height: 460px; transition: border-color .25s ease; }
@@ -67,7 +77,7 @@
     .status-line { margin: 0; font-size: .92rem; color: var(--ink); font-weight: 550; }
     @media (prefers-reduced-motion: reduce) { .line-pill[data-state="live"] .dot { animation: none; } .try-panel, .own-voice .switch, .own-voice .switch::after { transition: none; } }
     @media (max-width: 780px) {
-      .split-grid { grid-template-columns: 1fr; }
+      .split-grid, .voice-panel { grid-template-columns: 1fr; }
       .panel-captions { flex: none; height: 260px; min-height: 260px; max-height: 260px; }
       .setup-actions { margin-left: 0; width: 100%; }
       .setup-actions .btn { flex: 1; }
@@ -96,13 +106,27 @@
         <span class="swap" aria-hidden="true">⇄</span>
         <label>Callee speaks<select id="langB" class="try-select"></select></label>
       </div>
-      <button id="ownVoiceToggle" type="button" class="own-voice" aria-pressed="false" title="Sarvam clones each speaker's voice from about 6 seconds of their speech, so the other side hears them instead of an AI voice."><span class="switch" aria-hidden="true"></span>Speak in my own voice</button>
+      <button id="ownVoiceToggle" type="button" class="own-voice" aria-pressed="false" title="Sarvam clones each speaker's voice from about 4 seconds of their speech, so the other side hears them instead of an AI voice."><span class="switch" aria-hidden="true"></span>Speak in my own voice</button>
       <div class="setup-actions">
         <button id="startBtn" type="button" class="btn primary">Start call</button>
         <button id="resetBtn" type="button" class="btn end hidden">End call</button>
         <button id="saveMemBtn" type="button" class="btn secondary hidden">Save memory</button>
       </div>
-      <p id="ownVoiceNote" class="tiny switch-note hidden">Own voice: about 6 seconds of each speaker's voice is sent to Sarvam to clone it. Until then you hear the AI voice.</p>
+      <p id="ownVoiceNote" class="tiny switch-note hidden">Own voice: about 4 seconds of each speaker's voice is sent to Sarvam to clone it. Until then you hear the AI voice.</p>
+    </section>
+
+    <section id="voicePanel" class="voice-panel hidden" aria-labelledby="voicePanelTitle">
+      <h2 id="voicePanelTitle">Learning your voices</h2>
+      <div class="voice-row" id="callerVoiceRow" data-state="waiting">
+        <strong>Caller's voice</strong>
+        <div id="callerVoiceBar" class="voice-bar" role="progressbar" aria-label="Caller's voice learnt" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span></span></div>
+        <span id="callerVoiceText" class="voice-text"></span>
+      </div>
+      <div class="voice-row" id="calleeVoiceRow" data-state="waiting">
+        <strong>Callee's voice</strong>
+        <div id="calleeVoiceBar" class="voice-bar" role="progressbar" aria-label="Callee's voice learnt" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span></span></div>
+        <span id="calleeVoiceText" class="voice-text"></span>
+      </div>
     </section>
 
     <p id="tryStatus" class="status-line" role="status" aria-live="polite">Pick two languages and press “Start call”.</p>
@@ -352,9 +376,34 @@
     badge.setAttribute('aria-label', text);
   }
 
+  function setVoiceRow(speakerRole, state, percent, text) {
+    $(`${speakerRole}VoiceRow`).dataset.state = state;
+    const bar = $(`${speakerRole}VoiceBar`);
+    bar.setAttribute('aria-valuenow', String(percent));
+    bar.firstElementChild.style.width = `${percent}%`;
+    $(`${speakerRole}VoiceText`).textContent = text;
+  }
+
+  function resetVoicePanel() {
+    $('voicePanel').classList.toggle('hidden', !ownVoiceOn());
+    for (const r of ['caller', 'callee']) {
+      const who = r === 'caller' ? 'Caller' : 'Callee';
+      setVoiceRow(r, 'waiting', 0, `Press “Speak as ${who}” and talk for a few seconds.`);
+    }
+  }
+
   function onOwnVoice(msg) {
     const who = msg.role === 'caller' ? 'Caller' : 'Callee';
-    if (msg.status === 'consented') setVoiceBadge(msg.role, `AI voice until ${who}'s voice is learnt (talk ~6 s)`);
+    if (msg.status === 'learning') {
+      setVoiceRow(msg.role, 'learning', Math.round((msg.have / msg.need) * 100), `Learning: ${msg.have} of ${msg.need} seconds. Keep talking.`);
+    } else if (msg.status === 'learnt') {
+      setVoiceRow(msg.role, 'learning', 100, 'Heard enough. Preparing the voice…');
+    } else if (msg.status === 'on') {
+      setVoiceRow(msg.role, 'ready', 100, `Ready. New lines play in the ${who}'s own voice.`);
+    } else if (msg.status === 'off' && msg.reason === 'unavailable') {
+      setVoiceRow(msg.role, 'failed', 0, 'Own voice is not available right now. Using the AI voice.');
+    }
+    if (msg.status === 'consented') setVoiceBadge(msg.role, `AI voice until ${who}'s voice is learnt (talk ~4 s)`);
     else if (msg.status === 'on') setVoiceBadge(msg.role, `${who}'s own voice`);
     else if (msg.status === 'off') setVoiceBadge(msg.role, msg.reason === 'unavailable' ? 'AI voice (own voice unavailable)' : 'AI voice');
   }
@@ -445,6 +494,7 @@
     }
     setVoiceBadge('caller', 'AI voice');
     setVoiceBadge('callee', 'AI voice');
+    resetVoicePanel();
     refreshLabels();
     $('tryStatus').textContent = 'Pick two languages and press “Start call”.';
     setTimeout(() => { resetting = false; }, 0);
@@ -667,7 +717,7 @@
           lang_b: $('langB').value,
           caller_voice: 'male',
           callee_voice: 'female',
-          clone_voice: ownVoiceOn(),
+          clone_voice: true, // only an offer: nothing is sampled until the switch gives consent
           gate_mode: 'aec+gate',
         }),
       });
@@ -696,7 +746,7 @@
 
   async function restartIfActive() {
     if (sessionState !== 'live' && sessionState !== 'connecting') return;
-    // Languages and voice cloning are fixed per call, so a change starts a fresh call.
+    // Languages are fixed per call, so a change starts a fresh call.
     resetSession(true);
     $('tryStatus').textContent = `Switching to ${langLabel('caller')} ⇄ ${langLabel('callee')}…`;
     await startCall();
@@ -716,10 +766,10 @@
     const enabled = !ownVoiceOn();
     $('ownVoiceToggle').setAttribute('aria-pressed', String(enabled));
     $('ownVoiceNote').classList.toggle('hidden', !enabled);
-    if (enabled) { restartIfActive(); return; }
+    resetVoicePanel();
     for (const r of ['caller', 'callee']) {
       const ws = sockets[r];
-      if (ws && ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify({ type: 'own_voice', enabled: false }));
+      if (ws && ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify({ type: 'own_voice', enabled }));
     }
   };
   $('micCallerBtn').onclick = () => toggleSpeak('caller');

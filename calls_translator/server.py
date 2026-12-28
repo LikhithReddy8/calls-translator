@@ -5,6 +5,7 @@ from __future__ import annotations
 from collections import deque
 import gzip
 import hashlib
+import logging
 import mimetypes
 import os
 from pathlib import Path
@@ -725,7 +726,17 @@ def create_app(settings: Settings | None = None) -> web.Application:
     return app
 
 
+def _enable_app_logs() -> None:
+    """Show this app's own info logs only: access logs would record the ?key= in shared links."""
+    log = logging.getLogger("calls_translator")
+    if not log.handlers:
+        log.addHandler(logging.StreamHandler())
+    log.setLevel(logging.INFO)
+    log.propagate = False
+
+
 def main() -> None:
+    _enable_app_logs()
     cfg = Settings.from_env()
     print(f"Calls Translator starting on http://{cfg.host}:{cfg.port} (VAD={cfg.vad_silence_ms}ms, hangover={cfg.echo_hangover_ms}ms)")
     web.run_app(create_app(cfg), host=cfg.host, port=cfg.port, print=None)

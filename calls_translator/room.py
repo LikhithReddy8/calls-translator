@@ -89,12 +89,13 @@ class CallRoom:
         self.slow_voice: set[str] = set()
         self._caption_seq: int = 0
         # Own-voice translation is *offered* per room; each person must say yes on their own
-        # screen before ~6 s of their clear speech is used to speak their translation in their voice.
+        # screen before ~4 s of their clear speech is used to speak their translation in their voice.
         self.clone_voice = bool(clone_voice)
         self.voice_consent: set[str] = set()
         self.voice_samples: Dict[str, bytearray] = {"caller": bytearray(), "callee": bytearray()}
         self.voice_refs: Dict[str, bytes] = {}
         self.clone_failed: set[str] = set()
+        self._voice_step_sent: Dict[str, int] = {"caller": 0, "callee": 0}
         # Gender of each *speaker*; the peer hears them in a matching voice.
         self.voices: Dict[str, Optional[str]] = {
             "caller": normalize_gender(caller_voice),
@@ -248,8 +249,9 @@ class CallRoom:
                 self.tts_streams[ckey] = cstream
                 await self.broadcast_json({"type": "own_voice", "role": speaker_role, "status": "on"})
                 return cstream
-            except Exception:
+            except Exception as exc:
                 # Cloning unavailable (beta access, network): keep the gender-matched voice.
+                logger.warning("room %s: own voice for %s unavailable: %s", self.room_id, speaker_role, type(exc).__name__)
                 self.clone_failed.add(speaker_role)
                 await self.broadcast_json({"type": "own_voice", "role": speaker_role, "status": "off", "reason": "unavailable"})
         pace_tag = f"|pace:{pace:.2f}" if pace != 1.0 else ""
@@ -285,6 +287,7 @@ class CallRoom:
         self.clone_failed.add(role)
         self.voice_refs.pop(role, None)
         self.voice_samples[role].clear()
+        self._voice_step_sent[role] = 0
         for key in [k for k in self.tts_streams if k.endswith(f"|clone:{role}")]:
             stream = self.tts_streams.pop(key)
             await stream.close()
@@ -297,8 +300,10 @@ class CallRoom:
         """Multi-clause sentences stream faster than a full early translation; don't wait for those."""
         return len(split_clauses(text)) <= 1
 
-    CLONE_SAMPLE_SECONDS = 6.0
-    _VOICED_RMS = 600.0
+    CLONE_SAMPLE_SECONDS = 4.0
+    # Low enough for soft voices and laptop mics; silence after the noise filter stays far below it.
+    _VOICED_RMS = 300.0
+    _VOICE_STEP_S = 0.5  # how often the learning progress is sent to the screens
 
     def collect_voice_sample(self, role: str, frame: bytes) -> Optional[bytes]:
         """Keep clear speech frames; return a WAV once enough is collected (once per role)."""
@@ -323,6 +328,22 @@ class CallRoom:
         self.voice_refs[role] = out.getvalue()
         buf.clear()
         return self.voice_refs[role]
+
+    def _voice_sample_seconds(self, role: str) -> float:
+        return len(self.voice_samples[role]) / (self.settings.sample_rate * 2)
+
+    async def track_voice_sample(self, role: str, frame: bytes) -> None:
+        """Feed one mic frame to the voice sample and tell both screens how far along it is."""
+        base = {"type": "own_voice", "role": role, "need": self.CLONE_SAMPLE_SECONDS}
+        if self.collect_voice_sample(role, frame) is not None:
+            logger.info("room %s: own voice for %s learnt", self.room_id, role)
+            await self.broadcast_json({**base, "status": "learnt", "have": self.CLONE_SAMPLE_SECONDS})
+            self._track_task(self._prewarm_clone(role))
+            return
+        step = int(self._voice_sample_seconds(role) / self._VOICE_STEP_S)
+        if step > self._voice_step_sent[role]:
+            self._voice_step_sent[role] = step
+            await self.broadcast_json({**base, "status": "learning", "have": step * self._VOICE_STEP_S})
 
     async def _prewarm_clone(self, role: str) -> None:
         """Open the cloned-voice socket in the background so the next reply has no setup delay."""
@@ -376,6 +397,9 @@ class CallRoom:
         for stream in list(self.tts_streams.values()):
             await stream.close()
         self.tts_streams.clear()
+        for role in sorted(self.voice_consent - set(self.voice_refs) - self.clone_failed):
+            logger.info("room %s: own voice for %s not learnt: %.1f of %.1f s",
+                        self.room_id, role, self._voice_sample_seconds(role), self.CLONE_SAMPLE_SECONDS)
         # Voice samples never outlive the call (nothing is written to disk).
         self.voice_refs.clear()
         for buf in self.voice_samples.values():
@@ -1063,8 +1087,7 @@ class CallRoom:
                         preroll.clear()
                     frame = nfilter.process(ws_msg.data) if nfilter else ws_msg.data
                     await stt.send_audio(frame)
-                    if self.collect_voice_sample(role, frame) is not None:
-                        self._track_task(self._prewarm_clone(role))
+                    await self.track_voice_sample(role, frame)
                 elif ws_msg.type == web.WSMsgType.TEXT:
                     try:
                         ctrl = json.loads(ws_msg.data)
