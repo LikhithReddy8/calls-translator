@@ -122,3 +122,34 @@ def test_guest_call_link_has_no_key_and_opens_for_a_friend():
         await fp.locator("#answerBtn").wait_for(state="visible", timeout=5000)
 
     _run(scenario)
+
+
+@pytest.mark.parametrize("path,button", [("/try", "#startBtn"), ("/test", "#friendBtn"), ("/", "#createBtn")])
+def test_a_call_cannot_start_before_the_languages_have_loaded(path, button):
+    """Pressed early, the call had no 'their language' and English came back untranslated."""
+    async def scenario(app, base, page):
+        gate = asyncio.Event()
+
+        async def slow(route):
+            await gate.wait()
+            await route.continue_()
+
+        if path == "/":
+            await page.goto(f"{base}/?key={KEY}")
+        else:
+            await page.goto(f"{base}/test")
+        await page.route("**/api/languages", slow)
+        await page.goto(f"{base}{path}", wait_until="domcontentloaded")
+        await asyncio.sleep(0.3)
+        assert await page.locator(button).is_disabled()
+        gate.set()
+        await page.wait_for_function("(s) => !document.querySelector(s).disabled", arg=button, timeout=5000)
+        await page.locator(button).click()
+        for _ in range(60):
+            rooms = list(app[server.MANAGER_KEY].rooms.values())
+            if rooms:
+                break
+            await asyncio.sleep(0.05)
+        assert (rooms[0].lang_a, rooms[0].lang_b) == ("en-IN", "kn-IN")
+
+    _run(scenario)

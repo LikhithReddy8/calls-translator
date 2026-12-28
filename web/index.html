@@ -52,7 +52,7 @@
           <input id="cloneVoice" type="checkbox" checked>
           <span>Offer "speak in your own voice" (each person is asked on their own screen; only a person who says yes has a short clip of their voice sent to Sarvam to clone it)</span>
         </label>
-        <button id="createBtn" type="submit" class="btn primary big">Start call</button>
+        <button id="createBtn" type="submit" class="btn primary big" disabled>Start call</button>
       </form>
       <div id="errorBox" class="alert hidden" style="margin-top:.75rem"></div>
     </section>
@@ -131,6 +131,7 @@ async function init() {
   langA.addEventListener('change', saveLanguages);
   langB.addEventListener('change', saveLanguages);
   syncTryLink();
+  $('createBtn').disabled = false; // only now: a call started without languages would not translate
   const lim = statusRes.limits;
   if (lim.disabled) {
     $('limitsText').textContent = 'Demo is temporarily paused.';

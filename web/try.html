@@ -113,7 +113,7 @@
       </div>
       <button id="ownVoiceToggle" type="button" class="own-voice" aria-pressed="false" title="Sarvam clones each speaker's voice from about 4 seconds of their speech, so the other side hears them instead of an AI voice."><span class="switch" aria-hidden="true"></span>Speak in my own voice</button>
       <div class="setup-actions">
-        <button id="startBtn" type="button" class="btn primary">Start call</button>
+        <button id="startBtn" type="button" class="btn primary" disabled>Start call</button>
         <button id="resetBtn" type="button" class="btn end hidden">End call</button>
         <button id="saveMemBtn" type="button" class="btn secondary hidden">Save memory</button>
       </div>
@@ -659,6 +659,7 @@
     }
     pickInitialLanguages();
     refreshLabels();
+    $('startBtn').disabled = false; // only now: a call started without languages would not translate
   }
 
   function downsample(float32, inRate, outRate) {

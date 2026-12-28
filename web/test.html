@@ -39,7 +39,7 @@
     <section class="card option">
       <h2>2. Call a friend</h2>
       <p class="tiny">You each use your own phone or laptop. Send them the link; they open it and tap Answer.</p>
-      <button id="friendBtn" type="button" class="btn secondary big">Create a call link</button>
+      <button id="friendBtn" type="button" class="btn secondary big" disabled>Create a call link</button>
       <div id="friendBox" class="hidden" style="margin-top:.75rem">
         <div class="share-box">
           <span id="friendUrl" class="share-url"></span>
@@ -145,6 +145,7 @@
       $(id).addEventListener('change', saveLanguages);
     }
     saveLanguages();
+    $('friendBtn').disabled = false;
     const lim = status.limits;
     const left = Math.max(0, lim.max_daily_calls - lim.calls_today);
     if (lim.disabled) $('limitsText').textContent = 'Testing is paused right now. Please come back later.';
