@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#0d5c63">
+  <meta name="description" content="Test Calls Translator in 2 minutes: speak your language, the other side hears theirs.">
+  <link rel="stylesheet" href="/static/style.css">
+  <title>Test Calls Translator</title>
+  <style>
+    .option h2 { margin: 0 0 .3rem; font-size: 1.12rem; }
+    .option p { margin: 0 0 .75rem; }
+    .option .btn { width: 100%; }
+    .checks { margin: 0; padding-left: 1.2rem; display: grid; gap: .45rem; }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header class="hero">
+      <div class="hero-icon" aria-hidden="true">☎</div>
+      <h1>Test Calls Translator</h1>
+      <p class="subtitle">Speak your language. The other side hears it in theirs. No sign-up, about 2 minutes.</p>
+    </header>
+
+    <section class="card" aria-label="Languages">
+      <div class="field-grid">
+        <label><span>You speak</span><select id="langA"></select></label>
+        <label><span>They speak</span><select id="langB"></select></label>
+      </div>
+      <p id="limitsText" class="tiny" role="status" style="margin:.6rem 0 0"></p>
+    </section>
+
+    <section class="card option">
+      <h2>1. Test alone on this device</h2>
+      <p class="tiny">You act as both sides: speak as the Caller, hear the translation, then reply as the Callee. You can also record the test and keep it.</p>
+      <a id="soloLink" class="btn primary big" href="/try">Start testing alone</a>
+    </section>
+
+    <section class="card option">
+      <h2>2. Call a friend</h2>
+      <p class="tiny">You each use your own phone or laptop. Send them the link; they open it and tap Answer.</p>
+      <button id="friendBtn" type="button" class="btn secondary big">Create a call link</button>
+      <div id="friendBox" class="hidden" style="margin-top:.75rem">
+        <div class="share-box">
+          <span id="friendUrl" class="share-url"></span>
+          <button id="friendCopy" class="chip-link" type="button">Copy</button>
+        </div>
+        <a id="friendJoin" class="btn primary" href="#" style="margin-top:.6rem">Join my side</a>
+      </div>
+      <div id="errorBox" class="alert hidden" role="alert" style="margin-top:.75rem"></div>
+    </section>
+
+    <section class="card option">
+      <h2>3. Just watch</h2>
+      <p class="tiny">No microphone? See a 57-second demo of a real call.</p>
+      <a class="btn secondary big" href="https://github.com/LikhithReddy8/calls-translator/blob/main/docs/video/demo_v4.mp4" rel="noopener">Watch the demo</a>
+    </section>
+
+    <section class="card option">
+      <h2>What to look for</h2>
+      <ul class="checks">
+        <li><strong>Speed:</strong> is it fast enough for a real conversation?</li>
+        <li><strong>Accuracy:</strong> try names, numbers, medicine names and family words.</li>
+        <li><strong>Voice:</strong> turn on “Speak in my own voice”. Does it sound like you?</li>
+        <li><strong>Scope:</strong> where would you use this, and what is missing?</li>
+      </ul>
+      <button id="copyFeedback" type="button" class="btn ghost" style="margin-top:.75rem">Copy feedback questions</button>
+      <p class="tiny" style="margin:.5rem 0 0">Paste them into a reply to the message where you got this link.</p>
+    </section>
+
+    <footer class="notice">
+      <div>What you say is sent to Sarvam AI to translate it.</div>
+      <div class="tiny footer-links"><a class="footer-link" href="/privacy">Privacy</a></div>
+    </footer>
+  </main>
+
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const LANG_STORE = 'ct_langs';
+  const FEEDBACK = 'Calls Translator test\nLanguages: \nSpeed (fast enough?): \nAccuracy (any wrong words?): \nOwn voice (sounds like me?): \nWhere I got stuck: \nWhere I would use it / what is missing: ';
+
+  function saveLanguages() {
+    const pair = { a: $('langA').value, b: $('langB').value };
+    try { localStorage.setItem(LANG_STORE, JSON.stringify(pair)); } catch (_) {}
+    $('soloLink').href = `/try?${new URLSearchParams(pair)}`;
+    $('friendBox').classList.add('hidden'); // an earlier link was for the earlier languages
+  }
+
+  async function copyText(btn, text) {
+    const label = btn.textContent;
+    try {
+      await navigator.clipboard.writeText(text);
+      btn.textContent = 'Copied!';
+    } catch (_) {
+      btn.textContent = 'Could not copy';
+    }
+    setTimeout(() => { btn.textContent = label; }, 1400);
+  }
+
+  function showError(text) {
+    $('errorBox').textContent = text;
+    $('errorBox').classList.toggle('hidden', !text);
+  }
+
+  $('copyFeedback').onclick = () => copyText($('copyFeedback'), FEEDBACK);
+
+  $('friendBtn').onclick = async () => {
+    const btn = $('friendBtn');
+    showError('');
+    btn.disabled = true;
+    try {
+      const r = await fetch('/api/rooms', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ lang_a: $('langA').value, lang_b: $('langB').value, clone_voice: true, gate_mode: 'aec+gate' }),
+      });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok) { showError(d.error || 'Could not create the call. Please try again.'); return; }
+      const url = `${location.origin}${d.callee_url}`;
+      $('friendUrl').textContent = url;
+      $('friendCopy').onclick = () => copyText($('friendCopy'), url);
+      $('friendJoin').href = d.caller_url;
+      $('friendBox').classList.remove('hidden');
+      $('friendJoin').focus();
+    } catch (_) {
+      showError('Could not create the call. Check your connection and try again.');
+    } finally {
+      btn.disabled = false;
+    }
+  };
+
+  async function init() {
+    const [langs, status] = await Promise.all(['/api/languages', '/api/status'].map((u) => fetch(u).then((r) => r.json())));
+    for (const l of langs.languages) {
+      if (l.auto) continue;
+      const label = l.native_name === l.name ? l.name : `${l.native_name} · ${l.name}`;
+      $('langA').add(new Option(label, l.code, l.code === 'en-IN', l.code === 'en-IN'));
+      $('langB').add(new Option(label, l.code, l.code === 'kn-IN', l.code === 'kn-IN'));
+    }
+    let stored = {};
+    try { stored = JSON.parse(localStorage.getItem(LANG_STORE) || '{}') || {}; } catch (_) {}
+    for (const [id, k] of [['langA', 'a'], ['langB', 'b']]) {
+      if ([...$(id).options].some((o) => o.value === stored[k])) $(id).value = stored[k];
+      $(id).addEventListener('change', saveLanguages);
+    }
+    saveLanguages();
+    const lim = status.limits;
+    const left = Math.max(0, lim.max_daily_calls - lim.calls_today);
+    if (lim.disabled) $('limitsText').textContent = 'Testing is paused right now. Please come back later.';
+    else if (!left) $('limitsText').textContent = 'All of today’s test calls are used. They reset at midnight IST. The demo video still works.';
+    else $('limitsText').textContent = `${lim.max_calls_per_ip_day} calls per person a day, ${Math.round(lim.max_call_seconds / 60)} minutes each. ${left} left today for everyone. Changing languages during a call uses another one, so pick them here first.`;
+  }
+
+  init().catch(() => { $('limitsText').textContent = 'Could not load the page fully. Please refresh.'; });
+})();
+</script>
+</body>
+</html>

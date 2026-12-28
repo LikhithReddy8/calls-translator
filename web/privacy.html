@@ -34,6 +34,7 @@
     <section class="card stack">
       <h2>What is stored on this server</h2>
       <ul>
+        <li><strong>Test recordings:</strong> if you press <em>Record this test</em> on the one-laptop page, the recording is made in your browser and never uploaded. It is gone when you leave the page unless you download it.</li>
         <li><strong>Live call audio and own-voice samples:</strong> processed in memory only and <strong>never written to disk</strong>. The ~4-second voice sample buffer is cleared immediately if you tap <em>Don't use my voice</em> or when the call ends. Live call transcripts stay in memory while the room is open.</li>
         <li><strong>Call memories and reminders:</strong> if saved, stored on disk under <code>caches/memories/memories.json</code>, <code>caches/memories/reminders.json</code>, and cached recap WAVs in <code>caches/memories/audio/</code>. Each record is tagged with your device token (never sent back in API responses).</li>
         <li><strong>Auto-Talk voice messages:</strong> stored on disk under <code>caches/autotalk/messages.json</code> and cached WAVs in <code>caches/autotalk/audio/</code>, scoped by device token.</li>

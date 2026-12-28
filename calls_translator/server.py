@@ -15,7 +15,7 @@ import urllib.parse
 from aiohttp import web
 
 from .autotalk import AutoTalkService, AutoTalkStore, check_input_size
-from .access import make_access_middleware
+from .access import is_guest, make_access_middleware
 from .config import Settings
 from .model_router import get_router
 from .demo import DEMO_ASSETS_DIR, DEFAULT_DEMO_SCRIPT, clip_cache_status, run_scripted_demo
@@ -42,10 +42,16 @@ GREETING_KEY = web.AppKey("greeting", GreetingService)
 _TRUSTED_PROXIES = ("127.0.0.1", "::1")
 
 
+def _trusted_proxies() -> tuple[str, ...]:
+    """TRUSTED_PROXIES adds e.g. the Docker gateway; without it every tunnel visitor shares one address."""
+    extra = os.environ.get("TRUSTED_PROXIES", "")
+    return _TRUSTED_PROXIES + tuple(p.strip() for p in extra.split(",") if p.strip())
+
+
 def _client_ip(request: web.Request) -> str:
     """Only trust forwarded IP headers when the direct peer is the local tunnel proxy."""
     remote = request.remote or ""
-    if remote in _TRUSTED_PROXIES:
+    if remote in _trusted_proxies():
         forwarded = request.headers.get("CF-Connecting-IP") or request.headers.get("X-Forwarded-For", "")
         if forwarded:
             return forwarded.split(",")[0].strip()
@@ -227,6 +233,12 @@ def create_app(settings: Settings | None = None) -> web.Application:
         max_call_seconds=cfg.max_call_seconds,
         disabled=cfg.demo_disabled,
     )
+    guest_limiter = JudgeLimiter(
+        max_daily_calls=cfg.guest_daily_calls,
+        max_calls_per_ip_day=cfg.guest_calls_per_ip_day,
+        max_call_seconds=cfg.guest_call_seconds,
+        disabled=cfg.demo_disabled,
+    )
     manager = RoomManager(cfg, translator, limiter, llm_translator=llm_translator, transliterator=transliterator)
     premium_tts = PremiumTTSClient(cfg)
     autotalk_store = AutoTalkStore(cfg.cache_dir / "autotalk")
@@ -242,7 +254,9 @@ def create_app(settings: Settings | None = None) -> web.Application:
         middlewares=[
             security_headers_middleware,
             compression_and_cache_middleware,
-            make_access_middleware(access_key),
+            make_access_middleware(
+                access_key, guests=cfg.guest_daily_calls > 0, is_guest_room=manager.is_guest_room
+            ),
             owner_cookie_middleware,
             make_ip_rate_middleware(cfg.api_ip_rpm),
         ],
@@ -273,6 +287,9 @@ def create_app(settings: Settings | None = None) -> web.Application:
 
     async def index(_request: web.Request) -> web.FileResponse:
         return web.FileResponse(WEB_DIR / "index.html")
+
+    async def test_page(_request: web.Request) -> web.FileResponse:
+        return web.FileResponse(WEB_DIR / "test.html")
 
     async def privacy_page(_request: web.Request) -> web.FileResponse:
         return web.FileResponse(WEB_DIR / "privacy.html")
@@ -319,9 +336,18 @@ def create_app(settings: Settings | None = None) -> web.Application:
         await bridge.run()
         return ws
 
-    async def api_status(_request: web.Request) -> web.Response:
+    async def api_status(request: web.Request) -> web.Response:
         from .twilio_bridge import twilio_configured
 
+        if is_guest(request):
+            return web.json_response(
+                {
+                    "app": "Calls Translator",
+                    "guest": True,
+                    "live_ready": bool(cfg.sarvam_api_key) and not cfg.demo_disabled,
+                    "limits": guest_limiter.status(),
+                }
+            )
         usage = summarize_usage(cfg.usage_path, starting_credits=cfg.starting_credits)
         return web.json_response(
             {
@@ -347,6 +373,11 @@ def create_app(settings: Settings | None = None) -> web.Application:
         )
 
     async def api_create_room(request: web.Request) -> web.Response:
+        guest = is_guest(request)
+        if guest and manager.active_count(guests_only=True) >= cfg.guest_max_rooms:
+            return web.json_response(
+                {"error": "Other people are testing right now. Please try again in a minute."}, status=503
+            )
         if not manager.can_accept_room():
             return web.json_response(
                 {
@@ -357,7 +388,7 @@ def create_app(settings: Settings | None = None) -> web.Application:
                 },
                 status=503,
             )
-        allowed, reason = limiter.check_and_allow(_client_ip(request))
+        allowed, reason = (guest_limiter if guest else limiter).check_and_allow(_client_ip(request))
         if not allowed:
             return web.json_response({"error": reason}, status=429)
         try:
@@ -381,6 +412,7 @@ def create_app(settings: Settings | None = None) -> web.Application:
             caller_voice=body.get("caller_voice"),
             callee_voice=body.get("callee_voice"),
             clone_voice=bool(body.get("clone_voice", False)),
+            guest=guest,
         )
         callee_url = _callee_url(room.room_id)
         return web.json_response(
@@ -399,7 +431,7 @@ def create_app(settings: Settings | None = None) -> web.Application:
         # The one-tap link for the other person. It carries the access key so a locked demo still opens;
         # every route that returns it is itself behind the access lock.
         url = f"/call/{room_id}?role=callee"
-        if access_key:
+        if access_key and not manager.is_guest_room(room_id):  # a guest must never see the key
             url += f"&key={urllib.parse.quote(access_key, safe='')}"
         return url
 
@@ -688,6 +720,7 @@ def create_app(settings: Settings | None = None) -> web.Application:
             return web.json_response({"error": str(exc)}, status=502)
 
     app.router.add_get("/", index)
+    app.router.add_get("/test", test_page)
     app.router.add_get("/privacy", privacy_page)
     app.router.add_get("/try", try_page)
     app.router.add_get("/call/{room}", call_page)

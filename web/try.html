@@ -39,6 +39,11 @@
     .setup-actions .btn { min-height: 48px; min-width: 9.5rem; }
     .btn.end { background: #fff; color: var(--danger); border: 1.5px solid #fecdca; }
     .btn.end:hover { background: #fef3f2; }
+    .rec-bar { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem .9rem; }
+    .rec-bar .btn.recording { background: #fff; color: var(--danger); border: 1.5px solid #fecdca; }
+    .rec-result { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; }
+    .rec-result.hidden { display: none; }
+    .rec-result audio { max-width: 100%; }
     .switch-note { flex-basis: 100%; margin: 0; }
     .voice-panel { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem 1rem; background: var(--card); border: 1.5px solid var(--primary); border-radius: 18px; padding: .9rem 1rem; }
     .voice-panel.hidden { display: none; }
@@ -91,7 +96,7 @@
   <main class="try-shell">
     <header class="try-top">
       <div class="try-title">
-        <a href="/" class="chip-link" aria-label="Back to home">← Home</a>
+        <a id="homeLink" href="/" class="chip-link" aria-label="Back to home">← Home</a>
         <div>
           <h1>One-Laptop Judge Mode</h1>
           <p class="tiny">Both sides of a call on one screen. Pick who is speaking, talk, and hear the other side's translation.</p>
@@ -130,6 +135,15 @@
     </section>
 
     <p id="tryStatus" class="status-line" role="status" aria-live="polite">Pick two languages and press “Start call”.</p>
+
+    <section id="recBar" class="rec-bar hidden" aria-label="Record this test">
+      <button id="recBtn" type="button" class="btn secondary" aria-pressed="false" disabled>⏺ Record this test</button>
+      <span id="recNote" class="tiny" role="status">Records your voice and the translation. It stays on this device; nothing is uploaded.</span>
+      <div id="recResult" class="rec-result hidden">
+        <audio id="recAudio" controls aria-label="Your recorded test"></audio>
+        <a id="recDownload" class="btn secondary" href="#">Download recording</a>
+      </div>
+    </section>
 
     <div id="tryNoKeyBanner" class="alert hidden" role="status">
       Live mode needs a Sarvam API key.
@@ -202,6 +216,13 @@
   const WAIT_OTHER_MSG = 'Wait for the other side to finish…';
   const LIVE_MSG = 'Both legs connected. Press “Speak as …” on one side and talk, or play a sample line.';
   let playCtx = null;
+  // Opened from the public /test link: no saved memories, and Home leads back to the test options.
+  const isGuest = /(?:^|; )ct_guest=1/.test(document.cookie);
+  let recorder = null;
+  let recOut = null; // everything heard (and said) is mixed into this while recording
+  let recMic = null;
+  let recMicGain = null;
+  let recUrl = '';
   const nextPlay = { caller: 0, callee: 0 };
   const activeNodes = { caller: [], callee: [] };
   let micTarget = 'off'; // 'off' | 'caller' | 'callee'
@@ -230,6 +251,7 @@
     sessionState = state;
     $('linePill').dataset.state = state;
     $('linePillText').textContent = text;
+    refreshRecordButton();
   }
 
   function setLeg(role, state) {
@@ -302,6 +324,7 @@
     const node = playCtx.createBufferSource();
     node.buffer = buf;
     node.connect(playCtx.destination);
+    if (recOut) node.connect(recOut);
     const startAt = Math.max(playCtx.currentTime + 0.02, nextPlay[role]);
     if (playUnlockTimer[role]) { clearTimeout(playUnlockTimer[role]); playUnlockTimer[role] = null; }
     playingAudio[role] = true;
@@ -351,7 +374,7 @@
     box.scrollTop = box.scrollHeight;
     if (!hasCaptions) {
       hasCaptions = true;
-      $('saveMemBtn').classList.remove('hidden'); // nothing to save until someone has spoken
+      if (!isGuest) $('saveMemBtn').classList.remove('hidden'); // nothing to save until someone has spoken
     }
   }
 
@@ -408,7 +431,60 @@
     else if (msg.status === 'off') setVoiceBadge(msg.role, msg.reason === 'unavailable' ? 'AI voice (own voice unavailable)' : 'AI voice');
   }
 
+  function refreshRecordButton() {
+    const on = Boolean(recorder);
+    $('recBtn').disabled = !on && sessionState !== 'live';
+    $('recBtn').setAttribute('aria-pressed', String(on));
+    $('recBtn').classList.toggle('recording', on);
+    $('recBtn').textContent = on ? '⏹ Stop recording' : '⏺ Record this test';
+  }
+
+  function wireMicToRecording() {
+    if (recMic) { recMic.disconnect(); recMic = null; }
+    if (!recOut || !micStream) return;
+    recMic = playCtx.createMediaStreamSource(micStream);
+    recMicGain = playCtx.createGain();
+    recMicGain.gain.value = micTarget === 'off' ? 0 : 1; // a muted mic is not recorded
+    recMic.connect(recMicGain);
+    recMicGain.connect(recOut);
+  }
+
+  function startRecording() {
+    ensurePlayCtx();
+    const type = ['audio/webm;codecs=opus', 'audio/mp4', 'audio/webm'].find((t) => MediaRecorder.isTypeSupported(t));
+    recOut = playCtx.createMediaStreamDestination();
+    const chunks = [];
+    const rec = new MediaRecorder(recOut.stream, type ? { mimeType: type } : undefined);
+    rec.ondataavailable = (e) => { if (e.data && e.data.size) chunks.push(e.data); };
+    rec.onstop = () => {
+      const blob = new Blob(chunks, { type: rec.mimeType || 'audio/webm' });
+      if (!blob.size) { $('recNote').textContent = 'Nothing was recorded. Try again and speak for a few seconds.'; return; }
+      if (recUrl) URL.revokeObjectURL(recUrl);
+      recUrl = URL.createObjectURL(blob);
+      $('recAudio').src = recUrl;
+      $('recDownload').href = recUrl;
+      $('recDownload').download = `calls-translator-test.${blob.type.includes('mp4') ? 'm4a' : 'webm'}`;
+      $('recResult').classList.remove('hidden');
+      $('recNote').textContent = 'Recording ready. It is only on this page, so download it before you leave.';
+    };
+    rec.start(1000);
+    recorder = rec;
+    wireMicToRecording();
+    $('recNote').textContent = 'Recording your voice and the translation…';
+    refreshRecordButton();
+  }
+
+  function stopRecording() {
+    const rec = recorder;
+    recorder = null;
+    recOut = null;
+    wireMicToRecording();
+    if (rec && rec.state !== 'inactive') rec.stop();
+    refreshRecordButton();
+  }
+
   function stopMic() {
+    if (recMic) { recMic.disconnect(); recMic = null; }
     if (micStream) {
       micStream.getTracks().forEach((t) => t.stop());
       micStream = null;
@@ -424,6 +500,7 @@
     if (resetting) return;
     stopClock();
     setLine('ended', 'Call ended');
+    stopRecording();
     setLeg('caller', 'ended');
     setLeg('callee', 'ended');
     stopMic();
@@ -438,12 +515,14 @@
   function resetSession(keepHistory = false) {
     resetting = true;
     if (calleeTimer) { clearTimeout(calleeTimer); calleeTimer = null; }
+    if (!keepHistory) stopRecording(); // a language switch keeps recording across the two calls
     for (const r of ['caller', 'callee']) {
       cancelAudio(r);
       const s = sockets[r];
       sockets[r] = null;
       if (s && (s.readyState === WebSocket.OPEN || s.readyState === WebSocket.CONNECTING)) {
-        try { s.close(); } catch (_) {}
+        // Say goodbye first, so the server frees this call's slot now instead of waiting for a reconnect.
+        try { if (s.readyState === WebSocket.OPEN) s.send(JSON.stringify({ type: 'hangup' })); s.close(); } catch (_) {}
       }
       peerSpeaking[r] = false;
       setLeg(r, 'idle');
@@ -608,6 +687,7 @@
 
   function setMic(mode, quiet) {
     micTarget = mode;
+    if (recMicGain) recMicGain.gain.value = mode === 'off' ? 0 : 1;
     for (const role of ['caller', 'callee']) {
       const btn = $(role === 'caller' ? 'micCallerBtn' : 'micCalleeBtn');
       btn.classList.toggle('active', mode === role);
@@ -645,6 +725,7 @@
       };
       source.connect(processor);
       processor.connect(capCtx.destination);
+      wireMicToRecording();
       return true;
     } catch (_) {
       $('tryError').textContent = 'The microphone is blocked. Allow it from the browser address bar, or use the “Play sample” buttons.';
@@ -776,6 +857,17 @@
   $('micCalleeBtn').onclick = () => toggleSpeak('callee');
   $('sampleCallerBtn').onclick = () => playSample('caller', 'demo_02_caller_en');
   $('sampleCalleeBtn').onclick = () => playSample('callee', 'demo_01_callee_kn');
+  $('recBtn').onclick = () => {
+    if (recorder) { stopRecording(); return; }
+    try {
+      startRecording();
+    } catch (_) {
+      recorder = null;
+      recOut = null;
+      refreshRecordButton();
+      $('recNote').textContent = 'This browser could not start recording.';
+    }
+  };
   $('saveMemBtn').onclick = async () => {
     if (!roomId) return;
     $('saveMemBtn').disabled = true;
@@ -808,6 +900,11 @@
     } catch (_) {}
   }
 
+  if (isGuest) {
+    $('homeLink').textContent = '← Test options';
+    $('homeLink').setAttribute('aria-label', 'Back to the test options');
+  }
+  if (typeof MediaRecorder === 'function') $('recBar').classList.remove('hidden');
   checkLiveReady();
   initLanguages();
 })();

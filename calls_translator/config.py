@@ -84,6 +84,11 @@ class Settings:
     tts_pronunciation_dict: bool = False
     # Optional barge-in + pre-roll flush while peer TTS is playing (default OFF)
     bargein_during_playback: bool = False
+    # Public /test link for people without the access key (0 = off). Its caps are separate from the owner's.
+    guest_daily_calls: int = 0
+    guest_calls_per_ip_day: int = 3
+    guest_call_seconds: int = 120
+    guest_max_rooms: int = 2
 
     @classmethod
     def from_env(cls, env_path: Path | None = None) -> "Settings":
@@ -113,4 +118,8 @@ class Settings:
             fragment_max_hold_ms=_env_int("FRAGMENT_MAX_HOLD_MS", 4000),
             tts_pronunciation_dict=_env_bool("TTS_PRONUNCIATION_DICT", False),
             bargein_during_playback=_env_bool("BARGEIN_DURING_PLAYBACK", False),
+            guest_daily_calls=_env_int("GUEST_DAILY_CALLS", 0),
+            guest_calls_per_ip_day=_env_int("GUEST_CALLS_PER_IP_DAY", 3),
+            guest_call_seconds=_env_int("GUEST_CALL_SECONDS", 120),
+            guest_max_rooms=_env_int("GUEST_MAX_ROOMS", 2),
         )

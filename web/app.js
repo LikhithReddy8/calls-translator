@@ -1212,7 +1212,7 @@
     if ($('peerOwnVoiceNote')) $('peerOwnVoiceNote').classList.add('hidden');
     if ($('afterCallHomeBtn')) $('afterCallHomeBtn').classList.remove('hidden');
     const mb = $('memoryBtn');
-    if (mb) {
+    if (mb && !/(?:^|; )ct_guest=1/.test(document.cookie)) { // guests from /test have no saved memories
       mb.classList.remove('hidden');
       mb.onclick = async (e) => {
         e.preventDefault();

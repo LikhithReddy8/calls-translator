@@ -7,7 +7,7 @@ import io
 import struct
 import wave
 from collections import deque
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 import json
 import logging
 import re
@@ -112,6 +112,7 @@ class CallRoom:
         self.callee_ever_joined = False
         self.declined = False
         self.ended = False
+        self.guest = False  # created from the public /test link
 
         self.sockets: Dict[str, web.WebSocketResponse] = {}
         self.echo_gates: Dict[str, EchoGate] = {
@@ -1268,6 +1269,7 @@ class RoomManager:
         caller_voice: str | None = None,
         callee_voice: str | None = None,
         clone_voice: bool = False,
+        guest: bool = False,
     ) -> CallRoom:
         self.prune_ended_rooms()
         room_id = secrets.token_urlsafe(12)  # share-link id: 96 bits, unguessable
@@ -1275,7 +1277,7 @@ class RoomManager:
             room_id,
             lang_a,
             lang_b,
-            self.settings,
+            replace(self.settings, max_call_seconds=self.settings.guest_call_seconds) if guest else self.settings,
             self.translator,
             llm_translator=self.llm_translator,
             gate_mode=gate_mode,
@@ -1285,21 +1287,26 @@ class RoomManager:
             on_turn_outcome=self.record_turn_outcome,
             transliterator=self.transliterator,
         )
+        room.guest = guest
         self.rooms[room_id] = room
         return room
+
+    def is_guest_room(self, room_id: str) -> bool:
+        room = self.rooms.get(room_id)
+        return bool(room and room.guest)
 
     def get(self, room_id: str) -> Optional[CallRoom]:
         return self.rooms.get(room_id)
 
     PENDING_JOIN_GRACE_S = 180.0  # an un-joined room holds a slot for at most 3 minutes
 
-    def active_count(self, *, now: float | None = None) -> int:
+    def active_count(self, *, now: float | None = None, guests_only: bool = False) -> int:
         """Rooms with someone connected, plus freshly created rooms still waiting for a join."""
         ts = time.time() if now is None else now
         return sum(
             1
             for r in self.rooms.values()
-            if not r.ended and (r.sockets or ts - r.created_at < self.PENDING_JOIN_GRACE_S)
+            if (not guests_only or r.guest) and not r.ended and (r.sockets or ts - r.created_at < self.PENDING_JOIN_GRACE_S)
         )
 
     def can_accept_room(self) -> bool:
