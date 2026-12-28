@@ -62,6 +62,8 @@
     .speak-btn:disabled { opacity: .55; cursor: not-allowed; }
     .sample-row { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem; }
     .sample-row .btn { min-height: 48px; }
+    .switch-divider { align-self: stretch; display: flex; align-items: center; gap: .6rem; color: var(--muted); font-size: .8rem; font-weight: 650; }
+    .switch-divider::before, .switch-divider::after { content: ""; flex: 1; border-top: 1px dashed var(--border); }
     .status-line { margin: 0; font-size: .92rem; color: var(--ink); font-weight: 550; }
     @media (prefers-reduced-motion: reduce) { .line-pill[data-state="live"] .dot { animation: none; } .try-panel, .own-voice .switch, .own-voice .switch::after { transition: none; } }
     @media (max-width: 780px) {
@@ -384,7 +386,7 @@
     $('resetBtn').className = 'btn primary';
   }
 
-  function resetSession() {
+  function resetSession(keepHistory = false) {
     resetting = true;
     if (calleeTimer) { clearTimeout(calleeTimer); calleeTimer = null; }
     for (const r of ['caller', 'callee']) {
@@ -420,8 +422,23 @@
       hint.textContent = text;
       $(id).replaceChildren(hint);
     };
-    setHint('callerCaptions', 'What the Callee says appears here, translated for the Caller.');
-    setHint('calleeCaptions', 'What the Caller says appears here, translated for the Callee.');
+    if (keepHistory) {
+      // Switching language mid-call keeps what was already said; a divider marks the new pair.
+      const pair = `Now ${langLabel('caller')} ⇄ ${langLabel('callee')}`;
+      for (const id of ['callerCaptions', 'calleeCaptions']) {
+        const box = $(id);
+        if (!box.querySelector('.bubble')) continue;
+        const div = document.createElement('div');
+        div.className = 'switch-divider';
+        div.setAttribute('role', 'separator');
+        div.textContent = pair;
+        box.appendChild(div);
+        box.scrollTop = box.scrollHeight;
+      }
+    } else {
+      setHint('callerCaptions', 'What the Callee says appears here, translated for the Caller.');
+      setHint('calleeCaptions', 'What the Caller says appears here, translated for the Callee.');
+    }
     for (const id of ['callerChip', 'calleeChip']) {
       $(id).textContent = '';
       $(id).className = 'latency-chip hidden';
@@ -680,7 +697,7 @@
   async function restartIfActive() {
     if (sessionState !== 'live' && sessionState !== 'connecting') return;
     // Languages and voice cloning are fixed per call, so a change starts a fresh call.
-    resetSession();
+    resetSession(true);
     $('tryStatus').textContent = `Switching to ${langLabel('caller')} ⇄ ${langLabel('callee')}…`;
     await startCall();
   }
@@ -692,7 +709,7 @@
   }
 
   $('startBtn').onclick = startCall;
-  $('resetBtn').onclick = resetSession;
+  $('resetBtn').onclick = () => resetSession(); // not the click event: that would read as keepHistory
   $('langA').onchange = onLanguageChange;
   $('langB').onchange = onLanguageChange;
   $('ownVoiceToggle').onclick = () => {

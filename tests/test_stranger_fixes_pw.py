@@ -217,6 +217,32 @@ class TestStrangerTestFixesPW(unittest.TestCase):
             self.assertEqual(await page.locator("#langB").input_value(), "ta-IN")
         self._run(scenario)
 
+    def test_language_switch_keeps_what_was_said_and_end_call_clears_it(self):
+        async def scenario(app, base, page):
+            mgr = app[server.MANAGER_KEY]
+            await page.goto(f"{base}/try", wait_until="domcontentloaded")
+            await page.wait_for_function("() => document.getElementById('langA').options.length > 0", timeout=5000)
+            await page.locator("#startBtn").click()
+            room = await _wait_rooms(mgr, 1)
+            await page.wait_for_function("() => !document.getElementById('micCallerBtn').disabled", timeout=5000)
+            await room.send_json("callee", {"type": "caption", "tgt_text": "ಊಟ ಆಯ್ತಾ?", "src_text": "Did you eat?"})
+            await page.locator("#calleeCaptions .bubble").first.wait_for(timeout=5000)
+
+            await page.locator("#langB").select_option("ta-IN")
+            await _wait_rooms(mgr, 2)
+            await page.locator("#calleeCaptions .switch-divider").wait_for(timeout=5000)
+            self.assertIn("ಊಟ ಆಯ್ತಾ?", await page.locator("#calleeCaptions").inner_text())
+            self.assertIn("Tamil", await page.locator("#calleeCaptions .switch-divider").inner_text())
+            # The panel with nothing said yet gets no divider.
+            self.assertEqual(await page.locator("#callerCaptions .switch-divider").count(), 0)
+
+            # End call is a real reset: the history goes.
+            await page.locator("#resetBtn").click()
+            await page.locator("#startBtn").wait_for(state="visible", timeout=5000)
+            self.assertEqual(await page.locator("#calleeCaptions .bubble").count(), 0)
+            self.assertEqual(await page.locator("#calleeCaptions .switch-divider").count(), 0)
+        self._run(scenario)
+
 
 if __name__ == "__main__":
     unittest.main()
