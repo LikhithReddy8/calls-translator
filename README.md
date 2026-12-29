@@ -14,6 +14,8 @@
   <img src="docs/screens/try_mobile.png" width="150" alt="One-Laptop Judge Mode (/try)">
 </p>
 
+> **Try it live (no login):** [wyoming-skin-healthcare-trains.trycloudflare.com/test](https://wyoming-skin-healthcare-trains.trycloudflare.com/test). Test calls are capped at 2 minutes and a daily limit. The hosted demo runs on a US server, so it responds more slowly than the measured times below.
+>
 > **Try it in 30 s:** Zero-credit path: ▶ [Watch the 57 s demo](docs/video/demo_v4.mp4) (real app, real Sarvam output) · zero-credit proof: 400 tests, 94% code coverage ([`docs/COVERAGE.md`](docs/COVERAGE.md)). Live path (uses your `SARVAM_API_KEY` in `.env`): `pip install -r requirements.txt && cp .env.example .env && python3 -m calls_translator.server`, open **`http://localhost:8000/try`**, click **Start session**, then **▶ Play sample (English)** / **▶ Play sample (Kannada)**.
 
 **A live call, not voice notes.** You take turns, like a normal call: while your phone plays the translation, its mic pauses so it doesn't translate its own speaker (with headphones, the caller can switch that off). The other person hears your words in their language **about 0.5–0.8 s after you stop speaking for English⇄Kannada** (`kn→en` **490.6 ms**, `en→kn` **728.9 ms** p50; **about 0.8–0.9 s** median for Hindi⇄Tamil: `ta→hi` **773.6 ms**, `hi→ta` **850.5 ms**, from end of speech to first translated audio; [`evals/M35_LATENCY.md`](evals/M35_LATENCY.md)).
@@ -219,7 +221,7 @@ python3 -m calls_translator.usage --cost
 ---
 
 ## Hackathon Safeguards & Freshness Note
-- **Hosted-demo limits:** 3-min max call, 20 calls/day, per-IP limit, kill switch env var (`DEMO_DISABLED=1`), and polite UI notice. API keys stay strictly server-side.
+- **Hosted-demo limits:** public `/test` calls are 2-min max, 40 calls/day, 10 per person, kill switch env var (`DEMO_DISABLED=1`), and polite UI notice. API keys stay strictly server-side.
 - **Fresh project note:** Everything in `app/` was written fresh starting **Dec 25, 2026**. An external pre-hackathon `spikes/` directory was used solely for API research and baseline latency benchmarks (not shipped or copied wholesale).
 - **AI tools disclosed:** Antigravity and Claude Code assisted with architecture, coding, automated tests, and documentation. Runtime uses **only Sarvam AI APIs** (zero third-party LLM APIs).
 

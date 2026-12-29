@@ -10,7 +10,7 @@ Draft answers for the Sarvam Year-End Hackathon submission form (Dec 25–29, 20
 - **Tagline (one line):** *Talk to anyone in their language: two-way voice translation (sub-second median on tested pairs) for 11 Indian languages, exact on clean numbers, with an elder-first 11-language UI.*
 - **Track:** Resolution 06 — **Call Family More**
 - **Public Repo:** `https://github.com/LikhithReddy8/calls-translator`
-- **Live Link:** Live on AWS behind a Cloudflare tunnel; the full link (one-tap `/?key=` unlock) is shared privately with the judges, since a public open link would spend shared API credits.
+- **Live Link:** https://wyoming-skin-healthcare-trains.trycloudflare.com/test (no login; test calls are capped at 2 minutes and a daily limit). It runs on a US server, so it responds more slowly than the measured times below.
 - **Demo Video (v4, 57 s, burnt-in English subtitles):** `docs/video/demo_v4.mp4` *(real Chrome-to-Chrome call; a real-phone cut is planned in `docs/VIDEO_SCRIPT.md`, not yet recorded)*
 - **Interactive Pitch Deck:** `docs/deck/index.html` *(10 slides, open locally: `open docs/deck/index.html`)*
 - **Name:** Likhith R (no team)
@@ -18,7 +18,7 @@ Draft answers for the Sarvam Year-End Hackathon submission form (Dec 25–29, 20
 ### First-Screen Judge Summary (Problem → Product → 1-Minute Try → Proof)
 - **Problem:** Flagship call translators miss Kannada, Telugu, Tamil, and most Indian languages (`0` on Apple, `hi` only on Pixel, `hi`/`gu` on Samsung) and drop doses or kinship words on family calls.
 - **What it does:** Zero-install PWA for real-time two-way calls across all **11** Sarvam languages + auto-detect (`~491 ms` `kn→en` / `~729 ms` `en→kn` p50, `evals/M35_LATENCY.md`), 11-language elder UI (`136` keys), number/unit guards, Auto-Talk, and bilingual Call Memory + care reminders.
-- **Try in 1 minute:** Open the live link (shared privately with the judges; it is key-locked) or locally `python3 -m calls_translator.server` → `/try`, click **Start call**, and click **▶ Play sample (English)** / **▶ Play sample (Kannada)** (no mic needed), or pick any language pair and press **🎙 Speak as Caller / Callee**.
+- **Try in 1 minute:** Open the live link and choose **Start testing alone**, or locally `python3 -m calls_translator.server` → `/try`, click **Start call**, and click **▶ Play sample (English)** / **▶ Play sample (Kannada)** (no mic needed), or pick any language pair and press **🎙 Speak as Caller / Callee**.
 - **Proof & known gaps:** **400 PASS** (`+1 xfail`), **94%** coverage (`docs/COVERAGE.md`), **0** `axe-core` violations (`9` URLs × `2` viewports, `evals/axe_audit.json`), **48/110** measured routing pairs (`62` via `default_order`), `₹1.69/min`, 4 CI jobs (pytest 3.11 + 3.13, browser, docker); honest off-by-default flags (`BARGEIN_DURING_PLAYBACK=0`, `FRAGMENT_HOLD_ON_RESUME=0`, `TTS_PRONUNCIATION_DICT=0`) listed under **Current Limitations**.
 
 ### Short Description (50 words)
@@ -102,7 +102,7 @@ Every file in `app/` was written fresh starting **Dec 25, 2026** (an external pr
 
 ## How Judges Can Test
 
-1. **One laptop (fastest, ~30 s):** Open the live link (shared privately with the judges) or locally `http://127.0.0.1:8000/try`, click **Start call**, then click **▶ Play sample (English)** on Caller and **▶ Play sample (Kannada)** on Callee (no microphone needed) — watch bilingual captions, translated audio, and **⚡ ms** badges on both sides.
+1. **One laptop (fastest, ~30 s):** Open the live link and choose **Start testing alone**, or locally `http://127.0.0.1:8000/try`, click **Start call**, then click **▶ Play sample (English)** on Caller and **▶ Play sample (Kannada)** on Callee (no microphone needed) — watch bilingual captions, translated audio, and **⚡ ms** badges on both sides.
 2. **Two real phones:** Follow `docs/REAL_PHONE_TEST.md` — open `/`, pick languages, click **Start call**, open the invite link (`&key=` included) on phone #2 over HTTPS/tunnel, talk naturally.
 3. **Locally with zero API credits:** Run the **400** unit/mock/Playwright tests (`94%` coverage, CI on Python `3.11`/`3.13`, localized AI-voice label) or inspect `docs/video/demo_v4.mp4` (`57 s`, burnt-in subtitles).
 
@@ -117,7 +117,7 @@ Every file in `app/` was written fresh starting **Dec 25, 2026** (an external pr
 
 - **Twilio PSTN keypad-phone leg** is **built and mock-tested** (`twilio_bridge.py`, `/twilio/twiml`, `/twilio/ws/{room}`), NOT yet connected to a live paid +91 Twilio number.
 - **Noisy 5 dB overlapping TV babble** can still drop brand names (e.g., `Metformin` → `medicine` after filtering); our caption unit/number guard flags uncertain doses with `⚠`.
-- **Hosted judge demo caps:** 3-min max call, 20 calls/day, per-IP limit, kill switch (`DEMO_DISABLED=1`).
+- **Hosted judge demo caps:** public `/test` calls: 2-min max, 40 calls/day, 10 per person, kill switch (`DEMO_DISABLED=1`).
 - **Manual fidelity scores** (`4.83/5`) were AI-assisted; native-speaker audit across `kn/hi/te/ta` is planned.
 - **Speakerphone overlap during playback:** by design, `EchoGate` drops mic audio while your phone plays translated TTS (`103/130` frames at `2 s` overlap in `evals/M223_BARGEIN_REPRO.md`, caught in `evals/SMOKE_DEC26_EVENING.md`); a fix is behind `BARGEIN_DURING_PLAYBACK=0` (off until real-phone testing, `docs/REAL_PHONE_TEST.md`), and headphone callers can uncheck `#gateToggle`.
 - **Mid-sentence pauses `> 200 ms`:** unpunctuated pauses can split slow speech; `FRAGMENT_HOLD_ON_RESUME=0` (`evals/M75_FRAGMENT_HOLD_AB.md`) remains off by default pending real-phone sign-off.
